@@ -48,7 +48,36 @@ void func_8002597C(Struct1E3CA10 *arg0, void *arg1, void *arg2, s32 arg3);
 u8 func_80025BF0(Struct1E3CA10 *arg0, s32 arg1);
 s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80024EE0.s")
+#else
+// NONMATCHING: -O0 original; arg0, arg1 and i live in frame slots and are reloaded at each use, no saved s-registers,
+// loop exit is `sltu`/`bnez; nop` with a dead `b; nop` tail; -O2 keeps them in a0/s0-s5, uses a walk pointer and
+// branch-likely (beqzl) and hoists the 0x4F80 int->float correction constant out of the loop
+void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1)
+{
+    s32 i;
+
+    arg0->unk0 = (Struct1E3CA10_0 *)arg1;
+    arg0->unk4 = 0;
+    arg0->unk10 = 0;
+    arg0->unkC = 0;
+    arg0->unk14 = 1;
+    for (i = 0; i < arg0->unk0->unk4; i++) {
+        arg0->unk138[i] = 0;
+        arg0->unk98[i] = NULL;
+        arg0->unk118[i] = 0;
+        if (arg0->unk0->unk8[i] != 0) {
+            arg0->unk4 |= 1 << i;
+            arg0->unk18[i] = arg1 + arg0->unk0->unk8[i];
+            arg0->unk158[i] = func_80025DE4(arg0, i);
+        } else {
+            arg0->unk18[i] = NULL;
+        }
+    }
+    arg0->unk8 = 1.0f / (f32)arg0->unk0->unk0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025084.s")
