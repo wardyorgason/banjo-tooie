@@ -93,8 +93,7 @@ extern s32 rand_iBounded(s32, s32);
 extern void func_808016A8_changlerboss(Actor *);
 extern void func_80801A10_changlerboss(Actor *);
 extern s32 func_80801948_changlerboss(Actor *);
-extern void func_80801AF0_changlerboss(Actor *);
-typedef s32 (*ChAnglerBossFn)(Actor *);
+extern s32 func_80801AF0_changlerboss(Actor *);
 extern void func_80801BC8_changlerboss(Actor *);
 extern void func_80801CD8_changlerboss(Actor *);
 extern s32 func_808025AC_changlerboss(Actor *);
@@ -261,7 +260,7 @@ void func_808002E0_changlerboss(Actor *arg0)
         break;
     case 7:
         func_80801948_changlerboss(arg0);
-        if (((ChAnglerBossFn)func_80801AF0_changlerboss)(arg0) != 0) {
+        if (func_80801AF0_changlerboss(arg0) != 0) {
             func_808012E0_changlerboss(arg0, 8);
         }
         break;
@@ -316,7 +315,7 @@ void func_808002E0_changlerboss(Actor *arg0)
         break;
     case 15:
         func_80801948_changlerboss(arg0);
-        if (((ChAnglerBossFn)func_80801AF0_changlerboss)(arg0) != 0) {
+        if (func_80801AF0_changlerboss(arg0) != 0) {
             func_808012E0_changlerboss(arg0, 0x10);
         }
         break;
@@ -1007,7 +1006,7 @@ void func_80801A10_changlerboss(Actor *arg0)
 }
 #endif
 
-void func_80801AF0_changlerboss(Actor *arg0)
+s32 func_80801AF0_changlerboss(Actor *arg0)
 {
     u8 *mem;
     f32 sp44[2];
@@ -1022,7 +1021,7 @@ void func_80801AF0_changlerboss(Actor *arg0)
     arg0->unk54 = sp44[1];
     arg0->rotation[1] = func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.1f, dt + dt, dt * 60.0f);
     arg0->rotation[0] = func_800F1FF0(arg0->rotation[0], arg0->unk50, 0.1f, dt + dt, dt * 60.0f);
-    func_80102CF4(arg0, 8.0f);
+    return func_80102CF4(arg0, 8.0f);
 }
 
 void func_80801BC8_changlerboss(Actor *arg0)
