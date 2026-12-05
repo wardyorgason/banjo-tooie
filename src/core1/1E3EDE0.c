@@ -234,7 +234,42 @@ f32 func_80028B74(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028C04.s")
+#else
+// NONMATCHING: -O0 original (argument spills, unfilled delay slots, registers, dead b/nop tail)
+extern f32 D_80041D20;
+extern f32 D_80041D24;
+void func_80028C04(Unk1E3EDE0_S *arg0, f32 arg1)
+{
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 i;
+
+    if (arg0->unk2 == 0)
+    {
+        return;
+    }
+    if (arg0->unk2 < 10)
+    {
+        arg0->unk2 = 10;
+    }
+    func_800288C0(arg1, (f32)arg0->unk0 + 10.0f, (f32)arg0->unk2 / 10.0f, sp30, sp24);
+    for (i = 3; i < 8; i++)
+    {
+        arg0->unk8[i] = 0;
+    }
+    arg0->unk8[0] = (s16)(sp30[0] * (D_80041D20 - (f32)arg0->unk2 * 128.0f));
+    arg0->unk8[1] = (s16)(sp30[1] * (D_80041D24 - (f32)arg0->unk2 * 128.0f));
+    arg0->unk8[2] = 0;
+    arg0->unk8[8] = (s16)(sp24[1] * -16384.0f);
+    arg0->unk8[9] = (s16)(sp24[2] * -16384.0f);
+    for (i = 10; i < 16; i++)
+    {
+        arg0->unk8[i] = 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028DF0.s")
 
