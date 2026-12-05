@@ -206,7 +206,37 @@ void func_8008ADBC(s32 arg0)
     func_8008B5E8();
     heap_free(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008ADE4.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+void func_8008C1CC(void *, s32);
+
+void func_8008ADE4(AnimCtrl *arg0)
+{
+    switch (((AnCtrlB *)arg0)->unk1A)
+    {
+    case 1:
+        func_8008AC4C(arg0);
+        func_8008C1CC(arg0->unk1C, ((AnCtrlW *)arg0)->unk18_2);
+        break;
+    case 2:
+        func_8008AAC0(arg0);
+        func_8008C1CC(arg0->unk1C, ((AnCtrlW *)arg0)->unk18_2);
+        break;
+    case 4:
+        func_8008AB84(arg0);
+        func_8008C1CC(arg0->unk1C, ((AnCtrlW *)arg0)->unk18_2);
+        break;
+    case 3:
+        func_8008AA0C(arg0);
+        func_8008C1CC(arg0->unk1C, ((AnCtrlW *)arg0)->unk18_2);
+        break;
+    case 0:
+        break;
+    }
+}
+#endif
 
 AnimCtrl* func_8008AEB4(AnimCtrl* arg0)
 {

@@ -196,7 +196,34 @@ u32 func_800D1A6C(u32 inventoryId)
     return D_8011AF50[inventoryIndex][1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1ACC.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+s32 func_800D1ACC(s32 arg0)
+{
+    switch (arg0)
+    {
+    case 0x40:
+        return 0x64;
+    case 0x41:
+        return 0x32;
+    case 0x42:
+        return 0x32;
+    case 0x43:
+        return 0x19;
+    case 0x44:
+        return 0xA;
+    case 0x46:
+        return 0x64;
+    case 0x47:
+        return 0xA;
+    case 0x45:
+    default:
+        return 0;
+    }
+}
+#endif
 
 s32 func_800D1B34(s32 arg0)
 {
