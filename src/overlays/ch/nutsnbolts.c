@@ -68,7 +68,7 @@ extern s32 func_8010C9B0(f32*, u32);
 extern s32 func_8010C500(Actor*);
 extern s32 func_800F6478(s32);
 extern u32 character_getActiveIndex(void);
-extern void _subaddiefx_entrypoint_0(Actor*, s32);
+extern void _subaddiefx_entrypoint_0(Actor*, s32, void*);
 extern void _subaddiefx_entrypoint_1(Actor*, void*);
 extern u32 D_80800F00_chnutsnbolts[];
 extern u32 D_80800F14_chnutsnbolts[];
@@ -176,7 +176,7 @@ void func_80800080_chnutsnbolts(Actor* arg0)
         break;
     case 7:
         if (mem[0x16] == 0) {
-            _subaddiefx_entrypoint_0(arg0, 4);
+            _subaddiefx_entrypoint_0(arg0, 4, mem);
         }
         if (timer_reachedZero((f32*)(mem + 0x18)) != 0) {
             _subaddiefx_entrypoint_1(arg0, mem);
@@ -187,7 +187,7 @@ void func_80800080_chnutsnbolts(Actor* arg0)
         break;
     case 8:
         if (mem[0x16] == 0) {
-            _subaddiefx_entrypoint_0(arg0, 4);
+            _subaddiefx_entrypoint_0(arg0, 4, mem);
         }
         break;
     }
