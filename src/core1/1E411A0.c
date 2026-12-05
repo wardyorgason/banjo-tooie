@@ -164,7 +164,41 @@ void func_80029670(Unk1E411A0_Obj *arg0, u8 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002976C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_800298E4.s")
+#else
+// NONMATCHING: -O0 original; args, ret, sum, node and next all live in the frame and are reloaded at each use, and the
+// build hoists the next/unk8 loads ahead of the unkC test
+s32 func_800298E4(Unk1E411A0_Obj *arg0, void *arg1, s32 arg2)
+{
+    u8 ret;
+    s32 sum;
+    Unk1E411A0_Node *next;
+    Unk1E411A0_Node *node;
+
+    ret = 1;
+    sum = 0;
+    node = arg0->unk50;
+    while (node != NULL) {
+        next = node->unk0;
+        sum += node->unk8;
+        if (node->unkC == 5 && node->unk10 == arg1) {
+            if (arg2 < sum) {
+                if (next != NULL) {
+                    next->unk8 += node->unk8;
+                }
+                func_80020E74(node);
+                func_80020E40(node, (u8 *)arg0 + 0x48);
+                break;
+            }
+            ret = 0;
+            break;
+        }
+        node = next;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029A04.s")
 
