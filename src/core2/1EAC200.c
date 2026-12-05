@@ -97,7 +97,106 @@ void func_800D298C(void)
     }
 }
 
+s32 func_800A89F8(void);
+s32 func_800A9478(s32);
+s32 func_800A93E4(s32);
+s32 func_8010FFD8(s32);
+void func_800E3CB8(f32 *, f32 *);
+s32 ml_clamp_i(s32, s32, s32);
+s32 character_existsAtIndex(s32);
+void func_800D2CC4(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2A44.s")
+#else
+// NONMATCHING: frame 0x68 not 0x58 (gfx/index/arg spill slots differ), &D_8012B320 is
+// rematerialised with lui/addiu for each sh store instead of reusing one $a2 base, the
+// s-field test uses c.lt.s+bc1tl instead of c.lt.s+bc1fl, f-register numbers differ, and the
+// gfx pointer load is hoisted above the float block
+s32 func_800A89F8(void);
+s32 func_800A9478(s32);
+s32 func_800A93E4(s32);
+s32 func_8010FFD8(s32);
+void func_800E3CB8(f32 *, f32 *);
+s32 ml_clamp_i(s32, s32, s32);
+s32 character_existsAtIndex(s32);
+void func_800D2CC4(void);
+
+void func_800D2A44(GraphicsBuffers *arg0)
+{
+    s32 idx;
+    f32 x;
+    f32 y;
+    f32 u;
+    f32 s;
+    f32 t;
+    f32 k;
+    f32 fa;
+    f32 fb;
+    f32 q;
+    s32 i0;
+    s32 i1;
+    s32 r0;
+    s32 r1;
+    s32 v;
+    u8 *base;
+    u8 *e;
+    Gfx *gfx;
+
+    if (D_8012B320.unk0 == 0)
+    {
+        return;
+    }
+    idx = func_800A9478(func_800A89F8());
+    if (character_existsAtIndex(idx))
+    {
+        v = func_8010FFD8(func_800A93E4(idx));
+    }
+    else
+    {
+        v = 1;
+    }
+    base = (u8 *)&D_8012B320;
+    if (base[0x18] == 0 || v == 0)
+    {
+        if (base[4] == 0)
+        {
+            return;
+        }
+        v = 0;
+    }
+    func_800E3CB8(&x, &y);
+    e = base + v * 20;
+    if (y == x)
+    {
+        return;
+    }
+    u = y - x;
+    D_8012B320.r = *(s16 *)(e + 6);
+    D_8012B320.g = *(s16 *)(e + 8);
+    D_8012B320.b = *(s16 *)(e + 0xA);
+    D_8012B320.a = *(s16 *)(e + 0xC);
+    s = *(f32 *)(e + 0x10);
+    t = *(f32 *)(e + 0x14);
+    i0 = 0;
+    i1 = 0;
+    if (!(y < s))
+    {
+        k = (y + y) / u;
+        fa = (1.0f - x / s) * k - 1.0f;
+        fb = (1.0f - x / t) * k - 1.0f;
+        q = 1.0f / (fb - fa);
+        i0 = (s32)(256.0f * q);
+        i1 = (s32)(-256.0f * fa * q);
+    }
+    gfx = arg0->gfx++;
+    gfx->words.w0 = 0xDB080000;
+    r0 = ml_clamp_i(i0, -0x7FFF, 0x7FFF);
+    r1 = ml_clamp_i(i1, -0x7FFF, 0x7FFF);
+    gfx->words.w1 = (r0 << 16) | (r1 & 0xFFFF);
+    func_800D2CC4();
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2C54.s")
@@ -160,7 +259,7 @@ void func_800D2CD0(void)
         {
             for (i = 0; i < min[2]; i++)
             {
-                p = (s16 *)(start + (k * max[0] + j + i * max[1]) * 8);
+                p = (s16 *)(start + (i * max[1] + j + k * max[0]) * 8);
                 if (func_800E9D68(p) != 0)
                 {
                     D_8012B360.unk0[k] += func_800E9DC4(p);
