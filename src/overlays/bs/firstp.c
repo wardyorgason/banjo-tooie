@@ -1520,22 +1520,18 @@ s32 func_80802A40_bsfirstp(PlayerState* self, s32 arg1)
     return 1;
 }
 
-typedef struct {
-    s16 a;
-    s16 b;
-} FirstpPair;
-
 extern s32 D_8080AE44_bsfirstp[][8];
 extern s16 D_8080ADF4_bsfirstp[][8];
 
-void func_80802AA8_bsfirstp(PlayerState* self, FirstpPair arg1, s16* arg2, s16* arg3)
+void func_80802AA8_bsfirstp(PlayerState* self, s32 arg1, s16* arg2, s16* arg3)
 {
     s32 i = func_800A3280(self) - 1;
+    s16 b = arg1;
 
-    arg2[0] = D_8080AE44_bsfirstp[i][arg1.b * 2];
-    arg2[1] = D_8080ADF4_bsfirstp[i][arg1.b * 2];
-    arg3[0] = D_8080AE44_bsfirstp[i][arg1.b * 2 + 1];
-    arg3[1] = D_8080ADF4_bsfirstp[i][arg1.b * 2 + 1];
+    arg2[0] = D_8080AE44_bsfirstp[i][b * 2];
+    arg2[1] = D_8080ADF4_bsfirstp[i][b * 2];
+    arg3[0] = D_8080AE44_bsfirstp[i][b * 2 + 1];
+    arg3[1] = D_8080ADF4_bsfirstp[i][b * 2 + 1];
 }
 
 void bsfirstp_entrypoint_6(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
@@ -4258,7 +4254,6 @@ void func_808078F4_bsfirstp(PlayerState* self)
     s16 sp2C[2];
     s16 sp28[2];
     f32 f0;
-    FirstpPair pair;
 
     temp1 = (u8*)func_80802484_bsfirstp();
     temp2 = (u8*)func_80802458_bsfirstp();
@@ -4269,14 +4264,10 @@ void func_808078F4_bsfirstp(PlayerState* self)
             sp28[0] = 0;
             sp28[1] = 0;
         } else {
-            pair.a = 0;
-            pair.b = 0;
-            func_80802AA8_bsfirstp(self, pair, sp2C, sp28);
+            func_80802AA8_bsfirstp(self, 0, sp2C, sp28);
         }
     } else {
-        pair.a = 0;
-        pair.b = (s16)func_800A940C(self->unk184);
-        func_80802AA8_bsfirstp(self, pair, sp2C, sp28);
+        func_80802AA8_bsfirstp(self, (s16)func_800A940C(self->unk184), sp2C, sp28);
     }
     if (func_800D3948() != 0) {
         f0 = *(f32*)(temp1 + 0x44);

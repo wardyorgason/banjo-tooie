@@ -153,7 +153,7 @@ typedef struct {
     s16 unk4C;
 } unkStruct800EE100;
 
-f32 func_800ED964(f32, f32);
+void func_800ED964(void*);
 void func_800EE040(unkStruct800EE040* arg0, s32 arg1, f32 arg2, f32 arg3);      
 
 #endif

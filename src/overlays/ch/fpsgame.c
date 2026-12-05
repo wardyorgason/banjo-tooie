@@ -166,7 +166,7 @@ void func_8080019C_chfpsgame(Actor** arg0)
 }
 #endif
 
-void func_808003D0_chfpsgame();
+void func_808003D0_chfpsgame(Actor*, s32);
 void func_80800CF8_chfpsgame(Actor*, s32);
 void func_808004E0_chfpsgame(Actor*);
 void func_808005B0_chfpsgame(Actor*);
@@ -189,7 +189,7 @@ void func_808002FC_chfpsgame(Actor* arg0)
     switch (state) {
     case 1:
     case 4:
-        func_808003D0_chfpsgame(arg0);
+        func_808003D0_chfpsgame(arg0, state);
         break;
     case 3:
         func_808004E0_chfpsgame(arg0);

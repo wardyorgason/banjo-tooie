@@ -1,12 +1,5 @@
 #include "common.h"
-#ifdef NONMATCHING
-/* func_800ED964 is defined K&R below; the header prototype (f32, f32) does not fit its pointer argument */
-#define func_800ED964 func_800ED964_hdr
-#endif
 #include "core2/1EC6180.h"
-#ifdef NONMATCHING
-#undef func_800ED964
-#endif
 
 #include "gl/id.h"
 #include "core2/1EB5980.h"
@@ -428,9 +421,10 @@ typedef struct {
     f32 unk48;
 } unkStruct800ED964;
 
-f32 func_800ED964(arg0)
-unkStruct800ED964 *arg0;
+void func_800ED964(void *arg0v)
 {
+    unkStruct800ED964 *arg0 = arg0v;
+
     if (arg0->unk48 == 0.0f) {
         arg0->unk48 = 9.999999747e-06f;
     }
@@ -443,7 +437,7 @@ unkStruct800ED964 *arg0;
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED9B4.s")
 #else
-// NONMATCHING: depends on the K&R func_800ED964 above (header prototype is wrong)
+// NONMATCHING: depends on func_800ED964 below
 typedef struct {
     u8 pad0[0x29];
     s8 unk29;
@@ -595,7 +589,7 @@ void func_800EDB20(unkStruct800EDB20 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
 #else
-// NONMATCHING: depends on the K&R func_800ED964 above (header prototype is wrong)
+// NONMATCHING: depends on func_800ED964 above
 void func_800EDBA0(unkStruct800ED9B4 *arg0, unkStruct800ED9B4_vec *arg1, unkStruct800ED9B4_vec *arg2, f32 arg3, s32 arg4) {
     arg0->unk2C = arg1->unk0;
     arg0->unk30 = arg1->unk4;
@@ -620,7 +614,7 @@ void func_800EDC10(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     arg0->unk8 = arg2;
     arg0->unk4C = 0;
     arg0->unk4E = arg4;
-    func_800ED964(arg1, arg3);
+    func_800ED964(arg0);
 }
 
 void func_800EDC64(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
@@ -631,7 +625,7 @@ void func_800EDC64(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     arg0->unk8 = arg2;
     arg0->unk4C = 0;
     arg0->unk4E = arg4;
-    func_800ED964(arg1, arg3);
+    func_800ED964(arg0);
 }
 
 void func_800EDC10(unkStruct800EDC64*, f32, f32, f32, s32);
@@ -768,7 +762,7 @@ void func_800EDFBC(unkStruct800EDFBC* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     arg0->unk8 = arg2;
     arg0->unk4C = 0;
     arg0->unk4E = arg4;
-    func_800ED964(arg1, arg3);
+    func_800ED964(arg0);
 }
 
 void func_800EE010(unkStruct800EE040 *arg0) {
