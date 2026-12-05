@@ -14,7 +14,7 @@ typedef struct {
 
 u8 *_sucoasterdata_entrypoint_1(s32);
 void _subaddiejoy_entrypoint_10(Actor *, f32, f32);
-s32 func_801021BC(Actor *);
+s32 func_801021BC(Actor *, s32);
 s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
 f32 func_80103F38(Actor *, f32 *);
 s32 func_800B5BE4(s32);
@@ -92,7 +92,7 @@ void func_80800114_sucoasterhit(Unk80132ED0 *arg0, Unk80132ED0 *arg1) {
                 _sucoaster_entrypoint_9(actor, 0xF, 4);
             }
             mem[0x18] |= 8;
-        } else if (func_801021BC(actor) != 0) {
+        } else if (func_801021BC(actor, 0xB) != 0) {
             _sucoaster_entrypoint_9(actor, 0xB, 4);
         }
     }
