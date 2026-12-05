@@ -1654,7 +1654,7 @@ void func_80802574_chdragonbrothers(Actor* arg0)
             break;
         case 18:
             func_80801C44_chdragonbrothers(arg0, 0);
-            if (func_80101E14(arg0, 0.99906105f) != 0) {
+            if (func_80101E14(arg0, 0.999f) != 0) {
                 func_808012B4_chdragonbrothers(arg0, 7);
                 func_80800000_chdragonbrothers(arg0, 1);
             }
@@ -2042,8 +2042,8 @@ void func_80803F4C_chdragonbrothers(Actor* arg0)
         func_801032B0(arg0, 0x814, arg0->unk0->unk16);
     }
     *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(50.0f, 100.0f);
-    *(f32*)((u8*)arg0 + 0x1C) = rand_fBounded(10.0f, 5.0f);
-    *(f32*)((u8*)arg0 + 0x20) = rand_fBounded(10.0f, 5.0f);
+    *(f32*)((u8*)arg0 + 0x1C) = rand_fBounded(5.0f, 10.0f);
+    *(f32*)((u8*)arg0 + 0x20) = rand_fBounded(5.0f, 10.0f);
 }
 #endif
 
