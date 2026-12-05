@@ -242,7 +242,7 @@ void func_8080063C_chrainbow(Actor* arg0, f32 arg1, s32 arg2)
 
     for (i = 0; i < arg2; i++)
     {
-        f20 = ml_mapNormal_f(rand_f(), arg1, 1.0f);
+        f20 = ml_mapNormal_f(rand_f(), 1.0f, arg1);
         s1 = rand_iBounded(0, 6);
         func_800EEC70(sp9C, arg0->rotation[0], arg0->rotation[1] - 90.0f, func_80103EAC(arg0));
         sp90[0] = ml_mapNormal_f(f20, -sp9C[0], sp9C[0]) + arg0->position[0];
