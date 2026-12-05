@@ -45,7 +45,32 @@ void func_800263C0(Unk1E3DEF0 *arg0, void *arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_8002645C.s")
+#else
+// NONMATCHING: -O0 original spills both args and all locals and reloads them at each use, reloads the
+// node's unk8 after the last call instead of reusing it, and has dead `b; nop` tails. Same offsets,
+// constants (0x10, -1), store widths (sh to arg1->unk0) and call order.
+s32 func_8002645C(Unk1E3DEF0 *arg0, Unk1E3DEF0Msg *arg1) {
+    Unk1E3DEF0 *node;
+    u32 mask;
+    s32 result;
+
+    mask = osSetIntMask(1);
+    node = arg0->unk8.unk8p;
+    if (node != NULL) {
+        func_80020E74(node);
+        bcopy((u8 *)node + 0xC, arg1, 0x10);
+        func_80020E40(node, arg0);
+        result = node->unk8.unk8;
+    } else {
+        arg1->unk0 = -1;
+        result = 0;
+    }
+    osSetIntMask(mask);
+    return result;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026500.s")
 
