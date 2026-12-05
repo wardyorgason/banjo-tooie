@@ -473,17 +473,18 @@ s32 func_80801154_chquicksandbaddy(Actor *arg0, f32 *arg1)
     best = -1;
     bestDist = 0.0f;
     for (i = 0; i < 3; i++) {
-        if (ml_vec3f_is_not_zero(mem)) {
-            if (best != -1) {
-                dist = ml_vec3f_distance_sq(arg0->position, mem);
-                if (dist < bestDist) {
-                    bestDist = dist;
-                    best = i;
-                }
-            } else {
-                bestDist = ml_vec3f_distance_sq(arg0->position, mem);
+        if (!ml_vec3f_is_not_zero(mem)) {
+            break;
+        }
+        if (best != -1) {
+            dist = ml_vec3f_distance_sq(arg0->position, mem);
+            if (dist < bestDist) {
+                bestDist = dist;
                 best = i;
             }
+        } else {
+            bestDist = ml_vec3f_distance_sq(arg0->position, mem);
+            best = i;
         }
         mem += 3;
     }
