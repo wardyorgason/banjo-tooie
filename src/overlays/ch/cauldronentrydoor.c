@@ -3,7 +3,7 @@
 s32 flag_getValue(s32);
 s32 func_800FC6B0(s32);
 f32 func_800EC75C(s32, f32 *);
-void _chdoor_entrypoint_1(Actor *, s32, s32);
+s32 _chdoor_entrypoint_1(Actor *, s32, s32);
 void _chelectricfence_entrypoint_1(Actor*, f32*);
 s32 actor_disableCollision(Actor*);
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
@@ -73,8 +73,7 @@ s32 func_80800168_chcauldronentrydoor(Actor* arg0, s32 arg1, s32 arg2)
     switch (arg1) {
     case 7:
         func_800FC6B0(0xE);
-        _chdoor_entrypoint_1(arg0, arg1, arg2);
-        return 0;
+        return _chdoor_entrypoint_1(arg0, arg1, arg2);
     case 0x3F:
         func_800EC75C(arg2, sp20);
         _chelectricfence_entrypoint_1(arg0, sp20);
