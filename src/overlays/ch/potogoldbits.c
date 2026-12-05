@@ -1,4 +1,5 @@
 #include "common.h"
+void func_800CE8D8(s32, f32, s32);
 
 extern s32 _chswitch_entrypoint_7(Actor*, s32);
 extern void _chswitch_entrypoint_8(Actor*, s32);
