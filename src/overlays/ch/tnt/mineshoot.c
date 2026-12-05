@@ -1167,16 +1167,18 @@ extern void func_800EFA98(f32 *, f32 *, f32);
 void func_80801F90_chtntmineshoot(Actor **arg0, s32 arg1)
 {
     Unk808027BC *e;
+    Unk808027BC *base;
     Actor *spawn;
     s32 i;
     f32 v[3];
     f32 y;
 
-    e = &D_808027BC_chtntmineshoot[arg1 == 4 ? 0 : 1][0];
-    y = *(f32 *)((u8 *)(*arg0)->unk0 + 0x48);
-    for (i = 0; i < 5; i++, e++) {
+    base = &D_808027BC_chtntmineshoot[arg1 == 4 ? 0 : 1][0];
+    e = base;
+    y = *(f32 *)((u8 *)(*arg0) + 0x48);
+    for (i = 0; i < 5; i++, e = base + 1) {
         spawn = func_801084B0(0x2C3, arg0);
-        *(u32 *)((u8 *)spawn + 0x98) = *(u32 *)((u8 *)(*arg0)->unk0 + 0x98);
+        *(u32 *)((u8 *)spawn + 0x98) = *(u32 *)((u8 *)(*arg0) + 0x98);
         func_80101FDC(spawn, e->unk0);
         func_80103140(spawn, e->unk6, spawn->unk0->unk16);
         ((f32 *)spawn->actorData)[7] = e->unk8;
