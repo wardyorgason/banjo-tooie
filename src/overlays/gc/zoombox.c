@@ -15,6 +15,10 @@ void func_808004D0_gczoombox(ZoomboxStruct*);
 s32 gczoombox_entrypoint_7(ZoomboxStruct*, s32, s32*);
 u16 _gczoomboxdata_entrypoint_1(s32);
 s32 func_800AF5A0(s32);
+void func_80015E80(s32, s32*);
+void func_80015F28(s32, s32*);
+void func_80015ECC(s32, s32*);
+void func_80015F5C(s32, s32*);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
 void gczoombox_entrypoint_15(ZoomboxStruct*);
