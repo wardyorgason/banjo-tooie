@@ -89,7 +89,7 @@ s32 func_808001E4_chweldarhead(Actor* arg0, s32 arg1, s32 arg2)
         return 1;
     case 0x57:
         return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x18), arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
-    case 0x53:
+    case 0x52:
         _gcdialogcamera_entrypoint_3((f32*)&D_808004E0_chweldarhead, arg0->scale);
         return 1;
     case 0x32:
