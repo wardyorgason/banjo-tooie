@@ -75,7 +75,7 @@ void func_80800000_chfantasydrillfield(Actor* arg0)
     }
     ml_vec3f_assign_value(arg0->position, D_808008D0_chfantasydrillfield[count * 4],
         D_808008D0_chfantasydrillfield[count * 4 + 1], D_808008D0_chfantasydrillfield[count * 4 + 2]);
-    arg0->rotation[0] = D_808008D0_chfantasydrillfield[count * 4 + 3];
+    arg0->rotation[1] = D_808008D0_chfantasydrillfield[count * 4 + 3];
     func_80103014(arg0);
 }
 #endif
