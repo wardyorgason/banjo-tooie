@@ -776,7 +776,8 @@ s32 func_8010C2D8(Actor* arg0, f32* arg1, f32 arg2, Actor* arg3) {
     ml_getdiff_vec3f(sp28, arg1, sp34);
     mag = ml_vec3f_magnitude_sq(sp28);
     ret = 0;
-    if (mag < (temp2 + arg2) * (temp2 + arg2)) {
+    temp2 += arg2;
+    if (mag < temp2 * temp2) {
         ml_vec3f_set_length(sp28, temp2 + 4.0f - sqrtf(mag));
         ml_vec3f_add(arg0->position, sp28);
         ret = 1;
