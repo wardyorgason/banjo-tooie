@@ -136,7 +136,7 @@ void func_80803080_chweldarboss(Actor*, s32);
 s32 func_80803184_chweldarboss(Actor*, s32);
 s32 func_8080227C_chweldarboss(Actor*, s32);
 void func_8080373C_chweldarboss(Actor*);
-void func_80803378_chweldarboss(Actor*);
+f32 func_80803378_chweldarboss(Actor*);
 void func_8080340C_chweldarboss(Actor*);
 void func_80803460_chweldarboss(Actor*);
 void func_80102424(Actor*, s32);
@@ -975,7 +975,7 @@ void func_80801AA0_chweldarboss(Actor* arg0, s32 arg1)
     case 23:
     case 39:
         flag = 1;
-        arg0->unk58 = ((f32(*)(Actor*))func_80803378_chweldarboss)(arg0);
+        arg0->unk58 = func_80803378_chweldarboss(arg0);
         mem->unkB2 = _subaddieaudioloop_entrypoint_3(mem->unkB2);
         break;
     case 10:
@@ -1648,12 +1648,12 @@ void func_808032A8_chweldarboss(Actor* arg0)
 
 f32 ml_map_f(f32, f32, f32, f32, f32);
 
-void func_80803378_chweldarboss(Actor* arg0)
+f32 func_80803378_chweldarboss(Actor* arg0)
 {
     WeldarbossMem* mem;
 
     mem = actor_getAdditionalMem(arg0, 0);
-    ml_map_f(mem->unk6F, 1.0f, 6.0f, 0.0f, 3.0f);
+    return ml_map_f(mem->unk6F, 1.0f, 6.0f, 0.0f, 3.0f);
 }
 
 #ifndef NONMATCHING

@@ -2094,7 +2094,7 @@ Actor *func_8080451C_chcollballcontrol(Actor *arg0)
         if (f12 < 90.0f) {
             f2 = s0->unk50 * 0.0066666668f;
             f12 = s0->unk54 + 65.0f;
-        } else if (135.0f < f12) {
+        } else if (270.0f < f12) {
             f2 = s0->unk50 * 0.0066666668f;
             f12 = s0->unk54 - 65.0f;
         } else {
