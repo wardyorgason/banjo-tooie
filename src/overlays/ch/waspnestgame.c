@@ -523,7 +523,97 @@ s32 func_80800EB8_chwaspnestgame(Actor *arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800F98_chwaspnestgame.s")
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void _gcfrontend_entrypoint_10(void);
+void _gcfrontend_entrypoint_11(void);
+u32 _gcgoto_entrypoint_1(u32, u32);
+
+void func_80800F98_chwaspnestgame(Actor *arg0, s32 arg1, s32 arg2) {
+    void *mem;
+    s32 state;
+    s32 mode;
+    s32 a2;
+    s32 a3;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mode = 4;
+    state = 0;
+    switch (arg1) {
+    case 0x1405:
+    case 0x1406:
+    case 0x1407:
+        _susubgame_entrypoint_5(arg0, (u8 *)mem + 0x24, 5, 1, 0);
+        state = 0x1408;
+        mode = 0x46;
+        break;
+    case 0x1408:
+        if (arg2 == 1) {
+            state = 0x1409;
+            _susubgame_entrypoint_6(arg0, (u8 *)mem + 0x24, 0xC, 0x20, 0);
+        } else {
+            state = 0xCEC;
+            event_sendToActorsOfType(0x1E4, 0x45, 0);
+        }
+        break;
+    case 0x1409:
+        event_sendToActorsOfType(0x1E4, 0x45, 0);
+        _susubgame_entrypoint_5(arg0, (u8 *)mem + 0x24, 5, 1, 0);
+    case 0x1449:
+    case 0x144A:
+    case 0x144B:
+    case 0x144D:
+        state = 0xCEC;
+        break;
+    case 0xCEC:
+        func_80800018_chwaspnestgame(arg0, 2);
+        break;
+    case 0xCEB:
+        if (func_800D395C() != 0) {
+            if (arg2 == 1) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else {
+            if (arg2 == 1) {
+                a2 = 0x139;
+                a3 = 1;
+            } else {
+                a2 = 0x136;
+                a3 = 0x13;
+            }
+            func_80090708(0);
+            func_80800018_chwaspnestgame(arg0, 4);
+            _gcgoto_entrypoint_1(a2, a3);
+        }
+        break;
+    case 0x140A:
+        collectable_spawnItem(0x18, 4, (f32 *)((u8 *)arg0 + 0x18), 1, NULL);
+        _susubgame_entrypoint_6(arg0, (u8 *)mem + 0x24, 0, 0x20, 0);
+        break;
+    case 0x140B:
+    case 0x140C:
+        collectable_spawnItem(0x4B, 1, NULL, 1, NULL);
+        _susubgame_entrypoint_6(arg0, (u8 *)mem + 0x24, 4, 0x20, 0);
+        break;
+    case 0x140D:
+    case 0x140E:
+    case 0x140F:
+    case 0x1410:
+    case 0x144C:
+    case 0x144E:
+    case 0x144F:
+    case 0x1450:
+        state = 0xCEB;
+        mode = 0x46;
+        break;
+    default:
+        break;
+    }
+    if (state != 0) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, state, mode, NULL, 0x99);
+    }
+}
 
 void func_80801260_chwaspnestgame(Unk80132ED0 *arg0, s32 arg1) {
     Actor *actor = func_80106790(arg0);
