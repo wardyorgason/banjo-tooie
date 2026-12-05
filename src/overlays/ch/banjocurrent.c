@@ -115,6 +115,7 @@ void func_80800050_chbanjocurrent(u16* arg0, f32* arg1, f32* arg2, s32* arg3)
 // NONMATCHING: stack layout (v at sp+0xD4, locals in other slots), register choice for t/k, add.s operand order, jalr through a cast for the void func_80800000, branch-likely/nop slots
 void func_808001D0_chbanjocurrent(Actor* arg0)
 {
+    u32 charIdx;
     s32 v;
     f32 tmp;
     f32 k;
@@ -136,14 +137,14 @@ void func_808001D0_chbanjocurrent(Actor* arg0)
     if (((s32 (*)(void))func_80800000_chbanjocurrent)() == 0) {
         return;
     }
-    character_getActiveIndex();
+    charIdx = character_getActiveIndex();
     v = func_8008FF94();
     if (v == 0) {
         return;
     }
     if (v == 2) {
-        tmp = func_800F5E7C(v);
-        t = tmp - func_800F5F7C(v);
+        tmp = func_800F5E7C(charIdx);
+        t = tmp - func_800F5F7C(charIdx);
         if (1000.0f <= t) {
             return;
         }
@@ -154,7 +155,7 @@ void func_808001D0_chbanjocurrent(Actor* arg0)
     } else {
         k = 1.0f;
     }
-    p = func_800F5E50(v);
+    p = func_800F5E50(charIdx);
     m = (((u32 *)p)[2] & 0x78000000) >> 27;
     if (m == 0) {
         return;
