@@ -136,7 +136,7 @@ void func_808000BC_chmonsterinterior(Actor *arg0)
             if (func_800CEAD0(arg0->unk6C_0)) {
                 *(s32 *)(mem + 8) = func_80800C38_chmonsterinterior(arg0, mem + 0xC);
                 func_800F8300(idx, 2, NULL);
-                func_800F7C0C(idx, 0x5F, 0.5f);
+                func_800F7C0C(idx, 0x5F, 0.0f);
                 func_80101FDC(arg0, 4);
             } else {
                 r = rand_fBounded(0.5f, 1.0f);
