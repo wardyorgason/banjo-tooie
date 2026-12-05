@@ -935,9 +935,9 @@ void func_80093700(PlayerState* arg0, s32 arg1)
     arg0->unk50->unk19 = arg1;
 }
 
-void func_8009370C(PlayerState* arg0)
+Unkfunc_800E0960_1 *func_8009370C(PlayerState* arg0)
 {
-    func_800AE6BC(func_800AE080(arg0->unk50->unk90));
+    return (Unkfunc_800E0960_1 *)func_800AE6BC(func_800AE080(arg0->unk50->unk90));
 }
 
 void* func_80093738(PlayerState* arg0)
