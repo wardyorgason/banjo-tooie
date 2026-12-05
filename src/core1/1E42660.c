@@ -52,4 +52,35 @@ void func_8002AB30(Unk8002AB30Arg *arg0, u8 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42660/func_8002ABE0.s")
+#else
+// NONMATCHING: -O0 original: arg0/arg1 and every local homed to the stack and reloaded, 0x10 frame, nop delay slots,
+// dead `b; nop` tails, `beqz`+`nop` vs `beqzl`. Same loop bound (unk0->unk4), same bit test, same 3 real stores.
+s32 func_8002ABE0(u8 *arg0, s32 *arg1) {
+    u32 sp8;
+    u32 spC;
+    u32 sp4;
+
+    sp8 = -1;
+    sp4 = *(u32 *)(arg0 + 0x10);
+    if (*(u32 *)(arg0 + 4) == 0) {
+        return 0;
+    }
+    spC = 0;
+    while (spC < *(u32 *)(*(u8 **)arg0 + 4)) {
+        if ((*(u32 *)(arg0 + 4) >> spC) & 1) {
+            if (*(u32 *)(arg0 + 0x14) != 0) {
+                *(u32 *)(arg0 + 0x158 + spC * 4) -= sp4;
+            }
+            if (*(u32 *)(arg0 + 0x158 + spC * 4) < sp8) {
+                sp8 = *(u32 *)(arg0 + 0x158 + spC * 4);
+            }
+        }
+        spC++;
+    }
+    *(u32 *)(arg0 + 0x14) = 0;
+    *arg1 = sp8;
+    return 1;
+}
+#endif
