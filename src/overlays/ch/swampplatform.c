@@ -137,8 +137,9 @@ void func_808000BC_chswampplatform(Actor* arg0)
             arg0->scale = (1.0f - f2) * 5.0f * 0.5f + 2.0f + 2.5f;
             f = mlAbsF(func_800138D0((f2 * 1.5f) * 360.0f)) * (f2 + f2) + 1.0f;
             arg0->actorData[4] = *(u32*)&f;
-            f = mlAbsF(func_800138D0((f2 + f2) * 360.0f)) * (f2 + f2) + 1.0f;
+            f = mlAbsF(func_800138D0((f2 * 2.5f) * 360.0f)) * (f2 + f2) + 1.0f;
             arg0->actorData[5] = *(u32*)&f;
+            f = mlAbsF(func_800138D0((f2 + f2) * 360.0f)) * (f2 + f2) + 1.0f;
             arg0->actorData[6] = *(u32*)&f;
         }
         break;

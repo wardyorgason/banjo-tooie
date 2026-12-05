@@ -289,8 +289,8 @@ void func_8001608C(void)
                     D_800799C0[i].unk0[1] = 0;
                 }
             }
-            old = D_80079B58.button;
         }
+        old = st->unk0;
         buttons = pad->button;
         st->unk0 = buttons;
         st->unk2 = old;
