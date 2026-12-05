@@ -114,7 +114,7 @@ void func_800A5EC4(Gfx **arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
     limit = 0x1000 / width;
     p = gfx++;
     p->words.w0 = 0xDE000000;
-    p->words.w1 = (u32)(&D_8011A2F8 - 0x80000000);
+    p->words.w1 = (u32)&D_8011A2F8 - 0x80000000;
     p = gfx++;
     p->words.w0 = 0xF9000000;
     p->words.w1 = 1;
@@ -151,7 +151,7 @@ void func_800A5EC4(Gfx **arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
         p->words.w1 = whi | (((next - 1) * 4) & 0xFFF);
         p = gfx++;
         p->words.w0 = 0xE4000000 | (((arg2 + width) * 4 & 0xFFF) << 12) | ((next * 4) & 0xFFF);
-        p->words.w1 = 0xE4000000 | xhi | ((row * 4) & 0xFFF);
+        p->words.w1 = xhi | ((row * 4) & 0xFFF);
         p = gfx++;
         p->words.w0 = 0xE1000000;
         p->words.w1 = (arg2 << 21) | ((row << 5) & 0xFFFF);
@@ -162,7 +162,7 @@ void func_800A5EC4(Gfx **arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
     }
     p = gfx++;
     p->words.w0 = 0xDE000000;
-    p->words.w1 = (u32)(&D_8011A350 - 0x80000000);
+    p->words.w1 = (u32)&D_8011A350 - 0x80000000;
     *arg0 = gfx;
 }
 #endif
