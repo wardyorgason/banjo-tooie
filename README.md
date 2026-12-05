@@ -12,8 +12,8 @@ Function counts (9,328 functions in all) on 2026-12-04:
 | State | Functions | Percent | Meaning |
 | --- | --- | --- | --- |
 | Exact match | 6,477 | 69.4% | The C compiles to the same bytes as the original. |
-| NONMATCHING C | 2,617 | 28.1% | The C does the same work as the original. The bytes are different. |
-| Assembly only | 83 | 0.9% | No C yet. About 13 of these are hand-written assembly and stay as assembly. |
+| NONMATCHING C | 2,681 | 28.7% | The C does the same work as the original. The bytes are different. |
+| Assembly only | 19 | 0.2% | Hand-written assembly. These stay as assembly. |
 
 The remaining entries are data blocks (`R_` labels), not functions.
 The byte-size table from the original project is not up to date. We did not regenerate it.
