@@ -72,9 +72,142 @@ void func_800A275C(PlayerState *self, s32 arg1)
     func_800BA22C(sp2C, 5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2848.s")
+void _fxstep_entrypoint_13(void *, s32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2848.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x30 and stack slots, missing redundant (flag != 0) normalisation, jump-table label
+void func_800A2848(void *arg0, s32 arg1, s32 arg2)
+{
+    s32 inWater;
+    PlayerState *ps;
+    s32 flag;
+
+    ps = character_getPlayerState(arg2);
+    flag = (arg1 == 4) || (arg1 == 0xB) || !!(arg1 == 0x15);
+    inWater = player_inWater(ps);
+    if (flag) {
+        func_800A275C(ps, arg1 == 0x15);
+    }
+    switch (activePlayer_getTransformation()) {
+    case 15:
+        if (flag || inWater) {
+            _fxstep_entrypoint_13(arg0, 0xE);
+        } else {
+            func_8009DB04(ps, 0x448, 1.0f, 0x1388);
+        }
+        break;
+    case 14:
+        _bashake_entrypoint_0(ps, 0, 0);
+        _fxstep_entrypoint_13(arg0, 0x13);
+        if (arg1 == 0x14) {
+            _fxstep_entrypoint_13(arg0, 0x14);
+        }
+        break;
+    case 19:
+        _bashake_entrypoint_0(ps, 0, 0);
+        _fxstep_entrypoint_13(arg0, 0x16);
+        break;
+    case 1:
+    case 11:
+        if (func_8009E674(ps, 0x80)) {
+            switch (_bashoes_entrypoint_1(ps)) {
+            case 4:
+                _fxstep_entrypoint_13(arg0, 0x17);
+                break;
+            case 5:
+                _fxstep_entrypoint_13(arg0, 0x1A);
+                break;
+            }
+        }
+        break;
+    case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10:
+    case 12: case 13: case 16: case 17: case 18:
+    default:
+        break;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2A00.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 and stack slots (original has 8 extra bytes of locals), jump-table label
+extern f32 D_80125558;
+extern f32 D_8012555C;
+f32 _basnowball_entrypoint_5(PlayerState *);
+void _fxstep_entrypoint_10(void *, s32);
+void _bsvan_entrypoint_2(PlayerState *);
+void _bswasher_entrypoint_0(PlayerState *);
+void func_8009DC98(PlayerState *, s32, f32, f32);
+
+void func_800A2A00(void *arg0, s32 arg1, s32 arg2)
+{
+    PlayerState *ps;
+    f32 sp34;
+    f32 sp28;
+    s32 flag;
+
+    ps = character_getPlayerState(arg2);
+    flag = (arg1 == 4) || (arg1 == 0xB) || (player_inWater(ps) != 0);
+    if (flag) {
+        func_800A26B8(ps);
+    }
+    switch (activePlayer_getTransformation()) {
+    case 2:
+        sp34 = _basnowball_entrypoint_5(ps);
+        _basnowball_entrypoint_10(ps);
+        sp28 = ml_map_f(sp34, 0.0f, 1.0f, 1.5f, D_80125558);
+        func_8009DB04(ps, 0x56E, sp28, (s32)ml_map_f(sp34, 0.0f, 1.0f, 8000.0f, D_8012555C));
+        if (sp34 == 1.0f) {
+            _bashake_entrypoint_0(ps, 1, 2);
+        }
+        break;
+    case 14:
+        _fxstep_entrypoint_10(arg0, 0x13);
+        if (arg1 == 0x14) {
+            _fxstep_entrypoint_13(arg0, 0x14);
+        }
+        _bashake_entrypoint_0(ps, 3, 3);
+        break;
+    case 19:
+        _fxstep_entrypoint_10(arg0, 0x16);
+        _bashake_entrypoint_0(ps, 3, 3);
+        break;
+    case 18:
+        _bashake_entrypoint_0(ps, 1, 2);
+        break;
+    case 16:
+        func_8009DBF0(ps, 0x4C7, 1.3f);
+        _bashake_entrypoint_0(ps, 1, 2);
+        _bsvan_entrypoint_2(ps);
+        break;
+    case 7:
+        func_8009DC98(ps, 0x4C1, 0.9f, 0.92f);
+        _bashake_entrypoint_0(ps, 1, 2);
+        _bswasher_entrypoint_0(ps);
+        break;
+    case 1:
+    case 11:
+        if (func_8009E674(ps, 0x80)) {
+            switch (_bashoes_entrypoint_1(ps)) {
+            case 4:
+                _fxstep_entrypoint_10(arg0, 0x17);
+                break;
+            case 5:
+                _fxstep_entrypoint_10(arg0, 0x1A);
+                break;
+            }
+        }
+        break;
+    case 3: case 4: case 5: case 6: case 8: case 9: case 10: case 12:
+    case 13: case 15: case 17:
+    default:
+        break;
+    }
+}
+#endif
 
 void func_800A2C84(PlayerState *self)
 {
