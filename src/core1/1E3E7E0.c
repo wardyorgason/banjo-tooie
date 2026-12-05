@@ -40,7 +40,7 @@ extern Unk26CB0Game *D_800411F4;
 
 void *func_80021794(void);
 s32 func_80021928(void *);
-void func_8002B684(void *, s32, void *);
+s32 func_8002B684(void *, s32, void *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3E7E0/func_80026CB0.s")

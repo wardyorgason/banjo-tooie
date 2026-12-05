@@ -24,7 +24,7 @@ typedef struct {
 
 extern Unk8002AB30Game *D_800411F4;
 Unk8002AB30Obj *func_80021794(void);
-void func_8002B684(Unk8002AB30B *arg0, s32 arg1, Unk8002AB30Obj *arg2);
+s32 func_8002B684(void *, s32, void *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42660/func_8002AB30.s")

@@ -1,6 +1,97 @@
 #include "common.h"
 
 extern void func_80026500(void *, void *, s32, s32);
+extern void func_8002CC9C(void *, s32, s32);
+void *func_8002D030(void *, void *, s32, void *);
+s32 func_8002D328(void *, s32, s32);
+void func_800217F4(void *);
+void func_80021884(void *);
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ union {
+        s32 w;
+        f32 f;
+        void *p;
+    } unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+} Unk8002AD60Cmd;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 pad4[8];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 unk15;
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+} Unk8002AD60Snd;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x44];
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ s32 unk48;
+    /* 0x4C */ f32 unk4C;
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ u8 pad54[4];
+    /* 0x58 */ s16 unk58;
+    /* 0x5A */ s16 unk5A;
+    /* 0x5C */ s16 unk5C;
+    /* 0x5E */ s16 unk5E;
+    /* 0x60 */ s16 unk60;
+    /* 0x62 */ s16 unk62;
+    /* 0x64 */ u16 unk64;
+    /* 0x66 */ s16 unk66;
+    /* 0x68 */ s16 unk68;
+    /* 0x6A */ u16 unk6A;
+    /* 0x6C */ s16 unk6C;
+    /* 0x6E */ s16 unk6E;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ union {
+        Unk8002AD60Cmd *p;
+        s32 w;
+    } unk7C;
+    /* 0x80 */ void *unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ u8 pad88[0x30];
+    /* 0xB8 */ u32 unkB8;
+} Unk8002AD60Seq;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x34];
+    /* 0x34 */ s32 unk34;
+} Unk8002AD60Game;
+
+extern Unk8002AD60Game *D_800411F4;
+extern s16 D_80041290[];
+extern s16 D_8004138E[];
+extern u8 D_8007EA30;
+extern u8 D_8007EA31;
+extern u8 D_8007EA32;
+
+Gfx *func_8002B7C8(void *, s16 *, s16 *, s32, Gfx *);
+s16 func_8002BAAC(f32, f32, s32, s16 *);
+s16 func_8002BCBC(s16, s32, s16, u16);
+s32 func_8002B684(Unk8002AD60Seq *, s32, void *);
+Gfx *func_8002BD40(void *, Gfx *, s32, s32 *);
+void func_8002AD60(void *, Gfx *, Gfx *);
+u32 osVirtualToPhysical(void *);
+f32 sqrtf(f32);
 
 typedef struct {
     /* 0x00 */ s16 unk0;
@@ -34,7 +125,42 @@ void func_8002ACE0(void *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002AD60.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002B684.s")
+#else
+// NONMATCHING: -O0 original; args homed to the frame and reloaded at each use, empty delay slots, dead `b` tails,
+// case tests as a beq chain on a register copy; same offsets (0x7C/0x80/0x84/0x78/0x5A/0x74/0x4C/0x50/0x48),
+// widths (sw/sh/swc1), constants (1, 4) and both calls to func_8002D328.
+s32 func_8002B684(Unk8002AD60Seq *arg0, s32 arg1, void *arg2) {
+    switch (arg1) {
+        case 3:
+            if (arg0->unk80 != NULL) {
+                *(s32 *)arg0->unk80 = (s32)arg2;
+            } else {
+                arg0->unk7C.w = (s32)arg2;
+            }
+            arg0->unk80 = arg2;
+            break;
+        case 4:
+            arg0->unk78 = 1;
+            arg0->unk84 = 0;
+            arg0->unk5A = 1;
+            arg0->unk74 = 0;
+            arg0->unk4C = 0.0f;
+            arg0->unk50 = 1;
+            arg0->unk48 = 0;
+            func_8002D328(arg0, 4, (s32)arg2);
+            break;
+        case 9:
+            arg0->unk84 = 1;
+            break;
+        default:
+            func_8002D328(arg0, arg1, (s32)arg2);
+            break;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002B7C8.s")
 
