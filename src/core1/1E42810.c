@@ -444,11 +444,13 @@ s16 func_8002BAAC(f32 arg0, f32 arg1, s32 arg2, s16 *arg3) {
     if (arg0 <= 0.0f) {
         arg0 = 1.0f;
     }
-    v = (arg1 - arg0) * step * 2.0f;
+    v = (arg1 - arg0) * step * 8.0f;
     n = (s16)(s32)v;
-    v = v - (f32)n + 1.0f;
+    v = v - (f32)n;
+    n = (s16)(n - 1);
+    v = v + 1.0f;
     m = (s16)(s32)v;
-    n = n + m;
+    n = (s16)(n + m);
     v = v - (f32)m;
     *arg3 = (s16)(s32)(D_80041D84 * v);
     return n;
