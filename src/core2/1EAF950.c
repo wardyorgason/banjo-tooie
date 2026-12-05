@@ -1002,7 +1002,7 @@ void func_800D7948(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
         }
         else {
             for (i = 0; i < 3; i++) {
-                sp54[i] = (f32)*(s16 *)(*(s32 *)((u8 *)src + 8) + i * 2 + 4);
+                sp54[i] = (f32)*(s16 *)(**(s32 **)((u8 *)src + 8) + i * 2 + 4);
             }
         }
         func_800D7908((f32 *)arg0, sp54);
