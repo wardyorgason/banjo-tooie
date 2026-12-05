@@ -573,7 +573,7 @@ void func_800A6DAC(Actor *arg0, s32 arg1)
         goto tail;
     }
     if (character_getTransform(((ActorHalf76 *)arg0)->unk76_7) != 0xB) {
-        goto tail;
+        return;
     }
     if (_character_findCharOfTransform(0x11) == -1) {
         return;
