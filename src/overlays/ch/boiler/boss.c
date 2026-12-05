@@ -807,7 +807,7 @@ void func_80801584_chboilerboss(Actor* arg0, s32 arg1)
     func_80102424(a, a->unk70_10);
     func_80102FDC(a, arg0->scale);
     idx = 3 - arg0->unk0->unk28_11 - arg0->unk0->unk28_12 - arg0->unk0->unk28_13;
-    func_80105A9C(a, D_80802B4C_chboilerboss[idx]);
+    func_80105A9C(arg0, D_80802B4C_chboilerboss[idx]);
 }
 #endif
 
