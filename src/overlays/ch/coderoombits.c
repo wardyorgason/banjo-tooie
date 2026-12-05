@@ -293,7 +293,7 @@ s32 func_8080052C_chcoderoombits(Actor *arg0, u8 *arg1) {
                 } while (0);
             }
             more = node->unkC;
-            node++;
+            node = (ChCodeRoomBitsNode *)((u8 *)node + 0xC);
             cur++;
         } while (more != 0);
     }
