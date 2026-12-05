@@ -135,7 +135,7 @@ void func_80800090_chdinofamilysmall(Actor* arg0)
             arg0->scale = func_800F12D4(_sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1)),
                                         4.0f, 2.0f, 0.5f, 0.5f);
             *(f32*)&arg0->actorData[4] = func_800F12D4(_sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1)),
-                                                       4.0f, 2.0f, 2.0f, 1.0f);
+                                                       4.0f, 2.0f, 1.0f, 2.0f);
             *(f32*)&arg0->actorData[5] = *(f32*)&arg0->actorData[4];
             *(f32*)&arg0->actorData[6] = *(f32*)&arg0->actorData[4];
         } else {
