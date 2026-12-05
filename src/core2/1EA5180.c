@@ -237,15 +237,14 @@ s32 func_800CBC3C(f32 *arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBD84.s")
 #else
-// NONMATCHING: frame 0x20 vs 0x18; arg0 spilled / first result kept in a1 instead of a stack slot
+// NONMATCHING: frame 0x20 vs 0x18; first result kept in a1 instead of a stack slot
 s32 func_800CBD84(s32 arg0)
 {
     s32 ret;
 
     ret = func_800CBC3C(arg0);
     if (ret != -1) {
-        ret = func_800CC4D4(arg0, ret);
-        if (ret != -1) {
+        if (func_800CC4D4(arg0, ret) != -1) {
             ret = -1;
         }
     }
