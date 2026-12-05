@@ -338,7 +338,41 @@ void func_801078DC(Actor *arg0, void *arg1) {
 }
 #endif
 
+extern u8 D_8012762C;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107A80.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only; code identical
+f32 func_80107A80(void) {
+    switch (D_8012762C) {
+    case 19:
+        return 40.0f;
+    case 16:
+        return 30.0f;
+    case 15:
+        return 28.0f;
+    case 18:
+        return 26.0f;
+    case 20:
+        return 24.0f;
+    case 21:
+        return 22.0f;
+    case 22:
+        return 20.0f;
+    case 23:
+        return 18.0f;
+    case 24:
+        return 16.5f;
+    case 25:
+        return 14.0f;
+    case 26:
+        return 30.0f;
+    case 17:
+    default:
+        return 30.0f;
+    }
+}
+#endif
 
 s32 func_80107B70(Actor *arg0, f32 *arg1) {
     Unk1EE06E0Elem *p = func_80106F30(arg0);
