@@ -42,7 +42,7 @@ typedef struct {
     /* 0x0C */ s32 unkC;
 } Struct1E3CA10_3;
 
-void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1);
+void func_80024EE0(void *arg0, void *arg1);
 void func_80025084(Struct1E3CA10 *arg0, Struct1E3CA10_3 *arg1, s32 arg2);
 s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, Struct1E3CA10_3 *arg2, s32 arg3);
 s32 func_80025668(void *arg0);
@@ -59,10 +59,14 @@ s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1);
 // NONMATCHING: -O0 original; arg0, arg1 and i live in frame slots and are reloaded at each use, no saved s-registers,
 // loop exit is `sltu`/`bnez; nop` with a dead `b; nop` tail; -O2 keeps them in a0/s0-s5, uses a walk pointer and
 // branch-likely (beqzl) and hoists the 0x4F80 int->float correction constant out of the loop
-void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1)
+void func_80024EE0(void *arg0_, void *arg1_)
 {
+    Struct1E3CA10 *arg0;
+    u8 *arg1;
     s32 i;
 
+    arg0 = arg0_;
+    arg1 = arg1_;
     arg0->unk0 = (Struct1E3CA10_0 *)arg1;
     arg0->unk4 = 0;
     arg0->unk10 = 0;
