@@ -42,6 +42,7 @@ typedef struct {
     Unk4184_Entry unk48[7];
 } Unk4184;
 
+f32 func_800F1738(f32, f32, f32);
 s32 func_800C6C94(f32*, f32, f32*, s32);
 s32 func_80114184(Unk4184*, f32*, f32, s32, s32);
 s32 func_8011458C(f32*, f32*, f32*);
@@ -211,7 +212,41 @@ void func_80112A84(u8* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112C3C.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only; code identical
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    s32 unk8;
+} Unk112C3CObj;
+
+f32 func_80112C3C(u8* arg0, f32 arg1)
+{
+    Unk112C3CObj* obj;
+
+    obj = *(Unk112C3CObj**)(arg0 + 0x60);
+    switch (obj->unk8) {
+    case 1:
+    case 2:
+    case 5:
+        arg1 = func_800F1738(arg1, obj->unk0, obj->unk4);
+        break;
+    case 3:
+        if (func_800F1DCC(arg1, obj->unk0) < 0.0f) {
+            arg1 = (*(Unk112C3CObj**)(arg0 + 0x60))->unk0;
+        }
+        break;
+    case 4:
+        if (0.0f < func_800F1DCC(arg1, obj->unk0)) {
+            arg1 = (*(Unk112C3CObj**)(arg0 + 0x60))->unk0;
+        }
+        break;
+    }
+    return arg1;
+}
+#endif
 
 void func_80112D08(u8* arg0, s32 arg1, f32 arg2, f32 arg3)
 {
@@ -348,7 +383,65 @@ s32 func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011309C.s")
+#else
+// NONMATCHING: jump table and 1500.0f labels (.rodata vs jtbl_/D_801265B0); branch-likely delay slot scheduling in the tail (move v0,zero)
+s32 func_8011309C(u8* arg0, s32 arg1)
+{
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp2C;
+    f32 sp28;
+
+    sp28 = func_800F5B64(func_80110840(arg0), sp60);
+    func_801107F0(arg0, sp48);
+    ml_getdiff_vec3f(sp6C, sp60, sp48);
+    ml_vec3f_getNormalized(sp78, sp6C);
+    ml_vec3f_copy(sp54, sp60);
+    sp2C = ml_vec3f_magnitude(sp6C);
+    if (1500.0f < sp2C) {
+        ml_getScaledVec3f(sp6C, sp78, 1500.0f);
+        ml_vec3f_sum(sp54, sp48, sp6C);
+    }
+    switch (*(s32*)(*(u8**)(arg0 + 0x28) + 0x10)) {
+    case 0:
+        ml_vec3f_clear(sp3C);
+        break;
+    case 1:
+        ml_getScaledVec3f(sp3C, sp78, sp28);
+        func_800EF934(sp3C, sp3C, -90.0f);
+        break;
+    case 2:
+        ml_getScaledVec3f(sp3C, sp78, sp28);
+        func_800EF934(sp3C, sp3C, 90.0f);
+        break;
+    case 3:
+        ml_vec3f_assign_value(sp3C, 0.0f, sp28, 0.0f);
+        break;
+    case 4:
+        ml_vec3f_clear(sp3C);
+        break;
+    }
+    ml_vec3f_sum(sp30, sp3C, sp54);
+    if (func_800C6A7C(sp48, sp30, sp84, 0x860020)) {
+        *(s32*)(*(u8**)(arg0 + 0x28) + 0x10) += 1;
+        if (*(s32*)(*(u8**)(arg0 + 0x28) + 0x10) < 5) {
+            return 0;
+        }
+        *(s32*)(*(u8**)(arg0 + 0x28) + 0x10) = 0;
+        return func_80112E98(arg0, sp60, sp78, sp2C, arg1, 0x860020);
+    }
+    *(s32*)(*(u8**)(arg0 + 0x28) + 0x10) = 0;
+    return 0;
+}
+#endif
 
 s32 func_8011329C(u8* arg0)
 {
