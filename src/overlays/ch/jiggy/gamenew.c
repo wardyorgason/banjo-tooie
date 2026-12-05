@@ -913,11 +913,11 @@ void func_80801EE8_chjiggygamenew(Actor *arg0)
                 p++;
             }
             dst[j + 1] = 0;
+            i++;
             if (*str == 0) {
                 break;
             }
             str++;
-            i++;
         } while (i != 3);
     }
     for (; i < 3; i++) {
