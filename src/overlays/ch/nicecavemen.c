@@ -293,8 +293,8 @@ void func_80800624_chnicecavemen(Actor *arg0, s32 arg1) {
     s32 c;
 
     p = (UnkAddMemNiceCave *)actor_getAdditionalMem(arg0, 0);
-    func_801022E4(arg0);
-    b = func_801015D0(arg0);
+    b = func_801022E4(arg0);
+    func_801015D0(arg0);
     if (arg0->unk6C_9 == 0x42C) {
         a = 1;
     } else {
