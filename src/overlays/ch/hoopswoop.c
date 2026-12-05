@@ -501,7 +501,135 @@ void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800D28_chhoopswoop.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x70 with different spill slots, 0.1666f from .rodata instead of
+// R_80801EB8_chhoopswoop, branch-likely vs plain branches and a shared loop tail; same calls/stores
+f32 rand_f(void);
+s32 rand_iBounded(s32, s32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3s_to_vec3f(f32[3], s16[3]);
+Actor* func_80108474(u32, f32*, s32);
+void _subaddiefade_entrypoint_2(Actor*);
+s32 func_800D3948(void);
+void func_80103140(Actor*, u32, u16);
+s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
+void func_80102424(Actor*, s32);
+
+void func_80800D28_chhoopswoop(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    u8* rec;
+    u8* amem;
+    f32 fwd[3];
+    s32 flag;
+    s32 randIdx;
+    s32 count;
+    s32 idx;
+    s32 n;
+    s32 found;
+    s32 kind;
+    s32 val;
+    s32 id;
+    f32 r;
+    Actor* actor;
+
+    flag = flag_getValue(0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    randIdx = rand_iBounded(0, *(s32*)mem);
+    found = 0;
+    idx = -1;
+    rec = mem - 0xC;
+    if (flag != 0) {
+        ml_vec3f_assign_value(fwd, 1400.0f, 260.0f, -1400.0f);
+    } else {
+        idx = randIdx;
+        count = *(s32*)mem;
+        for (n = 0; n < count; n++) {
+            if (*(f32*)(mem + idx * 0xC + 0x1C) == 0.0f && (*(u16*)(mem + idx * 0xC + 0x14) & 1) == 0) {
+                found = 1;
+                break;
+            }
+            idx++;
+            if (idx >= count) {
+                idx = 0;
+            }
+        }
+        if (found == 0) {
+            return;
+        }
+        rec = mem + idx * 0xC;
+        ml_vec3s_to_vec3f(fwd, (s16*)(rec + 0x16));
+    }
+    actor = func_80108474(0x356, fwd, *(s32*)(rec + 0x14) >> 17);
+    amem = actor_getAdditionalMem(actor, 0);
+    _subaddiefade_entrypoint_2(actor);
+    r = rand_f();
+    if (r < 0.1666f) {
+        kind = 0;
+    } else if (r < 0.5f) {
+        kind = 1;
+    } else {
+        kind = 2;
+    }
+    if (arg1 != -1) {
+        kind = arg1;
+    }
+    *(s32*)(amem + 0x40) = 2 - kind;
+    switch (kind) {
+    case 0:
+        if (func_800D3948()) {
+            id = 0x958;
+        } else {
+            id = 0x878;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 4);
+        val = 0x64;
+        actor->unk58 = 10.0f;
+        break;
+    case 1:
+        if (func_800D3948()) {
+            id = 0x957;
+        } else {
+            id = 0x877;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 3);
+        val = 0x96;
+        actor->unk58 = 10.0f;
+        break;
+    case 2:
+        if (func_800D3948()) {
+            id = 0x956;
+        } else {
+            id = 0x7A1;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 2);
+        val = 0xC8;
+        actor->unk58 = 10.0f;
+        break;
+    }
+    if (flag == 0) {
+        actor->position[1] = val + 80.0f;
+    }
+    *(s32*)((u8*)actor + 0x2C) = randIdx;
+    actor->unk3C = arg0->unk0;
+    *(u16*)((u8*)actor + 0x6E) = (*(u16*)((u8*)actor + 0x6E) & 0xFE00) | (*(u32*)((u8*)arg0 + 0x6C) & 0x1FF);
+    if (found != 0) {
+        rec[0x15] |= 1;
+    }
+    if (flag != 0) {
+        actor->unk58 = 60.0f;
+        if (arg0->unk3C != NULL) {
+            func_8010114C(arg0->unk3C, 0x4F, 1);
+        }
+        arg0->unk3C = actor->unk0;
+    }
+}
+#endif
 
 void func_80801130_chhoopswoop(Actor* arg0)
 {
