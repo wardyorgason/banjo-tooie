@@ -439,8 +439,8 @@ s32 func_80105010(Actor* arg0) {
         func_8010486C(p, sp40);
         p->unk3 = 1;
         p->unk16 = (s16)sp4C[1];
-        func_801049B4(p, sp4C, sp30);
         p->unk24 = *(s32*)((u8*)res + 8);
+        func_801049B4(p, sp4C, sp30);
         func_80104D80(sp30, 0x28);
         func_80104E24(sp30, sp24);
         _subaddiefade_entrypoint_11(arg0, sp24);
