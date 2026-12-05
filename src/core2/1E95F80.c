@@ -117,7 +117,7 @@ void func_800BC690(void) {
     D_801282E0.mtx[0][3] = D_801282E0.mtx[2][3];
     D_801282E0.mtx[1][3] = D_801282E0.mtx[2][3];
 
-    f = ml_vec3f_dot_product(v, v);
+    f = ml_vec3f_dot_product(e->pos, v);
     f = f + f;
     ml_getScaledVec3f(&D_80128324, v, f);
     D_801282E0.unk50 = 1.0f;
