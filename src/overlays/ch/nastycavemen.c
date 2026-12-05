@@ -337,7 +337,7 @@ void func_8080067C_chnastycavemen(Actor* arg0)
     if (arg0->unk70_10 == 5) {
         _chbadshad_entrypoint_1(arg0, (f32*)(mem + 0x18), 1.0f);
     } else if (arg0->unk70_10 != 6) {
-        _chbadshad_entrypoint_1(arg0, (f32*)(mem + 0x18), 1.0f);
+        _chbadshad_entrypoint_1(arg0, arg0->position, 1.0f);
     }
 }
 #endif
