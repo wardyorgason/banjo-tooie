@@ -801,7 +801,72 @@ void func_808018E4_chtrashcangame(Actor *arg0) {
     *(f32 *)((u8 *)arg0 + 0x24) = rand_fBounded(1.0f, 2.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808019EC_chtrashcangame.s")
+#else
+// NONMATCHING: register allocation (t-num+1), branch-from-sp30 placed after the sw in the case-0 path, unsigned srl kept by cast, .rodata vs R_ labels
+s32 func_80103140(Actor *, u16, u16);
+Actor *func_80108528(s32, f32 *, s32, Actor **);
+
+s32 func_808019EC_chtrashcangame(Actor *arg0, s32 arg1) {
+    f32 sp3C[3];
+    Actor *sp38;
+    s32 sp34;
+    s32 sp30;
+    f32 r;
+
+    sp30 = -1;
+    if (*(s32 *)&arg0->unk50 >= (s32)arg0->actorData[7]) {
+        return 0;
+    }
+    *(s32 *)&arg0->unk50 = *(s32 *)&arg0->unk50 + 1;
+    switch (arg1) {
+        case 0:
+            r = rand_f();
+            func_800CD08C(arg0->unk70_25 - 1, sp3C);
+            while (func_80800B64_chtrashcangame((Actor *)sp3C)) {
+                func_800CD08C(arg0->unk70_25 - 1, sp3C);
+            }
+            if (r < 0.5f) {
+                sp34 = func_800D3948() ? 0x99D : 0x805;
+            } else if (r < 0.8f) {
+                sp34 = func_800D3948() ? 0x99E : 0x804;
+            } else {
+                sp34 = func_800D3948() ? 0x99F : 0x806;
+            }
+            break;
+        case 1:
+            sp34 = 0x805;
+            ml_vec3f_assign_value(sp3C, -716.0f, 0.0f, -1173.0f);
+            sp30 = 0;
+            break;
+        case 2:
+            sp34 = 0x804;
+            ml_vec3f_assign_value(sp3C, 1203.0f, 0.0f, -810.0f);
+            sp30 = 2;
+            break;
+        case 3:
+            sp34 = 0x806;
+            ml_vec3f_assign_value(sp3C, 1050.0f, 0.0f, 500.0f);
+            sp30 = 4;
+            break;
+    }
+    sp38 = func_80108528(0x476, sp3C, 0, &arg0);
+    sp38->scale = 0.5f;
+    func_80103140(sp38, sp34, sp38->unk0->unk16);
+    func_80102424(sp38, (u32)*(u16 *)((u8 *)sp38 + 0x72) >> 10);
+    sp38->unk3C = arg0->unk0;
+    if (sp30 != -1) {
+        func_808016B4_chtrashcangame(arg0, arg0->unk0, sp30, 0x10);
+    }
+    if (arg1 != 0) {
+        sp38->unk64_20 = (u32)(arg1 ^ ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4)) < 1;
+    } else {
+        sp38->unk64_20 = rand_f() < 0.3f;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808031B4_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_0()
