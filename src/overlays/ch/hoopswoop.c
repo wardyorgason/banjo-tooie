@@ -380,7 +380,89 @@ s32 func_808007A4_chhoopswoop(Actor* arg0, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800910_chhoopswoop.s")
+#else
+// NONMATCHING: original keeps arg1 in a3 (both args spilled to 44/48(sp)) and its switch uses branch-likely;
+// register choice, one extra a2 spill and delay-slot filling differ only
+void _plcamera_entrypoint_8(s32);
+void _gcfrontend_entrypoint_9(s32);
+void _gcfrontend_entrypoint_10(void);
+void _gcfrontend_entrypoint_11(void);
+u32 _gcgoto_entrypoint_1(u32, u32);
+void _glcutDll_entrypoint_6(u32, u32);
+void _subaddiefade_entrypoint_3(Actor*);
+s32 actor_disableCollision(Actor*);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+
+void func_80800910_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Actor* a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg2) {
+    case 0x10C1:
+    case 0x1119:
+        if (arg2 > 0) {
+            flag_setValueTrue(0);
+            _susubgame_entrypoint_6(arg0, mem + 0x4C4, 7, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10C2, 0x44, NULL, 0x22);
+            func_80108B04(arg0, 0);
+        } else {
+            _plcamera_entrypoint_8(character_getActiveIndex());
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x4C4), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        }
+        flag_setValueTrue(0x1AD);
+        _gcfrontend_entrypoint_9(0x67);
+        break;
+    case 0x10C2:
+        _plcamera_entrypoint_8(character_getActiveIndex());
+        _susubgame_entrypoint_5(arg0, (s32)(mem + 0x4C4), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        break;
+    case 0x10C3:
+    case 0x10F5:
+    case 0x10F6:
+    case 0x10F7:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+        break;
+    case 0xCEB:
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 6);
+        if (func_800D395C()) {
+            func_800A16BC(0);
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else {
+            if (arg2 > 0) {
+                _gcgoto_entrypoint_1(0xE5, 1);
+            } else {
+                a = _subaddiefind_entrypoint_2(0x21A, 0);
+                if (a) {
+                    _subaddiefade_entrypoint_3(a);
+                    actor_disableCollision(a);
+                }
+                _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+            }
+        }
+        break;
+    case 0xCEC:
+        _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+        func_808006A0_chhoopswoop(arg0);
+        break;
+    case 0x10D1:
+        _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+        func_800F82D4(character_getActiveIndex(), 0);
+        _glcutDll_entrypoint_6(0xE1, 0x21);
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C04_chhoopswoop.s")
