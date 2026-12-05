@@ -87,7 +87,7 @@ void func_80800018_chfireicestorm(Actor* arg0)
         arg0->unk64_20 = 0;
     }
     sp34 = arg0->unk64_20 ? 0x1D5 : 0x1D6;
-    sp30 = arg0->unk64_20 ? 0x43F : 0x43E;
+    sp30 = arg0->unk64_20 ? 0x43E : 0x43F;
     if (func_800A9C98())
     {
         flag_setValueFalse(sp34);
