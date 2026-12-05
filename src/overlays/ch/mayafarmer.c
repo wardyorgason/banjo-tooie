@@ -395,7 +395,7 @@ void func_80800B9C_chmayafarmer(Actor* arg0)
     node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
     ml_vec3f_copy(arg0->position, node);
     ang = rand_fBounded(0.0f, 360.0f);
-    ml_translateAngleDist(arg0->position, ang, rand_fBounded(0.0f, (f32)*(s16*)((u8*)node + 0xC) * 0.3f));
+    ml_translateAngleDist(arg0->position, ang, rand_fBounded((f32)*(s16*)((u8*)node + 0xC) * 0.3f, (f32)*(s16*)((u8*)node + 0xC)));
     arg0->unk58 = 2605.0f;
     arg0->scale = 0.5f;
 }
