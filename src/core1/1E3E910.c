@@ -28,6 +28,7 @@ typedef struct {
 extern Unk80026FF0Game *D_800411F4;
 Unk80026FF0Obj *func_80021794(void);
 void func_8002B684(Unk80026FF0B *arg0, s32 arg1, Unk80026FF0Obj *arg2);
+void func_80021884(Unk80026FF0B *arg0);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3E910/func_80026DE0.s")
@@ -132,4 +133,32 @@ void func_80026FF0(Unk80026FF0Arg *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3E910/func_80027090.s")
+#else
+// NONMATCHING: -O0 original; arg0/result spilled to sp+0x20/0x1C and reloaded per use, every delay slot empty,
+// dead `b; nop` tails, and stores scheduled differently (unk4 last, before the second call). Same three calls in
+// the same order, same offsets and widths (sh 0, sw 0xC, sw 0x8 = 0) and constants (3).
+void func_80027090(Unk80026FF0Arg *arg0) {
+    Unk80026FF0B *b;
+    Unk80026FF0Obj *obj;
+
+    if (arg0->unk8 == 0) {
+        return;
+    }
+    b = arg0->unk8;
+    if (b->unk88 != 0) {
+        obj = func_80021794();
+        if (obj == 0) {
+            return;
+        }
+        obj->unk4 = D_800411F4->unk1C + b->unk88;
+        obj->unk8 = 0;
+        obj->unkC = b;
+        func_8002B684(b, 3, obj);
+    } else {
+        func_80021884(b);
+    }
+    arg0->unk8 = 0;
+}
+#endif
