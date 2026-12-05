@@ -182,7 +182,7 @@ void suquiz_entrypoint_1(void) {
         if (j == D_80127614->unk29) {
             continue;
         }
-        if (suquiz_entrypoint_11(j)) {
+        if (!suquiz_entrypoint_11(j)) {
             continue;
         }
         if (!func_808000C4_suquiz(suquiz_entrypoint_10(j))) {
