@@ -360,11 +360,11 @@ void func_808008C8_chlagoonufoint(Actor* arg0)
             f = func_80101F24(arg0);
             arg0->unk79_4 = 0;
             arg0->unk6C_0 = 0;
-            if (0.05f < f && f < 0.12f) {
+            if (0.05f < f && f < 0.120000005f) {
                 arg0->unk79_4 = 1;
             } else if (0.23f < f && f < 0.30f) {
                 arg0->unk6C_0 = 1;
-            } else if ((0.39f < f && f < 0.45f) || (0.48f < f && f < 0.54f) || (0.58f < f && f < 0.64f)) {
+            } else if ((0.39f < f && f < 0.450000018f) || (0.48f < f && f < 0.539999962f) || (0.580000043f < f && f < 0.64f)) {
                 arg0->unk6C_0 = 1;
                 arg0->unk79_4 = arg0->unk6C_0;
             }
