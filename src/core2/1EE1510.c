@@ -269,7 +269,71 @@ s32 func_80108618(Actor* arg0, s32 arg1) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108658.s")
+#else
+// NONMATCHING: register allocation and load scheduling of the four flag bytes; one extra `move v0,t6` and the final `lbu 0x7B` reloaded once more than the original; original has a dead duplicated prop block reached by a fall-through `b`
+void func_8010381C(Actor*);
+
+void func_80108658(Actor* arg0, s32 arg1, s32 arg2, Prop* arg3)
+{
+    u8* p;
+    u32 bit;
+    u32 f;
+
+    p = (u8*)arg0;
+    *(u8*)(p + 0x96) &= 0xFF7F;
+    bit = ((u32)*(u16*)(p + 0x96)) >> 15;
+    *(u8*)(p + 0x77) = (*(u8*)(p + 0x77) & 0xFFBF) | ((bit << 6) & 0x40);
+    *(u8*)(p + 0x7B) = (*(u8*)(p + 0x7B) & 0xFF3F) | ((bit << 6) & 0xC0);
+    *(u8*)(p + 0x74) = (*(u8*)(p + 0x74) & 0xFFFD) | ((bit << 1) & 2);
+    if ((arg1 << 3) < 0) {
+        *(u8*)(p + 0x7B) = (*(u8*)(p + 0x7B) & 0xFF3F)
+            | (((((u32)*(u8*)(p + 0x7B) >> 6) + 1) << 6) & 0xC0);
+        if ((*(s32*)(p + 0x70) << 10) >= 0 && (*(u8*)(p + 0x70) & 1) == 0) {
+            *(u8*)(p + 0x71) |= 0x20;
+        }
+    }
+    if ((arg1 << 2) < 0) {
+        *(u8*)(p + 0x7B) = (*(u8*)(p + 0x7B) & 0xFF3F)
+            | (((((u32)*(u8*)(p + 0x7B) >> 6) + 2) << 6) & 0xC0);
+        if ((*(s32*)(p + 0x70) << 10) >= 0 && (*(u8*)(p + 0x70) & 1) == 0) {
+            *(u8*)(p + 0x71) |= 0x20;
+        }
+    }
+    if (arg1 & 0x2000) {
+        if ((u32)*(u8*)(p + 0x7B) >> 6 == 0) {
+            *(u8*)(p + 0x7B) = (*(u8*)(p + 0x7B) & 0xFF3F) | 0x40;
+        }
+        *(u8*)(p + 0x77) |= 0x40;
+    }
+    if ((arg2 & 0x80010000) == 0x80010000) {
+        *(u8*)(p + 0x74) |= 2;
+    }
+    if ((arg2 & 0x80080000) == 0x80080000) {
+        *(u8*)(p + 0x96) |= 0x80;
+    }
+    if (arg3 != NULL) {
+        if ((arg1 & 0x30002000) == 0) {
+            f = (*(u8*)(p + 0x7B) & 0xFF3F)
+                | (((u32)(*(s32*)((u8*)arg3 + 0x10) << 2) >> 30 << 6) & 0xC0);
+            *(u8*)(p + 0x7B) = f;
+            *(u8*)(p + 0x77) = (*(u8*)(p + 0x77) & 0xFFBF)
+                | (((u32)(*(s32*)((u8*)arg3 + 0x10) << 27) >> 31 << 6) & 0x40);
+            if (((f & 0xFF) >> 6) != 0 || (*(s32*)(p + 0x74) << 25) < 0) {
+                if ((*(s32*)(p + 0x70) << 10) >= 0 && (*(u8*)(p + 0x70) & 1) == 0) {
+                    *(u8*)(p + 0x71) |= 0x20;
+                }
+            }
+        }
+    }
+    if ((u32)*(u8*)(p + 0x7B) >> 6 != 0) {
+        if ((*(s32*)(p + 0x70) << 28) < 0) {
+            func_8010381C(arg0);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_801088A8.s")
