@@ -1048,8 +1048,8 @@ void func_80801D70_bsfirstp(PlayerState* self)
     *(f32*)((u8*)temp + 0xBC) = 114.0f;
     *(f32*)((u8*)temp + 0xB4) = 0.0f;
     *(f32*)((u8*)temp + 0xC0) = 0.0f;
-    _baeggcursor_entrypoint_10(self, 152.0f, 114.0f);
     *(f32*)((u8*)temp + 0xC4) = 0.0f;
+    _baeggcursor_entrypoint_10(self, 152.0f, 114.0f);
 }
 #endif
 
