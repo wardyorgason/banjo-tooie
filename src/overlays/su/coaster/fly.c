@@ -993,7 +993,7 @@ void func_80801CD0_sucoasterfly(Actor *arg0, s32 arg1)
     func_800C4B64(rand_fBounded(-0.05f, 0.05f) + d2[arg1 + 1].unk0 * 0.00390625f);
     func_800C4B7C(data[arg1].unk4);
     func_800C4B70(data[arg1].unk6);
-    _subaddieaudioquick_entrypoint_2(arg0, sp28, (s32 *)D_808022BC_sucoasterfly);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)D_808022BC_sucoasterfly);
 }
 #endif
 
