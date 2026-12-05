@@ -4624,7 +4624,7 @@ void func_80808D54_chdiggerboss(Actor* arg0, s32 arg1, f32 arg2, s32* arg3) {
         }
         mem->unkD0[arg1] = v;
     }
-    mem->unkC0[arg1] += sp44 * 0.013333333f * mult * 57.29578f;
+    mem->unkC0[arg1] += sp44 * 0.013333334f * mult * 57.29578f;
 }
 #endif
 
