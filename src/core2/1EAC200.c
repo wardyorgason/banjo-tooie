@@ -157,13 +157,16 @@ void func_800D2A44(GraphicsBuffers *arg0)
         v = 1;
     }
     base = (u8 *)&D_8012B320;
-    if (base[0x18] == 0 || v == 0)
+    if (base[0x18] != 0 && v != 0)
     {
-        if (base[4] == 0)
+        v = 1;
+    }
+    else
+    {
+        if (base[4] == 0 || v != 0)
         {
             return;
         }
-        v = 0;
     }
     func_800E3CB8(&x, &y);
     e = base + v * 20;
