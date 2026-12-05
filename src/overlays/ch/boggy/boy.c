@@ -306,7 +306,7 @@ void func_808006C4_chboggyboy(Actor* arg0, s32 arg1, s32 arg2)
             mem->unk16_5 = 0;
             break;
         default:
-            res = _subaddiedialog_entrypoint_9(arg0, arg2, (s32)&D_80800C00_chboggyboy, 3);
+            res = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80800C00_chboggyboy, 3);
             switch (res) {
                 case 1:
                     actor_enableCollision(arg0);
