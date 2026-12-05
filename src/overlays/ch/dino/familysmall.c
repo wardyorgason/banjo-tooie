@@ -207,7 +207,7 @@ void func_80800090_chdinofamilysmall(Actor* arg0)
 s32 _chmumbopad_entrypoint_0(s32);
 void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
 void _sumumbofx_entrypoint_2(void*);
-void _sumumbofx_entrypoint_24(void*, s32);
+void _sumumbofx_entrypoint_24(void*, f32);
 void _sumumbofx_entrypoint_25(void*, s32, s32*);
 void _sumumbofx_entrypoint_15(void*, f32);
 void _sumumbofx_entrypoint_18(void*, f32);
@@ -237,7 +237,7 @@ void func_808008B4_chdinofamilysmall(Actor* arg0, s32 arg1)
         _sumumbofx_entrypoint_0(arg0, 1, 0x28, (s16)_chmumbopad_entrypoint_0(7));
         _sumumbofx_entrypoint_2(actor_getAdditionalMem(arg0, 1));
         _sumumbofx_entrypoint_25(actor_getAdditionalMem(arg0, 1), 0x7D, sp2C);
-        _sumumbofx_entrypoint_24(actor_getAdditionalMem(arg0, 1), 0x3E4CCCCD);
+        _sumumbofx_entrypoint_24(actor_getAdditionalMem(arg0, 1), 0.2f);
         _sumumbofx_entrypoint_15(actor_getAdditionalMem(arg0, 1), 3.0f);
         _capod_entrypoint_13(arg0->unk0, 0, 0x15, 0x210);
         func_8010A800(arg0, 2);

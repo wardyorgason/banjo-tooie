@@ -11,9 +11,9 @@ void _sumumbofx_entrypoint_8(void *, s32);
 void _sumumbofx_entrypoint_0(void *, s32, s32, s16);
 void _sumumbofx_entrypoint_2(void *);
 void _sumumbofx_entrypoint_25(void *, s32, f32 *);
-void _sumumbofx_entrypoint_24(void *, s32);
-void _sumumbofx_entrypoint_15(void *, s32);
-void _sumumbofx_entrypoint_20(void *, s32);
+void _sumumbofx_entrypoint_24(void *, f32);
+void _sumumbofx_entrypoint_15(void *, f32);
+void _sumumbofx_entrypoint_20(void *, f32);
 f32 _sumumbofx_entrypoint_22(void *);
 void _subaddiefade_entrypoint_9(Actor *, s32 *);
 void func_800F3214(s32 *, f32 *, f32 *, f32);
@@ -36,9 +36,9 @@ void func_8080000C_chlifeforcespell(Actor *arg0)
     temp = actor_getAdditionalMem(arg0, 1);
     _sumumbofx_entrypoint_2(temp);
     _sumumbofx_entrypoint_25(temp, 0x96, sp2C.f);
-    _sumumbofx_entrypoint_24(temp, 0x3F333333);
-    _sumumbofx_entrypoint_15(temp, 0x40000000);
-    _sumumbofx_entrypoint_20(temp, 0x40400000);
+    _sumumbofx_entrypoint_24(temp, 0.7f);
+    _sumumbofx_entrypoint_15(temp, 2.0f);
+    _sumumbofx_entrypoint_20(temp, 3.0f);
 }
 
 void _subaddieskeleton_entrypoint_0(Actor *, s32, f32 *);
