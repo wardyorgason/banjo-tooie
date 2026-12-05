@@ -211,7 +211,7 @@ void func_800D62E4(s32 arg0)
 // NONMATCHING: jump table label (.rodata vs jtbl_) only
 s32 func_800D6378(unkD_8012B800 *arg0)
 {
-    s32 ret;
+    s32 ret = 0; // original returns an uninitialised stack slot in the case-1/default path; only caller ignores it
 
     switch (arg0->unk0_1) {
         case 2:
