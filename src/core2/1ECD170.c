@@ -13,6 +13,9 @@ void func_800A4030(PlayerState *);
 void func_800A380C(PlayerState *);
 void func_8009BFBC(PlayerState *);
 void func_800F44DC(PlayerState *, s32);
+void func_80092E5C(PlayerState *, f32 *);
+void func_80092DC0(PlayerState *, f32 *);
+void func_80092D9C(PlayerState *, f32 *);
 
 void player_destroy(PlayerState* self)
 {
@@ -128,7 +131,93 @@ void player_getCoords_Dupe(PlayerState* self, f32* arg1)
     player_getCoords(self,arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3BD0.s")
+#else
+// NONMATCHING: jump table lives in asm/data (jtbl_80125F00/jtbl_80125F28), so C cannot own it; IDO builds its own
+// table in .rodata. Same case -> body mapping, same jal list in order, same float constants.
+void func_800F3BD0(PlayerState *arg0, s32 arg1, f32 *arg2) {
+    switch (arg1) {
+    case 1:
+        func_80092D44(arg0, arg2);
+        break;
+    case 2:
+        func_80092E5C(arg0, arg2);
+        break;
+    case 3:
+        func_80092C00(arg0, arg2);
+        break;
+    case 4:
+        func_80092C24(arg0, arg2);
+        break;
+    case 6:
+        func_80092C48(arg0, arg2);
+        break;
+    case 7:
+        func_80092DC0(arg0, arg2);
+        break;
+    case 8:
+        func_8009C188(arg0, arg2);
+        break;
+    case 9:
+        func_80092D9C(arg0, arg2);
+        break;
+    case 5:
+        player_getCoords(arg0, arg2);
+        switch (player_getTransformation(arg0)) {
+        case 1:
+            if (func_800F40EC(arg0) == 2) {
+                arg2[1] += 70.0f;
+            } else if (func_800F6720(arg0->unk184) == 0) {
+                arg2[1] += 100.0f;
+            } else {
+                arg2[1] += 70.0f;
+            }
+            break;
+        case 2:
+            arg2[1] += 85.0f;
+            break;
+        case 6:
+            arg2[1] += 85.0f;
+            break;
+        case 7:
+            arg2[1] += 130.0f;
+            break;
+        case 0xB:
+            arg2[1] += 55.0f;
+            break;
+        case 0xC:
+            arg2[1] += 45.0f;
+            break;
+        case 0xE:
+            arg2[1] += 575.0f;
+            break;
+        case 0xF:
+            arg2[1] += 90.0f;
+            break;
+        case 0x10:
+            arg2[1] += 130.0f;
+            break;
+        case 0x11:
+            arg2[1] += 40.0f;
+            break;
+        case 0x12:
+            arg2[1] += 130.0f;
+            break;
+        case 0x13:
+            arg2[1] += 400.0f;
+            break;
+        default:
+            arg2[1] += 100.0f;
+            break;
+        }
+        break;
+    default:
+        player_getCoords_Dupe(arg0, arg2);
+        break;
+    }
+}
+#endif
 
 void func_800F3E84(PlayerState *self, f32 *arg1) {
     arg1[0] = func_8009BFCC(self);
