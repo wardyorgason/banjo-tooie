@@ -247,7 +247,7 @@ s32 func_80800640_chicekeydoor(Actor* arg0, Actor* arg1)
     }
     if ((oldRot < 160.0f && 160.0f <= arg1->rotation[1]) ||
         (oldRot < 340.0f && 340.0f <= arg1->rotation[1])) {
-        func_800C4140((((u32)(func_80013970(mapped * 180.0f) * 0.4f + 1227.6f)) << 21) + 0x1B5E64, arg1->position, 0x4B000FA);
+        func_800C4140((((u32)(func_80013970(mapped * 180.0f) * 0.4f + 1227.6001f)) << 21) + 0x1B5E64, arg1->position, 0x4B000FA);
     }
     return timer;
 }
