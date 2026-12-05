@@ -81,7 +81,7 @@ void ncbakaztorp_entrypoint_2(PlayerState *self)
     if (90.0f < tmp2) {
         tmp2 = 180.0f - tmp2;
     } else if (tmp2 < -90.0f) {
-        tmp2 = 225.0f - tmp2;
+        tmp2 = -180.0f - tmp2;
     }
     ang[0] = ang[0] - (((speed / 225.0f) * 0.4f) * tmp2);
     ang[1] = ang[1] - (((speed / 225.0f) * 0.4f) * tmp1);
