@@ -9,14 +9,15 @@ typedef struct {
     /* 0x09 */ u8 unk9;
     /* 0x0A */ u8 unkA;
     /* 0x0B */ u8 unkB;
+    /* 0x0C */ s32 unkC;
 } Unk8002ACE0Arg;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002ACE0.s")
 #else
 // NONMATCHING: -O0-style original (every argument spilled to its home slot and reloaded as a byte,
-// a copy of arg1 made at sp+0x1C, unfilled delay slots, dead `b` before the epilogue) plus a 8-byte
-// frame/slot shift; same struct stores, constants, offsets, the arg1 pass-through and the single call.
+// a copy of arg1 made at sp+0x1C, unfilled delay slots, dead `b` before the epilogue) plus an 8-byte
+// frame/slot shift; same struct stores (0x20/0x24/0x28..0x2B/0x2C), constants, arg1 pass-through and call.
 void func_8002ACE0(void *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     Unk8002ACE0Arg sp20;
 
@@ -26,6 +27,7 @@ void func_8002ACE0(void *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
     sp20.unk9 = arg3;
     sp20.unkA = arg4;
     sp20.unkB = arg5;
+    sp20.unkC = 0;
     func_80026500((u8 *)arg0 + 0x48, &sp20, arg1, 0);
 }
 #endif
