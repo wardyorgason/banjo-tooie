@@ -58,7 +58,7 @@ typedef struct {
     s32 v[4];
 } ChStoneBallV4;
 extern ChStoneBallV4 D_808050BC_chstoneballcontrol;
-void func_80801638_chstoneballcontrol();
+void func_80801638_chstoneballcontrol(Actor *, s32 *);
 void func_80801884_chstoneballcontrol(Actor *);
 void func_800F4F98(s32 arg0, s32 arg1);
 void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
@@ -827,7 +827,7 @@ void func_8080145C_chstoneballcontrol(Actor *arg0)
     mem = actor_getAdditionalMem(arg0, 0);
     a = D_808050BC_chstoneballcontrol;
     idx = -1;
-    func_80801638_chstoneballcontrol(arg0);
+    func_80801638_chstoneballcontrol(arg0, a.v);
     if (mem[0x39] == 3) {
         if (flag_getValue(0x5F) != 0 || flag_getValue(0x9EA) != 0) {
             if (a.v[0] <= 0) {
