@@ -207,4 +207,46 @@ void func_80026860(Unk1E3DEF0 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800268D0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026AA4.s")
+#else
+// NONMATCHING: -O0 original stores every arg and local to its stack home and reloads them at each use
+// (arg1 goes back to its own home slot when a better node is found), keeps a second copy of the node
+// in its own local, and has dead `b; nop` tails. Same offsets (0x14, 0x4, 0xC, 0x8, 0x88, 0x16),
+// widths (lh) and comparisons.
+s32 func_80026AA4(Unk1E3DEF0 *arg0, s16 arg1) {
+    s32 set;
+    Unk1E3DEF0 *node;
+
+    set = 0;
+    node = *(Unk1E3DEF0 **)((u8 *)D_800411F4 + 0x14);
+    if (node != NULL) {
+        arg0->unk0 = node;
+        func_80020E74(node);
+        func_80020E40(node, (u8 *)D_800411F4 + 0xC);
+        return set;
+    }
+    node = *(Unk1E3DEF0 **)((u8 *)D_800411F4 + 0x4);
+    if (node != NULL) {
+        arg0->unk0 = node;
+        func_80020E74(node);
+        func_80020E40(node, (u8 *)D_800411F4 + 0xC);
+        return set;
+    }
+    node = *(Unk1E3DEF0 **)((u8 *)D_800411F4 + 0xC);
+    if (node == NULL) {
+        return set;
+    }
+    while (node != NULL) {
+        if (arg1 >= *(s16 *)((u8 *)node->unk8.unk8p + 0x16)) {
+            if (*(s32 *)((u8 *)node + 0x88) == 0) {
+                arg0->unk0 = node;
+                arg1 = *(s16 *)((u8 *)node->unk8.unk8p + 0x16);
+                set = 1;
+            }
+        }
+        node = node->unk0;
+    }
+    return set;
+}
+#endif
