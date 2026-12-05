@@ -326,7 +326,7 @@ void func_80800688_chhoney(Actor *arg0)
             p++;
         } while (p < end);
     }
-    if (found == 0)
+    if (target == 0)
     {
         target = sp48[0]->unk0;
         found = sp48[0];
