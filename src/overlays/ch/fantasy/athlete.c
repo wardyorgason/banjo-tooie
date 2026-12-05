@@ -976,7 +976,7 @@ s32 func_80802730_chfantasyathlete(Actor *self, s32 arg1, s32 arg2, s32 arg3, s3
             func_80802D74_chfantasyathlete(self);
             return 1;
         }
-        if (flag_getValue(0) == 0)
+        if (flag_getValue(arg1) == 0)
         {
             *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x10;
             flag_setValueTrue(arg1);
