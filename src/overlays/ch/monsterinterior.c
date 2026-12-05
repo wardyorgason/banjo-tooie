@@ -830,14 +830,14 @@ s32 func_808017F0_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
             }
             return 1;
         case 0x29:
-            if (arg0->unk64_20)
+            if (!arg0->unk64_20)
             {
                 return 1;
             }
             func_8010DC50(arg0->unk6C_9 - 0x44B);
             return 1;
         case 0x2A:
-            if (arg0->unk64_20)
+            if (!arg0->unk64_20)
             {
                 return 1;
             }
