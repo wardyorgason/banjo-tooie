@@ -225,7 +225,6 @@ void func_8001EE34(void *arg0p) {
     Unk800411D0Node *next;
     Unk800411D0Node *node;
     Unk8001EE34Info *info;
-    u8 *payload;
     u16 type;
     s32 len;
     s32 flag;
@@ -262,7 +261,6 @@ void func_8001EE34(void *arg0p) {
             func_80020298(&c0, &c1);
             return;
         }
-        payload = (u8 *)info + 0x10;
         next = cur->unk0;
         type = arg0->unk0;
         switch (type) {
@@ -309,6 +307,7 @@ void func_8001EE34(void *arg0p) {
                 } else {
                     func_800200B8(cur);
                 }
+                return;
             } else {
                 cur->unk44 |= 4;
                 cur->unk3A = info->unkC;
@@ -472,7 +471,7 @@ void func_8001EE34(void *arg0p) {
             break;
         case 0x200:
             if (cur->unk44 & 0x10) {
-                func_80020790(*(s32 *)&arg0->unk8, cur->unk38, cur->unk42, cur->unk2C, cur->unk41, cur->unk43, (s32)cur->unk30);
+                func_80020790(*(s32 *)&arg0->unk8, cur->unk38, cur->unk41, cur->unk2C, cur->unk42, cur->unk43, (s32)cur->unk30);
             }
             break;
         default:
