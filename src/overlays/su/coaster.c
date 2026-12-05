@@ -1247,7 +1247,7 @@ u32 character_getActiveIndex(void);
 // NONMATCHING: temp register for (actorData[0] << 12) is $t6, original $t7
 s32 func_80802760_sucoaster(Actor *arg0)
 {
-    if (arg0->actorData[0] << 12 < 0) {
+    if ((s32)(arg0->actorData[0] << 12) < 0) {
         return character_getActiveIndex();
     }
     return func_8010D290(((SuCoasterDataEntry *)_sucoasterdata_entrypoint_1(arg0->actorData[0] >> 28))->unk3C);
