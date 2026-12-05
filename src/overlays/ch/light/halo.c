@@ -67,19 +67,19 @@ void func_80800068_chlighthalo(Actor* arg0, s32 arg1)
         if (arg0->unk64_20) {
             light = 1.0f;
             v18 = 1.0f;
-            if (d[0] < arg0->scale * -30.0f || -1.0f + arg0->scale * 30.0f < d[0]) {
+            if (d[0] < arg0->scale * -30.0f || 304.0f + arg0->scale * 30.0f < d[0]) {
                 light = -1.0f;
             } else if (d[0] <= 0.0f && arg0->scale * -30.0f <= d[0]) {
                 light = ml_map_f(d[0], 0.0f, arg0->scale * -30.0f, 1.0f, 0.0f);
-            } else if (304.0f <= d[0] && d[0] <= -1.0f + arg0->scale * 30.0f) {
-                light = ml_map_f(d[0], 304.0f, -1.0f + arg0->scale * 30.0f, 1.0f, 0.0f);
+            } else if (304.0f <= d[0] && d[0] <= 304.0f + arg0->scale * 30.0f) {
+                light = ml_map_f(d[0], 304.0f, 304.0f + arg0->scale * 30.0f, 1.0f, 0.0f);
             }
-            if (d[1] < arg0->scale * -30.0f || -1.0f + arg0->scale * 30.0f < d[1]) {
+            if (d[1] < arg0->scale * -30.0f || 228.0f + arg0->scale * 30.0f < d[1]) {
                 v18 = -1.0f;
             } else if (d[1] <= 0.0f && arg0->scale * -30.0f <= d[1]) {
                 v18 = ml_map_f(d[1], 0.0f, arg0->scale * -30.0f, 1.0f, 0.0f);
-            } else if (228.0f <= d[1] && d[1] <= -1.0f + arg0->scale * 30.0f) {
-                v18 = ml_map_f(d[1], 228.0f, -1.0f + arg0->scale * 30.0f, 1.0f, 0.0f);
+            } else if (228.0f <= d[1] && d[1] <= 228.0f + arg0->scale * 30.0f) {
+                v18 = ml_map_f(d[1], 228.0f, 228.0f + arg0->scale * 30.0f, 1.0f, 0.0f);
             }
             if (v18 != -1.0f && v18 != -1.0f) {
                 ret = 1;
