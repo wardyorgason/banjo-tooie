@@ -56,6 +56,9 @@ typedef struct {               /* material state at the time of a draw */
     uint32_t texImagePhys[8];
     uint32_t tlutPhys;
     uint8_t texOn, texTile, texLevels; uint16_t texScaleS, texScaleT;
+    /* F3DEX2 MOVEWORD state captured for consumers that need these RSP values. */
+    uint32_t clipRatio[4], numLights;
+    uint16_t perspNorm;
 } GbiState;
 
 typedef struct {
@@ -83,8 +86,10 @@ int          gbi_last_error(const GbiDecoder *d);
 uint32_t     gbi_error_count(const GbiDecoder *d);
 /* Matrix table: every G_MTX load appends the resulting modelview (float 4x4, column-major). */
 int          gbi_matrix_count(const GbiDecoder *d);
-/* Number of G_POPMTX underflows since reset; underflow keeps depth at one. */
+/* Number of G_POPMTX underflows since reset; an invalid pop leaves depth unchanged. */
 uint32_t     gbi_matrix_underflows(const GbiDecoder *d);
+/* Number of G_MTX pushes skipped because the modelview stack was full. */
+uint32_t     gbi_matrix_overflows(const GbiDecoder *d);
 uint64_t     gbi_vertex_load_count(const GbiDecoder *d);
 uint64_t     gbi_opcode_count(const GbiDecoder *d, uint8_t opcode);
 /* Commands executed since reset (one per 8-byte command word pair). */

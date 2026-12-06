@@ -3,7 +3,7 @@
 #include <string.h>
 
 #define CACHE 32
-#define MSTACK 10
+#define MSTACK 33 /* GLideN64 stackSize defaults to 32 plus base matrix */
 #define MATRIX_TABLE 8192
 #define STEP_LIMIT 4000000
 #define CALL_LIMIT 32
@@ -22,6 +22,7 @@ struct GbiDecoder {
     uint32_t imagePhys;        /* A5: imageAddr resolved through the segment table */
     uint8_t imageFmt, imageSiz;
     uint32_t matrixUnderflows;
+    uint32_t matrixOverflows;
     uint64_t vertexLoadCount;
     uint64_t opcodeCount[256];
     uint64_t commandCount;     /* commands executed since reset */
@@ -70,6 +71,7 @@ void gbi_destroy(GbiDecoder *d) { free(d); }
 void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0; }
 int gbi_matrix_count(const GbiDecoder *d) { return d?d->matrixCount:0; }
 uint32_t gbi_matrix_underflows(const GbiDecoder *d) { return d?d->matrixUnderflows:0; }
+uint32_t gbi_matrix_overflows(const GbiDecoder *d) { return d?d->matrixOverflows:0; }
 uint64_t gbi_vertex_load_count(const GbiDecoder *d) { return d ? d->vertexLoadCount : 0; }
 uint64_t gbi_opcode_count(const GbiDecoder *d, uint8_t opcode) { return d ? d->opcodeCount[opcode] : 0; }
 uint64_t gbi_command_count(const GbiDecoder *d) { return d ? d->commandCount : 0; }
@@ -133,17 +135,29 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
             break; }
         case 0x05: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f);tri(d,cb,a,b,c,0x05);break; }
         case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c,0x06);tri(d,cb,x,y,z,0x06);break; }
-        case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f);tri(d,cb,a,b,c,0x07);tri(d,cb,a,c,x,0x07);break; }
+        case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c,0x07);tri(d,cb,x,y,z,0x07);break; }
         case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
         case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
-        case 0xDA: { float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
+        case 0xDA: { float m[16],*dst; unsigned flags=(w0&0xff)^1u; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
             if(load_matrix(&work,w1,m))return -1;
-            if(proj)dst=d->projection; else { if(push){if(d->mdepth>=MSTACK)return -2;memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}dst=d->model[d->mdepth-1]; }
-            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(!proj&&d->matrixCount<MATRIX_TABLE){memcpy(d->matrixTable[d->matrixCount],dst,64);d->matrixCount++;} break; }
-        case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n>=d->mdepth){if(n>=d->mdepth&&n!=0)d->matrixUnderflows++;d->mdepth=1;}else d->mdepth-=n;break; }
-        case 0xD9: d->st.geometryMode=(d->st.geometryMode&~(w0&0xffffff))|w1;break;
+            if(proj)dst=d->projection; else { if(push){if(d->mdepth<MSTACK){memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}else d->matrixOverflows++;}dst=d->model[d->mdepth-1]; }
+            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){memcpy(d->matrixTable[d->matrixCount],dst,64);d->matrixCount++;} break; }
+        case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n<d->mdepth)d->mdepth-=n;else d->matrixUnderflows++;break; }
+        case 0xD9: d->st.geometryMode=(d->st.geometryMode&(w0&0xffffffu))|w1;break;
         case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;
-        case 0xDB: if(((w0>>16)&255)==0x06)work.segment[(w0>>2)&15]=w1;break;
+        case 0xDB: { unsigned idx=(w0>>16)&255, offset=w0&0xffff;
+            if(idx==0x06 && offset<64 && (offset&3)==0)work.segment[offset>>2]=w1&0x00ffffffu;
+            else if(idx==0x0e)d->st.perspNorm=(uint16_t)w1;
+            else if(idx==0x02)d->st.numLights=w1/24;
+            else if(idx==0x04){ unsigned slot=offset==0x00?0:offset==0x04?1:offset==0x14?2:offset==0x1c?3:4; if(slot<4)d->st.clipRatio[slot]=w1; }
+            break; }
+        case 0xDC: { unsigned idx=w0&0xff; size_t off;
+            if(idx==0x08 && cb&&cb->viewport){ int16_t scale[4],trans[4]; unsigned i;
+                if(image_offset(&work,w1,16,&off))return -1;
+                for(i=0;i<4;i++){scale[i]=(int16_t)gbi_read16(&work,w1+i*2);trans[i]=(int16_t)gbi_read16(&work,w1+8+i*2);}
+                cb->viewport(cb->user,scale,trans);
+            }
+            break; }
         case 0xE2: d->st.othermodeL=othermode_merge(d->st.othermodeL,w0,w1);break;
         case 0xE3: d->st.othermodeH=othermode_merge(d->st.othermodeH,w0,w1);break;
         case 0xEF: d->st.othermodeH=w0&0xffffffu;d->st.othermodeL=w1;break;
@@ -160,7 +174,7 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xFF: if(cb&&cb->setcimg)cb->setcimg(cb->user,w1,(w0>>21)&7,(w0>>19)&3,(w0&0xfff)+1);break;
         case 0xFE: if(cb&&cb->setzimg)cb->setzimg(cb->user,w1);break;
         case 0xED: if(cb&&cb->scissor)cb->scissor(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff);break;
-        case 0xF6: if(cb&&cb->fillrect)cb->fillrect(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff,&d->st);break;
+        case 0xF6: if(cb&&cb->fillrect)cb->fillrect(cb->user,(w1>>14)&0x3ff,(w1>>2)&0x3ff,(w0>>14)&0x3ff,(w0>>2)&0x3ff,&d->st);break;
         case 0xE4: case 0xE5: {
             uint32_t half1, half2;
             int s, t, dsdx, dtdy;
@@ -172,13 +186,13 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
             dsdx = (int16_t)(half2 >> 16);
             dtdy = (int16_t)half2;
             if (cb && cb->texrect) cb->texrect(cb->user,
-                (w0 >> 12) & 0xfff, w0 & 0xfff,
-                (w1 >> 12) & 0xfff, w1 & 0xfff, (w1 >> 24) & 7,
+                (w1 >> 12) & 0xfff, w1 & 0xfff,
+                (w0 >> 12) & 0xfff, w0 & 0xfff, (w1 >> 24) & 7,
                 s, t, dsdx, dtdy, op == 0xE5, &d->st);
             pc += 16;
             break;
         }
-        case 0xE1: case 0xF1: case 0xE6: case 0xE7: case 0xE8: case 0xE9: case 0x00: case 0xDC: case 0xDD: case 0x03: case 0x04: case 0xD6: case 0xD5: case 0xD4: case 0xD3: case 0xD2: case 0xD1: case 0xD0: case 0xCF: case 0xCE: case 0xCD: case 0xCC: case 0xCB: case 0xCA: case 0xC9: case 0xC8: case 0xC7: case 0xC6: case 0xC5: case 0xC4: case 0xC3: case 0xC2: case 0xC1: case 0xC0: break;
+        case 0xE1: case 0xF1: case 0xE6: case 0xE7: case 0xE8: case 0xE9: case 0x00: case 0xDD: case 0x03: case 0x04: case 0xD6: case 0xD5: case 0xD4: case 0xD3: case 0xD2: case 0xD1: case 0xD0: case 0xCF: case 0xCE: case 0xCD: case 0xCC: case 0xCB: case 0xCA: case 0xC9: case 0xC8: case 0xC7: case 0xC6: case 0xC5: case 0xC4: case 0xC3: case 0xC2: case 0xC1: case 0xC0: break;
         default: if(cb&&cb->unknown)cb->unknown(cb->user,w0,w1);break;
         }
     }

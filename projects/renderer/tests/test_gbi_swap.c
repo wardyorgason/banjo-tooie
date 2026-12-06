@@ -93,11 +93,11 @@ static void build(int swapped)
     }
     at = 128;
     cmd(ram, at, 0x01003006u, 0u, swapped);        at += 8;   /* VTX 3, first 0 */
-    cmd(ram, at, 0xDA010000u, 512u, swapped);      at += 8;   /* MTX push+load */
+    cmd(ram, at, 0xDA000002u, 512u, swapped);      at += 8;   /* gsSPMatrix(..., G_MTX_MODELVIEW|G_MTX_LOAD|G_MTX_PUSH): flags ^ G_MTX_PUSH */
     cmd(ram, at, 0xFC129804u, 0x3F15FFFFu, swapped); at += 8; /* SETCOMBINE */
     cmd(ram, at, 0xE300010Au, 0x00100000u, swapped); at += 8; /* OTHERMODE_H cycle 2 */
     cmd(ram, at, 0xE200001Cu, 0x0C192078u, swapped); at += 8; /* OTHERMODE_L render mode */
-    cmd(ram, at, 0x05000204u, 0u, swapped); at += 8; /* TRI1 (0,1,2) */
+    cmd(ram, at, 0x05000204u, 0u, swapped); at += 8; /* gsSP1Triangle(0,1,2,0), F3DEX2 indices*2 in w0 */
     cmd(ram, at, 0xDF000000u, 0u, swapped);        at += 8;   /* ENDDL */
 }
 
