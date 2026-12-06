@@ -25,22 +25,46 @@
 #define OM_ALPHA_CVG_SEL 0x00002000u
 #define OM_FORCE_BL      0x00004000u
 
-/* Pick the tile a draw actually samples. A tile the game never configured has
- * no size (lrs == lrt == 0) and no image address; sampling it gives one texel
- * smeared over the submesh. Fall back to tile 0's whole descriptor in that
- * case (the RDP keeps tile 0 as the render tile), and report it so the caller
- * can count the fallbacks. Returns 0 when even tile 0 is unset. */
-int material_resolve_tile(const GbiState *st, int *tileOut, int *fallback)
+/* Pick the tile a draw actually samples. The game's mip template (see
+ * run_mip_template) configures the render tiles 2..6 but not their image
+ * addresses: those are recorded on the load tile (G_LOADBLOCK/G_LOADTILE),
+ * which writes tmem at its own tmem address. So when the render tile has no
+ * image address, use the load tile that shares its tmem address for the
+ * format and image address, and keep the render tile for the sampled window.
+ * A tile with no such source falls back to tile 0 (the RDP keeps tile 0 as the
+ * render tile), and the caller counts it. Returns 0 when even that is unset. */
+int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fallback)
 {
     unsigned tile = st->texTile & 7;
+    int s;
 
     *fallback = 0;
-    if (tile != 0 && st->tile[tile].lrs == 0 && st->tile[tile].lrt == 0 &&
-        st->texImageAddr[tile] == 0) {
+    *srcOut = (int)tile;
+    if (st->texImageAddr[tile] == 0) {
+        for (s = 0; s < 8; s++) {
+            if (st->texImageAddr[s] == 0 || st->tile[s].tmem != st->tile[tile].tmem) {
+                continue;
+            }
+            /* The render tile's fmt/siz must agree with the data loaded at
+             * that tmem address; a tile whose format disagrees would decode
+             * the load's bytes as the wrong format. Only an agreeing tile is
+             * a source, so a mismatch keeps the old tile-0 fallback. */
+            if (st->tile[s].fmt == st->tile[tile].fmt &&
+                st->tile[s].siz == st->tile[tile].siz) {
+                *srcOut = s;
+                *tileOut = (int)tile;
+                return st->tile[tile].lrs != 0 || st->tile[tile].lrt != 0;
+            }
+        }
+        if (tile != 0) {
+            *tileOut = 0;
+            *srcOut = 0;
+            *fallback = 1;
+            return st->tile[0].lrs != 0 || st->tile[0].lrt != 0 ||
+                   st->texImageAddr[0] != 0;
+        }
         *tileOut = 0;
-        *fallback = 1;
-        return st->tile[0].lrs != 0 || st->tile[0].lrt != 0 ||
-               st->texImageAddr[0] != 0;
+        return st->tile[0].lrs != 0 || st->tile[0].lrt != 0;
     }
     *tileOut = (int)tile;
     return 1;

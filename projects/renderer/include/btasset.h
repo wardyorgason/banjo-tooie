@@ -16,5 +16,9 @@ int         bta_count(const BtAssetRom *r);
 int         bta_info(const BtAssetRom *r, int id, int *type, int *flags, uint32_t *romOffset, uint32_t *compSize);
 /* Returns a malloc'd, decompressed, big-endian buffer; *size set. NULL on error or empty entry. */
 uint8_t    *bta_load(const BtAssetRom *r, int id, size_t *size);
+/* Added by T7: the decompressed ROM image itself, so a caller can read data
+ * the asset table does not describe (the game's mip-setup template display
+ * lists). The buffer stays owned by the ROM handle. */
+const uint8_t *bta_rom_bytes(const BtAssetRom *r, size_t *size);
 
 #endif /* BTREND_BTASSET_H */

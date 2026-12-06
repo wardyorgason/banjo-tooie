@@ -36,6 +36,10 @@ typedef struct {
     int32_t dlCount;        /* command count at dl + 0 */
     int32_t texCount;       /* u16 at tex + 4 */
     uint32_t texBase;       /* tex + 8 + texCount*8: segment 2 base */
+    /* Added by T7: the decompressed ROM image, for data the asset does not
+     * describe (the game's mip-setup template display lists). Optional. */
+    const uint8_t *romImage;
+    size_t romSize;
 } MbModel;
 
 /* Parse the header. Returns 0, or -1 with a message in err. */
@@ -49,6 +53,10 @@ uint32_t mb_dl_offset(const MbModel *m, int index);
 typedef struct {
     void *user;
     void (*dl)(void *user, int index);
+    /* Added by T7: geo command 0x10 (mip-setup DL select). `mode` is its s32 at
+     * +0x8: 1 selects the DL at template+0x68, 2 the one at template+0
+     * (func_800DCEC8). The game emits that DL at this point in the walk. */
+    void (*mip)(void *user, int mode);
 } MbVisitor;
 
 /* Walk the geo layout. Returns 0, or -1 with a message in err. */

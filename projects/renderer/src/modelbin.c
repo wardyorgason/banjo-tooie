@@ -97,6 +97,8 @@ int mb_parse(const uint8_t *asset, size_t size, MbModel *m,
     m->dlCount = dlCount;
     m->texCount = 0;
     m->texBase = 0;
+    m->romImage = NULL;
+    m->romSize = 0;
     if (tex != 0 && (uint64_t)tex + 8 <= size) {
         texCount = be16s(asset + tex + 4);
         if (texCount > 0 && texCount < 4096 &&
@@ -270,7 +272,10 @@ static void walk_cmd(Walk *w, uint32_t at)
     case 0x0F:  /* zone visibility: child at 0x8 */
         walk_child(w, at, be16s(a + at + 0x8));
         break;
-    case 0x10:  /* mip-setup DL select: skipped by the viewer */
+    case 0x10:  /* mip-setup DL select: the game emits a template DL here */
+        if (w->v != NULL && w->v->mip != NULL) {
+            w->v->mip(w->v->user, be32s(a + at + 0x8));
+        }
         break;
     case 0x11:  /* load DL with vertex callbacks: index at 0x8 */
         visit_dl(w, be16s(a + at + 0x8));

@@ -255,6 +255,18 @@ int bta_count(const BtAssetRom *r)
     return r != NULL ? BTA_ENTRY_COUNT : 0;
 }
 
+const uint8_t *bta_rom_bytes(const BtAssetRom *r, size_t *size)
+{
+    if (r == NULL) {
+        if (size != NULL)
+            *size = 0;
+        return NULL;
+    }
+    if (size != NULL)
+        *size = r->size;
+    return r->rom;
+}
+
 int bta_info(const BtAssetRom *r, int id, int *type, int *flags,
              uint32_t *romOffset, uint32_t *compSize)
 {

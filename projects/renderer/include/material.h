@@ -86,10 +86,17 @@ typedef struct {
     int addrMode;              /* BT_MAT_ADDR_SEG2 (viewer) or BT_MAT_ADDR_ABSOLUTE */
 } BtMatSource;
 
-/* Pick the tile a draw actually samples: a tile the game never configured has
- * no size and no image address, so fall back to tile 0's descriptor.  Returns
- * 0 when even tile 0 is unset. */
-int material_resolve_tile(const GbiState *st, int *tileOut, int *fallback);
+/* Pick the tile a draw actually samples. The game's mip template (see the
+ * viewer's run_mip_template, adb2459) configures the render tiles 2..6 but not
+ * their image addresses: those are recorded on the load tile
+ * (G_LOADBLOCK/G_LOADTILE), which writes tmem at its own tmem address. So when
+ * the render tile has no image address, use the load tile that shares its tmem
+ * address for the format and image address, and keep the render tile for the
+ * sampled window. A tile with no such source falls back to tile 0 (the RDP
+ * keeps tile 0 as the render tile), and the caller counts it. Returns 0 when
+ * even that is unset. *srcOut is the tile the format and image address come
+ * from (the render tile itself when it has an address, or the fallback). */
+int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fallback);
 
 /* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
 int material_texel_dim(int lo, int hi);

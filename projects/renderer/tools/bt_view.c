@@ -412,12 +412,15 @@ typedef struct {
 
 /* group_equal/fill_group compare and fill a BtMatGroup's key against the
  * decoder state; the key type and the tile/material helpers are in
- * material.h (A2 moved them to src/material.c). */
+ * material.h (A2 moved them to src/material.c). resolve_tile also lives
+ * there (adb2459): it takes the format and image address from the load tile
+ * that writes the render tile's tmem, so a tile the mip template configured
+ * but never loaded samples the data that is actually there. */
 static int group_equal(const BtMatGroup *g, const GbiState *st)
 {
-    int tile, fb;
+    int tile, src, fb;
 
-    if (!material_resolve_tile(st, &tile, &fb)) {
+    if (!material_resolve_tile(st, &tile, &src, &fb)) {
         return g->key.texOn == 0;
     }
     return g->key.combine[0] == st->combine[0] &&
@@ -428,10 +431,10 @@ static int group_equal(const BtMatGroup *g, const GbiState *st)
            g->key.texOn == st->texOn &&
            g->key.tile == tile &&
            g->key.fallbackTile == fb &&
-           g->key.fmt == st->tile[tile].fmt &&
-           g->key.siz == st->tile[tile].siz &&
-           g->key.palette == st->tile[tile].palette &&
-           g->key.texAddr == st->texImageAddr[tile] &&
+           g->key.fmt == st->tile[src].fmt &&
+           g->key.siz == st->tile[src].siz &&
+           g->key.palette == st->tile[src].palette &&
+           g->key.texAddr == st->texImageAddr[src] &&
            g->key.tlutAddr == st->tlutAddr &&
            g->key.tlutCount == st->tlutCount &&
            g->key.tlutMode == (int)((st->othermodeH >> 14) & 3) &&
@@ -450,8 +453,8 @@ static int group_equal(const BtMatGroup *g, const GbiState *st)
 
 static void fill_group(BtMatGroup *g, const GbiState *st)
 {
-    int tile, fb;
-    int ok = material_resolve_tile(st, &tile, &fb);
+    int tile, src, fb;
+    int ok = material_resolve_tile(st, &tile, &src, &fb);
 
     memset(g, 0, sizeof(*g));
     g->key.combine[0] = st->combine[0];
@@ -465,10 +468,10 @@ static void fill_group(BtMatGroup *g, const GbiState *st)
     g->key.texScaleS = st->texScaleS;
     g->key.texScaleT = st->texScaleT;
     if (ok) {
-        g->key.fmt = st->tile[tile].fmt;
-        g->key.siz = st->tile[tile].siz;
-        g->key.palette = st->tile[tile].palette;
-        g->key.texAddr = st->texImageAddr[tile];
+        g->key.fmt = st->tile[src].fmt;
+        g->key.siz = st->tile[src].siz;
+        g->key.palette = st->tile[src].palette;
+        g->key.texAddr = st->texImageAddr[src];
         g->key.uls = st->tile[tile].uls;
         g->key.ult = st->tile[tile].ult;
         g->key.lrs = st->tile[tile].lrs;
@@ -585,7 +588,9 @@ typedef struct {
 } ModelResult;
 
 typedef struct {
-    int indices[MAX_DLS];
+    int indices[MAX_DLS];      /* display-list index, in walk order */
+    int mipMode[MAX_DLS];      /* geo command 0x10 mode seen before this DL */
+    int curMip;                /* mode of the last 0x10 command in the walk */
     int count;
     int overflow;
 } DlList;
@@ -598,7 +603,20 @@ static void on_dl(void *user, int index)
         l->overflow = 1;
         return;
     }
-    l->indices[l->count++] = index;
+    l->indices[l->count] = index;
+    l->mipMode[l->count] = l->curMip;
+    l->count++;
+}
+
+/* Geo command 0x10: func_800DCEC8 selects the mip template's +0x68 variant
+ * (mode 1) or +0 (mode 2). Remember it for the display lists that follow. */
+static void on_mip(void *user, int mode)
+{
+    DlList *l = (DlList *)user;
+
+    if (mode == 1 || mode == 2) {
+        l->curMip = mode;
+    }
 }
 
 /* The game sets the model's RDP state before it walks a model, so the model
@@ -657,6 +675,68 @@ static void seed_defaults(uint8_t *ram, size_t at, GbiDecoder *dec,
     (void)gbi_run(dec, mem, (uint32_t)at, NULL);
 }
 
+/* The game's mip-setup templates (func_800DCEC8, 1EB5E70.c:384-392). The
+ * model's ModelBin+0x0A flag picks one (1EB5E70.c:1255-1262, in this order):
+ *   bit 0x2   -> D_80122DF0, fmt RGBA16 mips, render tiles 2..6
+ *   bit 0x80  -> D_80122EB0, fmt CI8 mips
+ *   bit 0x100 -> D_80122F70, fmt CI4 mips
+ * Each template is two display lists: +0 configures tiles 2..6 for G_CYC_2CYCLE
+ * and +0x68 the same for G_CYC_1CYCLE. Geo command 0x10's s32 at +0x8 selects
+ * +0x68 (mode 1) or +0 (mode 2). The game emits the template DL once, at the
+ * top of the model's display list (1EB5E70.c:1263-1265), so the tiles are set
+ * before any group samples tile 2.
+ *
+ * The addresses are RAM (KSEG0) addresses. The ROM is mapped 1:1 to KSEG0 from
+ * 0x800DCEC8: the code at ROM 0x1EB67B8 is func_800DCEC8, so rom = ram -
+ * 0x7E226710. That base is a guess: symbol_addrs.us.txt has D_80122DB0 =
+ * 0x80122DB0 but not the template symbols, so the offset is derived from the
+ * func_800DCEC8 code address, not from a linker map. GUESS. */
+#define MIP_ROM_BASE 0x7E226710u
+#define MIP_TEMPLATE_FLAG2 0x80122DF0u
+#define MIP_TEMPLATE_FLAG80 0x80122EB0u
+#define MIP_TEMPLATE_FLAG100 0x80122F70u
+#define MIP_DL_CYCLE1 0x68u   /* +0x68: the G_CYC_1CYCLE variant */
+
+/* Copy the model's mip template into the RAM image, past the synthetic
+ * G_ENDDL filler, and run it at `at`; then the model's display lists decode
+ * with tiles 2..6 configured exactly as the game leaves them. The template
+ * must not end up inside the asset image: it is ROM data, and the synthetic
+ * area is ours. `src` is the decompressed ROM image. */
+static int run_mip_template(uint8_t *ram, size_t at, size_t ramSize,
+                            const uint8_t *src, size_t srcSize,
+                            uint32_t templateAddr, int mode,
+                            GbiDecoder *dec, const GbiMemory *mem,
+                            char *err, size_t errlen)
+{
+    uint32_t start = templateAddr + (mode == 1 ? MIP_DL_CYCLE1 : 0u);
+    uint32_t romOff;
+    size_t n = 0;
+
+    if (src == NULL || start < MIP_ROM_BASE) {
+        snprintf(err, errlen, "mip template outside the ROM");
+        return -1;
+    }
+    romOff = start - MIP_ROM_BASE;
+    /* Copy up to the template's G_ENDDL (0xDF) pair. */
+    while (romOff + n + 8 <= srcSize) {
+        if (src[romOff + n] == 0xDF) {
+            n += 8;
+            break;
+        }
+        n += 8;
+    }
+    if (n == 0 || n > 0x400 || at + n + 8 > ramSize) {
+        snprintf(err, errlen, "mip template copy out of range");
+        return -1;
+    }
+    memcpy(ram + at, src + romOff, n);
+    if (gbi_run(dec, mem, (uint32_t)at, NULL) < 0) {
+        snprintf(err, errlen, "mip template failed to decode");
+        return -1;
+    }
+    return 0;
+}
+
 /* Walk the geo layout, then decode each display list into the scene. */
 static int decode_model(const MbModel *m, Scene *scene, Collect *col,
                         TriRec *tris, int *decoderTriangles,
@@ -699,6 +779,7 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
     memset(&vis, 0, sizeof(vis));
     vis.user = dls;
     vis.dl = on_dl;
+    vis.mip = on_mip;
     if (mb_walk(m, &vis, NULL, err, errlen) != 0) {
         goto done;
     }
@@ -714,6 +795,16 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
     cb.tri = on_triangle;
     {
         size_t seedAt = m->size + SYNTHETIC_RAM - 64;
+        size_t mipAt = seedAt - 0x400;
+        /* The model's mip template, if its flag selects one (1EB5E70.c:1255). */
+        uint32_t mipAddr = 0;
+        if (m->flags & 0x2) {
+            mipAddr = MIP_TEMPLATE_FLAG2;
+        } else if (m->flags & 0x80) {
+            mipAddr = MIP_TEMPLATE_FLAG80;
+        } else if (m->flags & 0x100) {
+            mipAddr = MIP_TEMPLATE_FLAG100;
+        }
         for (i = 0; i < dls->count; i++) {
             uint32_t start = mb_dl_offset(m, dls->indices[i]);
             if (start == 0) {
@@ -723,6 +814,19 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
             }
             gbi_reset(dec);
             seed_defaults(ram, seedAt, dec, &mem);
+            /* The game emits the template once at the top of the model's
+             * display list (1EB5E70.c:1263-1265), and geo command 0x10 later
+             * switches the variant. This viewer decodes each display list
+             * from a fresh seed, so the template is re-run before each one;
+             * that reproduces the state the game keeps between them. */
+            if (mipAddr != 0) {
+                int mode = dls->mipMode[i] != 0 ? dls->mipMode[i] : 2;
+                if (run_mip_template(ram, mipAt, m->size + SYNTHETIC_RAM,
+                                     m->romImage, m->romSize, mipAddr,
+                                     mode, dec, &mem, err, errlen) != 0) {
+                    goto done;
+                }
+            }
             if (gbi_run(dec, &mem, start, &cb) < 0) {
                 snprintf(err, errlen, "display-list index %d failed to decode",
                          dls->indices[i]);
@@ -1235,6 +1339,7 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
         snprintf(res->reason, sizeof(res->reason), "%s", err);
         goto done;
     }
+    model.romImage = bta_rom_bytes(rom, &model.romSize);
     tris = (TriRec *)malloc(sizeof(TriRec) * (size_t)MAX_TRIANGLES);
     if (!tris) {
         snprintf(res->reason, sizeof(res->reason), "out of memory");
@@ -1641,8 +1746,13 @@ EMSCRIPTEN_KEEPALIVE int bt_viewer_load(int id)
         snprintf(g_status, sizeof(g_status), "%s", err);
         return -1;
     }
-    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0 ||
-        decode_model(&model, &g_scene, &col, g_tris, &decoderTriangles,
+    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0) {
+        snprintf(g_status, sizeof(g_status), "%s", err);
+        free(asset);
+        return -1;
+    }
+    model.romImage = bta_rom_bytes(g_rom, &model.romSize);
+    if (decode_model(&model, &g_scene, &col, g_tris, &decoderTriangles,
                      err, sizeof(err)) != 0) {
         snprintf(g_status, sizeof(g_status), "%s", err);
         free(asset);

@@ -205,7 +205,7 @@ static void cache_evict_one(void)
  * *usable is 0 when even tile 0 has no descriptor: the draw is untextured. */
 static void build_key(const GbiState *st, BtMatKey *k, int *usable)
 {
-    int tile = 0, fallback = 0;
+    int tile = 0, src = 0, fallback = 0;
 
     memset(k, 0, sizeof(*k));
     k->combine[0] = st->combine[0];
@@ -221,19 +221,22 @@ static void build_key(const GbiState *st, BtMatKey *k, int *usable)
     memcpy(k->blend, st->blend, 4);
 
     *usable = 0;
-    if (!material_resolve_tile(st, &tile, &fallback)) {
+    if (!material_resolve_tile(st, &tile, &src, &fallback)) {
         k->texOn = 0;
         return;
     }
     k->texOn = st->texOn ? 1 : 0;
     k->tile = tile;
     k->fallbackTile = fallback;
-    k->fmt = st->tile[tile].fmt;
-    k->siz = st->tile[tile].siz;
-    k->palette = st->tile[tile].palette;
+    /* adb2459: the format and image address come from the load tile that
+     * writes the render tile's tmem (src), so a tile the mip template
+     * configured but never loaded samples the data that is actually there. */
+    k->fmt = st->tile[src].fmt;
+    k->siz = st->tile[src].siz;
+    k->palette = st->tile[src].palette;
     /* A5: the address resolved through the segment table at the load, not the
      * raw SETTIMG value (which may be segment-relative). */
-    k->texAddr = st->texImagePhys[tile];
+    k->texAddr = st->texImagePhys[src];
     k->tlutAddr = st->tlutPhys;
     k->uls = st->tile[tile].uls;
     k->ult = st->tile[tile].ult;
