@@ -1,0 +1,450 @@
+/*
+ * material: the shared material model (see material.h). C99.
+ *
+ * Moved out of tools/bt_view.c unchanged in behaviour. Texture data is read
+ * through the gbi_decode accessors, so a word-swapped RAM image decodes the
+ * same as a big-endian one.
+ */
+#include "material.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "texdec.h"
+
+#define G_LIGHTING  0x00020000u
+#define G_CULL_BACK 0x00000400u
+#define G_CULL_FRONT 0x00000200u
+
+/* othermode_L bits (gbi.h: G_MDSFT_RENDERMODE = 3, so these are absolute). */
+#define OM_Z_CMP         0x00000010u
+#define OM_Z_UPD         0x00000020u
+#define OM_ZMODE_MASK    0x00000C00u
+#define OM_ZMODE_XLU     0x00000800u
+#define OM_ZMODE_DEC     0x00000C00u
+#define OM_ALPHA_CVG_SEL 0x00002000u
+#define OM_FORCE_BL      0x00004000u
+
+/* Pick the tile a draw actually samples. A tile the game never configured has
+ * no size (lrs == lrt == 0) and no image address; sampling it gives one texel
+ * smeared over the submesh. Fall back to tile 0's whole descriptor in that
+ * case (the RDP keeps tile 0 as the render tile), and report it so the caller
+ * can count the fallbacks. Returns 0 when even tile 0 is unset. */
+int material_resolve_tile(const GbiState *st, int *tileOut, int *fallback)
+{
+    unsigned tile = st->texTile & 7;
+
+    *fallback = 0;
+    if (tile != 0 && st->tile[tile].lrs == 0 && st->tile[tile].lrt == 0 &&
+        st->texImageAddr[tile] == 0) {
+        *tileOut = 0;
+        *fallback = 1;
+        return st->tile[0].lrs != 0 || st->tile[0].lrt != 0 ||
+               st->texImageAddr[0] != 0;
+    }
+    *tileOut = (int)tile;
+    return 1;
+}
+
+static TdFormat map_format(int fmt, int siz, int *ok)
+{
+    *ok = 1;
+    switch (fmt) {
+    case 0:  /* RGBA */
+        if (siz == 2) return TD_RGBA16;
+        if (siz == 3) return TD_RGBA32;
+        break;
+    case 2:  /* CI */
+        if (siz == 0) return TD_CI4;
+        if (siz == 1) return TD_CI8;
+        break;
+    case 3:  /* IA */
+        if (siz == 0) return TD_IA4;
+        if (siz == 1) return TD_IA8;
+        if (siz == 2) return TD_IA16;
+        break;
+    case 4:  /* I */
+        if (siz == 0) return TD_I4;
+        if (siz == 1) return TD_I8;
+        break;
+    default:
+        break;
+    }
+    *ok = 0;
+    return TD_RGBA16;
+}
+
+/* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
+int material_texel_dim(int lo, int hi)
+{
+    int d;
+
+    if (hi < lo) {
+        return 1;
+    }
+    d = ((hi - lo) >> 2) + 1;
+    if (d < 1) d = 1;
+    if (d > 1024) d = 1024;
+    return d;
+}
+
+/* Resolve a segment-2 address to an absolute byte offset in the image (the
+ * segment base plus the low 24 bits), or 0 when out of range. The offset is
+ * what the cache keys on, as the viewer keyed on the asset offset. */
+static uint32_t seg2_offset(const BtMatSource *s, uint32_t addr)
+{
+    uint32_t off;
+
+    if (addr == 0 || (addr >> 24) != 0x02) {
+        return 0;
+    }
+    off = s->segBase + (addr & 0xFFFFFFu);
+    if ((uint64_t)off + 8 > s->dataSize) {
+        return 0;
+    }
+    return off;
+}
+
+/* Read n bytes from the image at an absolute offset. */
+static int read_at(const BtMatSource *s, uint32_t off, void *out, size_t n)
+{
+    return gbi_read_bytes(s->mem, s->mem->ramBase + off, out, n);
+}
+
+/* Does the decoded texture use alpha as a cut-out mask? True only when it has
+ * both texels below the 0.5 threshold and texels at or above it. A texture
+ * that is alpha 255 everywhere has nothing to cut, and one that is alpha 0
+ * everywhere would be erased completely - many BT textures are RGBA16 5551
+ * with the alpha bit cleared, used as plain opaque art, so treating those as
+ * cut-out masks would blank whole models. GUESS: the game selects the cut-out
+ * entry per model, not per texture, so this heuristic stands in for that. */
+int material_texture_is_cutout_mask(const uint8_t *rgba, int w, int h)
+{
+    int i, lo = 0, hi = 0;
+    for (i = 0; i < w * h; i++) {
+        if (rgba[i * 4 + 3] < 128) {
+            lo = 1;
+        } else {
+            hi = 1;
+        }
+        if (lo && hi) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
+                           const BtMatKey *k, BtTex *palOut, int *cutoutOut)
+{
+    TdFormat fmt;
+    int ok, w, h;
+    int cutout = 0;
+    uint32_t off, tlutOff = 0;
+    uint8_t *rgba = NULL;
+    BtTex out = { 0 };
+    BtTex palTex = { 0 };
+    int i;
+
+    *palOut = (BtTex){ 0 };
+    *cutoutOut = 0;
+    if (!k->texOn || k->texAddr == 0) {
+        return out;
+    }
+    off = seg2_offset(src, k->texAddr);
+    if (off == 0) {
+        return out;
+    }
+    fmt = map_format(k->fmt, k->siz, &ok);
+    if (!ok) {
+        return out;
+    }
+    w = material_texel_dim(k->uls, k->lrs);
+    h = material_texel_dim(k->ult, k->lrt);
+    if (w < 1 || h < 1 || (size_t)w * (size_t)h > 1024u * 1024u) {
+        return out;
+    }
+    if (fmt == TD_CI4 || fmt == TD_CI8) {
+        if (k->tlutAddr == 0) {
+            return out;
+        }
+        tlutOff = seg2_offset(src, k->tlutAddr);
+        if (tlutOff == 0) {
+            return out;
+        }
+    }
+
+    for (i = 0; i < cache->texCount; i++) {
+        BtTexEntry *e = &cache->tex[i];
+        if (e->addr == off && e->fmt == (int)fmt && e->siz == k->siz &&
+            e->w == w && e->h == h && e->tlutAddr == tlutOff &&
+            e->tlutCount == k->tlutCount && e->tlutMode == k->tlutMode) {
+            *palOut = e->pal;
+            *cutoutOut = e->cutoutMask;
+            return e->tex;
+        }
+    }
+    if (cache->texCount >= BT_MAT_MAX_TEXTURES) {
+        cache->droppedTextures++;
+        return out;
+    }
+
+    rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
+    if (!rgba) {
+        return out;
+    }
+    if (fmt == TD_CI4 || fmt == TD_CI8) {
+        int n = (fmt == TD_CI4) ? 16 : 256;
+        int tlutBytes = (k->tlutCount > 0 ? k->tlutCount : n) * 2;
+        uint8_t *tlut;
+        uint8_t palRGBA[256 * 4];
+        uint8_t *index;
+        uint8_t *srcBytes;
+        size_t srcBytesLen;
+
+        if ((uint64_t)tlutOff + (uint64_t)tlutBytes > src->dataSize) {
+            tlutBytes = (int)(src->dataSize - tlutOff);
+        }
+        if (tlutBytes <= 0) {
+            free(rgba);
+            return out;
+        }
+        tlut = (uint8_t *)malloc((size_t)tlutBytes);
+        index = (uint8_t *)malloc((size_t)w * (size_t)h);
+        srcBytesLen = td_size_bytes(fmt, w, h);
+        srcBytes = (uint8_t *)malloc(srcBytesLen > 0 ? srcBytesLen : 1);
+        if (!tlut || !index || !srcBytes) {
+            free(tlut);
+            free(index);
+            free(srcBytes);
+            free(rgba);
+            return out;
+        }
+        if (read_at(src, tlutOff, tlut, (size_t)tlutBytes) != 0 ||
+            read_at(src, off, srcBytes, srcBytesLen) != 0) {
+            free(tlut);
+            free(index);
+            free(srcBytes);
+            free(rgba);
+            return out;
+        }
+        /* T7 fix: the CI texture is the index stream, one byte per texel. It
+         * used to upload the decoded RGBA buffer as R8, so the shader read the
+         * red channel of each palette colour as an index. */
+        if (td_decode_index(fmt, w, h, srcBytes, srcBytesLen, index) != 0) {
+            free(tlut);
+            free(index);
+            free(srcBytes);
+            free(rgba);
+            return out;
+        }
+        free(srcBytes);
+        memset(palRGBA, 0, sizeof(palRGBA));
+        /* G_TT_IA16 (3): palette entries are IA16 (alpha is the low byte, which
+         * is what carries the transparency of a glow/sprite palette). Any other
+         * mode is RGBA16 5551. The old code always used RGBA16, so an IA16
+         * palette lost its alpha and every transparent entry became a solid
+         * white or black texel. */
+        td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2,
+                         k->tlutMode == 3, palRGBA);
+        free(tlut);
+        /* Decide the cut-out mask from the palette entries the texture uses. */
+        {
+            int i2, used[256];
+            memset(used, 0, sizeof(used));
+            for (i2 = 0; i2 < w * h; i2++) {
+                used[index[i2]] = 1;
+            }
+            cutout = 0;
+            for (i2 = 0; i2 < 256; i2++) {
+                if (used[i2] && palRGBA[i2 * 4 + 3] < 128) {
+                    cutout = 1;
+                }
+            }
+            /* A palette where every used entry is transparent is opaque art
+             * with the alpha bit cleared; do not cut it all away. */
+            {
+                int anyOpaque = 0;
+                for (i2 = 0; i2 < 256; i2++) {
+                    if (used[i2] && palRGBA[i2 * 4 + 3] >= 128) {
+                        anyOpaque = 1;
+                    }
+                }
+                cutout = cutout && anyOpaque;
+            }
+        }
+        out = bt_tex_create(w, h, BT_FMT_R8_INDEX, index, 1);
+        palTex = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, palRGBA, 1);
+        free(index);
+        if (out.id == 0 || palTex.id == 0) {
+            if (out.id != 0) bt_tex_destroy(out);
+            if (palTex.id != 0) bt_tex_destroy(palTex);
+            free(rgba);
+            return (BtTex){ 0 };
+        }
+    } else {
+        size_t need = td_size_bytes(fmt, w, h);
+        uint8_t *srcBytes = (uint8_t *)malloc(need > 0 ? need : 1);
+
+        if (!srcBytes) {
+            free(rgba);
+            return out;
+        }
+        if (read_at(src, off, srcBytes, need) != 0) {
+            free(srcBytes);
+            free(rgba);
+            return out;
+        }
+        if (td_decode(fmt, w, h, srcBytes, need, NULL, 0, rgba) != 0) {
+            free(srcBytes);
+            free(rgba);
+            return out;
+        }
+        free(srcBytes);
+        cutout = material_texture_is_cutout_mask(rgba, w, h);
+        out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
+    }
+    free(rgba);
+    if (out.id == 0) {
+        if (palTex.id != 0) bt_tex_destroy(palTex);
+        return (BtTex){ 0 };
+    }
+
+    cache->tex[cache->texCount].addr = off;
+    cache->tex[cache->texCount].fmt = (int)fmt;
+    cache->tex[cache->texCount].siz = k->siz;
+    cache->tex[cache->texCount].w = w;
+    cache->tex[cache->texCount].h = h;
+    cache->tex[cache->texCount].tlutAddr = tlutOff;
+    cache->tex[cache->texCount].tlutCount = k->tlutCount;
+    cache->tex[cache->texCount].tlutMode = k->tlutMode;
+    cache->tex[cache->texCount].cutoutMask = cutout;
+    cache->tex[cache->texCount].palette = k->palette;
+    cache->tex[cache->texCount].tex = out;
+    cache->tex[cache->texCount].pal = palTex;
+    cache->texCount++;
+    *palOut = palTex;
+    *cutoutOut = cutout;
+    return out;
+}
+
+static BtWrap map_wrap(int cm)
+{
+    if (cm == 1) return BT_WRAP_MIRROR;
+    if (cm == 2) return BT_WRAP_CLAMP;
+    return BT_WRAP_REPEAT;
+}
+
+/* Render-mode class from othermode_L. The render mode is the 29 bits above
+ * G_MDSFT_RENDERMODE (3), so AA_EN/Z_CMP/... read directly; the blender words
+ * are bits 16-31. The N64 decides here whether a texel is cut out, blended or
+ * written opaque, and that is what the faults on 1517/1547/1549 need.
+ *   ZMODE_XLU or FORCE_BL with a real blender -> translucent (alpha blend,
+ *     depth test, no depth write, drawn last);
+ *   ZMODE_DEC -> decal (depth test, no depth write);
+ *   CVG_X_ALPHA + ALPHA_CVG_SEL -> cut-out (alpha test at 0.5);
+ *   otherwise opaque.
+ * The blend-colour alpha is the alpha-compare threshold when G_AC_THRESHOLD
+ * is set (othermode_L bits 0-1). */
+int material_render_class(const BtMatKey *k, int *alphaRef, int *blender)
+{
+    uint32_t L = k->omL;
+    int ac = (int)(L & 3);
+    int cyc = (int)((k->omH >> 20) & 3);     /* G_MDSFT_CYCLETYPE */
+    /* The blender is four 2-bit fields per cycle: P=31:30, A=29:26,
+     * M=25:22, B=21:18; cycle 2 sits four bits lower. A real alpha blend is
+     * (CLR_IN, A_IN, CLR_MEM, 1MA) = (0, 0, 1, 0). With G_CYC_2CYCLE the
+     * second word is the one that runs, so test that one. */
+    int blend1 = ((L >> 30) & 3) == 0 && ((L >> 26) & 3) == 0 &&
+                 ((L >> 22) & 3) == 1 && ((L >> 18) & 3) == 0;
+    int blend2 = ((L >> 28) & 3) == 0 && ((L >> 24) & 3) == 0 &&
+                 ((L >> 20) & 3) == 1 && ((L >> 16) & 3) == 0;
+    int alphaBlend = (cyc == 1) ? blend2 : blend1;
+
+    *alphaRef = 0;
+    *blender = (int)((L >> 16) & 0xFFFF);
+    if (ac == 1) {
+        /* threshold: the reference is the blend colour's alpha */
+        *alphaRef = k->blend[3];
+    }
+    if ((L & OM_ZMODE_MASK) == OM_ZMODE_XLU ||
+        ((L & OM_FORCE_BL) && alphaBlend)) {
+        return RM_XLU;
+    }
+    if ((L & OM_ZMODE_MASK) == OM_ZMODE_DEC) {
+        return RM_DECAL;
+    }
+    if (L & OM_ALPHA_CVG_SEL) {
+        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so alpha below 0.5
+         * is cut out (with or without CVG_X_ALPHA, which only scales it). */
+        return RM_CUTOUT;
+    }
+    return RM_OPAQUE;
+}
+
+void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
+                    int cutoutMask)
+{
+    int ref, bl, cls;
+
+    memset(d, 0, sizeof(*d));
+    d->combiner = BT_CC_CUSTOM;
+    d->combineWords[0] = k->combine[0];
+    d->combineWords[1] = k->combine[1];
+
+    cls = material_render_class(k, &ref, &bl);
+    /* ALPHA_CVG_SEL only cuts where the texture actually has holes. A texture
+     * that is fully opaque is left opaque; one that is fully transparent is
+     * opaque art with the 5551 alpha bit cleared, not a hole. */
+    if (cls == RM_CUTOUT && !cutoutMask) {
+        cls = RM_OPAQUE;
+    }
+    switch (cls) {
+    case RM_XLU:
+        d->blend = BT_BLEND_ALPHA;
+        break;
+    case RM_DECAL:
+        d->blend = BT_BLEND_DECAL;
+        break;
+    case RM_CUTOUT:
+        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so a texel below 0.5
+         * is cut out. G_AC_THRESHOLD (ac == 1) uses the blend colour's alpha;
+         * with G_AC_NONE the hardware cuts at the 0.5 coverage threshold. */
+        d->blend = BT_BLEND_ALPHATEST;
+        d->alphaRef = ref ? ref : 0x80;
+        break;
+    default:
+        d->blend = BT_BLEND_OPAQUE;
+        if (ref) {
+            /* G_AC_THRESHOLD on an otherwise opaque surface: the alpha test
+             * still discards below the blend-colour alpha. */
+            d->alphaRef = ref;
+        }
+        break;
+    }
+    d->zTest = (k->omL & OM_Z_CMP) ? 1 : 0;
+    d->zWrite = (k->omL & OM_Z_UPD) ? 1 : 0;
+    if (cls == RM_XLU || cls == RM_DECAL) {
+        d->zWrite = 0;      /* translucent/decal never write depth */
+    }
+    if (k->geomode & G_CULL_BACK) {
+        d->cull = 2;
+    } else if (k->geomode & G_CULL_FRONT) {
+        d->cull = 1;
+    } else {
+        d->cull = 0;
+    }
+    d->fog = 0;
+    d->tex0 = tex;
+    d->palette = pal;
+    d->wrapS = map_wrap(k->cms);
+    d->wrapT = map_wrap(k->cmt);
+    /* T7 fix: G_TEXTURE scale is a 0.16 fixed-point multiplier on the S10.5
+     * texture coordinates. It was decoded into GbiState (src/gbi_decode.c:109)
+     * but never applied, so every UV was too large by 1/scale (2x here, since
+     * every model in the ROM sets 0x8000 = 0.5) and textures repeated twice as
+     * often as intended. */
+    d->uvScale[0] = k->texScaleS ? (float)k->texScaleS / 65536.0f : 1.0f;
+    d->uvScale[1] = k->texScaleT ? (float)k->texScaleT / 65536.0f : 1.0f;
+    d->lodFrac = 0.0f;
+}

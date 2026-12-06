@@ -1,0 +1,28 @@
+/* bt_frame: the frame path between gbi_decode and bt_gfx (task A2). C99.
+ *
+ * The port calls only bt_frame. One graphics task per bt_frame_draw_task,
+ * after bt_init. The interface is the one in RENDERER-PHASEA.md, "Interfaces
+ * (task A2)". */
+#ifndef BTREND_BT_FRAME_H
+#define BTREND_BT_FRAME_H
+
+#include <stdint.h>
+
+typedef struct {
+    const uint8_t *rdram;  /* byte 0 = 0x80000000 */
+    uint32_t rdramSize;
+    int wordSwapped;       /* 1 = recomp layout: each 32-bit word is little-endian */
+    int width, height;     /* N64 frame size, for example 320x240 */
+} BtFrameDesc;
+
+typedef struct {
+    uint32_t tasks, commands, tris, texrects, fillrects;
+    uint32_t targetBinds, unknownOps, errors;
+} BtFrameStats;
+
+int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */
+int  bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats);  /* one graphics task */
+void bt_frame_end_frame(void);             /* at VI: finish the frame */
+void bt_frame_shutdown(void);
+
+#endif /* BTREND_BT_FRAME_H */

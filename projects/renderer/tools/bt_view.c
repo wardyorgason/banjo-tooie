@@ -50,6 +50,7 @@
 #include "bt_gfx.h"
 #include "btasset.h"
 #include "gbi_decode.h"
+#include "material.h"
 #include "modelbin.h"
 #include "texdec.h"
 
@@ -86,8 +87,7 @@
 #define OM_ALPHA_CVG_SEL 0x00002000u
 #define OM_FORCE_BL      0x00004000u
 
-/* Render-mode classes, in draw order: opaque, cut-out, decal, translucent. */
-enum { RM_OPAQUE, RM_CUTOUT, RM_DECAL, RM_XLU, RM_CLASSES };
+/* Render-mode classes (RM_*) come from material.h; the viewer only names them. */
 static const char *const RM_NAME[RM_CLASSES] = {
     "opaque", "cut-out", "decal", "translucent"
 };
@@ -382,40 +382,15 @@ static void build_camera(const float bbMin[3], const float bbMax[3],
 
 /* --------------------------------------------------------------- materials --- */
 
+/* The material model (BtMatGroup, BtTexEntry, BtTexCache) and the code that
+ * builds materials live in include/material.h and src/material.c, shared with
+ * the frame path (A2). The viewer keeps the groups and the texture cache in
+ * its Scene. */
 typedef struct {
-    uint32_t combine[2], omH, omL, geomode;
-    int texOn, tile, fmt, siz;
-    int palette;               /* tile palette bank (CI4) */
-    uint32_t texAddr, tlutAddr;
-    int tlutCount;
-    int tlutMode;              /* G_TT_* from othermode_H bits 14-15 (0 none, 2 RGBA16, 3 IA16) */
-    int uls, ult, lrs, lrt;
-    int texScaleS, texScaleT;  /* G_TEXTURE scale, 0.16 fixed point (65536 = 1.0) */
-    int fallbackTile;          /* 1 when the selected tile was unset and tile 0 was used */
-    uint8_t prim[4], env[4], blend[4];
-    int cms, cmt;
-    int triCount;
-} Group;
-
-typedef struct {
-    uint32_t addr;
-    int fmt, siz, w, h;
-    uint32_t tlutAddr;
-    int tlutCount;
-    int tlutMode;              /* G_TT_* the palette was decoded as */
-    int cutoutMask;            /* 1 = the texture has both transparent and opaque texels */
-    int palette;               /* tile palette bank */
-    BtTex tex;
-    BtTex pal;
-} TexEntry;
-
-typedef struct {
-    Group groups[MAX_GROUPS];
+    BtMatGroup groups[MAX_GROUPS];
     int groupCount;
-    TexEntry tex[MAX_TEXTURES];
-    int texCount;
+    BtTexCache textures;
     int droppedGroups;
-    int droppedTextures;
 } Scene;
 
 /* ------------------------------------------------------------- decode pass --- */
@@ -435,98 +410,80 @@ typedef struct {
     GbiVtx firstVertex[4];
 } Collect;
 
-/* Pick the tile a draw actually samples. A tile the game never configured has
- * no size (lrs == lrt == 0) and no image address; sampling it gives one texel
- * smeared over the submesh. Fall back to tile 0's whole descriptor in that
- * case (the RDP keeps tile 0 as the render tile), and report it so the caller
- * can count the fallbacks. Returns 0 when even tile 0 is unset. */
-static int resolve_tile(const GbiState *st, int *tileOut, int *fallback)
-{
-    unsigned tile = st->texTile & 7;
-
-    *fallback = 0;
-    if (tile != 0 && st->tile[tile].lrs == 0 && st->tile[tile].lrt == 0 &&
-        st->texImageAddr[tile] == 0) {
-        *tileOut = 0;
-        *fallback = 1;
-        return st->tile[0].lrs != 0 || st->tile[0].lrt != 0 ||
-               st->texImageAddr[0] != 0;
-    }
-    *tileOut = (int)tile;
-    return 1;
-}
-
-static int group_equal(const Group *g, const GbiState *st)
+/* group_equal/fill_group compare and fill a BtMatGroup's key against the
+ * decoder state; the key type and the tile/material helpers are in
+ * material.h (A2 moved them to src/material.c). */
+static int group_equal(const BtMatGroup *g, const GbiState *st)
 {
     int tile, fb;
 
-    if (!resolve_tile(st, &tile, &fb)) {
-        return g->texOn == 0;
+    if (!material_resolve_tile(st, &tile, &fb)) {
+        return g->key.texOn == 0;
     }
-    return g->combine[0] == st->combine[0] &&
-           g->combine[1] == st->combine[1] &&
-           g->omH == st->othermodeH &&
-           g->omL == st->othermodeL &&
-           g->geomode == st->geometryMode &&
-           g->texOn == st->texOn &&
-           g->tile == tile &&
-           g->fallbackTile == fb &&
-           g->fmt == st->tile[tile].fmt &&
-           g->siz == st->tile[tile].siz &&
-           g->palette == st->tile[tile].palette &&
-           g->texAddr == st->texImageAddr[tile] &&
-           g->tlutAddr == st->tlutAddr &&
-           g->tlutCount == st->tlutCount &&
-           g->tlutMode == (int)((st->othermodeH >> 14) & 3) &&
-           g->uls == st->tile[tile].uls &&
-           g->ult == st->tile[tile].ult &&
-           g->lrs == st->tile[tile].lrs &&
-           g->lrt == st->tile[tile].lrt &&
-           g->cms == st->tile[tile].cms &&
-           g->cmt == st->tile[tile].cmt &&
-           g->texScaleS == st->texScaleS &&
-           g->texScaleT == st->texScaleT &&
-           memcmp(g->prim, st->prim, 4) == 0 &&
-           memcmp(g->env, st->env, 4) == 0 &&
-           memcmp(g->blend, st->blend, 4) == 0;
+    return g->key.combine[0] == st->combine[0] &&
+           g->key.combine[1] == st->combine[1] &&
+           g->key.omH == st->othermodeH &&
+           g->key.omL == st->othermodeL &&
+           g->key.geomode == st->geometryMode &&
+           g->key.texOn == st->texOn &&
+           g->key.tile == tile &&
+           g->key.fallbackTile == fb &&
+           g->key.fmt == st->tile[tile].fmt &&
+           g->key.siz == st->tile[tile].siz &&
+           g->key.palette == st->tile[tile].palette &&
+           g->key.texAddr == st->texImageAddr[tile] &&
+           g->key.tlutAddr == st->tlutAddr &&
+           g->key.tlutCount == st->tlutCount &&
+           g->key.tlutMode == (int)((st->othermodeH >> 14) & 3) &&
+           g->key.uls == st->tile[tile].uls &&
+           g->key.ult == st->tile[tile].ult &&
+           g->key.lrs == st->tile[tile].lrs &&
+           g->key.lrt == st->tile[tile].lrt &&
+           g->key.cms == st->tile[tile].cms &&
+           g->key.cmt == st->tile[tile].cmt &&
+           g->key.texScaleS == st->texScaleS &&
+           g->key.texScaleT == st->texScaleT &&
+           memcmp(g->key.prim, st->prim, 4) == 0 &&
+           memcmp(g->key.env, st->env, 4) == 0 &&
+           memcmp(g->key.blend, st->blend, 4) == 0;
 }
 
-static void fill_group(Group *g, const GbiState *st)
+static void fill_group(BtMatGroup *g, const GbiState *st)
 {
     int tile, fb;
-    int ok = resolve_tile(st, &tile, &fb);
+    int ok = material_resolve_tile(st, &tile, &fb);
 
     memset(g, 0, sizeof(*g));
-    g->combine[0] = st->combine[0];
-    g->combine[1] = st->combine[1];
-    g->omH = st->othermodeH;
-    g->omL = st->othermodeL;
-    g->geomode = st->geometryMode;
-    g->texOn = st->texOn;
-    g->tile = tile;
-    g->fallbackTile = fb;
-    g->texScaleS = st->texScaleS;
-    g->texScaleT = st->texScaleT;
+    g->key.combine[0] = st->combine[0];
+    g->key.combine[1] = st->combine[1];
+    g->key.omH = st->othermodeH;
+    g->key.omL = st->othermodeL;
+    g->key.geomode = st->geometryMode;
+    g->key.texOn = st->texOn;
+    g->key.tile = tile;
+    g->key.fallbackTile = fb;
+    g->key.texScaleS = st->texScaleS;
+    g->key.texScaleT = st->texScaleT;
     if (ok) {
-        g->fmt = st->tile[tile].fmt;
-        g->siz = st->tile[tile].siz;
-        g->palette = st->tile[tile].palette;
-        g->texAddr = st->texImageAddr[tile];
-        g->uls = st->tile[tile].uls;
-        g->ult = st->tile[tile].ult;
-        g->lrs = st->tile[tile].lrs;
-        g->lrt = st->tile[tile].lrt;
-        g->cms = st->tile[tile].cms;
-        g->cmt = st->tile[tile].cmt;
+        g->key.fmt = st->tile[tile].fmt;
+        g->key.siz = st->tile[tile].siz;
+        g->key.palette = st->tile[tile].palette;
+        g->key.texAddr = st->texImageAddr[tile];
+        g->key.uls = st->tile[tile].uls;
+        g->key.ult = st->tile[tile].ult;
+        g->key.lrs = st->tile[tile].lrs;
+        g->key.lrt = st->tile[tile].lrt;
+        g->key.cms = st->tile[tile].cms;
+        g->key.cmt = st->tile[tile].cmt;
     } else {
-        g->texOn = 0;   /* no usable tile: draw untextured */
+        g->key.texOn = 0;   /* no usable tile: draw untextured */
     }
-    g->tlutAddr = st->tlutAddr;
-    g->tlutCount = st->tlutCount;
-    g->tlutMode = (int)((st->othermodeH >> 14) & 3);
-    memcpy(g->prim, st->prim, 4);
-    memcpy(g->env, st->env, 4);
-    memcpy(g->blend, st->blend, 4);
+    g->key.tlutAddr = st->tlutAddr;
+    g->key.tlutCount = st->tlutCount;
+    g->key.tlutMode = (int)((st->othermodeH >> 14) & 3);
+    memcpy(g->key.prim, st->prim, 4);
+    memcpy(g->key.env, st->env, 4);
+    memcpy(g->key.blend, st->blend, 4);
     g->triCount = 0;
 }
 
@@ -569,393 +526,39 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
 
 /* ---------------------------------------------------------------- textures --- */
 
-static TdFormat map_format(int fmt, int siz, int *ok)
+/* Texture decoding and material building are in src/material.c (A2); the
+ * viewer supplies a big-endian image over the asset and the segment-2 base. */
+
+static void mat_source(const MbModel *m, BtMatSource *s, GbiMemory *mem)
 {
-    *ok = 1;
-    switch (fmt) {
-    case 0:  /* RGBA */
-        if (siz == 2) return TD_RGBA16;
-        if (siz == 3) return TD_RGBA32;
-        break;
-    case 2:  /* CI */
-        if (siz == 0) return TD_CI4;
-        if (siz == 1) return TD_CI8;
-        break;
-    case 3:  /* IA */
-        if (siz == 0) return TD_IA4;
-        if (siz == 1) return TD_IA8;
-        if (siz == 2) return TD_IA16;
-        break;
-    case 4:  /* I */
-        if (siz == 0) return TD_I4;
-        if (siz == 1) return TD_I8;
-        break;
-    default:
-        break;
-    }
-    *ok = 0;
-    return TD_RGBA16;
+    memset(mem, 0, sizeof(*mem));
+    mem->ram = m->asset;
+    mem->ramBase = 0;
+    mem->ramSize = (uint32_t)m->size;
+    mem->wordSwapped = 0;
+    s->mem = mem;
+    s->segBase = m->texBase;
+    s->dataSize = (uint32_t)m->size;
 }
 
-/* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
-static int texel_dim(int lo, int hi)
+static BtTex get_texture(Scene *s, const MbModel *m, const BtMatKey *k,
+                         BtTex *palOut, int *cutoutOut)
 {
-    int d;
+    BtMatSource src;
+    GbiMemory mem;
 
-    if (hi < lo) {
-        return 1;
-    }
-    d = ((hi - lo) >> 2) + 1;
-    if (d < 1) d = 1;
-    if (d > 1024) d = 1024;
-    return d;
-}
-
-/* Resolve a segment-2 address to an asset offset, or 0 when out of range. */
-static uint32_t seg2_offset(const MbModel *m, uint32_t addr)
-{
-    uint32_t off;
-
-    if (addr == 0 || (addr >> 24) != 0x02) {
-        return 0;
-    }
-    off = m->texBase + (addr & 0xFFFFFFu);
-    if ((uint64_t)off + 8 > m->size) {
-        return 0;
-    }
-    return off;
-}
-
-/* Does the decoded texture use alpha as a cut-out mask? True only when it has
- * both texels below the 0.5 threshold and texels at or above it. A texture
- * that is alpha 255 everywhere has nothing to cut, and one that is alpha 0
- * everywhere would be erased completely - many BT textures are RGBA16 5551
- * with the alpha bit cleared, used as plain opaque art, so treating those as
- * cut-out masks would blank whole models. GUESS: the game selects the cut-out
- * entry per model, not per texture, so this heuristic stands in for that. */
-static int texture_is_cutout_mask(const uint8_t *rgba, int w, int h);
-
-static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palOut,
-                         int *cutoutOut)
-{
-    TdFormat fmt;
-    int ok, w, h;
-    int cutout = 0;
-    uint32_t src, tlutOff = 0;
-    uint8_t *rgba = NULL;
-    BtTex out = { 0 };
-    BtTex palTex = { 0 };
-    int i;
-
-    *palOut = (BtTex){ 0 };
-    *cutoutOut = 0;
-    if (!g->texOn || g->texAddr == 0) {
-        return out;
-    }
-    src = seg2_offset(m, g->texAddr);
-    if (src == 0) {
-        return out;
-    }
-    fmt = map_format(g->fmt, g->siz, &ok);
-    if (!ok) {
-        return out;
-    }
-    w = texel_dim(g->uls, g->lrs);
-    h = texel_dim(g->ult, g->lrt);
-    if (w < 1 || h < 1 || (size_t)w * (size_t)h > 1024u * 1024u) {
-        return out;
-    }
-    if (fmt == TD_CI4 || fmt == TD_CI8) {
-        if (g->tlutAddr == 0) {
-            return out;
-        }
-        tlutOff = seg2_offset(m, g->tlutAddr);
-        if (tlutOff == 0) {
-            return out;
-        }
-    }
-
-    for (i = 0; i < s->texCount; i++) {
-        TexEntry *e = &s->tex[i];
-        if (e->addr == src && e->fmt == (int)fmt && e->siz == g->siz &&
-            e->w == w && e->h == h && e->tlutAddr == tlutOff &&
-            e->tlutCount == g->tlutCount && e->tlutMode == g->tlutMode) {
-            *palOut = e->pal;
-            *cutoutOut = e->cutoutMask;
-            return e->tex;
-        }
-    }
-    if (s->texCount >= MAX_TEXTURES) {
-        s->droppedTextures++;
-        return out;
-    }
-
-    rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
-    if (!rgba) {
-        return out;
-    }
-    if (fmt == TD_CI4 || fmt == TD_CI8) {
-        int n = (fmt == TD_CI4) ? 16 : 256;
-        int tlutBytes = (g->tlutCount > 0 ? g->tlutCount : n) * 2;
-        uint8_t *tlut;
-        uint8_t palRGBA[256 * 4];
-        uint8_t *index;
-
-        if ((uint64_t)tlutOff + (uint64_t)tlutBytes > m->size) {
-            tlutBytes = (int)(m->size - tlutOff);
-        }
-        if (tlutBytes <= 0) {
-            free(rgba);
-            return out;
-        }
-        tlut = (uint8_t *)malloc((size_t)tlutBytes);
-        index = (uint8_t *)malloc((size_t)w * (size_t)h);
-        if (!tlut || !index) {
-            free(tlut);
-            free(index);
-            free(rgba);
-            return out;
-        }
-        memcpy(tlut, m->asset + tlutOff, (size_t)tlutBytes);
-        /* T7 fix: the CI texture is the index stream, one byte per texel. It
-         * used to upload the decoded RGBA buffer as R8, so the shader read the
-         * red channel of each palette colour as an index. */
-        if (td_decode_index(fmt, w, h, m->asset + src,
-                            m->size - src, index) != 0) {
-            free(tlut);
-            free(index);
-            free(rgba);
-            return out;
-        }
-        memset(palRGBA, 0, sizeof(palRGBA));
-        /* G_TT_IA16 (3): palette entries are IA16 (alpha is the low byte, which
-         * is what carries the transparency of a glow/sprite palette). Any other
-         * mode is RGBA16 5551. The old code always used RGBA16, so an IA16
-         * palette lost its alpha and every transparent entry became a solid
-         * white or black texel. */
-        td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2,
-                         g->tlutMode == 3, palRGBA);
-        free(tlut);
-        /* Decide the cut-out mask from the palette entries the texture uses. */
-        {
-            int i2, used[256];
-            memset(used, 0, sizeof(used));
-            for (i2 = 0; i2 < w * h; i2++) {
-                used[index[i2]] = 1;
-            }
-            cutout = 0;
-            for (i2 = 0; i2 < 256; i2++) {
-                if (used[i2] && palRGBA[i2 * 4 + 3] < 128) {
-                    cutout = 1;
-                }
-            }
-            /* A palette where every used entry is transparent is opaque art
-             * with the alpha bit cleared; do not cut it all away. */
-            {
-                int anyOpaque = 0;
-                for (i2 = 0; i2 < 256; i2++) {
-                    if (used[i2] && palRGBA[i2 * 4 + 3] >= 128) {
-                        anyOpaque = 1;
-                    }
-                }
-                cutout = cutout && anyOpaque;
-            }
-        }
-        out = bt_tex_create(w, h, BT_FMT_R8_INDEX, index, 1);
-        palTex = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, palRGBA, 1);
-        free(index);
-        if (out.id == 0 || palTex.id == 0) {
-            if (out.id != 0) bt_tex_destroy(out);
-            if (palTex.id != 0) bt_tex_destroy(palTex);
-            free(rgba);
-            return (BtTex){ 0 };
-        }
-    } else {
-        if (td_decode(fmt, w, h, m->asset + src,
-                      m->size - src, NULL, 0, rgba) != 0) {
-            free(rgba);
-            return out;
-        }
-        cutout = texture_is_cutout_mask(rgba, w, h);
-        out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
-    }
-    free(rgba);
-    if (out.id == 0) {
-        if (palTex.id != 0) bt_tex_destroy(palTex);
-        return (BtTex){ 0 };
-    }
-
-    s->tex[s->texCount].addr = src;
-    s->tex[s->texCount].fmt = (int)fmt;
-    s->tex[s->texCount].siz = g->siz;
-    s->tex[s->texCount].w = w;
-    s->tex[s->texCount].h = h;
-    s->tex[s->texCount].tlutAddr = tlutOff;
-    s->tex[s->texCount].tlutCount = g->tlutCount;
-    s->tex[s->texCount].tlutMode = g->tlutMode;
-    s->tex[s->texCount].cutoutMask = cutout;
-    s->tex[s->texCount].palette = g->palette;
-    s->tex[s->texCount].tex = out;
-    s->tex[s->texCount].pal = palTex;
-    s->texCount++;
-    *palOut = palTex;
-    *cutoutOut = cutout;
-    return out;
-}
-
-/* --------------------------------------------------------------- material --- */
-
-static BtWrap map_wrap(int cm)
-{
-    if (cm == 1) return BT_WRAP_MIRROR;
-    if (cm == 2) return BT_WRAP_CLAMP;
-    return BT_WRAP_REPEAT;
-}
-
-/* Render-mode class from othermode_L. The render mode is the 29 bits above
- * G_MDSFT_RENDERMODE (3), so AA_EN/Z_CMP/... read directly; the blender words
- * are bits 16-31. The N64 decides here whether a texel is cut out, blended or
- * written opaque, and that is what the faults on 1517/1547/1549 need.
- *   ZMODE_XLU or FORCE_BL with a real blender -> translucent (alpha blend,
- *     depth test, no depth write, drawn last);
- *   ZMODE_DEC -> decal (depth test, no depth write);
- *   CVG_X_ALPHA + ALPHA_CVG_SEL -> cut-out (alpha test at 0.5);
- *   otherwise opaque.
- * The blend-colour alpha is the alpha-compare threshold when G_AC_THRESHOLD
- * is set (othermode_L bits 0-1). */
-static int render_class(const Group *g, int *alphaRef, int *blender)
-{
-    uint32_t L = g->omL;
-    int ac = (int)(L & 3);
-    int cyc = (int)((g->omH >> 20) & 3);     /* G_MDSFT_CYCLETYPE */
-    /* The blender is four 2-bit fields per cycle: P=31:30, A=29:26,
-     * M=25:22, B=21:18; cycle 2 sits four bits lower. A real alpha blend is
-     * (CLR_IN, A_IN, CLR_MEM, 1MA) = (0, 0, 1, 0). With G_CYC_2CYCLE the
-     * second word is the one that runs, so test that one. */
-    int blend1 = ((L >> 30) & 3) == 0 && ((L >> 26) & 3) == 0 &&
-                 ((L >> 22) & 3) == 1 && ((L >> 18) & 3) == 0;
-    int blend2 = ((L >> 28) & 3) == 0 && ((L >> 24) & 3) == 0 &&
-                 ((L >> 20) & 3) == 1 && ((L >> 16) & 3) == 0;
-    int alphaBlend = (cyc == 1) ? blend2 : blend1;
-
-    *alphaRef = 0;
-    *blender = (int)((L >> 16) & 0xFFFF);
-    if (ac == 1) {
-        /* threshold: the reference is the blend colour's alpha */
-        *alphaRef = g->blend[3];
-    }
-    if ((L & OM_ZMODE_MASK) == OM_ZMODE_XLU ||
-        ((L & OM_FORCE_BL) && alphaBlend)) {
-        return RM_XLU;
-    }
-    if ((L & OM_ZMODE_MASK) == OM_ZMODE_DEC) {
-        return RM_DECAL;
-    }
-    if (L & OM_ALPHA_CVG_SEL) {
-        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so alpha below 0.5
-         * is cut out (with or without CVG_X_ALPHA, which only scales it). */
-        return RM_CUTOUT;
-    }
-    return RM_OPAQUE;
+    mat_source(m, &src, &mem);
+    return material_get_texture(&s->textures, &src, k, palOut, cutoutOut);
 }
 
 /* The class a group belongs to, cached on first use (build_material runs once
- * per group). Kept out of Group so group_equal stays about GL state only. */
-static int group_class(const Group *g)
+ * per group). Kept out of BtMatKey so group_equal stays about GL state only. */
+static int group_class(const BtMatGroup *g)
 {
     int ref, bl;
-    return render_class(g, &ref, &bl);
+    return material_render_class(&g->key, &ref, &bl);
 }
 
-/* Does the decoded texture use alpha as a cut-out mask? True only when it has
- * both texels below the 0.5 threshold and texels at or above it. A texture
- * that is alpha 255 everywhere has nothing to cut, and one that is alpha 0
- * everywhere would be erased completely - many BT textures are RGBA16 5551
- * with the alpha bit cleared, used as plain opaque art, so treating those as
- * cut-out masks would blank whole models. GUESS: the game selects the cut-out
- * entry per model, not per texture, so this heuristic stands in for that. */
-static int texture_is_cutout_mask(const uint8_t *rgba, int w, int h)
-{
-    int i, lo = 0, hi = 0;
-    for (i = 0; i < w * h; i++) {
-        if (rgba[i * 4 + 3] < 128) {
-            lo = 1;
-        } else {
-            hi = 1;
-        }
-        if (lo && hi) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static void build_material(BtMaterialDesc *d, const Group *g, BtTex tex, BtTex pal,
-                           int cutoutMask)
-{
-    int ref, bl, cls;
-
-    memset(d, 0, sizeof(*d));
-    d->combiner = BT_CC_CUSTOM;
-    d->combineWords[0] = g->combine[0];
-    d->combineWords[1] = g->combine[1];
-
-    cls = render_class(g, &ref, &bl);
-    /* ALPHA_CVG_SEL only cuts where the texture actually has holes. A texture
-     * that is fully opaque is left opaque; one that is fully transparent is
-     * opaque art with the 5551 alpha bit cleared, not a hole. */
-    if (cls == RM_CUTOUT && !cutoutMask) {
-        cls = RM_OPAQUE;
-    }
-    switch (cls) {
-    case RM_XLU:
-        d->blend = BT_BLEND_ALPHA;
-        break;
-    case RM_DECAL:
-        d->blend = BT_BLEND_DECAL;
-        break;
-    case RM_CUTOUT:
-        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so a texel below 0.5
-         * is cut out. G_AC_THRESHOLD (ac == 1) uses the blend colour's alpha;
-         * with G_AC_NONE the hardware cuts at the 0.5 coverage threshold. */
-        d->blend = BT_BLEND_ALPHATEST;
-        d->alphaRef = ref ? ref : 0x80;
-        break;
-    default:
-        d->blend = BT_BLEND_OPAQUE;
-        if (ref) {
-            /* G_AC_THRESHOLD on an otherwise opaque surface: the alpha test
-             * still discards below the blend-colour alpha. */
-            d->alphaRef = ref;
-        }
-        break;
-    }
-    d->zTest = (g->omL & OM_Z_CMP) ? 1 : 0;
-    d->zWrite = (g->omL & OM_Z_UPD) ? 1 : 0;
-    if (cls == RM_XLU || cls == RM_DECAL) {
-        d->zWrite = 0;      /* translucent/decal never write depth */
-    }
-    if (g->geomode & G_CULL_BACK) {
-        d->cull = 2;
-    } else if (g->geomode & G_CULL_FRONT) {
-        d->cull = 1;
-    } else {
-        d->cull = 0;
-    }
-    d->fog = 0;
-    d->tex0 = tex;
-    d->palette = pal;
-    d->wrapS = map_wrap(g->cms);
-    d->wrapT = map_wrap(g->cmt);
-    /* T7 fix: G_TEXTURE scale is a 0.16 fixed-point multiplier on the S10.5
-     * texture coordinates. It was decoded into GbiState (src/gbi_decode.c:109)
-     * but never applied, so every UV was too large by 1/scale (2x here, since
-     * every model in the ROM sets 0x8000 = 0.5) and textures repeated twice as
-     * often as intended. */
-    d->uvScale[0] = g->texScaleS ? (float)g->texScaleS / 65536.0f : 1.0f;
-    d->uvScale[1] = g->texScaleT ? (float)g->texScaleT / 65536.0f : 1.0f;
-    d->lodFrac = 0.0f;
-}
 
 /* --------------------------------------------------------------- one model --- */
 
@@ -1292,11 +895,11 @@ static void free_resident(Resident *r, Scene *scene)
     if (r->mesh.id != 0) {
         bt_mesh_destroy(r->mesh);
     }
-    for (g = 0; g < scene->texCount; g++) {
-        if (scene->tex[g].tex.id != 0) bt_tex_destroy(scene->tex[g].tex);
-        if (scene->tex[g].pal.id != 0) bt_tex_destroy(scene->tex[g].pal);
+    for (g = 0; g < scene->textures.texCount; g++) {
+        if (scene->textures.tex[g].tex.id != 0) bt_tex_destroy(scene->textures.tex[g].tex);
+        if (scene->textures.tex[g].pal.id != 0) bt_tex_destroy(scene->textures.tex[g].pal);
     }
-    scene->texCount = 0;
+    scene->textures.texCount = 0;
     free(r->mats);
     free(r->groupTri);
     memset(r, 0, sizeof(*r));
@@ -1356,8 +959,8 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
      * their size). */
     for (g = 0; g < scene->groupCount; g++) {
         int cutmask = 0;
-        texs[g] = get_texture(scene, m, &scene->groups[g], &pals[g], &cutmask);
-        build_material(&r->mats[g], &scene->groups[g], texs[g], pals[g], cutmask);
+        texs[g] = get_texture(scene, m, &scene->groups[g].key, &pals[g], &cutmask);
+        material_build(&r->mats[g], &scene->groups[g].key, texs[g], pals[g], cutmask);
         if (scene->groups[g].triCount > 0) {
             int cls = group_class(&scene->groups[g]);
             if (cls == RM_CUTOUT && !cutmask) {
@@ -1369,11 +972,11 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
         if (scene->groups[g].triCount > 0 && texs[g].id != 0) {
             res->texturedGroups++;
         }
-        if (scene->groups[g].triCount > 0 && scene->groups[g].fallbackTile) {
+        if (scene->groups[g].triCount > 0 && scene->groups[g].key.fallbackTile) {
             res->fallbackGroups++;
         }
     }
-    res->textures = scene->texCount;   /* the count is only known after this */
+    res->textures = scene->textures.texCount;   /* the count is only known after this */
 
     /* Distinct positions: exact, in a 64K-slot set of the packed int16 xyz. */
     {
@@ -1445,7 +1048,7 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
                 v.pos[2] = gv->pos[2];
                 v.uv[0] = gv->st[0];
                 v.uv[1] = gv->st[1];
-                if (scene->groups[g].geomode & G_LIGHTING) {
+                if (scene->groups[g].key.geomode & G_LIGHTING) {
                     v.rgbaOrNormal[0] = 255;
                     v.rgbaOrNormal[1] = 255;
                     v.rgbaOrNormal[2] = 255;

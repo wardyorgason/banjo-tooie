@@ -162,6 +162,14 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_gbi PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME gbi COMMAND test_gbi)
 
+    # A2: the same list in a big-endian image and in the recomp word-swapped
+    # layout decodes identically; out-of-range reads and errors.
+    add_executable(test_gbi_swap "${BT_ROOT}/tests/test_gbi_swap.c")
+    target_link_libraries(test_gbi_swap PRIVATE gbidecode)
+    target_include_directories(test_gbi_swap PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_gbi_swap PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME gbi_swap COMMAND test_gbi_swap)
+
     add_executable(bt_census "${BT_ROOT}/tools/bt_census.c")
     target_link_libraries(bt_census PRIVATE gbidecode btasset)
     target_include_directories(bt_census PRIVATE "${BT_ROOT}/include")
@@ -183,10 +191,39 @@ if(NOT EMSCRIPTEN)
     add_test(NAME modelbin COMMAND test_modelbin)
 endif()
 
+# --- material (A2): shared material model for the viewer and bt_frame -------
+add_library(material STATIC "${BT_ROOT}/src/material.c")
+target_link_libraries(material PUBLIC btgfx texdec gbidecode)
+target_include_directories(material PUBLIC "${BT_ROOT}/include")
+
+# --- bt_frame (A2): the frame path between gbi_decode and bt_gfx -----------
+# frame.c routes the decoder callbacks; the three stub files are owned by
+# A3 (geom), A4 (rdp) and A5 (material) and change without touching frame.c.
+add_library(btframe STATIC
+    "${BT_ROOT}/src/frame.c"
+    "${BT_ROOT}/src/frame_geom.c"
+    "${BT_ROOT}/src/frame_rdp.c"
+    "${BT_ROOT}/src/frame_material.c")
+target_link_libraries(btframe PUBLIC gbidecode material btgfx texdec)
+target_include_directories(btframe PUBLIC "${BT_ROOT}/include")
+target_include_directories(btframe PRIVATE "${BT_ROOT}/src")
+
+if(NOT EMSCRIPTEN)
+    enable_testing()
+    # Runs bt_frame_draw_task on a synthetic list: triangle, FILLRECT, TEXRECT,
+    # SETCIMG and a SETZIMG, and checks the stats.
+    add_executable(test_frame "${BT_ROOT}/tests/test_frame.c")
+    target_link_libraries(test_frame PRIVATE btframe)
+    target_include_directories(test_frame PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_frame PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame COMMAND test_frame)
+endif()
+
 # --- bt_view (T7): the model viewer -----------------------------------------
 if(NOT EMSCRIPTEN)
     add_executable(bt_view "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_view PRIVATE btgfx modelbin gbidecode btasset texdec)
+    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec)
     target_include_directories(bt_view PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"
@@ -202,7 +239,7 @@ else()
     # The same source, built for the page: bt_viewer_start/load/render are the
     # entry points web/viewer.html calls.
     add_executable(bt_viewer "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_viewer PRIVATE btgfx modelbin gbidecode btasset texdec)
+    target_link_libraries(bt_viewer PRIVATE btgfx material modelbin gbidecode btasset texdec)
     target_include_directories(bt_viewer PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"

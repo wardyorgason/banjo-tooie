@@ -21,11 +21,37 @@ struct GbiDecoder {
     uint32_t matrixUnderflows;
     uint64_t vertexLoadCount;
     uint64_t opcodeCount[256];
+    uint64_t commandCount;     /* commands executed since reset */
+    int lastError;             /* the last negative gbi_run result, 0 if none */
+    uint32_t errorCount;       /* gbi_run calls that returned an error */
 };
-static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3]; }
-static uint16_t be16(const uint8_t *p) { return (uint16_t)(((uint16_t)p[0]<<8)|p[1]); }
 static void identity(float *m) { int i; memset(m,0,16*sizeof(float)); for(i=0;i<4;i++)m[i*5]=1.0f; }
 static void mul(float *out,const float *a,const float *b) { int r,c,k; float t[16]; for(c=0;c<4;c++)for(r=0;r<4;r++){ t[c*4+r]=0;for(k=0;k<4;k++)t[c*4+r]+=a[k*4+r]*b[c*4+k]; } memcpy(out,t,sizeof t); }
+/* Linear offset of an N64 address in the image, and a range check. Segment
+ * addresses are resolved first, as the display list sees them. */
+static int image_offset(const GbiMemory *m,uint32_t a,size_t n,size_t *off) {
+    uint64_t o; unsigned s=(a>>24)&15;
+    if(!m||!m->ram)return -1;
+    if((a>>24)>=1 && (a>>24)<=15) a=m->segment[s]+(a&0xffffff);
+    if(a>=m->ramBase) o=(uint64_t)a-m->ramBase;
+    else o=a;
+    if(o+n>m->ramSize || o+n<o)return -1;
+    /* Word-swapped: byte a is at ram[(a-base) ^ 3], so the span can reach the
+     * next word's first bytes. Check the highest byte actually touched. */
+    if(m->wordSwapped && (((size_t)(o+n-1)|3u)>=m->ramSize))return -1;
+    *off=(size_t)o; return 0;
+}
+int gbi_read_bytes(const GbiMemory *m,uint32_t a,void *out,size_t n) {
+    size_t off,i; uint8_t *o=(uint8_t*)out;
+    if(n==0)return 0;
+    if(image_offset(m,a,n,&off))return -1;
+    if(!m->wordSwapped) memcpy(o,m->ram+off,n);
+    else for(i=0;i<n;i++) o[i]=m->ram[(off+i)^3u];
+    return 0;
+}
+uint8_t gbi_read8(const GbiMemory *m,uint32_t a) { uint8_t v=0; if(gbi_read_bytes(m,a,&v,1))return 0; return v; }
+uint16_t gbi_read16(const GbiMemory *m,uint32_t a) { uint8_t b[2]; if(gbi_read_bytes(m,a,b,2))return 0; return (uint16_t)(((uint16_t)b[0]<<8)|b[1]); }
+uint32_t gbi_read32(const GbiMemory *m,uint32_t a) { uint8_t b[4]; if(gbi_read_bytes(m,a,b,4))return 0; return ((uint32_t)b[0]<<24)|((uint32_t)b[1]<<16)|((uint32_t)b[2]<<8)|b[3]; }
 GbiDecoder *gbi_create(void) { GbiDecoder *d=(GbiDecoder*)calloc(1,sizeof *d); if(d)gbi_reset(d); return d; }
 void gbi_destroy(GbiDecoder *d) { free(d); }
 void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0; }
@@ -33,6 +59,7 @@ int gbi_matrix_count(const GbiDecoder *d) { return d?d->matrixCount:0; }
 uint32_t gbi_matrix_underflows(const GbiDecoder *d) { return d?d->matrixUnderflows:0; }
 uint64_t gbi_vertex_load_count(const GbiDecoder *d) { return d ? d->vertexLoadCount : 0; }
 uint64_t gbi_opcode_count(const GbiDecoder *d, uint8_t opcode) { return d ? d->opcodeCount[opcode] : 0; }
+uint64_t gbi_command_count(const GbiDecoder *d) { return d ? d->commandCount : 0; }
 /* Top of the modelview stack: what the next triangle would be transformed by. */
 const float *gbi_modelview(const GbiDecoder *d) { return d ? d->model[d->mdepth - 1] : NULL; }
 /* Matrix table: entry i is the modelview after the i-th non-projection G_MTX. */
@@ -40,17 +67,17 @@ const float *gbi_matrix(const GbiDecoder *d, int i) {
     return d && i >= 0 && i < d->matrixCount ? d->matrixTable[i] : NULL;
 }
 const float *gbi_projection(const GbiDecoder *d) { return d ? d->projection : NULL; }
-static int resolve(const GbiMemory *m,uint32_t a,size_t n,const uint8_t **p) {
-    uint64_t off; unsigned s=(a>>24)&15;
-    if(!m||!m->ram)return -1;
-    if((a>>24)>=1 && (a>>24)<=15) a=m->segment[s]+(a&0xffffff);
-    if(a>=m->ramBase) off=(uint64_t)a-m->ramBase;
-    else off=a;
-    if(off+n>m->ramSize || off+n<off)return -1;
-    *p=m->ram+(size_t)off; return 0;
-}
-static void load_matrix(const uint8_t *p,float *m) {
-    int i; for(i=0;i<16;i++){ uint16_t hi=be16(p+(i/4)*8+(i%4)*2); uint16_t lo=be16(p+32+(i/4)*8+(i%4)*2); int32_t v=((int32_t)(int16_t)hi<<16)|lo; m[(i%4)*4+i/4]=(float)v/65536.0f; }
+static int load_matrix(const GbiMemory *m,uint32_t a,float *out) {
+    size_t off; int i;
+    if(image_offset(m,a,64,&off))return -1;
+    (void)off;
+    for(i=0;i<16;i++){
+        uint16_t hi=gbi_read16(m,a+(uint32_t)((i/4)*8+(i%4)*2));
+        uint16_t lo=gbi_read16(m,a+(uint32_t)(32+(i/4)*8+(i%4)*2));
+        int32_t v=((int32_t)(int16_t)hi<<16)|lo;
+        out[(i%4)*4+i/4]=(float)v/65536.0f;
+    }
+    return 0;
 }
 static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c) { GbiVtx v[3]; if(!cb||!cb->tri)return; v[0]=d->vtx[a&31];v[1]=d->vtx[b&31];v[2]=d->vtx[c&31];cb->tri(cb->user,v,&d->st); }
 /* F3DEX2 G_SETOTHERMODE_H/L: w0 bits 0-7 are len-1, bits 8-15 are 32-sft-len,
@@ -71,26 +98,32 @@ static uint32_t othermode_merge(uint32_t cur,uint32_t w0,uint32_t w1) {
     mask=len>=32?0xffffffffu:(((1u<<len)-1u)<<shift);
     return (cur&~mask)|(w1&mask);
 }
-int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
-    DlFrame stack[CALL_LIMIT]; int sp=0,steps=0; uint32_t pc=addr; const uint8_t *p; GbiMemory work;
+static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
+    DlFrame stack[CALL_LIMIT]; int sp=0,steps=0; uint32_t pc=addr; size_t cmdOff; GbiMemory work;
     if(!d||!mem)return -1;
     work=*mem;
     for(;;) {
         uint32_t w0,w1; unsigned op;
         if(++steps>STEP_LIMIT)return -3;
-        if(resolve(&work,pc,8,&p))return -1;
-        w0=be32(p);w1=be32(p+4);op=w0>>24;pc+=8;d->opcodeCount[op]++;
+        if(image_offset(&work,pc,8,&cmdOff))return -1;
+        w0=gbi_read32(&work,pc);w1=gbi_read32(&work,pc+4);op=w0>>24;pc+=8;d->opcodeCount[op]++;d->commandCount++;
         switch(op) {
-        case 0x01: { unsigned n=(w0>>12)&255, end=(w0>>1)&127, first=end-n; unsigned i; const uint8_t *q;
-            if(n>32 || resolve(&work,w1,(size_t)n*16,&q))return -1;
-            d->vertexLoadCount+=n;for(i=0;i<n;i++){ const uint8_t *v=q+i*16; GbiVtx *o=&d->vtx[(first+i)&31]; o->pos[0]=(int16_t)be16(v);o->pos[1]=(int16_t)be16(v+2);o->pos[2]=(int16_t)be16(v+4);o->st[0]=(int16_t)be16(v+8);o->st[1]=(int16_t)be16(v+10);memcpy(o->rgba,v+12,4);o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0);o->src=(uint32_t)(v-work.ram); } break; }
+        case 0x01: { unsigned n=(w0>>12)&255, end=(w0>>1)&127, first=end-n; unsigned i; size_t off;
+            if(n>32 || image_offset(&work,w1,(size_t)n*16,&off))return -1;
+            d->vertexLoadCount+=n;
+            for(i=0;i<n;i++){ uint32_t a=w1+(uint32_t)(i*16); GbiVtx *o=&d->vtx[(first+i)&31];
+                o->pos[0]=(int16_t)gbi_read16(&work,a);o->pos[1]=(int16_t)gbi_read16(&work,a+2);o->pos[2]=(int16_t)gbi_read16(&work,a+4);
+                o->st[0]=(int16_t)gbi_read16(&work,a+8);o->st[1]=(int16_t)gbi_read16(&work,a+10);
+                o->rgba[0]=gbi_read8(&work,a+12);o->rgba[1]=gbi_read8(&work,a+13);o->rgba[2]=gbi_read8(&work,a+14);o->rgba[3]=gbi_read8(&work,a+15);
+                o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0);o->src=(uint32_t)(off+i*16); }
+            break; }
         case 0x05: { unsigned a=((w1>>17)&0x7f),b=((w1>>9)&0x7f),c=((w1>>1)&0x7f);tri(d,cb,a,b,c);break; }
         case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c);tri(d,cb,x,y,z);break; }
         case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f);tri(d,cb,a,b,c);tri(d,cb,a,c,x);break; }
         case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
         case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
-        case 0xDA: { const uint8_t *q; float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
-            if(resolve(mem,w1,64,&q))return -1;load_matrix(q,m);
+        case 0xDA: { float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
+            if(load_matrix(&work,w1,m))return -1;
             if(proj)dst=d->projection; else { if(push){if(d->mdepth>=MSTACK)return -2;memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}dst=d->model[d->mdepth-1]; }
             if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(!proj&&d->matrixCount<MATRIX_TABLE){memcpy(d->matrixTable[d->matrixCount],dst,64);d->matrixCount++;} break; }
         case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n>=d->mdepth){if(n>=d->mdepth&&n!=0)d->matrixUnderflows++;d->mdepth=1;}else d->mdepth-=n;break; }
@@ -120,3 +153,10 @@ int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks 
         }
     }
 }
+int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
+    int rc=gbi_run_impl(d,mem,addr,cb);
+    if(d){ d->lastError=rc<0?rc:0; if(rc<0)d->errorCount++; }
+    return rc;
+}
+int gbi_last_error(const GbiDecoder *d) { return d?d->lastError:0; }
+uint32_t gbi_error_count(const GbiDecoder *d) { return d?d->errorCount:0; }

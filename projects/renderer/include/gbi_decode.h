@@ -3,12 +3,28 @@
 #define BTREND_GBI_DECODE_H
 
 #include <stdint.h>
+#include <stddef.h>
 
-/* RAM image: big-endian bytes, the address space the display list sees. */
+/* RAM image: big-endian bytes, the address space the display list sees.
+ *
+ * wordSwapped = 0: the image is big-endian throughout, byte a at ram[a-base].
+ * wordSwapped = 1: recomp layout, each 32-bit word is stored little-endian, so
+ * byte a lives at ram[(a-base) ^ 3].  gbi_read* hide the difference and always
+ * return the big-endian value the N64 would see. */
 typedef struct {
     const uint8_t *ram; uint32_t ramBase; uint32_t ramSize;  /* KSEG0 base, e.g. 0x80000000 */
     uint32_t segment[16];                                    /* physical/virtual base per segment */
+    int wordSwapped;                                         /* 1 = recomp layout */
 } GbiMemory;
+
+/* RAM accessors: the big-endian value at an N64 address.  Out-of-range
+ * addresses read as 0; use gbi_read_bytes to detect that. */
+uint8_t  gbi_read8(const GbiMemory *mem, uint32_t addr);
+uint16_t gbi_read16(const GbiMemory *mem, uint32_t addr);
+uint32_t gbi_read32(const GbiMemory *mem, uint32_t addr);
+/* Copy n bytes (big-endian order) from an address.  Returns 0, or -1 when the
+ * whole range is outside the image; nothing is written then. */
+int      gbi_read_bytes(const GbiMemory *mem, uint32_t addr, void *out, size_t n);
 
 typedef struct {               /* one vertex, after the vertex cache */
     int16_t pos[3];            /* object space, as loaded */
@@ -49,12 +65,18 @@ void        gbi_destroy(GbiDecoder *d);
 void        gbi_reset(GbiDecoder *d);            /* matrices, vertex cache, state */
 /* Run one display list. Returns 0, or a negative error (bad address, stack overflow, step limit). */
 int         gbi_run(GbiDecoder *d, const GbiMemory *mem, uint32_t dlAddr, const GbiCallbacks *cb);
+/* The last gbi_run result (0 when the last run succeeded) and the number of
+ * runs that returned an error, since reset. */
+int          gbi_last_error(const GbiDecoder *d);
+uint32_t     gbi_error_count(const GbiDecoder *d);
 /* Matrix table: every G_MTX load appends the resulting modelview (float 4x4, column-major). */
 int          gbi_matrix_count(const GbiDecoder *d);
 /* Number of G_POPMTX underflows since reset; underflow keeps depth at one. */
 uint32_t     gbi_matrix_underflows(const GbiDecoder *d);
 uint64_t     gbi_vertex_load_count(const GbiDecoder *d);
 uint64_t     gbi_opcode_count(const GbiDecoder *d, uint8_t opcode);
+/* Commands executed since reset (one per 8-byte command word pair). */
+uint64_t     gbi_command_count(const GbiDecoder *d);
 const float *gbi_modelview(const GbiDecoder *d);
 const float *gbi_matrix(const GbiDecoder *d, int index);
 const float *gbi_projection(const GbiDecoder *d);
