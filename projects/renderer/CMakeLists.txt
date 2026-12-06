@@ -235,6 +235,22 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame_material PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_material COMMAND test_frame_material)
+
+    # A3: triangles through bt_frame, drawn and read back.
+    add_executable(test_frame_geom "${BT_ROOT}/tests/test_frame_geom.c")
+    target_link_libraries(test_frame_geom PRIVATE btframe)
+    target_include_directories(test_frame_geom PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_geom PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_geom PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_geom COMMAND test_frame_geom)
 endif()
 
 # --- bt_view (T7): the model viewer -----------------------------------------
@@ -251,6 +267,22 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_view PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+
+    # A3: replay a web-port RDRAM capture through bt_frame, to PNG and stats.
+    add_executable(bt_replay "${BT_ROOT}/tools/bt_replay.c")
+    target_link_libraries(bt_replay PRIVATE btframe)
+    target_include_directories(bt_replay PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL"
+        "${BT_ROOT}/third_party/stb")
+    target_link_libraries(bt_replay PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(bt_replay PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
 else()
     # The same source, built for the page: bt_viewer_start/load/render are the

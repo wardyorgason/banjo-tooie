@@ -1,0 +1,318 @@
+/* test_frame_geom: A3 triangle drawing through bt_frame (task A3).
+ *
+ * A synthetic display list with one triangle, a projection matrix, a viewport
+ * and an ENDDL is drawn through bt_frame_draw_task, the frame is replayed and
+ * read back. The checks are:
+ *   - the decoder reports one triangle and no errors;
+ *   - the triangle is on screen: the pixel count that differs from the clear
+ *     colour is above zero, and a pixel inside the triangle is lit;
+ *   - a second triangle in the same batch keeps the triangle count at two and
+ *     still leaves the frame non-empty.
+ *
+ * The list is: VTX 0x01003006, MTX 0xDA000007 (projection|load, 64 bytes of
+ * fixed point), VIEWPORT 0xDC000108 (8 s16), TRI1 0x05000204, ENDDL.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+
+#include "sokol_gl_backend.h"
+
+#define EGL_EGLEXT_PROTOTYPES
+#include <EGL/egl.h>
+#include <EGL/eglplatform.h>
+
+#include "bt_gfx.h"
+#include "bt_frame.h"
+
+#define SCENE_W 320
+#define SCENE_H 240
+#define RAM_SIZE 4096
+
+static uint8_t ram[RAM_SIZE];
+static int failures;
+
+static void check(int ok, const char *name)
+{
+    printf("  %-58s %s\n", name, ok ? "ok" : "FAIL");
+    if (!ok) {
+        failures++;
+    }
+}
+
+/* ------------------------------------------------------------- RAM writing --- */
+
+static void put32_be(unsigned at, uint32_t x)
+{
+    ram[at + 0] = (uint8_t)(x >> 24);
+    ram[at + 1] = (uint8_t)(x >> 16);
+    ram[at + 2] = (uint8_t)(x >> 8);
+    ram[at + 3] = (uint8_t)x;
+}
+
+static void put16_be(unsigned at, uint16_t x)
+{
+    ram[at + 0] = (uint8_t)(x >> 8);
+    ram[at + 1] = (uint8_t)x;
+}
+
+static void cmd(unsigned at, uint32_t w0, uint32_t w1)
+{
+    put32_be(at, w0);
+    put32_be(at + 4, w1);
+}
+
+/* One vertex: object position, uv 0, white. */
+static void put_vertex(unsigned at, int x, int y, int z)
+{
+    put16_be(at + 0, (uint16_t)(int16_t)x);
+    put16_be(at + 2, (uint16_t)(int16_t)y);
+    put16_be(at + 4, (uint16_t)(int16_t)z);
+    put16_be(at + 6, 0);
+    put16_be(at + 8, 0);
+    put16_be(at + 10, 0);
+    ram[at + 12] = 255;
+    ram[at + 13] = 255;
+    ram[at + 14] = 255;
+    ram[at + 15] = 255;
+}
+
+/* A 64-byte fixed-point matrix. The decoder stores element i at
+ * out[(i%4)*4 + i/4] (column-major), so the diagonal elements are i = 0, 5,
+ * 10 and 15. Element i is written as hi 16 bits at half i and lo at half
+ * 16+i. */
+static void put_matrix(unsigned at, float s)
+{
+    int i;
+
+    for (i = 0; i < 32; i++) {
+        put16_be(at + (unsigned)i * 2, 0);
+    }
+    for (i = 0; i < 16; i += 5) {
+        float v = (i == 15) ? 1.0f : s;
+        int32_t fixed = (int32_t)(v * 65536.0f + (v < 0 ? -0.5f : 0.5f));
+
+        put16_be(at + (unsigned)i * 2, (uint16_t)((uint32_t)fixed >> 16));
+        put16_be(at + 32 + (unsigned)i * 2, (uint16_t)(fixed & 0xFFFF));
+    }
+}
+
+#define DL_AT      128
+#define VERT0_AT   0
+#define VERT1_AT   48
+#define MTX_AT     256
+#define VP_AT      320
+
+/* Build the list. two = 1 adds a second triangle in the same batch. */
+static void build(int two)
+{
+    unsigned at = DL_AT;
+    int i;
+
+    memset(ram, 0, sizeof ram);
+    put_vertex(VERT0_AT + 0, 0, 0, 0);
+    put_vertex(VERT0_AT + 16, 128, 0, 0);
+    put_vertex(VERT0_AT + 32, 0, 128, 0);
+    put_vertex(VERT1_AT + 0, 32, 32, 0);
+    put_vertex(VERT1_AT + 16, 160, 32, 0);
+    put_vertex(VERT1_AT + 32, 32, 160, 0);
+    /* 1/256: object +-128 maps to NDC +-0.5. */
+    put_matrix(MTX_AT, 1.0f / 256.0f);
+    for (i = 0; i < 4; i++) {
+        put16_be(VP_AT + (unsigned)i * 2, (uint16_t)(SCENE_W * 2));
+        put16_be(VP_AT + 8 + (unsigned)i * 2, (uint16_t)(SCENE_W * 2));
+    }
+
+    cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8;   /* SETCOMBINE TEX_PRIM_ENV */
+    cmd(at, 0xFA000000u, 0xFFFFFFFFu); at += 8;   /* PRIMCOLOR white */
+    cmd(at, 0xFB000000u, 0xFFFFFFFFu); at += 8;   /* ENVCOLOR white */
+    cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
+    cmd(at, 0xDA000007u, 0x80000000u + MTX_AT);   at += 8;  /* MTX proj load */
+    cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
+    cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
+    if (two) {
+        cmd(at, 0x01003006u, 0x80000000u + VERT1_AT); at += 8;
+        cmd(at, 0x05000204u, 0x00000000u); at += 8;  /* TRI1 (0,1,2) */
+    }
+    cmd(at, 0xDF000000u, 0u); at += 8;            /* ENDDL */
+}
+
+/* ------------------------------------------------------------- EGL setup --- */
+
+#define EGL_PLATFORM_SURFACELESS_MESA 0x31DD
+
+typedef EGLDisplay (*PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)(EGLenum, void *, const EGLAttrib *);
+
+typedef struct { EGLDisplay dpy; EGLContext ctx; EGLSurface surf; } EglCtx;
+
+static int egl_open(EglCtx *e)
+{
+    PFNEGLGETPLATFORMDISPLAYPROC_LOCAL getpd =
+        (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplayEXT");
+    EGLint major = 0, minor = 0, n_cfg = 0;
+    EGLint cfg_attribs[] = {
+        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
+        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_DEPTH_SIZE, 24, EGL_NONE
+    };
+    EGLint ctx_attribs[] = {
+        EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 3,
+        EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE
+    };
+    EGLint pb_attribs[] = { EGL_WIDTH, SCENE_W, EGL_HEIGHT, SCENE_H, EGL_NONE };
+    EGLConfig cfg = NULL;
+
+    e->dpy = EGL_NO_DISPLAY;
+    e->ctx = EGL_NO_CONTEXT;
+    e->surf = EGL_NO_SURFACE;
+    if (!getpd) {
+        getpd = (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplay");
+    }
+    if (getpd) {
+        e->dpy = getpd(EGL_PLATFORM_SURFACELESS_MESA, NULL, NULL);
+    }
+    if (e->dpy == EGL_NO_DISPLAY) {
+        e->dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+    }
+    if (e->dpy == EGL_NO_DISPLAY || !eglInitialize(e->dpy, &major, &minor)) {
+        fprintf(stderr, "test_frame_geom: EGL display failed\n");
+        return -1;
+    }
+    if (!eglChooseConfig(e->dpy, cfg_attribs, &cfg, 1, &n_cfg) || n_cfg < 1 ||
+        !eglBindAPI(EGL_OPENGL_API)) {
+        fprintf(stderr, "test_frame_geom: EGL config failed\n");
+        return -1;
+    }
+    e->ctx = eglCreateContext(e->dpy, cfg, EGL_NO_CONTEXT, ctx_attribs);
+    e->surf = eglCreatePbufferSurface(e->dpy, cfg, pb_attribs);
+    if (e->ctx == EGL_NO_CONTEXT || e->surf == EGL_NO_SURFACE ||
+        !eglMakeCurrent(e->dpy, e->surf, e->surf, e->ctx)) {
+        fprintf(stderr, "test_frame_geom: EGL context failed\n");
+        return -1;
+    }
+    return 0;
+}
+
+static void egl_close(EglCtx *e)
+{
+    if (e->dpy != EGL_NO_DISPLAY) {
+        eglMakeCurrent(e->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (e->surf != EGL_NO_SURFACE) eglDestroySurface(e->dpy, e->surf);
+        if (e->ctx != EGL_NO_CONTEXT) eglDestroyContext(e->dpy, e->ctx);
+        eglTerminate(e->dpy);
+    }
+}
+
+/* -------------------------------------------------------------- pixel help --- */
+
+static int count_nonblack(const uint8_t *px)
+{
+    int i, n = 0;
+
+    for (i = 0; i < SCENE_W * SCENE_H; i++) {
+        const uint8_t *p = px + (size_t)i * 4;
+
+        if (p[0] > 2 || p[1] > 2 || p[2] > 2) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* Draw the list through bt_frame and read the frame back. */
+static int draw_and_read(int two, BtFrameStats *st, uint8_t *px)
+{
+    BtFrameDesc desc;
+
+    build(two);
+    memset(&desc, 0, sizeof desc);
+    desc.rdram = ram;
+    desc.rdramSize = sizeof ram;
+    desc.wordSwapped = 0;
+    desc.width = SCENE_W;
+    desc.height = SCENE_H;
+    if (bt_frame_init(&desc) != 0) {
+        return -1;
+    }
+    memset(st, 0, sizeof *st);
+    if (bt_frame_draw_task(0x80000000u + DL_AT, st) != 0) {
+        return -1;
+    }
+    bt_frame_end_frame();
+    bt_target_bind((BtTarget){ 0 });
+    bt_frame_end();
+    if (bt_read_screen_rgba8(px, SCENE_W, SCENE_H) != 0) {
+        return -1;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------------- main --- */
+
+int main(void)
+{
+    EglCtx egl;
+    BtInitDesc init;
+    BtFrameStats st;
+    uint8_t *px;
+    int nonblack, rc;
+
+    px = (uint8_t *)malloc((size_t)SCENE_W * SCENE_H * 4);
+    if (!px) {
+        fprintf(stderr, "test_frame_geom: out of memory\n");
+        return 1;
+    }
+    if (egl_open(&egl) != 0) {
+        egl_close(&egl);
+        free(px);
+        return 1;
+    }
+    memset(&init, 0, sizeof init);
+    init.width = SCENE_W;
+    init.height = SCENE_H;
+    if (bt_init(&init) != 0) {
+        fprintf(stderr, "test_frame_geom: bt_init failed\n");
+        egl_close(&egl);
+        free(px);
+        return 1;
+    }
+
+    /* One triangle. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, &st, px);
+    check(rc == 0, "one-triangle frame draws and reads back");
+    check(st.tris == 1, "stats count one triangle");
+    check(st.errors == 0, "no errors");
+    nonblack = count_nonblack(px);
+    printf("  nonblack=%d\n", nonblack);
+    check(nonblack > 0, "the triangle is on screen");
+    /* Inside the triangle: object (64,64) -> NDC (0.25,0.25) -> pixel (200,90). */
+    check(px[((size_t)90 * SCENE_W + 200) * 4 + 0] > 128,
+          "the pixel inside the triangle is lit");
+
+    /* Two triangles, same batch. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(1, &st, px);
+    check(rc == 0, "two-triangle frame draws and reads back");
+    check(st.tris == 2, "stats count two triangles");
+    check(st.errors == 0, "two triangles: no errors");
+    nonblack = count_nonblack(px);
+    printf("  nonblack=%d\n", nonblack);
+    check(nonblack > 0, "two triangles are on screen");
+
+    bt_frame_shutdown();
+    bt_shutdown();
+    egl_close(&egl);
+    free(px);
+
+    if (failures) {
+        fprintf(stderr, "%d checks failed\n", failures);
+        return 1;
+    }
+    puts("test_frame_geom: all checks passed");
+    return 0;
+}

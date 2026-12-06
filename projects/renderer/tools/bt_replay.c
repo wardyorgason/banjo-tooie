@@ -1,0 +1,394 @@
+/*
+ * bt_replay: run a web-port RDRAM capture through bt_frame, natively. C99.
+ *
+ *   bt_replay <capture_dir> <out.png> [WxH]
+ *
+ * capture_dir holds events.bin and rdram_<n>.bin. events.bin is a
+ * little-endian uint32 stream: type 1 is followed by 16 OSTask words and a
+ * snapshot index (word 12 is the display-list address); type 2 is followed by
+ * the VI count and 14 ViRegs words.
+ *
+ * Every type-1 task in the capture is drawn, in order, into one frame, and the
+ * frame is written to out.png. The tasks are the census's tasks (A1 walked all
+ * of them), so the triangle count printed here is the census's per-capture
+ * count.
+ *
+ * Prints one line:
+ *   tasks= commands= tris= texrects= fillrects= errors= nonblack=
+ *
+ * Output goes only under /home/ward/source/bt-bench/tmp/render/t7/a3.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+
+#include "sokol_gl_backend.h"
+
+#define EGL_EGLEXT_PROTOTYPES
+#include <EGL/egl.h>
+#include <EGL/eglplatform.h>
+
+#include "bt_gfx.h"
+#include "bt_frame.h"
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
+
+#define OUT_BASE "/home/ward/source/bt-bench/tmp/render/t7/a3"
+#define RDRAM_SIZE (8u * 1024u * 1024u)
+
+static int g_w = 320;
+static int g_h = 240;
+
+/* ------------------------------------------------------------- EGL setup --- */
+
+#define EGL_PLATFORM_SURFACELESS_MESA 0x31DD
+
+typedef EGLDisplay (*PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)(EGLenum, void *, const EGLAttrib *);
+
+typedef struct {
+    EGLDisplay dpy;
+    EGLContext ctx;
+    EGLSurface surf;
+} EglCtx;
+
+static int egl_open(EglCtx *e)
+{
+    PFNEGLGETPLATFORMDISPLAYPROC_LOCAL getpd =
+        (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplayEXT");
+    EGLint major = 0, minor = 0, n_cfg = 0;
+    EGLint cfg_attribs[] = {
+        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
+        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_DEPTH_SIZE, 24, EGL_NONE
+    };
+    EGLint ctx_attribs[] = {
+        EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 3,
+        EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE
+    };
+    EGLint pb_attribs[] = { EGL_WIDTH, g_w, EGL_HEIGHT, g_h, EGL_NONE };
+    EGLConfig cfg = NULL;
+
+    e->dpy = EGL_NO_DISPLAY;
+    e->ctx = EGL_NO_CONTEXT;
+    e->surf = EGL_NO_SURFACE;
+    if (!getpd) {
+        getpd = (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplay");
+    }
+    if (getpd) {
+        e->dpy = getpd(EGL_PLATFORM_SURFACELESS_MESA, NULL, NULL);
+    }
+    if (e->dpy == EGL_NO_DISPLAY) {
+        e->dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+    }
+    if (e->dpy == EGL_NO_DISPLAY) {
+        fprintf(stderr, "bt_replay: EGL could not open a display\n");
+        return -1;
+    }
+    if (!eglInitialize(e->dpy, &major, &minor)) {
+        fprintf(stderr, "bt_replay: eglInitialize failed\n");
+        return -1;
+    }
+    if (!eglChooseConfig(e->dpy, cfg_attribs, &cfg, 1, &n_cfg) || n_cfg < 1) {
+        fprintf(stderr, "bt_replay: eglChooseConfig failed\n");
+        return -1;
+    }
+    if (!eglBindAPI(EGL_OPENGL_API)) {
+        fprintf(stderr, "bt_replay: eglBindAPI failed\n");
+        return -1;
+    }
+    e->ctx = eglCreateContext(e->dpy, cfg, EGL_NO_CONTEXT, ctx_attribs);
+    if (e->ctx == EGL_NO_CONTEXT) {
+        fprintf(stderr, "bt_replay: eglCreateContext failed\n");
+        return -1;
+    }
+    e->surf = eglCreatePbufferSurface(e->dpy, cfg, pb_attribs);
+    if (e->surf == EGL_NO_SURFACE) {
+        fprintf(stderr, "bt_replay: eglCreatePbufferSurface failed\n");
+        return -1;
+    }
+    if (!eglMakeCurrent(e->dpy, e->surf, e->surf, e->ctx)) {
+        fprintf(stderr, "bt_replay: eglMakeCurrent failed\n");
+        return -1;
+    }
+    return 0;
+}
+
+static void egl_close(EglCtx *e)
+{
+    if (e->dpy != EGL_NO_DISPLAY) {
+        eglMakeCurrent(e->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (e->surf != EGL_NO_SURFACE) {
+            eglDestroySurface(e->dpy, e->surf);
+        }
+        if (e->ctx != EGL_NO_CONTEXT) {
+            eglDestroyContext(e->dpy, e->ctx);
+        }
+        eglTerminate(e->dpy);
+    }
+}
+
+/* --------------------------------------------------------------- helpers --- */
+
+typedef struct {
+    uint32_t dl;
+    uint32_t snap;
+} TaskRec;
+
+static int read_file(const char *path, void *dst, size_t n)
+{
+    FILE *f = fopen(path, "rb");
+    size_t got;
+
+    if (!f) {
+        return -1;
+    }
+    got = fread(dst, 1, n, f);
+    fclose(f);
+    return got == n ? 0 : -1;
+}
+
+/* events.bin is little-endian uint32 words; the host may be either. */
+static uint32_t le32(const uint8_t *p)
+{
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) |
+           ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static int count_nonblack(const uint8_t *px, int w, int h)
+{
+    int i, n = 0;
+
+    for (i = 0; i < w * h; i++) {
+        const uint8_t *p = px + (size_t)i * 4;
+
+        if (p[0] > 2 || p[1] > 2 || p[2] > 2) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* ------------------------------------------------------------------ main --- */
+
+int main(int argc, char **argv)
+{
+    char path[1024];
+    uint8_t *events = NULL;
+    long evSize;
+    FILE *ef;
+    uint8_t *rdram = NULL;
+    TaskRec *tasks = NULL;
+    int nTasks = 0, capTasks = 0;
+    BtFrameDesc desc;
+    BtFrameStats total;
+    BtInitDesc init;
+    EglCtx egl;
+    uint8_t *pixels;
+    size_t pos;
+    int i, rc = 0;
+
+    if (argc != 3 && argc != 4) {
+        fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH]\n");
+        return 2;
+    }
+    if (argc == 4) {
+        int w = 0, h = 0;
+
+        if (sscanf(argv[3], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
+            w > 4096 || h > 4096) {
+            fprintf(stderr, "bt_replay: '%s' is not a WxH size (16..4096)\n", argv[3]);
+            return 2;
+        }
+        g_w = w;
+        g_h = h;
+    }
+    if (strncmp(argv[2], OUT_BASE, strlen(OUT_BASE)) != 0) {
+        fprintf(stderr, "bt_replay: out.png must be under %s\n", OUT_BASE);
+        return 2;
+    }
+
+    snprintf(path, sizeof(path), "%s/events.bin", argv[1]);
+    ef = fopen(path, "rb");
+    if (!ef) {
+        fprintf(stderr, "bt_replay: cannot open %s\n", path);
+        return 1;
+    }
+    fseek(ef, 0, SEEK_END);
+    evSize = ftell(ef);
+    fseek(ef, 0, SEEK_SET);
+    if (evSize <= 0) {
+        fclose(ef);
+        fprintf(stderr, "bt_replay: %s is empty\n", path);
+        return 1;
+    }
+    events = (uint8_t *)malloc((size_t)evSize);
+    if (!events || fread(events, 1, (size_t)evSize, ef) != (size_t)evSize) {
+        fclose(ef);
+        free(events);
+        fprintf(stderr, "bt_replay: cannot read %s\n", path);
+        return 1;
+    }
+    fclose(ef);
+
+    /* Walk the event stream: keep every type-1 task, in order. */
+    pos = 0;
+    while (pos + 4 <= (size_t)evSize) {
+        uint32_t type = le32(events + pos);
+
+        pos += 4;
+        if (type == 1) {
+            uint32_t f[16];
+            uint32_t snap;
+
+            if (pos + 68 > (size_t)evSize) {
+                break;
+            }
+            for (i = 0; i < 16; i++) {
+                f[i] = le32(events + pos + (size_t)i * 4);
+            }
+            snap = le32(events + pos + 64);
+            pos += 68;
+            if (f[0] != 1) {
+                continue;       /* graphics tasks only */
+            }
+            if (nTasks == capTasks) {
+                int cap = capTasks ? capTasks * 2 : 16;
+                TaskRec *p = (TaskRec *)realloc(tasks, (size_t)cap * sizeof(TaskRec));
+
+                if (!p) {
+                    free(tasks);
+                    free(events);
+                    fprintf(stderr, "bt_replay: out of memory\n");
+                    return 1;
+                }
+                tasks = p;
+                capTasks = cap;
+            }
+            tasks[nTasks].dl = f[12];
+            tasks[nTasks].snap = snap;
+            nTasks++;
+        } else if (type == 2) {
+            pos += 4 + 14 * 4;
+        } else {
+            fprintf(stderr, "bt_replay: bad event type %u at byte %lu\n",
+                    (unsigned)type, (unsigned long)(pos - 4));
+            free(tasks);
+            free(events);
+            return 1;
+        }
+    }
+    free(events);
+    if (nTasks == 0) {
+        free(tasks);
+        fprintf(stderr, "bt_replay: %s has no graphics tasks\n", argv[1]);
+        return 1;
+    }
+
+    rdram = (uint8_t *)malloc(RDRAM_SIZE);
+    pixels = (uint8_t *)malloc((size_t)g_w * g_h * 4);
+    if (!rdram || !pixels) {
+        free(rdram);
+        free(pixels);
+        free(tasks);
+        fprintf(stderr, "bt_replay: out of memory\n");
+        return 1;
+    }
+
+    if (egl_open(&egl) != 0) {
+        egl_close(&egl);
+        rc = 4;
+        goto cleanup;
+    }
+    memset(&init, 0, sizeof(init));
+    init.width = g_w;
+    init.height = g_h;
+    if (bt_init(&init) != 0) {
+        fprintf(stderr, "bt_replay: bt_init failed\n");
+        egl_close(&egl);
+        rc = 5;
+        goto cleanup;
+    }
+
+    memset(&desc, 0, sizeof(desc));
+    desc.rdram = rdram;
+    desc.rdramSize = RDRAM_SIZE;
+    desc.wordSwapped = 1;
+    desc.width = g_w;
+    desc.height = g_h;
+    if (bt_frame_init(&desc) != 0) {
+        fprintf(stderr, "bt_replay: bt_frame_init failed\n");
+        bt_shutdown();
+        egl_close(&egl);
+        rc = 5;
+        goto cleanup;
+    }
+
+    bt_frame_begin(g_w, g_h, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+
+    memset(&total, 0, sizeof(total));
+    for (i = 0; i < nTasks; i++) {
+        BtFrameStats st;
+
+        snprintf(path, sizeof(path), "%s/rdram_%u.bin", argv[1], (unsigned)tasks[i].snap);
+        if (read_file(path, rdram, RDRAM_SIZE) != 0) {
+            fprintf(stderr, "bt_replay: cannot read %s\n", path);
+            bt_frame_shutdown();
+            bt_shutdown();
+            egl_close(&egl);
+            rc = 1;
+            goto cleanup;
+        }
+        memset(&st, 0, sizeof(st));
+        if (bt_frame_draw_task(tasks[i].dl, &st) != 0) {
+            fprintf(stderr, "bt_replay: task %d: bad display list 0x%08X\n",
+                    i, (unsigned)tasks[i].dl);
+            bt_frame_shutdown();
+            bt_shutdown();
+            egl_close(&egl);
+            rc = 1;
+            goto cleanup;
+        }
+        total.tasks += st.tasks;
+        total.commands += st.commands;
+        total.tris += st.tris;
+        total.texrects += st.texrects;
+        total.fillrects += st.fillrects;
+        total.targetBinds += st.targetBinds;
+        total.unknownOps += st.unknownOps;
+        total.errors += st.errors;
+    }
+    bt_frame_end_frame();
+    bt_target_bind((BtTarget){ 0 });
+    bt_frame_end();
+
+    if (bt_read_screen_rgba8(pixels, g_w, g_h) != 0) {
+        fprintf(stderr, "bt_replay: readback failed\n");
+        bt_frame_shutdown();
+        bt_shutdown();
+        egl_close(&egl);
+        rc = 6;
+        goto cleanup;
+    }
+    if (!stbi_write_png(argv[2], g_w, g_h, 4, pixels, g_w * 4)) {
+        fprintf(stderr, "bt_replay: PNG write failed for %s\n", argv[2]);
+        rc = 6;
+    }
+
+    printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d\n",
+           total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
+           total.errors, count_nonblack(pixels, g_w, g_h));
+
+    bt_frame_shutdown();
+    bt_shutdown();
+    egl_close(&egl);
+
+cleanup:
+    free(tasks);
+    free(pixels);
+    free(rdram);
+    return rc;
+}
