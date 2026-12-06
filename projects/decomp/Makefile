@@ -12,6 +12,15 @@ else
   NM_CPPFLAGS :=
 endif
 
+# The web port boots the decompressed ROM, so a NONMATCHING build must patch the
+# CRC values in it as well as in the compressed ROM.  The matching build does not
+# pass the flag, so it writes the CRC values to the compressed ROM only, as before.
+ifeq ($(NONMATCHING),1)
+  ROM_CRC_FLAGS := --patch-decompressed-crc
+else
+  ROM_CRC_FLAGS :=
+endif
+
 # Sources that must be built without -DNONMATCHING even in a NONMATCHING build
 # (their C does not compile yet, or its fallback is known to break the boot).
 # One path per line, relative to the repo root, e.g. src/core2/1EE4270.c
@@ -125,7 +134,7 @@ $(UNCOMPRESSED_ROM): $(ELF)
 	$(OBJCOPY) $(Z64OFLAGS) $< $@
 
 $(ROM) : $(UNCOMPRESSED_ROM) $(ELF)
-	tools/rom_compressor $(UNCOMPRESSED_ROM) $(ELF) $(ROM) $(BASEROM) $(DECOMPRESSED_BASEROM) $(LD_CONFIG_ARGS)
+	tools/rom_compressor $(UNCOMPRESSED_ROM) $(ELF) $(ROM) $(BASEROM) $(DECOMPRESSED_BASEROM) $(LD_CONFIG_ARGS) $(ROM_CRC_FLAGS)
 	tools/n64crc $@ > /dev/null
 
 # splat's script is generated for the matching build (build/us).  The
