@@ -136,13 +136,25 @@ struct CrcEntry {
 
 constexpr size_t num_crc_entries = 8;
 
-void patch_crc_values(std::ofstream& compressed_rom, const std::vector<char>& decompressed_rom_contents, const Segment& core1, const Segment& core2, uint32_t build_data_rom_address, uint32_t crc_entries_vram_address) {
+// A pair of CRC values and the place in the decompressed ROM that holds them
+struct CrcPatch {
+    uint32_t values_rom_address;
+    uint32_t crc1;
+    uint32_t crc2;
+};
+
+// Computes every CRC value in build_data.  All values are computed before any
+// is written, so a missing symbol leaves both ROMs untouched.
+std::vector<CrcPatch> compute_crc_values(const std::vector<char>& decompressed_rom_contents, const Segment& core1, const Segment& core2, uint32_t build_data_rom_address, uint32_t crc_entries_vram_address) {
     const char* crc_entries = get_symbol_rom_pointer(decompressed_rom_contents, core1, core2, crc_entries_vram_address);
 
     if (crc_entries == nullptr) {
         fmt::print(stderr, "Could not find ROM address of symbol crc_entries\n");
         std::exit(EXIT_FAILURE);
     }
+
+    std::vector<CrcPatch> patches;
+    patches.reserve(num_crc_entries);
 
     for (size_t entry_index = 0; entry_index < num_crc_entries; entry_index++) {
         const CrcEntry* entry = reinterpret_cast<const CrcEntry*>(crc_entries) + entry_index;
@@ -162,21 +174,69 @@ void patch_crc_values(std::ofstream& compressed_rom, const std::vector<char>& de
 
         bk_crc(crc_symbol, byte_count, crc1, crc2);
 
-        // Byteswap the CRC values before writing them
-        crc1 = byteswap32(crc1);
-        crc2 = byteswap32(crc2);
-        compressed_rom.seekp(cur_values_rom_address, std::ios_base::beg);
-        compressed_rom.write(reinterpret_cast<const char*>(&crc1), sizeof(crc1));
-        compressed_rom.write(reinterpret_cast<const char*>(&crc2), sizeof(crc2));
+        patches.push_back({.values_rom_address = cur_values_rom_address, .crc1 = byteswap32(crc1), .crc2 = byteswap32(crc2)});
+    }
+
+    return patches;
+}
+
+// Writes the CRC values into the compressed ROM at the same addresses as the decompressed one
+void patch_crc_values(std::ofstream& compressed_rom, const std::vector<CrcPatch>& patches) {
+    for (const CrcPatch& patch : patches) {
+        compressed_rom.seekp(patch.values_rom_address, std::ios_base::beg);
+        compressed_rom.write(reinterpret_cast<const char*>(&patch.crc1), sizeof(patch.crc1));
+        compressed_rom.write(reinterpret_cast<const char*>(&patch.crc2), sizeof(patch.crc2));
+    }
+}
+
+// Rewrites the CRC values of a decompressed ROM in place.  The NONMATCHING build
+// needs this: the web port boots the decompressed ROM, not the compressed one.
+void patch_decompressed_rom_crc_values(const char* decompressed_rom_path, const std::vector<CrcPatch>& patches) {
+    std::fstream decompressed_rom{decompressed_rom_path, std::ios_base::in | std::ios_base::out | std::ios_base::binary};
+
+    if (!decompressed_rom.good()) {
+        fmt::print(stderr, "Failed to open {} for writing\n", decompressed_rom_path);
+        std::exit(EXIT_FAILURE);
+    }
+    decompressed_rom.seekp(0, std::ios_base::end);
+    const std::streamoff decompressed_rom_size = decompressed_rom.tellp();
+
+    // Refuse to write past the end of the file: a bad address would grow it
+    for (const CrcPatch& patch : patches) {
+        if ((std::streamoff)patch.values_rom_address + (std::streamoff)(2 * sizeof(uint32_t)) > decompressed_rom_size) {
+            fmt::print(stderr, "CRC values address 0x{:08X} is outside {}\n", patch.values_rom_address, decompressed_rom_path);
+            std::exit(EXIT_FAILURE);
+        }
+    }
+
+    for (const CrcPatch& patch : patches) {
+        decompressed_rom.seekp(patch.values_rom_address, std::ios_base::beg);
+        decompressed_rom.write(reinterpret_cast<const char*>(&patch.crc1), sizeof(patch.crc1));
+        decompressed_rom.write(reinterpret_cast<const char*>(&patch.crc2), sizeof(patch.crc2));
+        if (!decompressed_rom.good()) {
+            fmt::print(stderr, "Failed to write the CRC values at ROM 0x{:08X} of {}\n", patch.values_rom_address, decompressed_rom_path);
+            std::exit(EXIT_FAILURE);
+        }
     }
 }
 
 int main(int argc, const char** argv) {
-    if (argc != 7) {
+    if (argc != 7 && argc != 8) {
         fmt::print(stderr,
             "Compresses a decompressed Banjo Tooie ROM, using the elf file to find sections and adjust certain symbols.\n"
-            "Usage: {} [decompressed ROM] [elf file] [output compressed ROM path] [base ROM path] [decompressed base ROM path] [overlay config path]\n", argv[0]);
+            "Usage: {} [decompressed ROM] [elf file] [output compressed ROM path] [base ROM path] [decompressed base ROM path] [overlay config path] [--patch-decompressed-crc]\n"
+            "  --patch-decompressed-crc  Also write the CRC values into the decompressed ROM, in place\n", argv[0]);
         return EXIT_SUCCESS;
+    }
+
+    bool patch_decompressed_crc = false;
+
+    if (argc == 8) {
+        if (std::string{argv[7]} != "--patch-decompressed-crc") {
+            fmt::print(stderr, "Unknown option {}\n", argv[7]);
+            return EXIT_FAILURE;
+        }
+        patch_decompressed_crc = true;
     }
 
     auto exit_failure = [] (const std::string& error_str) {
@@ -432,7 +492,12 @@ int main(int argc, const char** argv) {
     uint32_t table_address_swapped = byteswap32(overlay_table_address);
     compressed_rom.write(reinterpret_cast<const char*>(&table_address_swapped), sizeof(table_address_swapped));
 
-    patch_crc_values(compressed_rom, decompressed_rom_contents, core1, core2, build_data_rom_sym.value, crc_entries_sym.value);
+    const std::vector<CrcPatch> crc_patches = compute_crc_values(decompressed_rom_contents, core1, core2, build_data_rom_sym.value, crc_entries_sym.value);
+    patch_crc_values(compressed_rom, crc_patches);
+
+    if (patch_decompressed_crc) {
+        patch_decompressed_rom_crc_values(decompressed_rom_path, crc_patches);
+    }
 
     return EXIT_SUCCESS;
 }
