@@ -41,6 +41,52 @@ Concurrency: a maximum of 3 workers at the same time, with the DEC-72 run.
 3. Then run A3, A4, A5 and A6 at the same time.
 4. Then run A7.
 
+## Facts from the A1 census
+
+- **Source:** 17 matching captures, VI 300 to 5100: 205 graphics tasks and 648,984 commands, with 0 unknown opcodes. The census is in `/home/ward/source/bt-bench/tmp/render/a1/`.
+- **Microcode:** all tasks use F3DEX2 NoN FIFO (text 0x80039120). There is no S2DEX and no G_LOAD_UCODE.
+- **Targets:** 562 G_SETCIMG with 4 distinct color targets, and one depth address.
+- **Rectangles:** 3,225 TEXRECT, 486 FILLRECT and 405 SETSCISSOR.
+- **State:** 93 distinct render modes and 8 combiner pairs.
+- **MOVEMEM:** only index 0x08 (viewport).
+- **MOVEWORD:** indexes 0x02 (NUMLIGHT), 0x04 (CLIP), 0x06 (SEGMENT) and 0x0E (PERSPNORM).
+- **Not seen:** G_CULLDL and G_BRANCH_Z.
+
+## Interfaces (task A2)
+
+A2 adds one module, `bt_frame`, between `gbi_decode` and `bt_gfx`. The port calls only `bt_frame`.
+
+```c
+/* include/bt_frame.h, C99 */
+typedef struct {
+    const uint8_t *rdram;  /* byte 0 = 0x80000000 */
+    uint32_t rdramSize;
+    int wordSwapped;       /* 1 = recomp layout: each 32-bit word is little-endian */
+    int width, height;     /* N64 frame size, for example 320x240 */
+} BtFrameDesc;
+
+typedef struct {
+    uint32_t tasks, commands, tris, texrects, fillrects;
+    uint32_t targetBinds, unknownOps, errors;
+} BtFrameStats;
+
+int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */
+int  bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats);  /* one graphics task */
+void bt_frame_end_frame(void);             /* at VI: finish the frame */
+void bt_frame_shutdown(void);
+```
+
+A2 also does these changes. Later tasks then work in separate files and do not conflict.
+
+1. **Memory access.** `GbiMemory` gets a `wordSwapped` flag. `gbi_decode.h` exports `gbi_read8`, `gbi_read16` and `gbi_read32`. All readers of RAM use them, also the texture loads. The model viewer passes 0, and the port passes 1.
+2. **Shared material code.** Move `resolve_tile`, `get_texture`, `render_class`, `texture_is_cutout_mask` and `build_material` from `tools/bt_view.c` to `src/material.c`, with `include/material.h`. The viewer and `bt_frame` both use them. The viewer output must not change.
+3. **Stub files.** Each later task owns one file:
+   - `src/frame_geom.c` (A3): triangles, matrices, viewport, perspective normalisation, lights and fog.
+   - `src/frame_rdp.c` (A4): FILLRECT, TEXRECT, scissor, and color and depth targets by address.
+   - `src/frame_material.c` (A5): the material cache, from `GbiState` to `BtMaterial`.
+   - `src/frame.c` (A2): the `bt_frame_*` functions, which connect the decoder callbacks to the three files.
+4. **Port switch.** After A0, the port reads `?render=bt`. With it, the port calls `bt_init`, `bt_frame_init` and `bt_frame_draw_task` in `send_dl`, and `bt_frame_end_frame` in `update_screen`. Without it, the port uses GLideN64 as before.
+
 ## Done when
 
 1. The A6 oracle shows that the new path and GLideN64 give the same frames on the test captures. The lead sets the threshold from A6.
