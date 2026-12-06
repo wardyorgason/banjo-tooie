@@ -401,12 +401,13 @@ void func_8080031C_cheel(Actor* arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800D60_cheel.s")
 #else
-// NONMATCHING: 0x28/0x2C/0x38/0x3C/0x40 stack-slot placement and temp registers differ; float literals land in .rodata not at R_80801518..20
+// NONMATCHING: frame 0x58 vs 0x50, stack-slot placement and temp registers differ; float literals land in .rodata not at R_80801518..20
+// sp40 is a vec3: func_800DBEFC writes 12 bytes to it
 void func_80800D60_cheel(Actor* arg0)
 {
     ChEelMem* mem;
     f32* pos;
-    f32 sp40;
+    f32 sp40[3];
     s32 sp3C;
     s32 sp38;
     s32 sp2C;
@@ -440,7 +441,7 @@ void func_80800D60_cheel(Actor* arg0)
                 if (arg0->unk7C_12) {
                     sp3C = func_800B53A4(4);
                     sp38 = func_800B53A4(4);
-                    func_800DBEFC((s32)arg0->unk0->unk4, 4, &sp40);
+                    func_800DBEFC((s32)arg0->unk0->unk4, 4, sp40);
                     sp2C = (s32)&arg0->actorData[4];
                     func_800DBEFC((s32)arg0->unk0->unk4, 5, (f32*)&arg0->actorData[4]);
                     func_800BABB8(sp3C, pos, NULL, 1.0f, D_80801608_cheel);
@@ -448,7 +449,7 @@ void func_80800D60_cheel(Actor* arg0)
                     func_800BA1D0(sp3C, pos, (f32*)&arg0->actorData[4], 4);
                     func_800BABB8(sp38, (f32*)sp2C, NULL, 1.0f, D_80801608_cheel);
                     func_800BA3FC(sp38, 0x9E7);
-                    func_800BA1D0(sp38, (f32*)sp2C, &sp40, 4);
+                    func_800BA1D0(sp38, (f32*)sp2C, sp40, 4);
                 }
             }
             if (mem->unkDC != 0) {
