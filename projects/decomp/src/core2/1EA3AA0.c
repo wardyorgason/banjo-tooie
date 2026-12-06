@@ -433,7 +433,9 @@ f32 func_800CAF00(f32 *arg0, f32 arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAF34.s")
 #else
-// NONMATCHING: frame 0x60 not 0x50, temp arrays 0x10 higher, one pointer spill missing
+// NONMATCHING: frame 0x60 not 0x50 and the temp arrays sit 0x10 higher (compiler
+// spills the arg0+9 pointer to the frame instead of reusing sp+0x2C); same calls and stores
+
 void func_800CAF34(f32 *arg0)
 {
     f32 *p2C;
@@ -452,7 +454,8 @@ void func_800CAF34(f32 *arg0)
     p2C = arg0 + 3;
     ml_vec3f_assign_value(p2C, 0.0f, 0.0f, -1.0f);
     func_80019224(p2C, p2C);
-    func_80019224(arg0 + 9, arg0 + 62);
+    p2C = arg0 + 9;
+    func_80019224(p2C, arg0 + 62);
     p28 = arg0 + 13;
     func_80019480(p28, -arg0[62], arg0[63], arg0[64]);
     p24 = arg0 + 17;
