@@ -5,6 +5,7 @@
  * word-swapped image and gets the same counts.
  */
 #include "bt_frame.h"
+#include "frame_internal.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -62,11 +63,13 @@ static void build(int swapped)
         w32(v, 12, 0xFFFFFFFFu, swapped);
     }
     cmd(ram, at, 0x01003006u, 0u, swapped);              at += 8; /* VTX 3 */
-    cmd(ram, at, 0xFF100000u, 0x00200000u, swapped);     at += 8; /* SETCIMG, 16-bit, 512 wide */
+    cmd(ram, at, 0xFF100000u, 0x003DE240u, swapped);     at += 8; /* SETCIMG, 16-bit, 512 wide */
     cmd(ram, at, 0xFE000000u, 0x00300000u, swapped);     at += 8; /* SETZIMG */
     cmd(ram, at, 0x05000000u, 0x00000204u, swapped);     at += 8; /* TRI1 (0,1,2) */
     cmd(ram, at, 0xF6000000u, 0x00100000u, swapped);     at += 8; /* FILLRECT 0,0..16,16 */
     cmd(ram, at, 0xE4000000u, 0x00200000u, swapped);     at += 8; /* TEXRECT 0,0..32,32 */
+    cmd(ram, at, 0xE1000000u, 0x00000000u, swapped);     at += 8; /* RDPHALF_1 */
+    cmd(ram, at, 0xF1000000u, 0x00000000u, swapped);     at += 8; /* RDPHALF_2 */
     cmd(ram, at, 0xDF000000u, 0u, swapped);              at += 8; /* ENDDL */
 }
 
@@ -95,7 +98,7 @@ int main(void)
     check(st.targetBinds == 1, "one target bind (SETCIMG)");
     check(st.unknownOps == 0, "no unknown opcodes");
     check(st.errors == 0, "no errors");
-    check(st.commands == 7, "seven commands");
+    check(st.commands == 7, "seven fetched commands; TEXRECT halfwords are skipped");
 
     bt_frame_end_frame();
     bt_frame_shutdown();
@@ -129,6 +132,31 @@ int main(void)
     rc = bt_frame_draw_task(0x80000080u, &st);
     check(rc == 0 && st.unknownOps == 1, "unknown opcode counted");
     bt_frame_shutdown();
+
+    {
+        FrameCtx f;
+        int x, y, w, h;
+        GbiState st;
+        memset(&f, 0, sizeof f);
+        f.width = 320; f.height = 240;
+        memset(&st, 0, sizeof st);
+        st.othermodeH = 3u << 20;
+        check(frame_rdp_rect_bounds(&f, 4, 8, 20, 24, 1, &x, &y, &w, &h) &&
+              x == 1 && y == 2 && w == 5 && h == 5,
+              "fill/copy bounds include lower-right edge");
+        st.othermodeH = 1u << 20;
+        check(frame_rdp_rect_bounds(&f, 4, 8, 20, 24, 0, &x, &y, &w, &h) &&
+              x == 1 && y == 2 && w == 4 && h == 4,
+              "1/2-cycle bounds exclude lower-right edge");
+        frame_rdp_scissor(&f, 8, 8, 32, 32);
+        check(frame_rdp_rect_bounds(&f, 0, 0, 80, 80, 0, &x, &y, &w, &h) &&
+              x == 2 && y == 2 && w == 6 && h == 6,
+              "scissor clips rectangle bounds");
+        check(!frame_rdp_rect_bounds(&f, 0, 0, 4, 4, 0, &x, &y, &w, &h),
+              "rectangle outside scissor has empty bounds");
+        check(!frame_rdp_rect_bounds(&f, 40, 40, 20, 20, 0, &x, &y, &w, &h),
+              "inverted rectangle has empty bounds");
+    }
 
     if (failures) {
         fprintf(stderr, "%d tests failed\n", failures);

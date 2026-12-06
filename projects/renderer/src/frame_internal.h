@@ -27,6 +27,11 @@ typedef struct {
     BtFrameStats stats;
     int width, height;
     int initialised;
+    uint32_t colorImageAddr, depthImageAddr;
+    int scissorX, scissorY, scissorW, scissorH, scissorSet;
+    BtTarget rdpTargets[8];
+    uint32_t rdpTargetAddrs[8];
+    int rdpTargetCount;
     BtTexCache textures;   /* material cache, owned by frame_material (A5) */
 } FrameCtx;
 
@@ -49,6 +54,8 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width);
 void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
+int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                          int includeLast, int *x, int *y, int *w, int *h);
 
 /* --- frame_material.c (A5) ------------------------------------------------ */
 /* A5: the material for the decoder state at a draw, cached. Returns 0 (none)

@@ -214,7 +214,7 @@ if(NOT EMSCRIPTEN)
     # SETCIMG and a SETZIMG, and checks the stats.
     add_executable(test_frame "${BT_ROOT}/tests/test_frame.c")
     target_link_libraries(test_frame PRIVATE btframe)
-    target_include_directories(test_frame PRIVATE "${BT_ROOT}/include")
+    target_include_directories(test_frame PRIVATE "${BT_ROOT}/include" "${BT_ROOT}/src")
     set_target_properties(test_frame PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame COMMAND test_frame)

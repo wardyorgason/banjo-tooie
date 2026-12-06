@@ -124,6 +124,8 @@ typedef struct {
     uint32_t mat;                /* material slot id; 0 = inline or default */
     BtMaterialDesc mdesc;        /* inline material (quads, overrides) */
     float quadX, quadY, quadW, quadH;
+    uint32_t targetId;           /* target bound when the command was recorded */
+    int scissorOn, scissorX, scissorY, scissorW, scissorH;
     uint32_t quadVOff, quadIOff; /* assigned at flush time */
 } DrawCmd;
 
@@ -504,6 +506,8 @@ void bt_frame_begin(int width, int height, int widescreen) {
     }
     G.frameOpen = 1;
     G.nCmds = 0;
+    G.clearColor = 0;
+    G.clearDepth = 0;
     G.dynVOff = 0;
     G.dynIOff = 0;
     G.frameW = width > 0 ? width : 1;
@@ -533,6 +537,15 @@ void bt_target_bind(BtTarget t) {
         return;
     }
     G.boundTarget = &G.tgt[t.id - 1].t;
+}
+
+static uint32_t targetId(void) {
+    int i;
+    if (!G.boundTarget) return 0;
+    for (i = 0; i < G.nTgt; i++) {
+        if (G.boundTarget == &G.tgt[i].t) return (uint32_t)i + 1u;
+    }
+    return 0;
 }
 
 void bt_clear(const uint8_t rgba[4], int color, int depth) {
@@ -915,6 +928,10 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
     }
     memset(c, 0, sizeof(*c));
     c->isQuad = 0;
+    c->targetId = targetId();
+    c->scissorOn = G.scissorOn;
+    c->scissorX = G.scissorX; c->scissorY = G.scissorY;
+    c->scissorW = G.scissorW; c->scissorH = G.scissorH;
     c->mesh = m.id;
     c->submesh = submesh;
     if (model) {
@@ -997,14 +1014,56 @@ void bt_draw_quad(BtTex t, BtTex palette, float x, float y, float w, float h,
     c->quadH = h;
 }
 
+void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
+                           float s0, float t0, float s1, float t1,
+                           const uint8_t rgba[4]) {
+    DrawCmd *c;
+    if (w <= 0.0f || h <= 0.0f) return;
+    if (!G.inited || m.id == 0 || m.id > (uint32_t)G.nMat || !G.mat[m.id - 1].alive) {
+        if (!G.loggedBadMat) {
+            G.loggedBadMat = 1;
+            btlog("bt_gfx: material quad with destroyed or zero material handle (ignored)");
+        }
+        return;
+    }
+    c = pushCmd();
+    if (!c) return;
+    memset(c, 0, sizeof(*c));
+    c->isQuad = 1;
+    identity(c->model);
+    c->mat = m.id;
+    c->mdesc = G.mat[m.id - 1].desc;
+    c->targetId = targetId();
+    c->scissorOn = G.scissorOn;
+    c->scissorX = G.scissorX; c->scissorY = G.scissorY;
+    c->scissorW = G.scissorW; c->scissorH = G.scissorH;
+    c->mdesc.uvScale[0] = (s1 - s0) * 32.0f;
+    c->mdesc.uvScale[1] = (t1 - t0) * 32.0f;
+    c->mdesc.uvOffset[0] = s0;
+    c->mdesc.uvOffset[1] = t0;
+    c->prim = 0xFFFFFFFFu;
+    c->env = 0xFFFFFFFFu;
+    c->shade = packRGBA(rgba);
+    c->quadX = x;
+    c->quadY = y;
+    c->quadW = w;
+    c->quadH = h;
+}
+
 void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]) {
-    DrawCmd *c = pushCmd();
+    DrawCmd *c;
+    if (w <= 0 || h <= 0) return;
+    c = pushCmd();
     if (!c) {
         return;
     }
     memset(c, 0, sizeof(*c));
     c->isQuad = 1;
     identity(c->model);
+    c->targetId = targetId();
+    c->scissorOn = G.scissorOn;
+    c->scissorX = G.scissorX; c->scissorY = G.scissorY;
+    c->scissorW = G.scissorW; c->scissorH = G.scissorH;
     defaultMaterial(&c->mdesc);
     c->mdesc.combiner = BT_CC_TEX_PRIM_ENV;
     c->mdesc.blend = BT_BLEND_OPAQUE;
@@ -1327,16 +1386,22 @@ static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m) {
     sg_apply_uniforms(UB_fs_params, &SG_RANGE(fs));
 }
 
+static BtGlTarget *targetById(uint32_t id) {
+    if (id == 0 || id > (uint32_t)G.nTgt || !G.tgt[id - 1].alive) return &G.screen;
+    return &G.tgt[id - 1].t;
+}
+
 static void replay(void) {
-    int i;
-    BtGlTarget *t = curTarget();
+    int i, opened = 0;
+    uint32_t activeId = G.nCmds > 0 ? G.cmds[0].targetId : targetId();
+    BtGlTarget *t = targetById(activeId);
 
     /* Always open the pass and commit, even with no draws, so a clear-only
      * frame still renders (bt_clear may be called after bt_frame_begin). */
     sg_begin_pass(&(sg_pass){
         .action = {
             .colors[0] = {
-                .load_action = G.clearColor ? SG_LOADACTION_CLEAR : SG_LOADACTION_DONTCARE,
+                .load_action = G.clearColor ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD,
                 .clear_value = {
                     (float)((G.clearRGBA >> 0) & 0xFF) * (1.0f / 255.0f),
                     (float)((G.clearRGBA >> 8) & 0xFF) * (1.0f / 255.0f),
@@ -1345,7 +1410,7 @@ static void replay(void) {
                 },
             },
             .depth = {
-                .load_action = G.clearDepth ? SG_LOADACTION_CLEAR : SG_LOADACTION_DONTCARE,
+                .load_action = G.clearDepth ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD,
                 .clear_value = 1.0f,
             },
         },
@@ -1355,14 +1420,28 @@ static void replay(void) {
         },
     });
     G.passOpen = 1;
+    opened = 1;
 
     sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
-    if (G.scissorOn) {
-        sg_apply_scissor_rect(G.scissorX, G.scissorY, G.scissorW, G.scissorH, true);
-    }
 
     for (i = 0; i < G.nCmds; i++) {
         DrawCmd *c = &G.cmds[i];
+        if (c->targetId != activeId) {
+            if (opened) { sg_end_pass(); opened = 0; }
+            activeId = c->targetId;
+            t = targetById(activeId);
+            sg_begin_pass(&(sg_pass){
+                .action.colors[0].load_action = SG_LOADACTION_LOAD,
+                .action.depth.load_action = SG_LOADACTION_LOAD,
+                .attachments.colors[0] = t->color_att,
+                .attachments.depth_stencil = t->depth_att,
+            });
+            opened = 1;
+            sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
+        }
+        if (c->scissorOn) sg_apply_scissor_rect(c->scissorX, c->scissorY,
+                                                c->scissorW, c->scissorH, true);
+        else sg_apply_scissor_rect(0, 0, G.frameW, G.frameH, true);
         const BtMaterialDesc *m;
         BtMaterialDesc built;
         PipKey key;
@@ -1435,7 +1514,7 @@ static void replay(void) {
         sg_draw(baseElem, numElem, 1);
     }
 
-    sg_end_pass();
+    if (opened) sg_end_pass();
     G.passOpen = 0;
     sg_commit();
 }

@@ -158,7 +158,23 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xFE: if(cb&&cb->setzimg)cb->setzimg(cb->user,w1);break;
         case 0xED: if(cb&&cb->scissor)cb->scissor(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff);break;
         case 0xF6: if(cb&&cb->fillrect)cb->fillrect(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff,&d->st);break;
-        case 0xE4: case 0xE5: if(cb&&cb->texrect)cb->texrect(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff,(w1>>24)&7,0,0,0,0,op==0xE5,&d->st);break;
+        case 0xE4: case 0xE5: {
+            uint32_t half1, half2;
+            int s, t, dsdx, dtdy;
+            if (image_offset(&work, pc, 16, &cmdOff)) return -1;
+            half1 = gbi_read32(&work, pc + 4);
+            half2 = gbi_read32(&work, pc + 12);
+            s = (int16_t)(half1 >> 16);
+            t = (int16_t)half1;
+            dsdx = (int16_t)(half2 >> 16);
+            dtdy = (int16_t)half2;
+            if (cb && cb->texrect) cb->texrect(cb->user,
+                (w0 >> 12) & 0xfff, w0 & 0xfff,
+                (w1 >> 12) & 0xfff, w1 & 0xfff, (w1 >> 24) & 7,
+                s, t, dsdx, dtdy, op == 0xE5, &d->st);
+            pc += 16;
+            break;
+        }
         case 0xE1: case 0xF1: case 0xE6: case 0xE7: case 0xE8: case 0xE9: case 0x00: case 0xDC: case 0xDD: case 0x03: case 0x04: case 0xD6: case 0xD5: case 0xD4: case 0xD3: case 0xD2: case 0xD1: case 0xD0: case 0xCF: case 0xCE: case 0xCD: case 0xCC: case 0xCB: case 0xCA: case 0xC9: case 0xC8: case 0xC7: case 0xC6: case 0xC5: case 0xC4: case 0xC3: case 0xC2: case 0xC1: case 0xC0: break;
         default: if(cb&&cb->unknown)cb->unknown(cb->user,w0,w1);break;
         }

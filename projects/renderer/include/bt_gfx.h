@@ -111,6 +111,11 @@ void bt_draw_quad(BtTex t, BtTex palette, float x, float y, float w, float h,
                   float s0, float t0, float s1, float t1, const uint8_t rgba[4], BtBlend b);
 /* Screen-space filled rectangle, top-left origin, write-in (no blending). */
 void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]);
+/* Screen-space quad using a cached BtMaterial (frame renderer TEXRECT path).
+ * UVs are normalised texture coordinates; rgba multiplies the sampled texel. */
+void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
+                           float s0, float t0, float s1, float t1,
+                           const uint8_t rgba[4]);
 
 /* effects */
 void bt_copy_screen_to_tex(BtTex dst);           /* freeze frame, bubble lens */
