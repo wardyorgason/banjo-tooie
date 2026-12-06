@@ -1,0 +1,278 @@
+// Browser-side I/O for bt_web.  See web_io.hpp.
+//
+// Everything the page touches lives in three static blocks in wasm memory
+// (stats, audio ring, input).  Static data sits in the low part of the
+// (shared) wasm memory, so the page and the AudioWorklet can keep views on the
+// SharedArrayBuffer they get once, even if the memory grows later.
+
+#include "web_io.hpp"
+
+#include <cinttypes>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <functional>
+#include <string>
+
+#include <emscripten.h>
+#include <emscripten/proxying.h>
+#include <emscripten/threading.h>
+
+#include "gliden64_context.hpp"
+
+// GLideN64 settings from the page (defined in gliden64_glue.cpp).
+extern "C" int bt_gl_fbemu, bt_gl_copy, bt_gl_swap, bt_gl_depth;
+extern "C" const char* bt_gl_settings;
+
+namespace btweb {
+
+Stats stats{};
+
+// ------------------------------------------------------------------ audio --
+//
+// Single producer (the runtime's audio path, queue_samples) and single
+// consumer (web/audio_worklet.js).  Positions are free-running frame counters;
+// the slot is pos & (capacity - 1).  Layout (Int32 indices) is fixed: the
+// worklet reads it.
+
+constexpr uint32_t audio_capacity_frames = 16384; // power of two, ~0.74 s at 22050 Hz
+
+struct AudioRing {
+    std::atomic<uint32_t> write_pos;       // 0
+    std::atomic<uint32_t> read_pos;        // 1 (written by the worklet)
+    std::atomic<uint32_t> src_rate;        // 2 AI frequency (Hz)
+    std::atomic<uint32_t> consumer_active; // 3 set by the worklet when it runs
+    std::atomic<uint32_t> underruns;       // 4 (worklet) output frames with no data
+    std::atomic<uint32_t> dropped_frames;  // 5 frames dropped because the ring was full / too far ahead
+    uint32_t capacity_frames;              // 6
+    uint32_t reserved;                     // 7
+    float data[audio_capacity_frames * 2]; // interleaved L, R
+};
+
+static AudioRing audio_ring{};
+
+// Keep at most this much audio queued (in seconds of game audio): beyond it the
+// game is running ahead of the output (e.g. the tab was in the background), so
+// newer chunks are dropped instead of building up latency.
+constexpr float audio_max_latency_s = 0.25f;
+
+void set_frequency(uint32_t freq) {
+    printf("[audio] sample frequency set to %u\n", (unsigned)freq);
+    audio_ring.src_rate.store(freq);
+    stats.audio_freq.store(freq);
+}
+
+void queue_samples(int16_t* samples, size_t sample_count) {
+    stats.audio_samples.fetch_add((uint32_t)sample_count, std::memory_order_relaxed);
+    uint32_t peak = 0;
+    for (size_t i = 0; i < sample_count; i++) {
+        const int v = samples[i];
+        const uint32_t a = (uint32_t)(v < 0 ? -v : v);
+        if (a > peak) peak = a;
+    }
+    if (peak > stats.audio_peak.load(std::memory_order_relaxed))
+        stats.audio_peak.store(peak, std::memory_order_relaxed);
+    if (audio_ring.consumer_active.load(std::memory_order_acquire) == 0) {
+        return; // No Web Audio output yet (no user gesture): discard, as under Node.
+    }
+
+    const uint32_t frames = (uint32_t)(sample_count / 2);
+    const uint32_t write = audio_ring.write_pos.load(std::memory_order_relaxed);
+    const uint32_t read = audio_ring.read_pos.load(std::memory_order_acquire);
+    const uint32_t queued = write - read;
+    const uint32_t rate = audio_ring.src_rate.load(std::memory_order_relaxed);
+    const uint32_t max_queued = (uint32_t)(audio_max_latency_s * (float)(rate ? rate : 22050));
+    if (queued > max_queued || queued + frames > audio_capacity_frames) {
+        audio_ring.dropped_frames.fetch_add(frames, std::memory_order_relaxed);
+        return;
+    }
+
+    // The runtime keeps RDRAM word-swapped, so each 32-bit stereo frame reads
+    // back as (R, L): swap the channels (as BanjoRecomp's queue_samples does).
+    constexpr float scale = 1.0f / 32768.0f;
+    for (uint32_t i = 0; i < frames; i++) {
+        const uint32_t slot = (write + i) & (audio_capacity_frames - 1);
+        audio_ring.data[slot * 2 + 0] = (float)samples[i * 2 + 1] * scale;
+        audio_ring.data[slot * 2 + 1] = (float)samples[i * 2 + 0] * scale;
+    }
+    audio_ring.write_pos.store(write + frames, std::memory_order_release);
+}
+
+size_t get_frames_remaining() {
+    if (audio_ring.consumer_active.load(std::memory_order_acquire) == 0) {
+        return 0;
+    }
+    const uint32_t queued = audio_ring.write_pos.load(std::memory_order_relaxed) -
+                            audio_ring.read_pos.load(std::memory_order_acquire);
+    // Report one VI less than is queued (BanjoRecomp does the same), so the
+    // game generates enough samples to cover a late audio frame.
+    const uint32_t rate = audio_ring.src_rate.load(std::memory_order_relaxed);
+    const uint32_t frames_per_vi = (rate ? rate : 22050) / 60;
+    return queued > frames_per_vi ? queued - frames_per_vi : 0;
+}
+
+// ------------------------------------------------------------------ input --
+//
+// Written by the page (keyboard + Gamepad API) on the browser main thread,
+// read by the game's joy thread.  Layout (32-bit indices) is fixed.
+
+struct InputBlock {
+    std::atomic<uint32_t> buttons[4];   // 0..3  N64 button bits
+    std::atomic<float> stick_x[4];      // 4..7  -1..1, right positive
+    std::atomic<float> stick_y[4];      // 8..11 -1..1, up positive
+    std::atomic<uint32_t> connected[4]; // 12..15
+    std::atomic<uint32_t> polls;        // 16 incremented on every game poll
+};
+
+static InputBlock input_block{};
+
+void poll_input() {
+    input_block.polls.fetch_add(1, std::memory_order_relaxed);
+}
+
+bool get_input(int controller, uint16_t* buttons, float* x, float* y) {
+    if (controller < 0 || controller >= 4 || input_block.connected[controller].load() == 0) {
+        return false;
+    }
+    *buttons = (uint16_t)input_block.buttons[controller].load(std::memory_order_relaxed);
+    *x = input_block.stick_x[controller].load(std::memory_order_relaxed);
+    *y = input_block.stick_y[controller].load(std::memory_order_relaxed);
+    return true;
+}
+
+void set_rumble(int, bool) {
+}
+
+ultramodern::input::connected_device_info_t get_connected_device_info(int controller) {
+    if (controller >= 0 && controller < 4 && input_block.connected[controller].load() != 0) {
+        return { ultramodern::input::Device::Controller, ultramodern::input::Pak::None };
+    }
+    return { ultramodern::input::Device::None, ultramodern::input::Pak::None };
+}
+
+// ------------------------------------------------------------- start / args --
+
+static RenderMode g_render_mode = RenderMode::Main;
+
+void parse_args(int argc, char** argv) {
+    for (int i = 1; i < argc; i++) {
+        const std::string arg = argv[i];
+        if (arg == "--render=proxy") {
+            g_render_mode = RenderMode::Proxy;
+        }
+        else if (arg == "--render=main") {
+            g_render_mode = RenderMode::Main;
+        }
+        else if (arg.rfind("--gl-", 0) == 0 && arg.find('=') != std::string::npos) {
+            // GLideN64 settings (game/gliden64_glue.cpp).
+            const std::string key = arg.substr(5, arg.find('=') - 5);
+            const int value = std::atoi(arg.c_str() + arg.find('=') + 1);
+            if (key == "fbemu") bt_gl_fbemu = value;
+            else if (key == "copy") bt_gl_copy = value;
+            else if (key == "swap") bt_gl_swap = value;
+            else if (key == "depth") bt_gl_depth = value;
+            else if (key == "set") {
+                static std::string settings;
+                settings = arg.substr(arg.find('=') + 1);
+                bt_gl_settings = settings.c_str();
+            }
+            printf("[web] GLideN64 setting %s = %d\n", key.c_str(), value);
+        }
+    }
+    stats.render_mode.store((uint32_t)g_render_mode);
+    printf("[web] render mode: %s\n", g_render_mode == RenderMode::Main
+        ? "main (GLideN64 on the browser main thread)"
+        : "proxy (GL calls proxied from the gfx thread)");
+}
+
+RenderMode render_mode() {
+    return g_render_mode;
+}
+
+void announce_to_page() {
+    stats.magic.store(0x53575442u); // "BTWS" little endian
+    stats.version.store(1);
+    stats.main_started.store(1);
+    audio_ring.capacity_frames = audio_capacity_frames;
+    // Port 1 is always plugged in: the keyboard (and the first gamepad) drive it.
+    input_block.connected[0].store(1);
+
+    MAIN_THREAD_EM_ASM({
+        if (Module['btAttach']) {
+            Module['btAttach']({ stats: $0, audioRing: $1, input: $2, audioCapacity: $3 });
+        }
+    }, &stats, &audio_ring, &input_block, audio_capacity_frames);
+}
+
+// --------------------------------------------------------------- renderer --
+
+namespace {
+
+void run_function(void* arg) {
+    (*static_cast<std::function<void()>*>(arg))();
+}
+
+// Runs f on the browser main thread and waits for it.
+void on_main_thread(std::function<void()> f) {
+    if (emscripten_is_main_browser_thread()) {
+        f();
+        return;
+    }
+    if (!emscripten_proxy_sync(emscripten_proxy_get_system_queue(), emscripten_main_runtime_thread_id(),
+            run_function, &f)) {
+        printf("[renderer] could not run a call on the browser main thread\n");
+    }
+}
+
+class MainThreadRenderer : public ultramodern::renderer::RendererContext {
+public:
+    MainThreadRenderer(uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
+        on_main_thread([&] {
+            gliden64_set_proxy_context(false);
+            inner_ = gliden64_create_render_context(rdram, window_handle, developer_mode);
+            valid_ = inner_->valid();
+            setup_result = inner_->get_setup_result();
+            chosen_api = inner_->get_chosen_api();
+        });
+    }
+    ~MainThreadRenderer() override {
+        on_main_thread([&] { inner_.reset(); });
+    }
+    bool valid() override { return valid_; }
+    bool update_config(const ultramodern::renderer::GraphicsConfig& a, const ultramodern::renderer::GraphicsConfig& b) override {
+        bool result = false;
+        on_main_thread([&] { result = inner_->update_config(a, b); });
+        return result;
+    }
+    void enable_instant_present() override {
+        on_main_thread([&] { inner_->enable_instant_present(); });
+    }
+    void send_dl(const OSTask* task) override {
+        on_main_thread([&] { inner_->send_dl(task); });
+    }
+    void send_dummy_workload(uint32_t fb) override {
+        on_main_thread([&] { inner_->send_dummy_workload(fb); });
+    }
+    void update_screen() override {
+        on_main_thread([&] { inner_->update_screen(); });
+    }
+    void shutdown() override {
+        on_main_thread([&] { inner_->shutdown(); });
+    }
+    // Constants in GLideN64Context: no need to cross threads.
+    uint32_t get_display_framerate() const override { return 60; }
+    float get_resolution_scale() const override { return 1.0f; }
+
+private:
+    std::unique_ptr<ultramodern::renderer::RendererContext> inner_;
+    bool valid_ = false;
+};
+
+} // namespace
+
+std::unique_ptr<ultramodern::renderer::RendererContext> create_on_main_thread(
+    uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
+    return std::make_unique<MainThreadRenderer>(rdram, window_handle, developer_mode);
+}
+
+} // namespace btweb

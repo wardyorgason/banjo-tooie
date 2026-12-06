@@ -1,0 +1,31 @@
+# Build output: scripts/build.sh writes it outside the repository by default,
+# but a local build folder must never be committed.
+build/
+build-*/
+*.wasm
+*.wasm.map
+*.js.map
+*.a
+*.o
+*.log
+
+# Leftovers of the old harness (the copies in wasm/game): never take them.
+*.bak*
+*.h7
+*.run[0-9]*
+
+# Game data: the ROM, RDRAM dumps and captures.
+rom/
+*.z64
+*.n64
+*.v64
+rdram_*.bin
+events.bin
+cap_*/
+
+# Generated code: the recompiler output, the variant folders and the RSP C.
+RecompiledFuncs/
+variants/
+bt_config.h
+recomp_overlays.inl
+n_aspMain.cpp

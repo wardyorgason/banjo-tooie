@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banjo-Tooie (WebAssembly)</title>
+<style>
+  :root { --bg: #f4f4f2; --fg: #1d1d1b; --muted: #66665f; --panel: #ffffff; --line: #d8d8d2; --accent: #2a6f97; --bad: #b3261e; --badbg: #fdecea; --ok: #2e7d32; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #e9e9e4; --muted: #9b9b93; --panel: #20201e; --line: #34342f; --accent: #6fb3d9; --bad: #ff8a80; --badbg: #3a1d1b; --ok: #81c784; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 4px 0 12px; color: var(--muted); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--accent); color: #fff; cursor: pointer; }
+  button.plain { background: transparent; color: var(--fg); }
+  button:disabled { opacity: .5; cursor: default; }
+  #canvas { display: block; width: 100%; max-width: 960px; aspect-ratio: 4 / 3; background: #000; border-radius: 6px; margin: 0 auto 12px; outline: none; }
+  #status { font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; font: 13px/1.5 ui-monospace, monospace; }
+  .grid div span { color: var(--muted); }
+  .bad { color: var(--bad); }
+  .good { color: var(--ok); }
+  #errors { display: none; border-color: var(--bad); background: var(--badbg); }
+  #errors pre { white-space: pre-wrap; margin: 0; font: 12px/1.4 ui-monospace, monospace; color: var(--bad); max-height: 260px; overflow: auto; }
+  #log { height: 260px; overflow: auto; white-space: pre-wrap; font: 12px/1.35 ui-monospace, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0 0; }
+  table { border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 2px 12px 2px 0; vertical-align: top; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; background: var(--bg); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  input[type=range] { width: 120px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Banjo-Tooie: WebAssembly port (experimental)</h1>
+  <p>Static recompilation (N64Recomp) on N64ModernRuntime, drawn by GLideN64 in WebGL2. The ROM is never part of this page: pick the decomp build's decompressed ROM (banjotooie_decompressed.z64), or load it from this local server.</p>
+
+  <div class="panel">
+    <div class="row">
+      <input type="file" id="romfile" accept=".z64">
+      <button id="fromserver" type="button">Load ROM from the local server</button>
+      <button id="sound" type="button" class="plain">Sound: off</button>
+      <label class="row" style="gap:4px">Volume <input type="range" id="volume" min="0" max="100" value="70"></label>
+      <button id="copy" type="button" class="plain">Copy diagnostics</button>
+    </div>
+    <div class="row" style="margin-top:8px"><span id="status">Waiting for a ROM.</span></div>
+    <div class="row" style="margin-top:4px;font-size:13px;color:var(--muted)">
+      <span id="modeinfo"></span>
+    </div>
+  </div>
+
+  <canvas id="canvas" width="640" height="480" tabindex="0"></canvas>
+
+  <div class="panel" id="errors">
+    <h2 class="bad">Errors</h2>
+    <pre id="errorlist"></pre>
+  </div>
+
+  <div class="panel">
+    <h2>Status</h2>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="cols">
+    <div class="panel">
+      <h2>Keyboard</h2>
+      <table>
+        <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd></td><td>Control stick (hold <kbd>Shift</kbd> for half tilt)</td></tr>
+        <tr><td><kbd>X</kbd></td><td>A</td></tr>
+        <tr><td><kbd>C</kbd></td><td>B</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>Z trigger</td></tr>
+        <tr><td><kbd>A</kbd> / <kbd>S</kbd></td><td>L / R</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Start</td></tr>
+        <tr><td><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></td><td>C-up, C-left, C-down, C-right</td></tr>
+        <tr><td><kbd>T</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></td><td>D-pad up, left, down, right</td></tr>
+      </table>
+    </div>
+    <div class="panel">
+      <h2>Gamepad (standard mapping)</h2>
+      <table>
+        <tr><td>Left stick</td><td>Control stick</td></tr>
+        <tr><td>A / Cross</td><td>A</td></tr>
+        <tr><td>X / Square</td><td>B</td></tr>
+        <tr><td>B / Circle, Y / Triangle</td><td>C-down, C-left</td></tr>
+        <tr><td>Right stick</td><td>C buttons</td></tr>
+        <tr><td>LT, RT</td><td>Z</td></tr>
+        <tr><td>LB / RB</td><td>L / R</td></tr>
+        <tr><td>Start</td><td>Start</td></tr>
+        <tr><td>D-pad</td><td>D-pad</td></tr>
+      </table>
+      <p style="margin-top:8px">The first gamepad and the keyboard share port 1; gamepads 2 to 4 use ports 2 to 4.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <details id="logbox">
+      <summary>Game output (last 500 lines)</summary>
+      <pre id="log"></pre>
+    </details>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- flags --
+  //   ?render=proxy  GL calls proxied from the renderer thread (fallback)
+  //   ?log=1         mirror every console message into the page log
+  //   ?sound=0       do not start audio with the ROM button
+  var params = new URLSearchParams(location.search);
+  var mirrorConsole = params.get('log') === '1';
+  var renderMode = params.get('render') === 'proxy' ? 'proxy' : 'main';
+  var autoSound = params.get('sound') !== '0';
+  var usePads = params.get('pads') !== '0';  // ?pads=0 ignores all gamepads
+  //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
+  //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
+  //   every VI / VI origin change / color image change; depth to RDRAM off/VRAM/software)
+  var glArgs = [];
+  params.forEach(function (value, key) {
+    if (/^gl-(fbemu|copy|swap|depth)$/.test(key) && /^[0-9]$/.test(value)) glArgs.push('--' + key + '=' + value);
+    // ?gl-set=generalEmulation.enableLOD=0,frameBufferEmulation.copyToRDRAM=0 (see game/gliden64_glue.cpp)
+    if (key === 'gl-set' && /^[A-Za-z0-9_.=,x]+$/.test(value)) glArgs.push('--gl-set=' + value);
+  });
+
+  var statusEl = document.getElementById('status');
+  var logEl = document.getElementById('log');
+  var gridEl = document.getElementById('grid');
+  var errorsEl = document.getElementById('errors');
+  var errorListEl = document.getElementById('errorlist');
+  document.getElementById('modeinfo').textContent =
+    'Renderer: ' + (renderMode === 'main' ? 'GLideN64 on the main thread (default; ?render=proxy for the proxied-GL fallback)'
+                                          : 'proxied GL from the renderer thread (?render=proxy)') +
+    '. Console mirror: ' + (mirrorConsole ? 'on' : 'off (?log=1 mirrors the whole console here)') + '.' +
+    (glArgs.length ? ' GLideN64: ' + glArgs.join(' ') + '.' : '');
+
+  // ------------------------------------------------------------ log/errors --
+  var lines = [];
+  var logDirty = false;
+  var errors = [];
+  var lastError = '';
+  function log(text) {
+    lines.push(String(text));
+    if (lines.length > 500) lines.splice(0, lines.length - 500);
+    logDirty = true;
+  }
+  function flushLog() {
+    if (!logDirty) return;
+    logDirty = false;
+    logEl.textContent = lines.join('\n');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function addError(text) {
+    text = String(text);
+    var stamp = new Date().toLocaleTimeString();
+    errors.push('[' + stamp + '] ' + text);
+    if (errors.length > 100) errors.shift();
+    lastError = text;
+    errorsEl.style.display = 'block';
+    errorListEl.textContent = errors.join('\n');
+  }
+  // Lines from the game that mean something went wrong.
+  var errorPattern = /\[error\]|abort|Assertion|FAILED|failed|exception|RuntimeError|\[lookup-fail\]|cannot decode|outside section|no recompiled function|Incorrect|unreachable|out of memory|Cannot enlarge/i;
+  function setStatus(text) { statusEl.textContent = text; }
+
+  if (mirrorConsole) {
+    document.getElementById('logbox').open = true;
+    ['log', 'info', 'warn', 'error', 'debug'].forEach(function (name) {
+      var orig = console[name].bind(console);
+      console[name] = function () {
+        orig.apply(null, arguments);
+        var text = Array.prototype.map.call(arguments, function (a) {
+          if (a instanceof Error) return a.stack || String(a);
+          if (a && typeof a === 'object') { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+          return String(a);
+        }).join(' ');
+        log((name === 'log' ? '' : name + ': ') + text);
+        if (name === 'error') addError(text);
+      };
+    });
+  }
+
+  window.addEventListener('error', function (e) {
+    addError('Uncaught: ' + (e.message || e.error) + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    addError('Unhandled promise rejection: ' + (r && r.stack ? r.stack : r));
+  });
+
+  if (!window.crossOriginIsolated) {
+    setStatus('This page is not cross-origin isolated, so SharedArrayBuffer is off. Start it with serve.py.');
+    addError('crossOriginIsolated is false: open the page through serve.py (http://localhost:PORT/), which sends COOP/COEP.');
+  }
+
+  // ---------------------------------------------------------------- state --
+  var st = {
+    phase: 'waiting', wasm: 'not loaded', rom: '-', romCheck: '-',
+    shared: null, info: null, statsView: null, ringView: null, inputU32: null, inputF32: null,
+    lastSample: null, rates: { vi: 0, dl: 0, audio: 0, polls: 0 }, inputNow: 0, gridText: ''
+  };
+
+  // ------------------------------------------------------------- ROM check --
+  function checkRom(bytes) {
+    var size = bytes.length;
+    var magic = ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
+    var order = magic === 0x80371240 ? 'z64' : magic === 0x37804012 ? 'v64 (byte-swapped)' :
+                magic === 0x40123780 ? 'n64 (little endian)' : 'unknown (0x' + magic.toString(16) + ')';
+    var name = '';
+    for (var i = 0x20; i < 0x34 && i < size; i++) name += String.fromCharCode(bytes[i]);
+    name = name.trim();
+    st.rom = (size / 1048576).toFixed(1) + ' MB, ' + order + ', "' + name + '"';
+    var problems = [];
+    if (magic !== 0x80371240) problems.push('not a .z64 (big-endian) image');
+    if (name !== 'BANJO TOOIE') problems.push('header name is not BANJO TOOIE');
+    if (size <= 0x2000000) problems.push('32 MB or smaller: this looks like the compressed retail ROM; the decomp build\'s decompressed ROM is needed');
+    st.romCheck = problems.length ? 'WARNING: ' + problems.join('; ') : 'header ok (the runtime checks the hash)';
+    if (problems.length) addError('ROM check: ' + problems.join('; '));
+  }
+
+  // ---------------------------------------------------------- start game --
+  function start(buffer) {
+    if (st.phase !== 'waiting') return;
+    st.phase = 'starting';
+    document.getElementById('fromserver').disabled = true;
+    document.getElementById('romfile').disabled = true;
+    var bytes = new Uint8Array(buffer);
+    checkRom(bytes);
+    setStatus('Starting (' + (buffer.byteLength / 1048576).toFixed(1) + ' MB ROM)...');
+    st.startTime = performance.now();
+
+    function out(t, isErr) {
+      if (mirrorConsole) { (isErr ? console.warn : console.log)(t); } // mirrored into the log by the wrapper
+      else { (isErr ? console.warn : console.log)(t); log(t); }
+      if (errorPattern.test(t)) addError(t);
+    }
+
+    window.Module = {
+      romData: bytes,
+      canvas: document.getElementById('canvas'),
+      arguments: ['--render=' + renderMode].concat(glArgs),
+      print: function (t) { out(t, false); },
+      printErr: function (t) { out(t, true); },
+      setStatus: function (t) { if (t) st.wasm = t; },
+      onRuntimeInitialized: function () {
+        st.wasm = 'loaded in ' + ((performance.now() - st.startTime) / 1000).toFixed(1) + ' s';
+        st.phase = 'running';
+        setStatus('Running. Click the picture or press a key if there is no sound.');
+      },
+      onAbort: function (what) {
+        st.phase = 'stopped';
+        setStatus('Stopped: ' + what);
+        addError('Abort: ' + what);
+      },
+      onExit: function (code) {
+        st.phase = 'exited';
+        setStatus('The game exited (code ' + code + ').');
+        if (code !== 0) addError('Exit code ' + code);
+      },
+      btAttach: attach
+    };
+    var script = document.createElement('script');
+    script.src = 'bt_web.js';
+    script.onerror = function () {
+      setStatus('Could not load bt_web.js (build it, then run serve.py).');
+      addError('Could not load bt_web.js');
+    };
+    st.wasm = 'downloading';
+    document.body.appendChild(script);
+    if (autoSound) startAudio();
+    document.getElementById('canvas').focus();
+  }
+
+  // Called by game/web_io.cpp (announce_to_page) at the start of main().
+  function attach(info) {
+    try {
+      st.shared = Module.btMemory();
+      st.info = info;
+      st.statsView = new Uint32Array(st.shared, info.stats, 28);
+      st.ringView = new Int32Array(st.shared, info.audioRing, 8);
+      st.inputU32 = new Uint32Array(st.shared, info.input, 17);
+      st.inputF32 = new Float32Array(st.shared, info.input, 17);
+      log('[page] attached: stats 0x' + info.stats.toString(16) + ', audio ring 0x' + info.audioRing.toString(16) +
+          ', input 0x' + info.input.toString(16));
+      connectAudioNode();
+    } catch (e) {
+      addError('attach: ' + (e.stack || e));
+    }
+  }
+
+  document.getElementById('romfile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    setStatus('Reading ' + file.name + '...');
+    file.arrayBuffer().then(start, function (err) { setStatus('Could not read the file: ' + err); addError(err); });
+  });
+
+  document.getElementById('fromserver').addEventListener('click', function () {
+    setStatus('Fetching the ROM from the local server...');
+    if (autoSound) startAudio(); // inside the click handler: counts as the user gesture
+    fetch('rom.z64').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' (serve.py could not find the ROM)');
+      return r.arrayBuffer();
+    }).then(start, function (err) { setStatus('Could not fetch the ROM: ' + err.message); addError(err.message); });
+  });
+
+  // ---------------------------------------------------------------- audio --
+  // web/audio_worklet.js reads the game's ring buffer (game/web_io.cpp) out of
+  // the wasm memory and resamples it from the game's AI rate.
+  var audio = { ctx: null, node: null, gain: null, moduleReady: false, state: 'off' };
+  var soundBtn = document.getElementById('sound');
+  var volumeEl = document.getElementById('volume');
+
+  function startAudio() {
+    if (audio.ctx) {
+      if (audio.ctx.state === 'suspended') audio.ctx.resume();
+      return;
+    }
+    try {
+      audio.ctx = new AudioContext({ latencyHint: 'interactive' });
+    } catch (e) {
+      addError('AudioContext: ' + e);
+      return;
+    }
+    audio.gain = audio.ctx.createGain();
+    audio.gain.gain.value = volumeEl.value / 100;
+    audio.gain.connect(audio.ctx.destination);
+    audio.state = 'loading worklet';
+    audio.ctx.audioWorklet.addModule('audio_worklet.js').then(function () {
+      audio.moduleReady = true;
+      audio.state = 'waiting for the game';
+      connectAudioNode();
+    }, function (e) {
+      audio.state = 'worklet failed';
+      addError('audio_worklet.js: ' + e);
+    });
+    if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  }
+
+  function connectAudioNode() {
+    if (!audio.ctx || !audio.moduleReady || !st.info || audio.node) return;
+    try {
+      audio.node = new AudioWorkletNode(audio.ctx, 'bt-audio', {
+        numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
+        processorOptions: { buffer: st.shared, ring: st.info.audioRing, capacity: st.info.audioCapacity }
+      });
+      audio.node.onprocessorerror = function (e) { addError('Audio worklet error: ' + (e.message || e)); };
+      audio.node.connect(audio.gain);
+      audio.state = 'on';
+      log('[page] audio output at ' + audio.ctx.sampleRate + ' Hz');
+    } catch (e) {
+      audio.state = 'node failed';
+      addError('AudioWorkletNode: ' + e);
+    }
+  }
+
+  function soundLabel() {
+    if (!audio.ctx) return 'off';
+    if (audio.ctx.state === 'suspended') return audio.state === 'on' ? 'paused' : 'suspended';
+    return audio.state;
+  }
+
+  soundBtn.addEventListener('click', function () {
+    if (!audio.ctx) { startAudio(); return; }
+    if (audio.ctx.state === 'running') {
+      audio.ctx.suspend();
+      if (audio.node) audio.node.port.postMessage({ enabled: false });
+    } else {
+      audio.ctx.resume();
+      if (audio.node) audio.node.port.postMessage({ enabled: true });
+    }
+  });
+  volumeEl.addEventListener('input', function () {
+    if (audio.gain) audio.gain.gain.value = volumeEl.value / 100;
+  });
+  // A browser may keep the context suspended until a gesture: resume on the next one
+  // (unless the player paused it with the Sound button).
+  var userPaused = false;
+  soundBtn.addEventListener('click', function () { userPaused = audio.ctx && audio.ctx.state === 'running'; });
+  ['pointerdown', 'keydown'].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (e.target === soundBtn || userPaused) return;
+      if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
+    });
+  });
+
+  // ---------------------------------------------------------------- input --
+  // N64 button bits (libultra CONT_*).  Written into game/web_io.cpp's
+  // InputBlock: [0..3] buttons, [4..7] stick x, [8..11] stick y (up positive),
+  // [12..15] connected, [16] game polls.
+  var BTN = { A: 0x8000, B: 0x4000, Z: 0x2000, START: 0x1000, DU: 0x0800, DD: 0x0400, DL: 0x0200, DR: 0x0100,
+              L: 0x0020, R: 0x0010, CU: 0x0008, CD: 0x0004, CL: 0x0002, CR: 0x0001 };
+  var keyMap = {
+    KeyX: BTN.A, KeyC: BTN.B, KeyZ: BTN.Z, Enter: BTN.START, NumpadEnter: BTN.START,
+    KeyA: BTN.L, KeyS: BTN.R,
+    KeyI: BTN.CU, KeyK: BTN.CD, KeyJ: BTN.CL, KeyL: BTN.CR,
+    KeyT: BTN.DU, KeyG: BTN.DD, KeyF: BTN.DL, KeyH: BTN.DR
+  };
+  var stickKeys = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, ShiftLeft: 1, ShiftRight: 1 };
+  var keys = {};
+  function gameKey(code) { return keyMap[code] !== undefined || stickKeys[code] === 1; }
+  window.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'file') return;
+    if (!gameKey(e.code)) return;
+    keys[e.code] = true;
+    if (st.phase === 'running') e.preventDefault();
+  });
+  window.addEventListener('keyup', function (e) {
+    if (!gameKey(e.code)) return;
+    keys[e.code] = false;
+    if (st.phase === 'running') e.preventDefault();
+  });
+  window.addEventListener('blur', function () { keys = {}; });
+
+  function deadzone(v) { return Math.abs(v) < 0.15 ? 0 : v; }
+  var padNames = [];
+
+  function pollInput() {
+    var b = [0, 0, 0, 0], x = [0, 0, 0, 0], y = [0, 0, 0, 0], conn = [1, 0, 0, 0];
+    // Keyboard -> port 1.
+    for (var code in keys) if (keys[code] && keyMap[code] !== undefined) b[0] |= keyMap[code];
+    var kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
+    var ky = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
+    if (kx && ky) { kx *= Math.SQRT1_2; ky *= Math.SQRT1_2; }
+    var half = (keys.ShiftLeft || keys.ShiftRight) ? 0.5 : 1;
+    x[0] = kx * half; y[0] = ky * half;
+
+    // Gamepads: the first one also drives port 1.
+    var pads = (usePads && navigator.getGamepads) ? navigator.getGamepads() : [];
+    var port = 0;
+    padNames = [];
+    for (var i = 0; i < pads.length && port < 4; i++) {
+      var p = pads[i];
+      if (!p || !p.connected) continue;
+      padNames.push(p.id);
+      var bt = p.buttons, ax = p.axes;
+      var pressed = function (n) { return bt[n] && (bt[n].pressed || bt[n].value > 0.5); };
+      var bits = 0;
+      if (pressed(0)) bits |= BTN.A;
+      if (pressed(2)) bits |= BTN.B;
+      if (pressed(1)) bits |= BTN.CD;
+      if (pressed(3)) bits |= BTN.CL;
+      if (pressed(4)) bits |= BTN.L;
+      if (pressed(5)) bits |= BTN.R;
+      if (pressed(6) || pressed(7)) bits |= BTN.Z;
+      if (pressed(9)) bits |= BTN.START;
+      if (pressed(12)) bits |= BTN.DU;
+      if (pressed(13)) bits |= BTN.DD;
+      if (pressed(14)) bits |= BTN.DL;
+      if (pressed(15)) bits |= BTN.DR;
+      if (ax.length >= 4) {
+        if (ax[2] < -0.5) bits |= BTN.CL;
+        if (ax[2] > 0.5) bits |= BTN.CR;
+        if (ax[3] < -0.5) bits |= BTN.CU;
+        if (ax[3] > 0.5) bits |= BTN.CD;
+      }
+      var px = ax.length >= 2 ? deadzone(ax[0]) : 0;
+      var py = ax.length >= 2 ? -deadzone(ax[1]) : 0;
+      b[port] |= bits;
+      if (px || py) { x[port] = px; y[port] = py; }
+      conn[port] = 1;
+      port++;
+    }
+
+    if (st.inputU32) {
+      for (var c = 0; c < 4; c++) {
+        Atomics.store(st.inputU32, c, b[c]);
+        st.inputF32[4 + c] = x[c];
+        st.inputF32[8 + c] = y[c];
+        Atomics.store(st.inputU32, 12 + c, conn[c]);
+      }
+    }
+    st.inputNow = b[0];
+    st.stickNow = [x[0], y[0]];
+  }
+  // requestAnimationFrame stops in a background tab; the interval keeps polling.
+  function rafLoop() { pollInput(); requestAnimationFrame(rafLoop); }
+  requestAnimationFrame(rafLoop);
+  setInterval(pollInput, 50);
+
+  // --------------------------------------------------------------- status --
+  function fmtBits(bits) {
+    var names = [];
+    for (var k in BTN) if (bits & BTN[k]) names.push(k);
+    return names.length ? names.join(' ') : 'none';
+  }
+  var rendererStates = ['not created', 'creating', 'ok', 'FAILED'];
+  function fmtPeak(p) {
+    if (p === undefined) return '-';
+    if (!p) return 'silent (0)';
+    return p + ' (' + (20 * Math.log10(p / 32768)).toFixed(1) + ' dBFS)';
+  }
+  function escapeHtml(t) { return t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+
+  function sample() {
+    var now = performance.now();
+    var s = st.statsView;
+    var r = st.ringView;
+    if (s) {
+      var cur = { t: now, vi: s[3], dl: s[2], audio: s[4], polls: st.inputU32[16],
+                  presents: s[13], commits: s[23], origins: s[27], probes: s[21] };
+      if (!st.lastSample) st.lastSample = cur;
+      else if (now - st.lastSample.t >= 900) {
+        var dt = (now - st.lastSample.t) / 1000;
+        st.rates.vi = ((cur.vi - st.lastSample.vi) >>> 0) / dt;
+        st.rates.dl = ((cur.dl - st.lastSample.dl) >>> 0) / dt;
+        st.rates.audio = ((cur.audio - st.lastSample.audio) >>> 0) / dt;
+        st.rates.polls = ((cur.polls - st.lastSample.polls) >>> 0) / dt;
+        st.rates.presents = ((cur.presents - st.lastSample.presents) >>> 0) / dt;
+        st.rates.commits = ((cur.commits - st.lastSample.commits) >>> 0) / dt;
+        st.rates.origins = ((cur.origins - st.lastSample.origins) >>> 0) / dt;
+        st.lastSample = cur;
+        // Peaks: keep the largest since the last rate sample, then reset.
+        st.gamePeak = Atomics.exchange(s, 26, 0);
+        if (st.ringView) st.outPeak = Atomics.exchange(st.ringView, 7, 0);
+      }
+    }
+
+    var rows = [];
+    function row(k, v, cls) {
+      rows.push('<div><span>' + k + ':</span> ' + (cls ? '<b class="' + cls + '">' : '') + escapeHtml(String(v)) + (cls ? '</b>' : '') + '</div>');
+    }
+    row('page', st.phase);
+    row('isolated', window.crossOriginIsolated ? 'yes' : 'NO', window.crossOriginIsolated ? 'good' : 'bad');
+    row('wasm', st.wasm);
+    row('ROM', st.rom);
+    row('ROM check', st.romCheck, st.romCheck.indexOf('WARNING') === 0 ? 'bad' : '');
+    var pt = null;
+    try { pt = window.Module && Module.btPthreads ? Module.btPthreads() : null; } catch (e) { pt = null; }
+    row('workers', pt ? pt.running + ' running, ' + pt.unused + ' idle' : '-');
+    if (s) {
+      row('main()', s[12] ? 'started' : 'not yet');
+      row('game threads', s[6]);
+      row('renderer', (rendererStates[s[7]] || s[7]) + (s[8] === 1 ? ' (main thread)' : s[8] === 2 ? ' (proxied GL)' : ''),
+          s[7] === 3 ? 'bad' : s[7] === 2 ? 'good' : '');
+      row('VI frames', s[3] + ' (' + st.rates.vi.toFixed(1) + '/s, target 60)');
+      row('display lists', s[2] + ' (' + st.rates.dl.toFixed(1) + '/s = game FPS, 20 under Node)');
+      row('overlay calls', s[11]);
+      row('gfx loop', s[9]);
+      row('wasm memory', s[10] + ' MB');
+      row('audio (game)', (s[5] ? s[5] + ' Hz, ' : '') + (st.rates.audio / 2).toFixed(0) + ' frames/s made');
+      row('presents', s[13] + ' (' + (st.rates.presents || 0).toFixed(1) + '/s drawn+swapped by GLideN64)',
+          s[13] ? '' : 'bad');
+      if (renderMode === 'proxy') row('canvas commits', s[23] + ' (' + (st.rates.commits || 0).toFixed(1) + '/s)', s[23] ? '' : 'bad');
+      row('VI origin changes', s[27] + ' (' + (st.rates.origins || 0).toFixed(1) + '/s)');
+      row('renderBuffer', s[14] + ' calls, ' + s[15] + ' black, ' + s[16] + ' no buffer, ' + s[17] + ' removed',
+          (s[16] + s[17]) > s[13] ? 'bad' : '');
+      row('drawn frame', '0x' + s[24].toString(16) + ', ' + (s[25] >>> 16) + 'x' + (s[25] & 0xffff));
+      row('canvas hash', '0x' + s[20].toString(16) + ', ' + s[21] + ' changes, ' + (s[22] / 10).toFixed(1) + '% non-black',
+          s[21] < 2 && s[3] > 300 ? 'bad' : '');
+      row('GL errors', s[18] ? s[18] + ', last 0x' + s[19].toString(16) : 'none', s[18] ? 'bad' : '');
+      row('game audio peak', fmtPeak(st.gamePeak), st.gamePeak ? '' : 'bad');
+    }
+    if (r) {
+      var queued = (r[0] - r[1]) | 0;
+      var rate = r[2] || 22050;
+      row('audio out', (audio.ctx ? soundLabel() + ', ' + audio.ctx.sampleRate + ' Hz' : 'off') +
+          (audio.node ? ', queued ' + (queued * 1000 / rate).toFixed(0) + ' ms' : ''));
+      row('audio underruns/dropped', r[4] + ' / ' + r[5]);
+      row('output peak', fmtPeak(st.outPeak) + (r[3] ? '' : ' (worklet not running yet)'));
+    } else {
+      row('audio out', soundLabel());
+    }
+    row('AudioContext', audio.ctx ? audio.ctx.state + ', ' + audio.ctx.sampleRate + ' Hz' : 'not created');
+    row('input', 'port 1: ' + fmtBits(st.inputNow) +
+        (st.stickNow && (st.stickNow[0] || st.stickNow[1]) ? ', stick ' + st.stickNow[0].toFixed(2) + ',' + st.stickNow[1].toFixed(2) : '') +
+        (st.rates.polls ? ', game polls ' + st.rates.polls.toFixed(0) + '/s' : ''));
+    row('gamepads', padNames.length ? padNames.join(' | ') : 'none (press a button to wake one)');
+    row('last error', lastError || 'none', lastError ? 'bad' : '');
+    gridEl.innerHTML = rows.join('');
+    soundBtn.textContent = 'Sound: ' + soundLabel();
+    flushLog();
+    st.gridText = gridEl.innerText;
+  }
+  setInterval(sample, 500);
+  sample();
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = 'Banjo-Tooie wasm diagnostics, ' + new Date().toISOString() + '\n' +
+      'URL: ' + location.href + '\nUser agent: ' + navigator.userAgent + '\n\n' +
+      st.gridText + '\n\nErrors:\n' + (errors.join('\n') || 'none') +
+      '\n\nLast output:\n' + lines.slice(-200).join('\n');
+    navigator.clipboard.writeText(text).then(function () { setStatus('Diagnostics copied to the clipboard.'); },
+      function (e) { setStatus('Copy failed: ' + e); });
+  });
+})();
+</script>
+</body>
+</html>
