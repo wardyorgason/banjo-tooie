@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bt-render smoke test</title>
+<style>
+  html, body { margin: 0; background: #101018; color: #ddd;
+               font: 14px/1.4 system-ui, sans-serif; }
+  header { padding: 8px 12px; }
+  canvas { display: block; width: 640px; height: 480px;
+           image-rendering: pixelated; border: 1px solid #333; margin: 12px; }
+</style>
+</head>
+<body>
+<header>bt-render smoke test: clear (32,64,128), one triangle. T1 scaffold.</header>
+<canvas id="canvas" width="640" height="480"></canvas>
+<div id="status" style="padding: 0 12px;"></div>
+<script src="../build/web/bt_smoke.js"></script>
+<script>
+  (function () {
+    var status = document.getElementById("status");
+    function fail(msg) {
+      status.textContent = "FAILED: " + msg;
+      status.style.color = "#f66";
+    }
+    // emcc emits a global Module. bt_smoke_init starts the animation loop.
+    if (typeof Module === "undefined") {
+      fail("bt_smoke.js did not define Module (was the build run?)");
+      return;
+    }
+    Module.onRuntimeInitialized = function () {
+      // sokol_gfx on the web backend picks up the #canvas element itself,
+      // so we only need to start the loop.
+      Module.ccall("bt_smoke_init", "number", [], []);
+      status.textContent = "running";
+    };
+    Module.onAbort = function () {
+      fail("wasm aborted (see the browser console)");
+    };
+  })();
+</script>
+</body>
+</html>

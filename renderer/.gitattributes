@@ -1,0 +1,5 @@
+# Keep everything LF: the build and scripts run in WSL, and CRLF in a shell
+# script or C source breaks there.
+* text=auto eol=lf
+*.png binary
+*.wasm binary

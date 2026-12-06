@@ -1,0 +1,242 @@
+// bt_gfx uber-shader (task T6). One shader covers the 8 model combiners of
+// RENDERER-PLAN.md section 4.1 (BtCombiner values, by name) and BT_CC_CUSTOM
+// (raw G_SETCOMBINE words unpacked on the CPU into canonical mux sources),
+// plus alpha compare, fog, CI palette lookup and 2-matrix-range skinning.
+// Blend/depth/cull state lives in the sokol pipeline, not here.
+//
+// Built with sokol-shdc for glsl410:glsl300es:wgsl.
+
+// ---------------------------------------------------------------- vertex ---
+
+@vs vs
+// One block for the vertex stage: the mat4[64] bone palette folds in here so
+// the block stays under SG_MAX_UNIFORMBLOCK_MEMBERS (16), because a std140
+// mat4[64] counts as a single member.
+layout(binding=0) uniform vs_params {
+    mat4 viewProj;
+    mat4 model;
+    mat4 bones[64];   // skinning palette; unused when nBones == 0
+    vec4 vs_a;        // nBones, -, -, lodFrac
+    vec4 vs_b;        // uvScale.xy, uvOffset.xy
+};
+
+// BtVertex: pos int16[3] + bone u8 + pad u8 read as one short4 (w = bone,
+// pad must be 0), uv int16[2] as short2 (N64 S10.5), colour as ubyte4n.
+in ivec4 a_pos;
+in ivec2 a_uv;
+in vec4 a_rgba;
+
+out vec4 v_rgba;
+out vec2 v_uv;
+out float v_lodFrac;
+out float v_clipW;    // clip.w == view depth, drives fog
+
+void main() {
+    vec4 p = vec4(float(a_pos.x), float(a_pos.y), float(a_pos.z), 1.0);
+    if (vs_a.x > 0.5) {
+        int nb = int(vs_a.x + 0.5);
+        int b = clamp(a_pos.w & 0xFF, 0, nb - 1);
+        p = bones[b] * p;
+    }
+    vec4 clip = viewProj * model * p;
+    gl_Position = clip;
+    v_clipW = clip.w;
+    v_rgba = a_rgba;
+    v_uv = vec2(a_uv) * vs_b.xy + vs_b.zw;   /* vs_b normalises S10.5 raw */
+    v_lodFrac = vs_a.w;
+}
+@end
+
+// ------------------------------------------------------------ fragment ---
+
+@fs fs
+layout(binding=1) uniform fs_params {
+    vec4 prim;    // primitive colour (tint)
+    vec4 env;     // environment colour: rgb = cycle-1 lerp factor, a = cycle-2 alpha
+    vec4 fs_a;    // mode, alphaRef, flags, pack0
+    vec4 fs_b;    // pack1..pack4
+    vec4 fs_c;    // pack5..pack7, unused
+    vec4 fog;     // fog.rgb, fog enable (a)
+    vec4 fogNF;   // fog near, far (view depth)
+};
+
+// flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2
+// (BT_CC_CUSTOM only; the named combiners spell their cycle 2 out directly).
+// BT_CC_CUSTOM mux fields are packed two per float: value = lo + hi * 64,
+// decoded on the CPU from the raw G_SETCOMBINE words.
+
+layout(binding=0) uniform texture2D tex0;
+layout(binding=1) uniform texture2D tex1;
+layout(binding=2) uniform texture2D pal;
+layout(binding=0) uniform sampler smp_linear;   // material wrap (repeat/mirror/clamp)
+layout(binding=2) uniform sampler smp_point;    // palette lookup
+
+in vec4 v_rgba;
+in vec2 v_uv;
+in float v_lodFrac;
+in float v_clipW;
+
+out vec4 frag_color;
+
+// ---- named combiners: BtCombiner in include/bt_gfx.h ----------------------
+#define CC_TEX_PRIM_ENV            0
+#define CC_SHADE_PRIM_ENV          1
+#define CC_MIP_LERP                2
+#define CC_TEX_PRIM_ENV_PRIM_A     3
+#define CC_TEX_PRIM_ENV_ALT        4
+#define CC_TEX1_PRIM_LERP          5
+#define CC_SHADE_PRIM_ENV_PRIM_A   6
+#define CC_MIP_LERP_PRIM_A         7
+#define CC_CUSTOM                  8
+
+// ---- canonical mux sources (CPU expands the raw G_CCMUX/G_ACMUX fields) ----
+#define SRC_ZERO        0
+#define SRC_ONE         1
+#define SRC_TEXEL0      2
+#define SRC_TEXEL1      3
+#define SRC_PRIM        4
+#define SRC_SHADE       5
+#define SRC_ENV         6
+#define SRC_TEXEL0_A    7
+#define SRC_TEXEL1_A    8
+#define SRC_PRIM_A      9
+#define SRC_SHADE_A    10
+#define SRC_ENV_A      11
+#define SRC_LOD_FRAC   12
+#define SRC_COMBINED   13
+#define SRC_PRIM_LOD   14   // approximated as 0 on the GPU (see T6 report)
+#define SRC_COMBINED_A 15
+
+// Everything the generic 2-cycle decoder reads, in one value so the helpers
+// can take it as a parameter (GLSL has no accessible locals across functions).
+struct Ctx {
+    vec4 prim;
+    vec4 env;
+    vec4 shade;
+    vec4 t0;
+    vec4 t1;
+    float lod;
+    vec3 comb;    // cycle-1 colour result
+    float combA;  // cycle-1 alpha result
+};
+
+vec3 rgbSrc(int id, Ctx x) {
+    if (id == SRC_ZERO)       { return vec3(0.0); }
+    if (id == SRC_ONE)        { return vec3(1.0); }
+    if (id == SRC_TEXEL0)     { return x.t0.rgb; }
+    if (id == SRC_TEXEL1)     { return x.t1.rgb; }
+    if (id == SRC_PRIM)       { return x.prim.rgb; }
+    if (id == SRC_SHADE)      { return x.shade.rgb; }
+    if (id == SRC_ENV)        { return x.env.rgb; }
+    if (id == SRC_TEXEL0_A)   { return vec3(x.t0.a); }
+    if (id == SRC_TEXEL1_A)   { return vec3(x.t1.a); }
+    if (id == SRC_PRIM_A)     { return vec3(x.prim.a); }
+    if (id == SRC_SHADE_A)    { return vec3(x.shade.a); }
+    if (id == SRC_ENV_A)      { return vec3(x.env.a); }
+    if (id == SRC_LOD_FRAC)   { return vec3(x.lod); }
+    if (id == SRC_COMBINED)   { return x.comb; }
+    if (id == SRC_COMBINED_A) { return vec3(x.combA); }
+    return vec3(0.0);         // SRC_PRIM_LOD approximated as 0
+}
+
+float alphaSrc(int id, Ctx x) {
+    if (id == SRC_ZERO)       { return 0.0; }
+    if (id == SRC_ONE)        { return 1.0; }
+    if (id == SRC_TEXEL0 || id == SRC_TEXEL0_A) { return x.t0.a; }
+    if (id == SRC_TEXEL1 || id == SRC_TEXEL1_A) { return x.t1.a; }
+    if (id == SRC_PRIM  || id == SRC_PRIM_A)    { return x.prim.a; }
+    if (id == SRC_SHADE || id == SRC_SHADE_A)   { return x.shade.a; }
+    if (id == SRC_ENV   || id == SRC_ENV_A)     { return x.env.a; }
+    if (id == SRC_LOD_FRAC)   { return x.lod; }
+    if (id == SRC_COMBINED || id == SRC_COMBINED_A) { return x.combA; }
+    return 0.0;               // SRC_PRIM_LOD approximated as 0
+}
+
+void main() {
+    int flags = int(fs_a.z + 0.5);
+    int mode = int(fs_a.x + 0.5);
+    int ci = (flags & 1) != 0 ? 1 : 0;
+
+    /* CI index textures must be point-sampled or filtering corrupts indices. */
+    vec4 t0 = ci != 0
+        ? texture(sampler2D(tex0, smp_point), v_uv)
+        : texture(sampler2D(tex0, smp_linear), v_uv);
+    vec4 t1 = texture(sampler2D(tex1, smp_linear), v_uv);
+
+    /* CI palette lookup: tex0 holds 8-bit indices, pal is a 256x1 RGBA8
+     * palette. Applies before the combiner, so any combiner can be a CI one. */
+    if (ci != 0) {
+        float idx = floor(t0.r * 255.0 + 0.5);
+        t0 = texture(sampler2D(pal, smp_point), vec2((idx + 0.5) / 256.0, 0.5));
+    }
+
+    Ctx x;
+    x.prim = prim;
+    x.env = env;
+    x.shade = v_rgba;
+    x.t0 = t0;
+    x.t1 = t1;
+    x.lod = v_lodFrac;
+    x.comb = vec3(0.0);
+    x.combA = 0.0;
+
+    vec3 c;
+    float a;
+
+    if (mode == CC_TEX_PRIM_ENV || mode == CC_TEX_PRIM_ENV_PRIM_A) {
+        // cyc1 lerp(PRIM, TEXEL0, ENV); cyc2 COMBINED*SHADE, alpha COMBINED*ENV_A
+        c = mix(prim.rgb, t0.rgb, env.rgb) * v_rgba.rgb;
+        a = t0.a * ((mode == CC_TEX_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+    } else if (mode == CC_TEX_PRIM_ENV_ALT) {
+        // cyc2 colour is the identity for these words (3F15FE3F)
+        c = mix(prim.rgb, t0.rgb, env.rgb);
+        a = t0.a * v_rgba.a * env.a;
+    } else if (mode == CC_SHADE_PRIM_ENV || mode == CC_SHADE_PRIM_ENV_PRIM_A) {
+        c = mix(prim.rgb, vec3(1.0), env.rgb) * v_rgba.rgb;
+        a = ((mode == CC_SHADE_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+    } else if (mode == CC_MIP_LERP || mode == CC_MIP_LERP_PRIM_A) {
+        c = mix(t0.rgb, t1.rgb, v_lodFrac) * v_rgba.rgb;
+        a = t0.a * ((mode == CC_MIP_LERP_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+    } else if (mode == CC_TEX1_PRIM_LERP) {
+        c = mix(t0.rgb, t1.rgb, prim.a) * v_rgba.rgb;
+        a = t0.a * v_rgba.a * env.a;
+    } else {
+        // CC_CUSTOM: 16 mux fields packed two per float, cycle 1 then cycle 2,
+        // each cycle (a - b) * m + d for colour and for alpha.
+        int f0  = int(mod(fs_a.w, 64.0));      int f1  = int(floor(fs_a.w / 64.0));
+        int f2  = int(mod(fs_b.x, 64.0));      int f3  = int(floor(fs_b.x / 64.0));
+        int f4  = int(mod(fs_b.y, 64.0));      int f5  = int(floor(fs_b.y / 64.0));
+        int f6  = int(mod(fs_b.z, 64.0));      int f7  = int(floor(fs_b.z / 64.0));
+        int f8  = int(mod(fs_b.w, 64.0));      int f9  = int(floor(fs_b.w / 64.0));
+        int f10 = int(mod(fs_c.x, 64.0));      int f11 = int(floor(fs_c.x / 64.0));
+        int f12 = int(mod(fs_c.y, 64.0));      int f13 = int(floor(fs_c.y / 64.0));
+        int f14 = int(mod(fs_c.z, 64.0));      int f15 = int(floor(fs_c.z / 64.0));
+
+        c = (rgbSrc(f0, x) - rgbSrc(f1, x)) * rgbSrc(f2, x) + rgbSrc(f3, x);
+        x.comb = c;
+        float a1 = (alphaSrc(f4, x) - alphaSrc(f5, x)) * alphaSrc(f6, x) + alphaSrc(f7, x);
+        x.combA = a1;
+        if ((flags & 4) != 0) {
+            c = (rgbSrc(f8, x) - rgbSrc(f9, x)) * rgbSrc(f10, x) + rgbSrc(f11, x);
+            a = (alphaSrc(f12, x) - alphaSrc(f13, x)) * alphaSrc(f14, x) + alphaSrc(f15, x);
+        } else {
+            a = a1;
+        }
+    }
+
+    // N64 alpha compare (G_E2001E01): discard below the reference.
+    if (fs_a.y > 0.0 && a * 255.0 < fs_a.y) {
+        discard;
+    }
+
+    // Fog: blend toward fog colour by view depth (clip.w for perspective).
+    if ((flags & 2) != 0 && fog.a > 0.5) {
+        float f = clamp((v_clipW - fogNF.x) / max(fogNF.y - fogNF.x, 0.0001), 0.0, 1.0);
+        c = mix(c, fog.rgb, f);
+    }
+
+    frag_color = vec4(c, a);
+}
+@end
+
+@program uber vs fs

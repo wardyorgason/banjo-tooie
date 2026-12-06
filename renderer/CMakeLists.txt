@@ -1,0 +1,207 @@
+cmake_minimum_required(VERSION 3.20)
+project(bt_render LANGUAGES C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "" FORCE)
+endif()
+
+set(BT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
+set(BT_GEN "${CMAKE_CURRENT_BINARY_DIR}/gen")
+
+# --- sokol-shdc shader generation -------------------------------------------
+set(BT_SHDC "${BT_ROOT}/tools/bin/sokol-shdc")
+if(NOT EXISTS "${BT_SHDC}")
+    message(FATAL_ERROR
+        "sokol-shdc not found at ${BT_SHDC}. Run scripts/fetch_shdc.sh first.")
+endif()
+
+if(EMSCRIPTEN)
+    set(BT_SHADER_LANGS "glsl300es")
+else()
+    set(BT_SHADER_LANGS "glsl410")
+endif()
+
+add_custom_command(
+    OUTPUT "${BT_GEN}/smoke_shader.h"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${BT_GEN}"
+    COMMAND "${BT_SHDC}" -i "${BT_ROOT}/shaders/smoke.glsl"
+            -o "${BT_GEN}/smoke_shader.h"
+            -l "${BT_SHADER_LANGS}"
+            -f sokol_impl
+    DEPENDS "${BT_ROOT}/shaders/smoke.glsl" "${BT_SHDC}"
+    COMMENT "sokol-shdc: smoke.glsl"
+    VERBATIM)
+add_custom_target(bt_shaders DEPENDS "${BT_GEN}/smoke_shader.h")
+
+# --- uber-shader (T6): one source for glsl410 (native) and glsl300es+wgsl ---
+# Generated once with every target language: the generated header dispatches
+# on sg_query_backend() at runtime, so one file serves both builds.
+add_custom_command(
+    OUTPUT "${BT_GEN}/uber_shader.h"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${BT_GEN}"
+    COMMAND "${BT_SHDC}" -i "${BT_ROOT}/shaders/uber.glsl"
+            -o "${BT_GEN}/uber_shader.h"
+            -l "glsl410:glsl300es:wgsl"
+            -f sokol_impl
+    DEPENDS "${BT_ROOT}/shaders/uber.glsl" "${BT_SHDC}"
+    COMMENT "sokol-shdc: uber.glsl"
+    VERBATIM)
+add_custom_target(bt_uber_shader DEPENDS "${BT_GEN}/uber_shader.h")
+
+# --- btgfx (T6): the bt_gfx static library ---------------------------------
+# sokol_impl.c is the only SOKOL_IMPL in the library; executables that use
+# sokol directly must not link it twice (bt_smoke compiles its own).
+# gl_readback.c needs a GL context to read pixels back, so the native build
+# only; the web path has no offscreen readback in T6.
+set(BTGFX_SOURCES
+    "${BT_ROOT}/src/gfx_sokol.c"
+    "${BT_ROOT}/src/sokol_impl.c")
+if(NOT EMSCRIPTEN)
+    list(APPEND BTGFX_SOURCES "${BT_ROOT}/src/gl_readback.c")
+endif()
+add_library(btgfx STATIC
+    ${BTGFX_SOURCES}
+    "${BT_GEN}/uber_shader.h")
+add_dependencies(btgfx bt_uber_shader)
+target_include_directories(btgfx PUBLIC "${BT_ROOT}/include")
+target_include_directories(btgfx PRIVATE
+    "${BT_ROOT}/src"
+    "${BT_ROOT}/third_party"
+    "${BT_ROOT}/third_party/stb"
+    "${BT_GEN}")
+if(NOT EMSCRIPTEN)
+    target_include_directories(btgfx PRIVATE
+        "${BT_ROOT}/third_party")
+    target_link_libraries(btgfx PUBLIC
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+endif()
+
+
+# --- texdec (T2) -------------------------------------------------------------
+if(NOT EMSCRIPTEN)
+    add_library(texdec STATIC "${BT_ROOT}/src/texdec.c")
+    target_include_directories(texdec PUBLIC "${BT_ROOT}/include")
+
+    enable_testing()
+    add_executable(test_texdec "${BT_ROOT}/tests/test_texdec.c")
+    target_link_libraries(test_texdec PRIVATE texdec)
+    target_include_directories(test_texdec PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_texdec PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME texdec COMMAND test_texdec)
+
+    # --- test_gfx_render (T6): draws the synthetic scene, checks pixels -----
+    add_executable(test_gfx_render "${BT_ROOT}/tests/test_gfx_render.c"
+        "${BT_ROOT}/third_party/stb/stb_image_write.h")
+    target_link_libraries(test_gfx_render PRIVATE btgfx texdec)
+    target_include_directories(test_gfx_render PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb"
+        "${BT_ROOT}/src")
+    # The test opens its own EGL context (same recipe as tools/bt_smoke.c).
+    target_link_libraries(test_gfx_render PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_gfx_render PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME gfx_render COMMAND test_gfx_render)
+endif()
+
+# --- btasset (T3) ------------------------------------------------------------
+# zlib: the system library natively, Emscripten's zlib port on the web. Only
+# inflateInit2 with -15 (raw deflate) is used, which both provide.
+add_library(btasset STATIC "${BT_ROOT}/src/btasset.c")
+target_include_directories(btasset PUBLIC "${BT_ROOT}/include")
+
+if(EMSCRIPTEN)
+    # -sUSE_ZLIB=1 provides <zlib.h> at compile time and the port at link time,
+    # so it has to be on both the library itself and everything that links it.
+    target_compile_options(btasset PUBLIC "-sUSE_ZLIB=1")
+    target_link_options(btasset PUBLIC "-sUSE_ZLIB=1")
+else()
+    find_package(ZLIB REQUIRED)
+    target_link_libraries(btasset PUBLIC ZLIB::ZLIB)
+endif()
+
+if(NOT EMSCRIPTEN)
+    enable_testing()
+
+    add_executable(bt_asset "${BT_ROOT}/tools/bt_asset.c")
+    target_link_libraries(bt_asset PRIVATE btasset)
+    set_target_properties(bt_asset PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+
+    add_executable(test_btasset "${BT_ROOT}/tests/test_btasset.c")
+    target_link_libraries(test_btasset PRIVATE btasset)
+    set_target_properties(test_btasset PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME btasset COMMAND test_btasset)
+endif()
+
+# --- gbi decoder ------------------------------------------------------------
+add_library(gbidecode STATIC "${BT_ROOT}/src/gbi_decode.c")
+target_include_directories(gbidecode PUBLIC "${BT_ROOT}/include")
+
+if(NOT EMSCRIPTEN)
+    enable_testing()
+    add_executable(test_gbi "${BT_ROOT}/tests/test_gbi.c")
+    target_link_libraries(test_gbi PRIVATE gbidecode)
+    target_include_directories(test_gbi PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_gbi PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME gbi COMMAND test_gbi)
+
+    add_executable(bt_census "${BT_ROOT}/tools/bt_census.c")
+    target_link_libraries(bt_census PRIVATE gbidecode btasset)
+    target_include_directories(bt_census PRIVATE "${BT_ROOT}/include")
+    set_target_properties(bt_census PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+endif()
+
+# --- bt_smoke ---------------------------------------------------------------
+if(EMSCRIPTEN)
+    set(BT_SMOKE_SOURCES "${BT_ROOT}/tools/bt_smoke.c"
+        "${BT_ROOT}/src/sokol_impl.c")
+else()
+    set(BT_SMOKE_SOURCES
+        "${BT_ROOT}/tools/bt_smoke.c"
+        "${BT_ROOT}/src/sokol_impl.c"
+        "${BT_ROOT}/src/gl_readback.c")
+endif()
+
+add_executable(bt_smoke ${BT_SMOKE_SOURCES} "${BT_GEN}/smoke_shader.h")
+add_dependencies(bt_smoke bt_shaders)
+target_include_directories(bt_smoke PRIVATE
+    "${BT_ROOT}/src"
+    "${BT_ROOT}/include"
+    "${BT_ROOT}/third_party"
+    "${BT_ROOT}/third_party/stb"
+    "${BT_GEN}")
+
+if(EMSCRIPTEN)
+    target_link_options(bt_smoke PRIVATE
+        "-sMIN_WEBGL_VERSION=2"
+        "-sMAX_WEBGL_VERSION=2"
+        "-sALLOW_MEMORY_GROWTH=1"
+        "-sEXPORTED_FUNCTIONS=['_bt_smoke_init']"
+        "-sEXPORTED_RUNTIME_METHODS=['ccall']")
+    set_target_properties(bt_smoke PROPERTIES
+        SUFFIX ".js"
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/web")
+else()
+    target_include_directories(bt_smoke PRIVATE
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    set_target_properties(bt_smoke PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    # Link the runtime libraries by full soname (no -dev packages / .so symlinks).
+    target_link_libraries(bt_smoke PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+endif()

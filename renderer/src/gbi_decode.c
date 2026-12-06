@@ -1,0 +1,102 @@
+#include "gbi_decode.h"
+#include <stdlib.h>
+#include <string.h>
+
+#define CACHE 32
+#define MSTACK 10
+#define MATRIX_TABLE 8192
+#define STEP_LIMIT 4000000
+#define CALL_LIMIT 32
+#define PI 3.14159265358979323846
+
+typedef struct { uint32_t pc; } DlFrame;
+struct GbiDecoder {
+    GbiState st;
+    GbiVtx vtx[CACHE];
+    float model[MSTACK][16], projection[16];
+    float matrixTable[MATRIX_TABLE][16];
+    int mdepth, matrixCount;
+    uint32_t imageAddr;
+    uint8_t imageFmt, imageSiz;
+    uint32_t matrixUnderflows;
+    uint64_t vertexLoadCount;
+    uint64_t opcodeCount[256];
+};
+static uint32_t be32(const uint8_t *p) { return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3]; }
+static uint16_t be16(const uint8_t *p) { return (uint16_t)(((uint16_t)p[0]<<8)|p[1]); }
+static void identity(float *m) { int i; memset(m,0,16*sizeof(float)); for(i=0;i<4;i++)m[i*5]=1.0f; }
+static void mul(float *out,const float *a,const float *b) { int r,c,k; float t[16]; for(c=0;c<4;c++)for(r=0;r<4;r++){ t[c*4+r]=0;for(k=0;k<4;k++)t[c*4+r]+=a[k*4+r]*b[c*4+k]; } memcpy(out,t,sizeof t); }
+GbiDecoder *gbi_create(void) { GbiDecoder *d=(GbiDecoder*)calloc(1,sizeof *d); if(d)gbi_reset(d); return d; }
+void gbi_destroy(GbiDecoder *d) { free(d); }
+void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0; }
+int gbi_matrix_count(const GbiDecoder *d) { return d?d->matrixCount:0; }
+uint32_t gbi_matrix_underflows(const GbiDecoder *d) { return d?d->matrixUnderflows:0; }
+uint64_t gbi_vertex_load_count(const GbiDecoder *d) { return d ? d->vertexLoadCount : 0; }
+uint64_t gbi_opcode_count(const GbiDecoder *d, uint8_t opcode) { return d ? d->opcodeCount[opcode] : 0; }
+/* Top of the modelview stack: what the next triangle would be transformed by. */
+const float *gbi_modelview(const GbiDecoder *d) { return d ? d->model[d->mdepth - 1] : NULL; }
+/* Matrix table: entry i is the modelview after the i-th non-projection G_MTX. */
+const float *gbi_matrix(const GbiDecoder *d, int i) {
+    return d && i >= 0 && i < d->matrixCount ? d->matrixTable[i] : NULL;
+}
+const float *gbi_projection(const GbiDecoder *d) { return d ? d->projection : NULL; }
+static int resolve(const GbiMemory *m,uint32_t a,size_t n,const uint8_t **p) {
+    uint64_t off; unsigned s=(a>>24)&15;
+    if(!m||!m->ram)return -1;
+    if((a>>24)>=1 && (a>>24)<=15) a=m->segment[s]+(a&0xffffff);
+    if(a>=m->ramBase) off=(uint64_t)a-m->ramBase;
+    else off=a;
+    if(off+n>m->ramSize || off+n<off)return -1;
+    *p=m->ram+(size_t)off; return 0;
+}
+static void load_matrix(const uint8_t *p,float *m) {
+    int i; for(i=0;i<16;i++){ uint16_t hi=be16(p+(i/4)*8+(i%4)*2); uint16_t lo=be16(p+32+(i/4)*8+(i%4)*2); int32_t v=((int32_t)(int16_t)hi<<16)|lo; m[(i%4)*4+i/4]=(float)v/65536.0f; }
+}
+static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c) { GbiVtx v[3]; if(!cb||!cb->tri)return; v[0]=d->vtx[a&31];v[1]=d->vtx[b&31];v[2]=d->vtx[c&31];cb->tri(cb->user,v,&d->st); }
+int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
+    DlFrame stack[CALL_LIMIT]; int sp=0,steps=0; uint32_t pc=addr; const uint8_t *p; GbiMemory work;
+    if(!d||!mem)return -1;
+    work=*mem;
+    for(;;) {
+        uint32_t w0,w1; unsigned op;
+        if(++steps>STEP_LIMIT)return -3;
+        if(resolve(&work,pc,8,&p))return -1;
+        w0=be32(p);w1=be32(p+4);op=w0>>24;pc+=8;d->opcodeCount[op]++;
+        switch(op) {
+        case 0x01: { unsigned n=(w0>>12)&255, end=(w0>>1)&127, first=end-n; unsigned i; const uint8_t *q;
+            if(n>32 || resolve(&work,w1,(size_t)n*16,&q))return -1;
+            d->vertexLoadCount+=n;for(i=0;i<n;i++){ const uint8_t *v=q+i*16; GbiVtx *o=&d->vtx[(first+i)&31]; o->pos[0]=(int16_t)be16(v);o->pos[1]=(int16_t)be16(v+2);o->pos[2]=(int16_t)be16(v+4);o->st[0]=(int16_t)be16(v+8);o->st[1]=(int16_t)be16(v+10);memcpy(o->rgba,v+12,4);o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0); } break; }
+        case 0x05: { unsigned a=((w1>>17)&0x7f)/2,b=((w1>>9)&0x7f)/2,c=((w1>>1)&0x7f)/2;tri(d,cb,a,b,c);break; }
+        case 0x06: { unsigned a=((w0>>17)&0x7f)/2,b=((w0>>9)&0x7f)/2,c=((w0>>1)&0x7f)/2,x=((w1>>17)&0x7f)/2,y=((w1>>9)&0x7f)/2,z=((w1>>1)&0x7f)/2;tri(d,cb,a,b,c);tri(d,cb,x,y,z);break; }
+        case 0x07: { unsigned a=((w0>>17)&0x7f)/2,b=((w0>>9)&0x7f)/2,c=((w0>>1)&0x7f)/2,x=((w1>>17)&0x7f)/2;tri(d,cb,a,b,c);tri(d,cb,a,c,x);break; }
+        case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
+        case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
+        case 0xDA: { const uint8_t *q; float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
+            if(resolve(mem,w1,64,&q))return -1;load_matrix(q,m);
+            if(proj)dst=d->projection; else { if(push){if(d->mdepth>=MSTACK)return -2;memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}dst=d->model[d->mdepth-1]; }
+            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(!proj&&d->matrixCount<MATRIX_TABLE){memcpy(d->matrixTable[d->matrixCount],dst,64);d->matrixCount++;} break; }
+        case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n>=d->mdepth){if(n>=d->mdepth&&n!=0)d->matrixUnderflows++;d->mdepth=1;}else d->mdepth-=n;break; }
+        case 0xD9: d->st.geometryMode=(d->st.geometryMode&~(w0&0xffffff))|w1;break;
+        case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;
+        case 0xDB: if(((w0>>16)&255)==0x06)work.segment[(w0>>2)&15]=w1;break;
+        case 0xE2: d->st.othermodeL=w1;break; case 0xE3:d->st.othermodeH=w1;break;
+        case 0xFC:d->st.combine[0]=w0;d->st.combine[1]=w1;break;
+        case 0xFA: d->st.prim[0]=w1>>24;d->st.prim[1]=w1>>16;d->st.prim[2]=w1>>8;d->st.prim[3]=w1;d->st.primLodFrac=(uint8_t)(w0);break;
+        case 0xFB: d->st.env[0]=w1>>24;d->st.env[1]=w1>>16;d->st.env[2]=w1>>8;d->st.env[3]=w1;break;
+        case 0xF8: d->st.fog[0]=w1>>24;d->st.fog[1]=w1>>16;d->st.fog[2]=w1>>8;d->st.fog[3]=w1;break;
+        case 0xF9: d->st.blend[0]=w1>>24;d->st.blend[1]=w1>>16;d->st.blend[2]=w1>>8;d->st.blend[3]=w1;break;
+        case 0xF7: d->st.fill[0]=w1>>24;d->st.fill[1]=w1>>16;d->st.fill[2]=w1>>8;d->st.fill[3]=w1;break;
+        case 0xFD: d->imageAddr=w1;d->imageFmt=(uint8_t)((w0>>21)&7);d->imageSiz=(uint8_t)((w0>>19)&3);d->st.texImageAddr[0]=w1; break;
+        case 0xF5: { unsigned t=(w1>>24)&7; d->st.tile[t].fmt=(w0>>21)&7;d->st.tile[t].siz=(w0>>19)&3;d->st.tile[t].line=(w0>>9)&0x1ff;d->st.tile[t].tmem=w0&0x1ff;d->st.tile[t].palette=(w1>>20)&15;d->st.tile[t].cmt=(w1>>18)&3;d->st.tile[t].maskT=(w1>>14)&15;d->st.tile[t].shiftT=(w1>>10)&15;d->st.tile[t].cms=(w1>>8)&3;d->st.tile[t].maskS=(w1>>4)&15;d->st.tile[t].shiftS=w1&15; break; }
+        case 0xF3: case 0xF4: case 0xF0: { unsigned t=(w1>>24)&7; if(op==0xF0){d->st.tlutAddr=d->imageAddr;d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);}else if(t<8)d->st.texImageAddr[t]=d->imageAddr; break; }
+        case 0xF2: { unsigned t=(w1>>24)&7;d->st.tile[t].uls=(w0>>12)&0xfff;d->st.tile[t].ult=w0&0xfff;d->st.tile[t].lrs=(w1>>12)&0xfff;d->st.tile[t].lrt=w1&0xfff;break; }
+        case 0xFF: if(cb&&cb->setcimg)cb->setcimg(cb->user,w1,(w0>>21)&7,(w0>>19)&3,(w0&0xfff)+1);break;
+        case 0xFE: if(cb&&cb->setzimg)cb->setzimg(cb->user,w1);break;
+        case 0xED: if(cb&&cb->scissor)cb->scissor(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff);break;
+        case 0xF6: if(cb&&cb->fillrect)cb->fillrect(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff,&d->st);break;
+        case 0xE4: case 0xE5: if(cb&&cb->texrect)cb->texrect(cb->user,(w0>>12)&0xfff,w0&0xfff,(w1>>12)&0xfff,w1&0xfff,(w1>>24)&7,0,0,0,0,op==0xE5,&d->st);break;
+        case 0xE1: case 0xF1: case 0xE6: case 0xE7: case 0xE8: case 0xE9: case 0x00: case 0xDC: case 0xDD: case 0x03: case 0x04: case 0xD6: case 0xD5: case 0xD4: case 0xD3: case 0xD2: case 0xD1: case 0xD0: case 0xCF: case 0xCE: case 0xCD: case 0xCC: case 0xCB: case 0xCA: case 0xC9: case 0xC8: case 0xC7: case 0xC6: case 0xC5: case 0xC4: case 0xC3: case 0xC2: case 0xC1: case 0xC0: break;
+        default: if(cb&&cb->unknown)cb->unknown(cb->user,w0,w1);break;
+        }
+    }
+}

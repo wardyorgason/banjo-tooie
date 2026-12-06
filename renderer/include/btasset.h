@@ -1,0 +1,17 @@
+/* btasset: Banjo-Tooie ROM asset table and inflate. C99. */
+#ifndef BTREND_BTASSET_H
+#define BTREND_BTASSET_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+typedef struct BtAssetRom BtAssetRom;
+BtAssetRom *bta_open(const char *romPath);           /* the decompressed ROM */
+void        bta_close(BtAssetRom *r);
+int         bta_count(const BtAssetRom *r);
+/* type: 4-bit type, flags: 2-bit flags, compSize: 0 for empty entries */
+int         bta_info(const BtAssetRom *r, int id, int *type, int *flags, uint32_t *romOffset, uint32_t *compSize);
+/* Returns a malloc'd, decompressed, big-endian buffer; *size set. NULL on error or empty entry. */
+uint8_t    *bta_load(const BtAssetRom *r, int id, size_t *size);
+
+#endif /* BTREND_BTASSET_H */
