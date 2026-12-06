@@ -53,6 +53,24 @@ static void load_matrix(const uint8_t *p,float *m) {
     int i; for(i=0;i<16;i++){ uint16_t hi=be16(p+(i/4)*8+(i%4)*2); uint16_t lo=be16(p+32+(i/4)*8+(i%4)*2); int32_t v=((int32_t)(int16_t)hi<<16)|lo; m[(i%4)*4+i/4]=(float)v/65536.0f; }
 }
 static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c) { GbiVtx v[3]; if(!cb||!cb->tri)return; v[0]=d->vtx[a&31];v[1]=d->vtx[b&31];v[2]=d->vtx[c&31];cb->tri(cb->user,v,&d->st); }
+/* F3DEX2 G_SETOTHERMODE_H/L: w0 bits 0-7 are len-1, bits 8-15 are 32-sft-len,
+ * so the field starts at sft and is len bits wide. w1 holds the new bits. A
+ * whole-word assignment loses every other field: the ROM sets the render mode
+ * with a 29-bit write and then the alpha compare with a 2-bit write, and the
+ * 2-bit write used to erase the render mode (all of it), leaving othermodeL
+ * = 1 on most models. */
+static uint32_t othermode_merge(uint32_t cur,uint32_t w0,uint32_t w1) {
+    unsigned len=((w0>>0)&0xff)+1, off=(w0>>8)&0xff;
+    int shift;
+    uint32_t mask;
+    if(off>32)off=32;
+    shift=32-(int)off-(int)len;
+    if(shift<0)shift=0;
+    if(len>(unsigned)(32-shift))len=(unsigned)(32-shift);
+    if(len==0)return cur;
+    mask=len>=32?0xffffffffu:(((1u<<len)-1u)<<shift);
+    return (cur&~mask)|(w1&mask);
+}
 int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
     DlFrame stack[CALL_LIMIT]; int sp=0,steps=0; uint32_t pc=addr; const uint8_t *p; GbiMemory work;
     if(!d||!mem)return -1;
@@ -79,7 +97,9 @@ int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks 
         case 0xD9: d->st.geometryMode=(d->st.geometryMode&~(w0&0xffffff))|w1;break;
         case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;
         case 0xDB: if(((w0>>16)&255)==0x06)work.segment[(w0>>2)&15]=w1;break;
-        case 0xE2: d->st.othermodeL=w1;break; case 0xE3:d->st.othermodeH=w1;break;
+        case 0xE2: d->st.othermodeL=othermode_merge(d->st.othermodeL,w0,w1);break;
+        case 0xE3: d->st.othermodeH=othermode_merge(d->st.othermodeH,w0,w1);break;
+        case 0xEF: d->st.othermodeH=w0&0xffffffu;d->st.othermodeL=w1;break;
         case 0xFC:d->st.combine[0]=w0;d->st.combine[1]=w1;break;
         case 0xFA: d->st.prim[0]=w1>>24;d->st.prim[1]=w1>>16;d->st.prim[2]=w1>>8;d->st.prim[3]=w1;d->st.primLodFrac=(uint8_t)(w0);break;
         case 0xFB: d->st.env[0]=w1>>24;d->st.env[1]=w1>>16;d->st.env[2]=w1>>8;d->st.env[3]=w1;break;

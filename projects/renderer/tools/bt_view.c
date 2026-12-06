@@ -58,8 +58,8 @@
 #include "stb_image_write.h"
 #endif
 
-#define VIEW_W 320
-#define VIEW_H 240
+#define VIEW_W g_viewW
+#define VIEW_H g_viewH
 #define OUT_BASE "/home/ward/source/bt-bench/tmp/render/t7"
 #define SYNTHETIC_RAM (1024u * 1024u)
 #define MAX_TRIANGLES 300000
@@ -74,8 +74,30 @@
 #define G_CULL_BACK 0x00000400u
 #define G_CULL_FRONT 0x00000200u
 
+/* othermode_L bits (gbi.h: G_MDSFT_RENDERMODE = 3, so these are absolute). */
+#define OM_AA_EN         0x00000008u
+#define OM_Z_CMP         0x00000010u
+#define OM_Z_UPD         0x00000020u
+#define OM_ZMODE_MASK    0x00000C00u
+#define OM_ZMODE_INTER   0x00000400u
+#define OM_ZMODE_XLU     0x00000800u
+#define OM_ZMODE_DEC     0x00000C00u
+#define OM_CVG_X_ALPHA   0x00001000u
+#define OM_ALPHA_CVG_SEL 0x00002000u
+#define OM_FORCE_BL      0x00004000u
+
+/* Render-mode classes, in draw order: opaque, cut-out, decal, translucent. */
+enum { RM_OPAQUE, RM_CUTOUT, RM_DECAL, RM_XLU, RM_CLASSES };
+static const char *const RM_NAME[RM_CLASSES] = {
+    "opaque", "cut-out", "decal", "translucent"
+};
+
 static const uint8_t BG[4] = { 24, 24, 32, 255 };
 static const uint8_t WHITE[4] = { 255, 255, 255, 255 };
+
+/* Target size. 320x240 is the default; the optional 4th argument is WxH. */
+static int g_viewW = 320;
+static int g_viewH = 240;
 
 
 /* ------------------------------------------------------------- utilities --- */
@@ -366,10 +388,11 @@ typedef struct {
     int palette;               /* tile palette bank (CI4) */
     uint32_t texAddr, tlutAddr;
     int tlutCount;
+    int tlutMode;              /* G_TT_* from othermode_H bits 14-15 (0 none, 2 RGBA16, 3 IA16) */
     int uls, ult, lrs, lrt;
     int texScaleS, texScaleT;  /* G_TEXTURE scale, 0.16 fixed point (65536 = 1.0) */
     int fallbackTile;          /* 1 when the selected tile was unset and tile 0 was used */
-    uint8_t prim[4], env[4];
+    uint8_t prim[4], env[4], blend[4];
     int cms, cmt;
     int triCount;
 } Group;
@@ -379,6 +402,8 @@ typedef struct {
     int fmt, siz, w, h;
     uint32_t tlutAddr;
     int tlutCount;
+    int tlutMode;              /* G_TT_* the palette was decoded as */
+    int cutoutMask;            /* 1 = the texture has both transparent and opaque texels */
     int palette;               /* tile palette bank */
     BtTex tex;
     BtTex pal;
@@ -452,6 +477,7 @@ static int group_equal(const Group *g, const GbiState *st)
            g->texAddr == st->texImageAddr[tile] &&
            g->tlutAddr == st->tlutAddr &&
            g->tlutCount == st->tlutCount &&
+           g->tlutMode == (int)((st->othermodeH >> 14) & 3) &&
            g->uls == st->tile[tile].uls &&
            g->ult == st->tile[tile].ult &&
            g->lrs == st->tile[tile].lrs &&
@@ -461,7 +487,8 @@ static int group_equal(const Group *g, const GbiState *st)
            g->texScaleS == st->texScaleS &&
            g->texScaleT == st->texScaleT &&
            memcmp(g->prim, st->prim, 4) == 0 &&
-           memcmp(g->env, st->env, 4) == 0;
+           memcmp(g->env, st->env, 4) == 0 &&
+           memcmp(g->blend, st->blend, 4) == 0;
 }
 
 static void fill_group(Group *g, const GbiState *st)
@@ -496,8 +523,10 @@ static void fill_group(Group *g, const GbiState *st)
     }
     g->tlutAddr = st->tlutAddr;
     g->tlutCount = st->tlutCount;
+    g->tlutMode = (int)((st->othermodeH >> 14) & 3);
     memcpy(g->prim, st->prim, 4);
     memcpy(g->env, st->env, 4);
+    memcpy(g->blend, st->blend, 4);
     g->triCount = 0;
 }
 
@@ -597,10 +626,21 @@ static uint32_t seg2_offset(const MbModel *m, uint32_t addr)
     return off;
 }
 
-static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palOut)
+/* Does the decoded texture use alpha as a cut-out mask? True only when it has
+ * both texels below the 0.5 threshold and texels at or above it. A texture
+ * that is alpha 255 everywhere has nothing to cut, and one that is alpha 0
+ * everywhere would be erased completely - many BT textures are RGBA16 5551
+ * with the alpha bit cleared, used as plain opaque art, so treating those as
+ * cut-out masks would blank whole models. GUESS: the game selects the cut-out
+ * entry per model, not per texture, so this heuristic stands in for that. */
+static int texture_is_cutout_mask(const uint8_t *rgba, int w, int h);
+
+static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palOut,
+                         int *cutoutOut)
 {
     TdFormat fmt;
     int ok, w, h;
+    int cutout = 0;
     uint32_t src, tlutOff = 0;
     uint8_t *rgba = NULL;
     BtTex out = { 0 };
@@ -608,6 +648,7 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
     int i;
 
     *palOut = (BtTex){ 0 };
+    *cutoutOut = 0;
     if (!g->texOn || g->texAddr == 0) {
         return out;
     }
@@ -638,8 +679,9 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
         TexEntry *e = &s->tex[i];
         if (e->addr == src && e->fmt == (int)fmt && e->siz == g->siz &&
             e->w == w && e->h == h && e->tlutAddr == tlutOff &&
-            e->tlutCount == g->tlutCount) {
+            e->tlutCount == g->tlutCount && e->tlutMode == g->tlutMode) {
             *palOut = e->pal;
+            *cutoutOut = e->cutoutMask;
             return e->tex;
         }
     }
@@ -686,8 +728,39 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
             return out;
         }
         memset(palRGBA, 0, sizeof(palRGBA));
-        td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2, 0, palRGBA);
+        /* G_TT_IA16 (3): palette entries are IA16 (alpha is the low byte, which
+         * is what carries the transparency of a glow/sprite palette). Any other
+         * mode is RGBA16 5551. The old code always used RGBA16, so an IA16
+         * palette lost its alpha and every transparent entry became a solid
+         * white or black texel. */
+        td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2,
+                         g->tlutMode == 3, palRGBA);
         free(tlut);
+        /* Decide the cut-out mask from the palette entries the texture uses. */
+        {
+            int i2, used[256];
+            memset(used, 0, sizeof(used));
+            for (i2 = 0; i2 < w * h; i2++) {
+                used[index[i2]] = 1;
+            }
+            cutout = 0;
+            for (i2 = 0; i2 < 256; i2++) {
+                if (used[i2] && palRGBA[i2 * 4 + 3] < 128) {
+                    cutout = 1;
+                }
+            }
+            /* A palette where every used entry is transparent is opaque art
+             * with the alpha bit cleared; do not cut it all away. */
+            {
+                int anyOpaque = 0;
+                for (i2 = 0; i2 < 256; i2++) {
+                    if (used[i2] && palRGBA[i2 * 4 + 3] >= 128) {
+                        anyOpaque = 1;
+                    }
+                }
+                cutout = cutout && anyOpaque;
+            }
+        }
         out = bt_tex_create(w, h, BT_FMT_R8_INDEX, index, 1);
         palTex = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, palRGBA, 1);
         free(index);
@@ -703,6 +776,7 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
             free(rgba);
             return out;
         }
+        cutout = texture_is_cutout_mask(rgba, w, h);
         out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
     }
     free(rgba);
@@ -718,11 +792,14 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
     s->tex[s->texCount].h = h;
     s->tex[s->texCount].tlutAddr = tlutOff;
     s->tex[s->texCount].tlutCount = g->tlutCount;
+    s->tex[s->texCount].tlutMode = g->tlutMode;
+    s->tex[s->texCount].cutoutMask = cutout;
     s->tex[s->texCount].palette = g->palette;
     s->tex[s->texCount].tex = out;
     s->tex[s->texCount].pal = palTex;
     s->texCount++;
     *palOut = palTex;
+    *cutoutOut = cutout;
     return out;
 }
 
@@ -735,29 +812,129 @@ static BtWrap map_wrap(int cm)
     return BT_WRAP_REPEAT;
 }
 
-static void build_material(BtMaterialDesc *d, const Group *g, BtTex tex, BtTex pal)
+/* Render-mode class from othermode_L. The render mode is the 29 bits above
+ * G_MDSFT_RENDERMODE (3), so AA_EN/Z_CMP/... read directly; the blender words
+ * are bits 16-31. The N64 decides here whether a texel is cut out, blended or
+ * written opaque, and that is what the faults on 1517/1547/1549 need.
+ *   ZMODE_XLU or FORCE_BL with a real blender -> translucent (alpha blend,
+ *     depth test, no depth write, drawn last);
+ *   ZMODE_DEC -> decal (depth test, no depth write);
+ *   CVG_X_ALPHA + ALPHA_CVG_SEL -> cut-out (alpha test at 0.5);
+ *   otherwise opaque.
+ * The blend-colour alpha is the alpha-compare threshold when G_AC_THRESHOLD
+ * is set (othermode_L bits 0-1). */
+static int render_class(const Group *g, int *alphaRef, int *blender)
 {
-    int cyc, bm, ac;
+    uint32_t L = g->omL;
+    int ac = (int)(L & 3);
+    int cyc = (int)((g->omH >> 20) & 3);     /* G_MDSFT_CYCLETYPE */
+    /* The blender is four 2-bit fields per cycle: P=31:30, A=29:26,
+     * M=25:22, B=21:18; cycle 2 sits four bits lower. A real alpha blend is
+     * (CLR_IN, A_IN, CLR_MEM, 1MA) = (0, 0, 1, 0). With G_CYC_2CYCLE the
+     * second word is the one that runs, so test that one. */
+    int blend1 = ((L >> 30) & 3) == 0 && ((L >> 26) & 3) == 0 &&
+                 ((L >> 22) & 3) == 1 && ((L >> 18) & 3) == 0;
+    int blend2 = ((L >> 28) & 3) == 0 && ((L >> 24) & 3) == 0 &&
+                 ((L >> 20) & 3) == 1 && ((L >> 16) & 3) == 0;
+    int alphaBlend = (cyc == 1) ? blend2 : blend1;
+
+    *alphaRef = 0;
+    *blender = (int)((L >> 16) & 0xFFFF);
+    if (ac == 1) {
+        /* threshold: the reference is the blend colour's alpha */
+        *alphaRef = g->blend[3];
+    }
+    if ((L & OM_ZMODE_MASK) == OM_ZMODE_XLU ||
+        ((L & OM_FORCE_BL) && alphaBlend)) {
+        return RM_XLU;
+    }
+    if ((L & OM_ZMODE_MASK) == OM_ZMODE_DEC) {
+        return RM_DECAL;
+    }
+    if (L & OM_ALPHA_CVG_SEL) {
+        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so alpha below 0.5
+         * is cut out (with or without CVG_X_ALPHA, which only scales it). */
+        return RM_CUTOUT;
+    }
+    return RM_OPAQUE;
+}
+
+/* The class a group belongs to, cached on first use (build_material runs once
+ * per group). Kept out of Group so group_equal stays about GL state only. */
+static int group_class(const Group *g)
+{
+    int ref, bl;
+    return render_class(g, &ref, &bl);
+}
+
+/* Does the decoded texture use alpha as a cut-out mask? True only when it has
+ * both texels below the 0.5 threshold and texels at or above it. A texture
+ * that is alpha 255 everywhere has nothing to cut, and one that is alpha 0
+ * everywhere would be erased completely - many BT textures are RGBA16 5551
+ * with the alpha bit cleared, used as plain opaque art, so treating those as
+ * cut-out masks would blank whole models. GUESS: the game selects the cut-out
+ * entry per model, not per texture, so this heuristic stands in for that. */
+static int texture_is_cutout_mask(const uint8_t *rgba, int w, int h)
+{
+    int i, lo = 0, hi = 0;
+    for (i = 0; i < w * h; i++) {
+        if (rgba[i * 4 + 3] < 128) {
+            lo = 1;
+        } else {
+            hi = 1;
+        }
+        if (lo && hi) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void build_material(BtMaterialDesc *d, const Group *g, BtTex tex, BtTex pal,
+                           int cutoutMask)
+{
+    int ref, bl, cls;
 
     memset(d, 0, sizeof(*d));
     d->combiner = BT_CC_CUSTOM;
     d->combineWords[0] = g->combine[0];
     d->combineWords[1] = g->combine[1];
-    cyc = (int)((g->omH >> 20) & 3);
-    bm = (cyc == 1) ? (int)((g->omL >> 2) & 3) : (int)(g->omL & 3);
-    switch (bm) {
-    case 1: d->blend = BT_BLEND_ALPHA; break;
-    case 2: d->blend = BT_BLEND_ADD; break;
-    case 3: d->blend = BT_BLEND_DECAL; break;
-    default: d->blend = BT_BLEND_OPAQUE; break;
+
+    cls = render_class(g, &ref, &bl);
+    /* ALPHA_CVG_SEL only cuts where the texture actually has holes. A texture
+     * that is fully opaque is left opaque; one that is fully transparent is
+     * opaque art with the 5551 alpha bit cleared, not a hole. */
+    if (cls == RM_CUTOUT && !cutoutMask) {
+        cls = RM_OPAQUE;
     }
-    ac = (int)((g->omL >> 16) & 3);
-    if (ac == 1) {
+    switch (cls) {
+    case RM_XLU:
+        d->blend = BT_BLEND_ALPHA;
+        break;
+    case RM_DECAL:
+        d->blend = BT_BLEND_DECAL;
+        break;
+    case RM_CUTOUT:
+        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so a texel below 0.5
+         * is cut out. G_AC_THRESHOLD (ac == 1) uses the blend colour's alpha;
+         * with G_AC_NONE the hardware cuts at the 0.5 coverage threshold. */
         d->blend = BT_BLEND_ALPHATEST;
-        d->alphaRef = g->env[3] ? g->env[3] : 0x80;
+        d->alphaRef = ref ? ref : 0x80;
+        break;
+    default:
+        d->blend = BT_BLEND_OPAQUE;
+        if (ref) {
+            /* G_AC_THRESHOLD on an otherwise opaque surface: the alpha test
+             * still discards below the blend-colour alpha. */
+            d->alphaRef = ref;
+        }
+        break;
     }
-    d->zTest = 1;
-    d->zWrite = 1;
+    d->zTest = (g->omL & OM_Z_CMP) ? 1 : 0;
+    d->zWrite = (g->omL & OM_Z_UPD) ? 1 : 0;
+    if (cls == RM_XLU || cls == RM_DECAL) {
+        d->zWrite = 0;      /* translucent/decal never write depth */
+    }
     if (g->geomode & G_CULL_BACK) {
         d->cull = 2;
     } else if (g->geomode & G_CULL_FRONT) {
@@ -793,6 +970,8 @@ typedef struct {
     int topColourSharePct;     /* share of the most common non-clear colour, per cent */
     int distinctPositions;
     int fallbackGroups;        /* groups that sampled an unset tile and used tile 0 */
+    int classGroups[RM_CLASSES]; /* groups per render-mode class (triangles > 0) */
+    int classTris[RM_CLASSES];   /* triangles per render-mode class */
     int blackPermille;         /* share of near-black drawn pixels */
     int magentaPermille;       /* share of magenta-ish drawn pixels */
     int whitePermille;         /* share of near-white drawn pixels */
@@ -819,10 +998,33 @@ static void on_dl(void *user, int index)
     l->indices[l->count++] = index;
 }
 
-/* The game sets G_SETPRIMCOLOR and G_SETENVCOLOR before it walks a model
- * (1EB5E70.c:1210-1211), so the model display lists never set them and the
- * decoder's zero state would give alpha 0. Seed them with white by running a
- * two-command preamble through the public decoder API. */
+/* The game sets the model's RDP state before it walks a model, so the model
+ * display lists never set it and the decoder's zero state would be wrong:
+ *
+ *   - G_SETPRIMCOLOR and G_SETENVCOLOR (1EB5E70.c:1244-1245). The env alpha
+ *     is the model's fade; the caller sets it (D_8012C988.unk10[3]).
+ *   - G_SETBLENDCOLOR (1EB5E70.c:1243): the alpha compare threshold is 0x80.
+ *   - The render mode. 1EB5E70.c:1250-1254 binds segment 3 to
+ *     D_80122DC8[D_8012CA28].unk0 when env alpha is 0xFF, else .unk4, and
+ *     the model display lists call it. That table is filled at init; the
+ *     values the ROM holds for it are render-mode templates written with a
+ *     29-bit G_SETOTHERMODE_L (0xE2 00 00 1C). Decoded, the templates are:
+ *       0x0C1841C8/D8/F8  FORCE_BL, cycle2 (CLR_IN, A_IN, CLR_MEM, 1MA)
+ *                         + CLR_ON_CVG/CVG_DST_WRAP: translucent surface
+ *       0x0C184240/50/70  FORCE_BL, cycle2 alpha blend, no coverage bits
+ *       0x0C192048/58/78  ALPHA_CVG_SEL, cycle2 (CLR_IN, A_IN, CLR_MEM, A_MEM):
+ *                         alpha as coverage = cut-out; no/with Z_CMP/Z_UPD
+ *       0x0C184DD8/E50, 0x0C192D58/E10  ZMODE_DEC: decal
+ *     A normal zbuffered model with env alpha 0xFF is the 0x0C192078 entry:
+ *     Z_CMP|Z_UPD with ALPHA_CVG_SEL, i.e. a texel whose alpha is below 0.5 is
+ *     cut out rather than written black. That is the mode to seed. GUESS:
+ *     which of the table's entries a given model gets is chosen by the caller
+ *     (func_800DF830, 1EB5E70.c:1664) from a runtime flag not stored in the
+ *     asset, so this uses the normal opaque cut-out entry for every model.
+ *
+ * Preamble, run through the public decoder API. */
+#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL: cut-out at 0.5 */
+
 static void put_be32(uint8_t *p, uint32_t v)
 {
     p[0] = (uint8_t)(v >> 24);
@@ -838,8 +1040,17 @@ static void seed_defaults(uint8_t *ram, size_t at, GbiDecoder *dec,
     put_be32(ram + at + 4, 0xFFFFFFFFu);
     put_be32(ram + at + 8, 0xFB000000u);   /* G_SETENVCOLOR */
     put_be32(ram + at + 12, 0xFFFFFFFFu);
-    put_be32(ram + at + 16, 0xDF000000u);  /* G_ENDDL */
-    put_be32(ram + at + 20, 0x00000000u);
+    put_be32(ram + at + 16, 0xF9000000u);  /* G_SETBLENDCOLOR */
+    put_be32(ram + at + 20, 0x00000080u);  /* threshold alpha 0x80 */
+    /* G_SETOTHERMODE_H, 2-bit cycle type (G_MDSFT_CYCLETYPE = 20) = 1
+     * (G_CYC_2CYCLE), as 1EB5E70.c:1242 does: len-1 = 1, 32-sft-len = 10. */
+    put_be32(ram + at + 24, 0xE300010Au);
+    put_be32(ram + at + 28, 0x00100000u);
+    /* G_SETOTHERMODE_L, 29-bit render-mode field: len-1 = 28, 32-sft-len = 0 */
+    put_be32(ram + at + 32, 0xE200001Cu);
+    put_be32(ram + at + 36, SEED_OM_L);
+    put_be32(ram + at + 40, 0xDF000000u);  /* G_ENDDL */
+    put_be32(ram + at + 44, 0x00000000u);
     (void)gbi_run(dec, mem, (uint32_t)at, NULL);
 }
 
@@ -1144,8 +1355,17 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
     /* Textures must exist before the mesh is drawn (uv normalisation uses
      * their size). */
     for (g = 0; g < scene->groupCount; g++) {
-        texs[g] = get_texture(scene, m, &scene->groups[g], &pals[g]);
-        build_material(&r->mats[g], &scene->groups[g], texs[g], pals[g]);
+        int cutmask = 0;
+        texs[g] = get_texture(scene, m, &scene->groups[g], &pals[g], &cutmask);
+        build_material(&r->mats[g], &scene->groups[g], texs[g], pals[g], cutmask);
+        if (scene->groups[g].triCount > 0) {
+            int cls = group_class(&scene->groups[g]);
+            if (cls == RM_CUTOUT && !cutmask) {
+                cls = RM_OPAQUE;    /* build_material demoted it too */
+            }
+            res->classGroups[cls]++;
+            res->classTris[cls] += scene->groups[g].triCount;
+        }
         if (scene->groups[g].triCount > 0 && texs[g].id != 0) {
             res->texturedGroups++;
         }
@@ -1284,21 +1504,29 @@ fail:
     return -1;
 }
 
-/* Draw the resident model with its current orbit angles. */
+/* Draw the resident model with its current orbit angles. Draw order follows the
+ * N64: opaque and cut-out first (they write depth), then decal, then
+ * translucent last, so a blended plane always lands on top of the solid
+ * surfaces behind it. Within a pass the group order is unchanged. */
 static void draw_resident(Resident *r)
 {
     float vp[16];
-    int g;
+    int g, pass;
 
     build_camera(r->bbMin, r->bbMax, r->az, r->el, vp);
     bt_frame_begin(VIEW_W, VIEW_H, 0);
     bt_clear(BG, 1, 1);
     bt_camera(vp, 1.0f);
-    for (g = 0; g < r->groupCount; g++) {
-        if (r->groupTri[g] == 0) {
-            continue;
+    for (pass = 0; pass < 3; pass++) {
+        for (g = 0; g < r->groupCount; g++) {
+            BtBlend b = r->mats[g].blend;
+            int want = (b == BT_BLEND_ALPHA) ? 2 : (b == BT_BLEND_DECAL) ? 1 : 0;
+
+            if (r->groupTri[g] == 0 || want != pass) {
+                continue;
+            }
+            bt_draw_mesh_override(r->mesh, g, NULL, &r->mats[g], WHITE, WHITE);
         }
-        bt_draw_mesh_override(r->mesh, g, NULL, &r->mats[g], WHITE, WHITE);
     }
     bt_frame_end();
 }
@@ -1476,13 +1704,23 @@ int main(int argc, char **argv)
     int rc = 0;
     int i;
 
-    if (argc != 4) {
-        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir>\n");
+    if (argc != 4 && argc != 5) {
+        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir> [WxH]\n");
         return 2;
     }
     romPath = argv[1];
     target = argv[2];
     outdir = argv[3];
+    if (argc == 5) {
+        int w = 0, h = 0;
+        if (sscanf(argv[4], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
+            w > 4096 || h > 4096) {
+            fprintf(stderr, "bt_view: '%s' is not a WxH size (16..4096)\n", argv[4]);
+            return 2;
+        }
+        g_viewW = w;
+        g_viewH = h;
+    }
 
     wantAll = (strcmp(target, "all") == 0);
     if (!wantAll && parse_id(target, &singleId) != 0) {
@@ -1559,6 +1797,12 @@ int main(int argc, char **argv)
             printf("bt_view: model %d: black=%dpm magenta=%dpm white=%dpm fallback-groups=%d\n",
                    singleId, res.blackPermille, res.magentaPermille, res.whitePermille,
                    res.fallbackGroups);
+            printf("bt_view: model %d: classes opaque=%d cut-out=%d decal=%d translucent=%d "
+                   "(groups; triangles %d/%d/%d/%d)\n",
+                   singleId, res.classGroups[RM_OPAQUE], res.classGroups[RM_CUTOUT],
+                   res.classGroups[RM_DECAL], res.classGroups[RM_XLU],
+                   res.classTris[RM_OPAQUE], res.classTris[RM_CUTOUT],
+                   res.classTris[RM_DECAL], res.classTris[RM_XLU]);
             printf("bt_view: model %d: x=[%d,%d] y=[%d,%d] z=[%d,%d]\n",
                    singleId, res.axMin[0], res.axMax[0], res.axMin[1], res.axMax[1],
                    res.axMin[2], res.axMax[2]);

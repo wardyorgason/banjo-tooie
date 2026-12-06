@@ -106,6 +106,7 @@ typedef struct {
     BtBlend blend;
     int zTest, zWrite;      /* cull: 0 none, 1 front, 2 back (guess, see report) */
     int cull;
+    int decal;              /* 1 = ZMODE_DEC: polygon offset, depth test LEQUAL */
 } PipKey;
 
 /* ------------------------------------------------------------ frame state --- */
@@ -421,6 +422,13 @@ static sg_pipeline makePipeline(const PipKey *k) {
     d.depth.pixel_format = SG_PIXELFORMAT_DEPTH;
     d.depth.compare = k->zTest ? SG_COMPAREFUNC_LESS_EQUAL : SG_COMPAREFUNC_ALWAYS;
     d.depth.write_enabled = k->zWrite != 0;
+    if (k->decal) {
+        /* N64 ZMODE_DEC: test the depth buffer with LEQUAL and pull the polygon
+         * toward the viewer by one depth unit so a coplanar decal wins. */
+        d.depth.compare = SG_COMPAREFUNC_LESS_EQUAL;
+        d.depth.bias = -1.0f;
+        d.depth.bias_slope_scale = -1.0f;
+    }
     d.cull_mode = (k->cull == 1) ? SG_CULLMODE_FRONT
                 : (k->cull == 2) ? SG_CULLMODE_BACK : SG_CULLMODE_NONE;
     d.face_winding = SG_FACEWINDING_CCW;
@@ -463,7 +471,8 @@ static sg_pipeline pipelineFor(const PipKey *k) {
         if (G.pipKeys[i].blend == k->blend &&
             G.pipKeys[i].zTest == k->zTest &&
             G.pipKeys[i].zWrite == k->zWrite &&
-            G.pipKeys[i].cull == k->cull) {
+            G.pipKeys[i].cull == k->cull &&
+            G.pipKeys[i].decal == k->decal) {
             return G.pips[i];
         }
     }
@@ -1390,6 +1399,7 @@ static void replay(void) {
         key.zTest = m->zTest;
         key.zWrite = m->zWrite;
         key.cull = m->cull;
+        key.decal = (m->blend == BT_BLEND_DECAL) ? 1 : 0;
         pip = pipelineFor(&key);
         if (!pip.id) {
             continue;
