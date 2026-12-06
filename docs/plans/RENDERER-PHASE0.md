@@ -196,7 +196,7 @@ Use `RENDERER-PLAN.md` section 7.2, with these fixes:
 | T4 | Recomp host-call findings (investigation only) | — | DeepSeek | 60 | done: `notes/recomp-host-calls.md` |
 | T5 | `gbi_decode`, plus a census over all models | T1, T3 | GPT-6 Luna, then MiMo | 120 | done, merged (12c02f0). Decoder totals equal the survey: 499,797 triangles. Luna about $1.20, MiMo $0.06; Ling verified. |
 | T6 | `bt_gfx` sokol backend and the uber-shader | T1, T2 | MiMo-V2.6-Flash | 120 | done, merged. First run $0.59, no build; fresh run $0.20 finished it; Ling verified (12/12 pixel checks, web build ok). |
-| T7 | Model viewer: native PNG and web page | T2, T3, T5, T6 | MiMo-V2.6-Flash | 120 | running (session 1ce4b389) |
+| T7 | Model viewer: native PNG and web page | T2, T3, T5, T6 | MiMo, then DeepSeek | 120 | done, merged (57b85c6). Two MiMo runs wrote no files. DeepSeek: 1,145 of 1,145 models draw, 96% are not empty; about $0.91. Ling verified. The run also fixed T5 (triangle indexes) and T6 (slot reuse). |
 
 Model rotation (the owner, 2026-12-05):
 
