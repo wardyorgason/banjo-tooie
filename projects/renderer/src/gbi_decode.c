@@ -17,6 +17,7 @@ struct GbiDecoder {
     float matrixTable[MATRIX_TABLE][16];
     int mdepth, matrixCount;
     uint32_t imageAddr;
+    uint32_t imagePhys;        /* A5: imageAddr resolved through the segment table */
     uint8_t imageFmt, imageSiz;
     uint32_t matrixUnderflows;
     uint64_t vertexLoadCount;
@@ -48,6 +49,16 @@ int gbi_read_bytes(const GbiMemory *m,uint32_t a,void *out,size_t n) {
     if(!m->wordSwapped) memcpy(o,m->ram+off,n);
     else for(i=0;i<n;i++) o[i]=m->ram[(off+i)^3u];
     return 0;
+}
+/* A5: an N64 address as the segment table in force resolves it. Segments 1-15
+ * map to segment[s] + low 24 bits, exactly as image_offset resolves G_DL,
+ * G_VTX and G_MTX targets. Segment 0 and KSEG0 addresses (0x80-0xBF) are left
+ * as they are; so is a physical address. */
+static uint32_t resolve_segment(const GbiMemory *m,uint32_t a) {
+    unsigned seg=(a>>24)&15;
+    if(!m)return a;
+    if((a>>24)>=1 && (a>>24)<=15) return m->segment[seg]+(a&0xffffffu);
+    return a;
 }
 uint8_t gbi_read8(const GbiMemory *m,uint32_t a) { uint8_t v=0; if(gbi_read_bytes(m,a,&v,1))return 0; return v; }
 uint16_t gbi_read16(const GbiMemory *m,uint32_t a) { uint8_t b[2]; if(gbi_read_bytes(m,a,b,2))return 0; return (uint16_t)(((uint16_t)b[0]<<8)|b[1]); }
@@ -139,9 +150,9 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xF8: d->st.fog[0]=w1>>24;d->st.fog[1]=w1>>16;d->st.fog[2]=w1>>8;d->st.fog[3]=w1;break;
         case 0xF9: d->st.blend[0]=w1>>24;d->st.blend[1]=w1>>16;d->st.blend[2]=w1>>8;d->st.blend[3]=w1;break;
         case 0xF7: d->st.fill[0]=w1>>24;d->st.fill[1]=w1>>16;d->st.fill[2]=w1>>8;d->st.fill[3]=w1;break;
-        case 0xFD: d->imageAddr=w1;d->imageFmt=(uint8_t)((w0>>21)&7);d->imageSiz=(uint8_t)((w0>>19)&3);d->st.texImageAddr[0]=w1; break;
+        case 0xFD: d->imageAddr=w1;d->imagePhys=resolve_segment(&work,w1);d->imageFmt=(uint8_t)((w0>>21)&7);d->imageSiz=(uint8_t)((w0>>19)&3);d->st.texImageAddr[0]=w1; d->st.texImagePhys[0]=d->imagePhys; break;
         case 0xF5: { unsigned t=(w1>>24)&7; d->st.tile[t].fmt=(w0>>21)&7;d->st.tile[t].siz=(w0>>19)&3;d->st.tile[t].line=(w0>>9)&0x1ff;d->st.tile[t].tmem=w0&0x1ff;d->st.tile[t].palette=(w1>>20)&15;d->st.tile[t].cmt=(w1>>18)&3;d->st.tile[t].maskT=(w1>>14)&15;d->st.tile[t].shiftT=(w1>>10)&15;d->st.tile[t].cms=(w1>>8)&3;d->st.tile[t].maskS=(w1>>4)&15;d->st.tile[t].shiftS=w1&15; break; }
-        case 0xF3: case 0xF4: case 0xF0: { unsigned t=(w1>>24)&7; if(op==0xF0){d->st.tlutAddr=d->imageAddr;d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);}else if(t<8)d->st.texImageAddr[t]=d->imageAddr; break; }
+        case 0xF3: case 0xF4: case 0xF0: { unsigned t=(w1>>24)&7; if(op==0xF0){d->st.tlutAddr=d->imageAddr;d->st.tlutPhys=d->imagePhys;d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);}else if(t<8){d->st.texImageAddr[t]=d->imageAddr;d->st.texImagePhys[t]=d->imagePhys;} break; }
         case 0xF2: { unsigned t=(w1>>24)&7;d->st.tile[t].uls=(w0>>12)&0xfff;d->st.tile[t].ult=w0&0xfff;d->st.tile[t].lrs=(w1>>12)&0xfff;d->st.tile[t].lrt=w1&0xfff;break; }
         case 0xFF: if(cb&&cb->setcimg)cb->setcimg(cb->user,w1,(w0>>21)&7,(w0>>19)&3,(w0&0xfff)+1);break;
         case 0xFE: if(cb&&cb->setzimg)cb->setzimg(cb->user,w1);break;

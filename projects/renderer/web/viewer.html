@@ -109,6 +109,62 @@
       say("ready: " + listEl.children.length + " models");
     }
 
+    /* Keyboard: Up/Down or j/k = previous/next visible model, PageUp/PageDown = 10,
+     * Home/End = first/last, Enter in the filter = first match. */
+    function visibleItems() {
+      var out = [];
+      for (var i = 0; i < listEl.children.length; i++) {
+        if (listEl.children[i].style.display !== "none") {
+          out.push(listEl.children[i]);
+        }
+      }
+      return out;
+    }
+
+    function step(delta, absolute) {
+      var items = visibleItems();
+      if (items.length === 0) {
+        return;
+      }
+      var cur = -1;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].dataId === loadedId) {
+          cur = i;
+          break;
+        }
+      }
+      var next = absolute !== undefined ? absolute
+               : (cur < 0 ? (delta > 0 ? 0 : items.length - 1) : cur + delta);
+      next = Math.max(0, Math.min(items.length - 1, next));
+      load(items[next].dataId);
+      items[next].scrollIntoView({ block: "nearest" });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      var inFilter = (document.activeElement === filterEl);
+      if (inFilter && e.key === "Enter") {
+        step(0, 0);
+        filterEl.blur();
+        e.preventDefault();
+        return;
+      }
+      if (inFilter && e.key !== "ArrowUp" && e.key !== "ArrowDown") {
+        return;
+      }
+      var moves = { ArrowDown: 1, ArrowRight: 1, j: 1, ArrowUp: -1, ArrowLeft: -1, k: -1,
+                    PageDown: 10, PageUp: -10 };
+      if (e.key in moves) {
+        step(moves[e.key]);
+      } else if (e.key === "Home") {
+        step(0, 0);
+      } else if (e.key === "End") {
+        step(0, visibleItems().length - 1);
+      } else {
+        return;
+      }
+      e.preventDefault();
+    });
+
     filterEl.oninput = function () {
       var want = filterEl.value.trim();
       for (var i = 0; i < listEl.children.length; i++) {

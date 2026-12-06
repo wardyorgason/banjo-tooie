@@ -116,6 +116,7 @@ int bt_frame_init(const BtFrameDesc *d)
     f->width = d->width;
     f->height = d->height;
     f->initialised = 1;
+    frame_material_reset(f);
     return 0;
 }
 

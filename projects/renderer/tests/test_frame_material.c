@@ -1,0 +1,438 @@
+/*
+ * test_frame_material: the A5 material cache (RENDERER-PHASEA.md, task A5).
+ *
+ * Opens the same headless EGL context as tests/test_gfx_render.c, then checks:
+ *   1  the same decoder state gives a cache hit (one BtMaterial, one create);
+ *   2  a changed texture address, combiner or render mode gives a new material;
+ *   3  a CI4 texture with a TLUT decodes to the same pixels from a big-endian
+ *      image and from a word-swapped (recomp layout) image;
+ *   4  the cache limit: past it the least recently used entry is evicted, the
+ *      table stays at the limit, and an evicted state rebuilds on the next use;
+ *   5  a texture address outside RDRAM gives an untextured material with
+ *      texSize 0,0 and counts an error (the A5 edge case).
+ *
+ * The texture data is synthetic. Nothing here reads a ROM.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdint.h>
+
+#include "sokol_gl_backend.h"
+
+#define EGL_EGLEXT_PROTOTYPES
+#include <EGL/egl.h>
+#include <EGL/eglplatform.h>
+
+#include "bt_gfx.h"
+#include "gbi_decode.h"
+#include "material.h"
+#include "texdec.h"
+#include "frame_internal.h"
+
+#define RAM_SIZE 16384
+#define SCENE_W  64
+#define SCENE_H  64
+
+static uint8_t ram[RAM_SIZE];
+static int failures;
+
+static void check(int ok, const char *name)
+{
+    printf("  %-62s %s\n", name, ok ? "ok" : "FAIL");
+    if (!ok) {
+        failures++;
+    }
+}
+
+/* --------------------------------------------------------------- RAM write --- */
+
+/* Write n bytes at a byte offset. Big-endian stores bytes in order; the
+ * word-swapped layout stores byte a at ram[(a) ^ 3], as gbi_decode.h says. */
+static void put_bytes(unsigned off, const uint8_t *src, unsigned n, int swapped)
+{
+    unsigned i;
+    for (i = 0; i < n; i++) {
+        ram[swapped ? ((off + i) ^ 3u) : (off + i)] = src[i];
+    }
+}
+
+/* --------------------------------------------------------------- EGL setup --- */
+
+#define EGL_PLATFORM_SURFACELESS_MESA 0x31DD
+
+typedef EGLDisplay (*PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)(EGLenum, void *, const EGLAttrib *);
+
+typedef struct { EGLDisplay dpy; EGLContext ctx; EGLSurface surf; } EglCtx;
+
+static int egl_open(EglCtx *e)
+{
+    PFNEGLGETPLATFORMDISPLAYPROC_LOCAL getpd =
+        (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplayEXT");
+    EGLint major = 0, minor = 0, n_cfg = 0;
+    EGLint cfg_attribs[] = {
+        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
+        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_DEPTH_SIZE, 24, EGL_NONE
+    };
+    EGLint ctx_attribs[] = {
+        EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 3,
+        EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE
+    };
+    EGLint pb_attribs[] = { EGL_WIDTH, SCENE_W, EGL_HEIGHT, SCENE_H, EGL_NONE };
+    EGLConfig cfg = NULL;
+
+    e->dpy = EGL_NO_DISPLAY;
+    if (getpd) {
+        e->dpy = getpd(EGL_PLATFORM_SURFACELESS_MESA, NULL, NULL);
+    }
+    if (e->dpy == EGL_NO_DISPLAY) {
+        e->dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
+    }
+    if (e->dpy == EGL_NO_DISPLAY || !eglInitialize(e->dpy, &major, &minor)) {
+        fprintf(stderr, "test_frame_material: EGL display failed\n");
+        return -1;
+    }
+    if (!eglChooseConfig(e->dpy, cfg_attribs, &cfg, 1, &n_cfg) || n_cfg < 1 ||
+        !eglBindAPI(EGL_OPENGL_API)) {
+        fprintf(stderr, "test_frame_material: EGL config failed\n");
+        return -1;
+    }
+    e->ctx = eglCreateContext(e->dpy, cfg, EGL_NO_CONTEXT, ctx_attribs);
+    e->surf = eglCreatePbufferSurface(e->dpy, cfg, pb_attribs);
+    if (e->ctx == EGL_NO_CONTEXT || e->surf == EGL_NO_SURFACE ||
+        !eglMakeCurrent(e->dpy, e->surf, e->surf, e->ctx)) {
+        fprintf(stderr, "test_frame_material: EGL context failed\n");
+        return -1;
+    }
+    return 0;
+}
+
+static void egl_close(EglCtx *e)
+{
+    if (e->dpy != EGL_NO_DISPLAY) {
+        eglMakeCurrent(e->dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (e->surf != EGL_NO_SURFACE) eglDestroySurface(e->dpy, e->surf);
+        if (e->ctx != EGL_NO_CONTEXT) eglDestroyContext(e->dpy, e->ctx);
+        eglTerminate(e->dpy);
+    }
+}
+
+/* --------------------------------------------------------------- textures --- */
+
+/* A 4x4 RGBA16 texture: red, then green, then blue, then white rows. */
+static void write_rgba16(unsigned off, int swapped)
+{
+    static const uint16_t texels[16] = {
+        0xF801, 0xF801, 0xF801, 0xF801,   /* red */
+        0x07C1, 0x07C1, 0x07C1, 0x07C1,   /* green */
+        0x003F, 0x003F, 0x003F, 0x003F,   /* blue */
+        0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,   /* white */
+    };
+    uint8_t bytes[32];
+    int i;
+    for (i = 0; i < 16; i++) {
+        bytes[i * 2] = (uint8_t)(texels[i] >> 8);
+        bytes[i * 2 + 1] = (uint8_t)texels[i];
+    }
+    put_bytes(off, bytes, 32, swapped);
+}
+
+/* A 4x4 CI4 texture (16 nibbles = 8 bytes) and its 16-entry RGBA16 palette. */
+static void write_ci4(unsigned off, unsigned palOff, int swapped)
+{
+    static const uint8_t nibbles[16] = { 0, 1, 2, 3, 4, 5, 6, 7,
+                                         8, 9, 10, 11, 12, 13, 14, 15 };
+    static const uint16_t pal[16] = {
+        0xF801, 0x07C1, 0x003F, 0xFFFF,   /* red green blue white */
+        0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+        0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+        0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+    };
+    uint8_t t[8], p[32];
+    int i;
+    for (i = 0; i < 8; i++) {
+        t[i] = (uint8_t)((nibbles[i * 2] << 4) | nibbles[i * 2 + 1]);
+    }
+    for (i = 0; i < 16; i++) {
+        p[i * 2] = (uint8_t)(pal[i] >> 8);
+        p[i * 2 + 1] = (uint8_t)pal[i];
+    }
+    put_bytes(off, t, 8, swapped);
+    put_bytes(palOff, p, 32, swapped);
+}
+
+/* Build the GbiState a draw would see: one textured tile at texAddr. */
+static void base_state(GbiState *st, uint32_t texAddr)
+{
+    memset(st, 0, sizeof(*st));
+    st->texOn = 1;
+    st->texTile = 0;
+    st->tile[0].fmt = 0;      /* RGBA */
+    st->tile[0].siz = 2;      /* 16-bit */
+    st->tile[0].cms = 0;
+    st->tile[0].cmt = 0;
+    st->tile[0].uls = 0;
+    st->tile[0].ult = 0;
+    st->tile[0].lrs = (4 - 1) << 2;
+    st->tile[0].lrt = (4 - 1) << 2;
+    st->texImageAddr[0] = texAddr;
+    st->texImagePhys[0] = texAddr;   /* A5: the frame path reads the resolved address */
+    st->tlutPhys = 0;
+    st->combine[0] = 0xFC129804u;   /* BT_CC_TEX_PRIM_ENV */
+    st->combine[1] = 0x3F15FFFFu;
+    st->othermodeL = 0x0C192078u;   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL */
+    st->othermodeH = 0x00982C00u;
+    st->blend[0] = 0; st->blend[1] = 0; st->blend[2] = 0; st->blend[3] = 0x80;
+}
+
+/* Draw one textured quad and read the screen back. Returns 0 on success. */
+static int draw_quad_pixels(BtTex tex, BtTex pal, uint8_t *out)
+{
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    bt_draw_quad(tex, pal, 0, 0, SCENE_W, SCENE_H, 0, 0, 1, 1,
+                 (const uint8_t[4]){ 255, 255, 255, 255 }, BT_BLEND_OPAQUE);
+    bt_frame_end();
+    return bt_read_screen_rgba8(out, SCENE_W, SCENE_H);
+}
+
+/* ------------------------------------------------------------------- main --- */
+
+int main(void)
+{
+    EglCtx egl;
+    BtInitDesc init;
+    BtFrameDesc desc;
+    FrameCtx *f;
+    GbiState st;
+    BtMaterial a, b;
+    int texSize[2];
+    BtMatCacheStats cs;
+
+    if (egl_open(&egl) != 0) {
+        return 3;
+    }
+    memset(&init, 0, sizeof(init));
+    init.width = SCENE_W;
+    init.height = SCENE_H;
+    if (bt_init(&init) != 0) {
+        fprintf(stderr, "test_frame_material: bt_init failed\n");
+        egl_close(&egl);
+        return 3;
+    }
+
+    /* Big-endian image: texture at 0x100, palette at 0x200, a second texture
+     * at 0x300, and more textures for the limit test. */
+    memset(ram, 0, sizeof(ram));
+    write_rgba16(0x100, 0);
+    write_ci4(0x180, 0x200, 0);
+    write_rgba16(0x300, 0);
+    {
+        unsigned off;
+        for (off = 0x400; off < 0x400 + 0x40 * 8; off += 0x40) {
+            write_rgba16(off, 0);
+        }
+    }
+
+    memset(&desc, 0, sizeof(desc));
+    desc.rdram = ram;
+    desc.rdramSize = sizeof(ram);
+    desc.wordSwapped = 0;
+    desc.width = SCENE_W;
+    desc.height = SCENE_H;
+    check(bt_frame_init(&desc) == 0, "bt_frame_init (big-endian)");
+    f = frame_ctx();
+    check(f != NULL && f->initialised, "frame context is live");
+
+    /* --- 1: a cache hit ---------------------------------------------------- */
+    base_state(&st, 0x80000100u);
+    a = frame_material_get(f, &st, texSize);
+    check(a.id != 0, "1 material created for a textured draw");
+    check(texSize[0] == 4 && texSize[1] == 4, "1 texSize is the 4x4 tile");
+    b = frame_material_get(f, &st, texSize);
+    frame_material_cache_stats(f, &cs);
+    check(b.id == a.id, "1 the same state returns the same handle");
+    check(cs.hits == 1 && cs.created == 1 && cs.misses == 1,
+          "1 one miss, one hit, one create");
+
+    /* --- 2: key changes give new materials --------------------------------- */
+    base_state(&st, 0x80000300u);   /* different texture address */
+    b = frame_material_get(f, &st, texSize);
+    check(b.id != 0 && b.id != a.id, "2 a changed texture address is a new material");
+
+    base_state(&st, 0x80000100u);
+    st.combine[0] = 0xFC62FE04u;    /* BT_CC_SHADE_PRIM_ENV */
+    st.combine[1] = 0x3F15F9FFu;
+    b = frame_material_get(f, &st, texSize);
+    check(b.id != 0 && b.id != a.id, "2 a changed combiner is a new material");
+
+    base_state(&st, 0x80000100u);
+    st.othermodeL = 0x0C184240u;    /* FORCE_BL alpha blend: translucent */
+    b = frame_material_get(f, &st, texSize);
+    check(b.id != 0 && b.id != a.id, "2 a changed render mode is a new material");
+    frame_material_cache_stats(f, &cs);
+    check(cs.created == 4 && cs.entries == 4, "2 four materials, four entries");
+
+    /* --- 5: a texture address outside RDRAM ------------------------------- */
+    {
+        uint32_t errsBefore = f->stats.errors;
+        BtMatCacheStats s0, s1;
+        frame_material_cache_stats(f, &s0);
+        base_state(&st, 0x80800000u);   /* 8 MiB into a 16 KiB image */
+        b = frame_material_get(f, &st, texSize);
+        frame_material_cache_stats(f, &s1);
+        check(b.id != 0, "5 out-of-RDRAM texture still returns a material (untextured)");
+        check(texSize[0] == 0 && texSize[1] == 0, "5 texSize is 0,0");
+        check(s1.errors == s0.errors + 1, "5 one cache error counted");
+        check(f->stats.errors == errsBefore + 1, "5 one frame error counted");
+        check(s1.untextured == s0.untextured + 1, "5 counted as an untextured draw");
+    }
+
+    /* --- 3: CI4 decodes the same from big-endian and word-swapped RAM ------ */
+    {
+        static uint8_t swapped[RAM_SIZE];
+        uint8_t be[SCENE_W * SCENE_H * 4], sw[SCENE_W * SCENE_H * 4];
+        BtTex texBe, texSw, palBe, palSw;
+        BtTexCache cacheBe, cacheSw;
+        BtMatSource srcBe, srcSw;
+        GbiMemory memBe, memSw;
+        BtMatKey key;
+        uint32_t hashBe, hashSw;
+        int cutBe = 0, cutSw = 0;
+        unsigned i;
+
+        /* The same logical bytes in the recomp word order: byte a at ram[a^3]. */
+        for (i = 0; i < RAM_SIZE; i++) {
+            swapped[i ^ 3u] = ram[i];
+        }
+
+        memset(&cacheBe, 0, sizeof(cacheBe));
+        memset(&cacheSw, 0, sizeof(cacheSw));
+
+        memset(&memBe, 0, sizeof(memBe));
+        memBe.ram = ram;
+        memBe.ramBase = 0x80000000u;
+        memBe.ramSize = sizeof(ram);
+        memBe.wordSwapped = 0;
+        memset(&srcBe, 0, sizeof(srcBe));
+        srcBe.mem = &memBe;
+        srcBe.dataSize = sizeof(ram);
+        srcBe.addrMode = BT_MAT_ADDR_ABSOLUTE;
+
+        memset(&memSw, 0, sizeof(memSw));
+        memSw.ram = swapped;
+        memSw.ramBase = 0x80000000u;
+        memSw.ramSize = sizeof(swapped);
+        memSw.wordSwapped = 1;
+        memset(&srcSw, 0, sizeof(srcSw));
+        srcSw.mem = &memSw;
+        srcSw.dataSize = sizeof(swapped);
+        srcSw.addrMode = BT_MAT_ADDR_ABSOLUTE;
+
+        memset(&key, 0, sizeof(key));
+        key.texOn = 1;
+        key.fmt = 2;               /* CI */
+        key.siz = 0;               /* CI4 */
+        key.texAddr = 0x80000180u;
+        key.tlutAddr = 0x80000200u;
+        key.tlutCount = 16;
+        key.tlutMode = 2;          /* G_TT_RGBA16 */
+        key.uls = 0; key.ult = 0;
+        key.lrs = (4 - 1) << 2;
+        key.lrt = (4 - 1) << 2;
+
+        hashBe = material_texture_hash(&srcBe, &key);
+        hashSw = material_texture_hash(&srcSw, &key);
+        check(hashBe != 0 && hashBe == hashSw,
+              "3 the CI4 source hash is equal for big-endian and word-swapped");
+
+        texBe = material_get_texture(&cacheBe, &srcBe, &key, &palBe, &cutBe);
+        texSw = material_get_texture(&cacheSw, &srcSw, &key, &palSw, &cutSw);
+        check(texBe.id != 0 && texSw.id != 0 && palBe.id != 0 && palSw.id != 0,
+              "3 both CI4 textures and palettes decoded");
+        check(cutBe == cutSw, "3 the cut-out masks agree");
+
+        if (texBe.id && texSw.id && draw_quad_pixels(texBe, palBe, be) == 0 &&
+            draw_quad_pixels(texSw, palSw, sw) == 0) {
+            check(memcmp(be, sw, sizeof(be)) == 0,
+                  "3 the CI4 quad renders identically from both RAM layouts");
+        } else {
+            check(0, "3 the CI4 quads rendered");
+        }
+
+        /* The same bytes through texdec, for a direct comparison. */
+        {
+            uint8_t idxBe[16], idxSw[16], palRGBA[256 * 4];
+            uint8_t srcBytesBe[8], srcBytesSw[8], tlutBe[32], tlutSw[32];
+            check(gbi_read_bytes(&memBe, 0x80000180u, srcBytesBe, 8) == 0 &&
+                  gbi_read_bytes(&memSw, 0x80000180u, srcBytesSw, 8) == 0 &&
+                  memcmp(srcBytesBe, srcBytesSw, 8) == 0,
+                  "3 gbi_read_bytes gives the same CI4 texels");
+            check(gbi_read_bytes(&memBe, 0x80000200u, tlutBe, 32) == 0 &&
+                  gbi_read_bytes(&memSw, 0x80000200u, tlutSw, 32) == 0 &&
+                  memcmp(tlutBe, tlutSw, 32) == 0,
+                  "3 gbi_read_bytes gives the same palette");
+            check(td_decode_index(TD_CI4, 4, 4, srcBytesBe, 8, idxBe) == 0 &&
+                  td_decode_index(TD_CI4, 4, 4, srcBytesSw, 8, idxSw) == 0 &&
+                  memcmp(idxBe, idxSw, 16) == 0,
+                  "3 td_decode_index gives the same CI4 indices");
+            td_palette_rgba8(tlutBe, 16, 0, palRGBA);
+            check(palRGBA[0] == 255 && palRGBA[1] == 0 && palRGBA[2] == 0 &&
+                  palRGBA[3] == 255,
+                  "3 the palette decodes to red for entry 0");
+        }
+    }
+
+    /* --- 4: the cache limit ------------------------------------------------ */
+    {
+        BtMatCacheStats s0, s1;
+        BtMaterial first, again;
+        unsigned off;
+        int i;
+
+        frame_material_reset(f);
+        frame_material_set_limit(f, 4);
+        frame_material_cache_stats(f, &s0);
+        check(s0.limit == 4 && s0.entries == 0, "4 the limit is set and the table is empty");
+
+        /* Ten distinct texture addresses: 0x100 and 0x300 are the two RGBA16
+         * textures; 0x400 + k*0x40 are eight more. */
+        base_state(&st, 0x80000100u);
+        first = frame_material_get(f, &st, texSize);
+        for (i = 0, off = 0x400; i < 8; i++, off += 0x40) {
+            base_state(&st, 0x80000000u + off);
+            frame_material_get(f, &st, texSize);
+        }
+        frame_material_cache_stats(f, &s1);
+        check(s1.entries == 4, "4 the table holds at most 4 entries");
+        check(s1.evicted == 5, "4 five entries were evicted");
+        check(s1.created == 9, "4 nine materials were created");
+        check(s1.hits == 0 && s1.misses == 9, "4 every lookup missed");
+
+        /* The first state was evicted: it rebuilds, and it is a new handle. */
+        base_state(&st, 0x80000100u);
+        again = frame_material_get(f, &st, texSize);
+        frame_material_cache_stats(f, &s1);
+        check(again.id != 0 && again.id != first.id,
+              "4 an evicted state rebuilds with a new material");
+        check(s1.misses == 10 && s1.entries == 4, "4 ten misses, still 4 entries");
+
+        /* A state that is still in the table is a hit. */
+        again = frame_material_get(f, &st, texSize);
+        frame_material_cache_stats(f, &s1);
+        check(s1.hits == 1 && s1.misses == 10, "4 a live state is a hit");
+    }
+
+    bt_frame_shutdown();
+    bt_shutdown();
+    egl_close(&egl);
+
+    if (failures) {
+        fprintf(stderr, "test_frame_material: %d failure(s)\n", failures);
+        return 1;
+    }
+    puts("test_frame_material: all checks passed");
+    return 0;
+}

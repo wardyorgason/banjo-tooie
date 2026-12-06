@@ -43,6 +43,12 @@ typedef struct {               /* material state at the time of a draw */
              uint16_t tmem, uls, ult, lrs, lrt; } tile[8];
     uint32_t texImageAddr[8];  /* RDRAM address each tile's data was loaded from (0 if unknown) */
     uint32_t tlutAddr; uint16_t tlutCount;
+    /* A5: the same addresses resolved through the segment table in force when
+     * the load ran (segments 1-15 map to segment[s] + low 24 bits, exactly as
+     * G_DL, G_VTX and G_MTX resolve their targets). The raw fields stay as they
+     * were, because the model viewer's segment-2 mode uses them. */
+    uint32_t texImagePhys[8];
+    uint32_t tlutPhys;
     uint8_t texOn, texTile, texLevels; uint16_t texScaleS, texScaleT;
 } GbiState;
 

@@ -218,6 +218,23 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame COMMAND test_frame)
+
+    # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
+    # recipe as test_gfx_render) because bt_material_create needs the backend.
+    add_executable(test_frame_material "${BT_ROOT}/tests/test_frame_material.c")
+    target_link_libraries(test_frame_material PRIVATE btframe)
+    target_include_directories(test_frame_material PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_material PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_material PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_material COMMAND test_frame_material)
 endif()
 
 # --- bt_view (T7): the model viewer -----------------------------------------

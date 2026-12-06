@@ -51,8 +51,27 @@ void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
 
 /* --- frame_material.c (A5) ------------------------------------------------ */
-/* A5: the material for the decoder state at a draw, cached. Returns 0 (none) in A2.
- * texSize gets the tile size in texels (0,0 if untextured), for UV scaling. */
+/* A5: the material for the decoder state at a draw, cached. Returns 0 (none)
+ * when the backend cannot create one. texSize gets the tile size in texels
+ * (0,0 if untextured), for UV scaling. */
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2]);
+
+/* A5: cache bookkeeping. The table is bounded; a miss past the limit evicts
+ * the least recently used entry. */
+typedef struct {
+    int entries;      /* live entries in the table */
+    int limit;        /* the current limit (default FRAME_MAT_MAX) */
+    uint32_t hits;    /* lookups that returned a cached material */
+    uint32_t misses;  /* lookups that built a material */
+    uint32_t created; /* BtMaterials created */
+    uint32_t evicted; /* entries destroyed to make room */
+    uint32_t overflow;/* builds that could not be stored (backend full) */
+    uint32_t errors;  /* bad texture addresses / failed creates */
+    uint32_t untextured; /* draws that resolved to no texture */
+} BtMatCacheStats;
+
+void frame_material_reset(FrameCtx *f);            /* drop the table (no destroys) */
+void frame_material_set_limit(FrameCtx *f, int limit);
+void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
 
 #endif /* BTREND_FRAME_INTERNAL_H */

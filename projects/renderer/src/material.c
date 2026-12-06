@@ -88,17 +88,26 @@ int material_texel_dim(int lo, int hi)
     return d;
 }
 
-/* Resolve a segment-2 address to an absolute byte offset in the image (the
- * segment base plus the low 24 bits), or 0 when out of range. The offset is
- * what the cache keys on, as the viewer keyed on the asset offset. */
-static uint32_t seg2_offset(const BtMatSource *s, uint32_t addr)
+/* Resolve a texture address to an absolute byte offset in the image, or 0 when
+ * out of range. The offset is what the cache keys on: the viewer keyed on the
+ * asset offset (segBase + low 24 bits of a segment-2 address); a frame keys on
+ * the RDRAM address the decoder resolved, as the model viewer's segment-2 rule
+ * does not apply to a frame. A5 added addrMode. */
+static uint32_t mat_offset(const BtMatSource *s, uint32_t addr)
 {
     uint32_t off;
 
-    if (addr == 0 || (addr >> 24) != 0x02) {
+    if (addr == 0) {
         return 0;
     }
-    off = s->segBase + (addr & 0xFFFFFFu);
+    if (s->addrMode == BT_MAT_ADDR_ABSOLUTE) {
+        off = (addr >= s->mem->ramBase) ? (addr - s->mem->ramBase) : addr;
+    } else {
+        if ((addr >> 24) != 0x02) {
+            return 0;
+        }
+        off = s->segBase + (addr & 0xFFFFFFu);
+    }
     if ((uint64_t)off + 8 > s->dataSize) {
         return 0;
     }
@@ -109,6 +118,108 @@ static uint32_t seg2_offset(const BtMatSource *s, uint32_t addr)
 static int read_at(const BtMatSource *s, uint32_t off, void *out, size_t n)
 {
     return gbi_read_bytes(s->mem, s->mem->ramBase + off, out, n);
+}
+
+/* A5: a cheap content hash of the source bytes a texture will read (the texel
+ * stream, and the palette for CI). RDRAM can change at a fixed address between
+ * frames (animated and streamed textures), so the cache also keys on this.
+ * The hash covers the first and last 64 bytes and the byte count, which is
+ * enough to notice a change without reading a whole large texture. */
+uint32_t material_source_hash(const BtMatSource *s, uint32_t off, size_t n,
+                              uint32_t tlutOff, size_t tlutBytes)
+{
+    uint8_t head[64], tail[64];
+    uint32_t h = 2166136261u;   /* FNV-1a 32 */
+    size_t i, headN, tailN;
+
+    if (n == 0) {
+        return 0;
+    }
+    headN = n < sizeof(head) ? n : sizeof(head);
+    tailN = n < sizeof(tail) ? n : sizeof(tail);
+    if (read_at(s, off, head, headN) != 0) {
+        return 0;
+    }
+    if (read_at(s, off + (uint32_t)(n - tailN), tail, tailN) != 0) {
+        return 0;
+    }
+    h = (h ^ (uint32_t)n) * 16777619u;
+    for (i = 0; i < headN; i++) {
+        h = (h ^ head[i]) * 16777619u;
+    }
+    for (i = 0; i < tailN; i++) {
+        h = (h ^ tail[i]) * 16777619u;
+    }
+    if (tlutBytes > 0) {
+        uint8_t t[32];
+        size_t tn = tlutBytes < sizeof(t) ? tlutBytes : sizeof(t);
+        if (read_at(s, tlutOff, t, tn) == 0) {
+            h = (h ^ (uint32_t)tlutBytes) * 16777619u;
+            for (i = 0; i < tn; i++) {
+                h = (h ^ t[i]) * 16777619u;
+            }
+        }
+    }
+    return h ? h : 1u;
+}
+
+/* Resolve a key's texture address and (for CI) palette to image offsets.
+ * Returns the texel offset, or 0 when the key is unusable. */
+uint32_t material_texture_offset(const BtMatSource *s, const BtMatKey *k)
+{
+    TdFormat fmt;
+    int ok;
+
+    if (!k->texOn || k->texAddr == 0) {
+        return 0;
+    }
+    fmt = map_format(k->fmt, k->siz, &ok);
+    if (!ok) {
+        return 0;
+    }
+    return mat_offset(s, k->texAddr);
+}
+
+uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k)
+{
+    TdFormat fmt;
+    int ok, w, h;
+    uint32_t off;
+    size_t texelBytes, tlutBytes = 0;
+    uint32_t tlutOff = 0;
+
+    if (!k->texOn || k->texAddr == 0) {
+        return 0;
+    }
+    off = mat_offset(s, k->texAddr);
+    if (off == 0) {
+        return 0;
+    }
+    fmt = map_format(k->fmt, k->siz, &ok);
+    if (!ok) {
+        return 0;
+    }
+    w = material_texel_dim(k->uls, k->lrs);
+    h = material_texel_dim(k->ult, k->lrt);
+    if (w < 1 || h < 1) {
+        return 0;
+    }
+    if (fmt == TD_CI4 || fmt == TD_CI8) {
+        int n = (fmt == TD_CI4) ? 16 : 256;
+        if (k->tlutAddr == 0) {
+            return 0;
+        }
+        tlutOff = mat_offset(s, k->tlutAddr);
+        if (tlutOff == 0) {
+            return 0;
+        }
+        tlutBytes = (size_t)(k->tlutCount > 0 ? k->tlutCount : n) * 2u;
+    }
+    texelBytes = td_size_bytes(fmt, w, h);
+    if (texelBytes == 0) {
+        return 0;
+    }
+    return material_source_hash(s, off, texelBytes, tlutOff, tlutBytes);
 }
 
 /* Does the decoded texture use alpha as a cut-out mask? True only when it has
@@ -141,6 +252,8 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     int ok, w, h;
     int cutout = 0;
     uint32_t off, tlutOff = 0;
+    uint32_t srcHash = 0;
+    size_t texelBytes = 0, tlutBytes = 0;
     uint8_t *rgba = NULL;
     BtTex out = { 0 };
     BtTex palTex = { 0 };
@@ -151,7 +264,7 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     if (!k->texOn || k->texAddr == 0) {
         return out;
     }
-    off = seg2_offset(src, k->texAddr);
+    off = mat_offset(src, k->texAddr);
     if (off == 0) {
         return out;
     }
@@ -165,20 +278,27 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
         return out;
     }
     if (fmt == TD_CI4 || fmt == TD_CI8) {
+        int n = (fmt == TD_CI4) ? 16 : 256;
         if (k->tlutAddr == 0) {
             return out;
         }
-        tlutOff = seg2_offset(src, k->tlutAddr);
+        tlutOff = mat_offset(src, k->tlutAddr);
         if (tlutOff == 0) {
             return out;
         }
+        tlutBytes = (size_t)(k->tlutCount > 0 ? k->tlutCount : n) * 2u;
     }
+    texelBytes = td_size_bytes(fmt, w, h);
+    /* A5: RDRAM can change at a fixed address between frames. Hash the bytes
+     * the decode will read so a changed texture is not served from the cache. */
+    srcHash = material_source_hash(src, off, texelBytes, tlutOff, tlutBytes);
 
     for (i = 0; i < cache->texCount; i++) {
         BtTexEntry *e = &cache->tex[i];
         if (e->addr == off && e->fmt == (int)fmt && e->siz == k->siz &&
             e->w == w && e->h == h && e->tlutAddr == tlutOff &&
-            e->tlutCount == k->tlutCount && e->tlutMode == k->tlutMode) {
+            e->tlutCount == k->tlutCount && e->tlutMode == k->tlutMode &&
+            (srcHash == 0 || e->srcHash == srcHash)) {
             *palOut = e->pal;
             *cutoutOut = e->cutoutMask;
             return e->tex;
@@ -320,6 +440,7 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     cache->tex[cache->texCount].tlutMode = k->tlutMode;
     cache->tex[cache->texCount].cutoutMask = cutout;
     cache->tex[cache->texCount].palette = k->palette;
+    cache->tex[cache->texCount].srcHash = srcHash;
     cache->tex[cache->texCount].tex = out;
     cache->tex[cache->texCount].pal = palTex;
     cache->texCount++;
@@ -382,23 +503,56 @@ int material_render_class(const BtMatKey *k, int *alphaRef, int *blender)
     return RM_OPAQUE;
 }
 
+/* The 8 named model combiners of RENDERER-PLAN.md section 4.1. A pair outside
+ * this table is BT_CC_CUSTOM, and bt_gfx evaluates its raw words. */
+BtCombiner material_combiner(const BtMatKey *k)
+{
+    static const struct { uint32_t w0, w1; BtCombiner cc; } table[] = {
+        { 0xFC129804u, 0x3F15FFFFu, BT_CC_TEX_PRIM_ENV },
+        { 0xFC62FE04u, 0x3F15F9FFu, BT_CC_SHADE_PRIM_ENV },
+        { 0xFC269804u, 0x1F14FFFFu, BT_CC_MIP_LERP },
+        { 0xFC129604u, 0x3F15FFFFu, BT_CC_TEX_PRIM_ENV_PRIM_A },
+        { 0xFC1299FFu, 0x3F15FE3Fu, BT_CC_TEX_PRIM_ENV_ALT },
+        { 0xFC219804u, 0x1F14FFFFu, BT_CC_TEX1_PRIM_LERP },
+        { 0xFC62FE04u, 0x3F15F7FFu, BT_CC_SHADE_PRIM_ENV_PRIM_A },
+        { 0xFC269604u, 0x1F14FFFFu, BT_CC_MIP_LERP_PRIM_A },
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
+        if (k->combine[0] == table[i].w0 && k->combine[1] == table[i].w1) {
+            return table[i].cc;
+        }
+    }
+    return BT_CC_CUSTOM;
+}
+
+/* The render class after the cut-out demotion: ALPHA_CVG_SEL only cuts where
+ * the texture has holes. A fully opaque texture is left opaque, and a fully
+ * transparent one is opaque art with the 5551 alpha bit cleared. */
+int material_class_for(const BtMatKey *k, int cutoutMask, int *alphaRef, int *blender)
+{
+    int cls = material_render_class(k, alphaRef, blender);
+
+    if (cls == RM_CUTOUT && !cutoutMask) {
+        cls = RM_OPAQUE;
+    }
+    return cls;
+}
+
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask)
 {
     int ref, bl, cls;
 
     memset(d, 0, sizeof(*d));
+    /* The viewer keeps BT_CC_CUSTOM so its output is byte-identical to T7; the
+     * frame path names the 8 model combiners (frame_material.c). */
     d->combiner = BT_CC_CUSTOM;
     d->combineWords[0] = k->combine[0];
     d->combineWords[1] = k->combine[1];
 
-    cls = material_render_class(k, &ref, &bl);
-    /* ALPHA_CVG_SEL only cuts where the texture actually has holes. A texture
-     * that is fully opaque is left opaque; one that is fully transparent is
-     * opaque art with the 5551 alpha bit cleared, not a hole. */
-    if (cls == RM_CUTOUT && !cutoutMask) {
-        cls = RM_OPAQUE;
-    }
+    cls = material_class_for(k, cutoutMask, &ref, &bl);
     switch (cls) {
     case RM_XLU:
         d->blend = BT_BLEND_ALPHA;

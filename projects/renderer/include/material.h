@@ -23,6 +23,15 @@
 /* Render-mode classes, in draw order: opaque, cut-out, decal, translucent. */
 enum { RM_OPAQUE, RM_CUTOUT, RM_DECAL, RM_XLU, RM_CLASSES };
 
+/* How BtMatSource resolves a texture address (A5).
+ *   BT_MAT_ADDR_SEG2: the viewer. addr is a segment-2 address; the offset is
+ *     segBase + (addr & 0xFFFFFF), as the model asset stores it.
+ *   BT_MAT_ADDR_ABSOLUTE: a frame. addr is the RDRAM address the decoder
+ *     resolved (0x80xxxxxx KSEG0 or a bare 0x00xxxxxx physical address); the
+ *     offset is addr - ramBase when addr >= ramBase, else addr.
+ * The value 0 is BT_MAT_ADDR_SEG2, so a zeroed BtMatSource behaves as before. */
+enum { BT_MAT_ADDR_SEG2 = 0, BT_MAT_ADDR_ABSOLUTE = 1 };
+
 /* The material state of one draw, as the viewer's Group kept it (minus the
  * triangle count, which is a mesh concern). */
 typedef struct {
@@ -37,6 +46,7 @@ typedef struct {
     int fallbackTile;          /* 1 when the selected tile was unset and tile 0 was used */
     uint8_t prim[4], env[4], blend[4];
     int cms, cmt;
+    int maskS, maskT;          /* A5: RDP tile mask; part of the frame cache key */
 } BtMatKey;
 
 /* A material group: its key plus how many triangles it holds. */
@@ -54,6 +64,7 @@ typedef struct {
     int tlutMode;              /* G_TT_* the palette was decoded as */
     int cutoutMask;            /* 1 = the texture has both transparent and opaque texels */
     int palette;               /* tile palette bank */
+    uint32_t srcHash;          /* A5: hash of the source texel bytes when decoded */
     BtTex tex;
     BtTex pal;
 } BtTexEntry;
@@ -72,6 +83,7 @@ typedef struct {
     const GbiMemory *mem;      /* RAM image (wordSwapped honoured) */
     uint32_t segBase;          /* segment 2 base */
     uint32_t dataSize;         /* valid data bytes in the image */
+    int addrMode;              /* BT_MAT_ADDR_SEG2 (viewer) or BT_MAT_ADDR_ABSOLUTE */
 } BtMatSource;
 
 /* Pick the tile a draw actually samples: a tile the game never configured has
@@ -89,6 +101,30 @@ int material_texture_is_cutout_mask(const uint8_t *rgba, int w, int h);
  * there is none) and sets *palOut and *cutoutOut. */
 BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
                            const BtMatKey *k, BtTex *palOut, int *cutoutOut);
+
+/* A5: a cheap content hash of the source bytes a texture will read (first and
+ * last 64 bytes, the length, and the palette head for CI). Returns 0 on a bad
+ * read. The frame cache keys on it so a changed texture at a fixed address is
+ * not reused. */
+uint32_t material_source_hash(const BtMatSource *s, uint32_t off, size_t n,
+                              uint32_t tlutOff, size_t tlutBytes);
+
+/* A5: resolve a key's texture address to an image offset; 0 when the key is
+ * untextured or the address is outside the image. */
+uint32_t material_texture_offset(const BtMatSource *s, const BtMatKey *k);
+
+/* A5: material_source_hash for a key (resolves the address, format, size and
+ * palette). 0 when the texture is unusable or outside the image. */
+uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k);
+
+/* A5: the BtCombiner for a G_SETCOMBINE word pair (RENDERER-PLAN.md 4.1).
+ * Anything not one of the 8 named pairs is BT_CC_CUSTOM. */
+BtCombiner material_combiner(const BtMatKey *k);
+
+/* A5: the render-mode class for a state, using the texture's cut-out mask
+ * (a cut-out class with a texture that has no holes is demoted to opaque).
+ * *alphaRef and *blender are filled in. */
+int material_class_for(const BtMatKey *k, int cutoutMask, int *alphaRef, int *blender);
 
 /* Render-mode class from othermode_L; *alphaRef and *blender are filled in. */
 int material_render_class(const BtMatKey *k, int *alphaRef, int *blender);
