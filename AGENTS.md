@@ -120,7 +120,10 @@ Correct these differences. If you cannot correct them, keep the original pragma.
 
 ### Special cases
 
-- Some core files were compiled without optimisation (`-O0`). The build uses `-O2`, so an exact match is not possible. Write normal C and keep it as NONMATCHING.
+- Some core files were compiled without optimisation. The build uses `-O2` for all files.
+  - Some of these files were compiled with `-g`, not `-O0`. With `-O0`, IDO writes the old pointer before the new pointer in `cmd = ptr++`. With `-g`, IDO writes the new pointer first.
+  - If a file has only unoptimised functions, you can add a rule to the Makefile that compiles only that file with `-g`. Then an exact match is possible. `src/core1/1E43D60.c` is an example.
+  - If a file also has optimised functions, write normal C and keep it as NONMATCHING.
 - Some core files have no `.rodata` in the link. A new float literal can break the link. Use an existing `extern f32` constant.
 - A core function with a jump table in `asm/data` can only be a NONMATCHING block. Do not refer to `jtbl_` or `.L` labels from C.
 - Do not write C for hand-written assembly. Examples: code that uses `mfc0` or `mtc0`, 64-bit instructions, or code that saves `ra` in the frame of its caller.
