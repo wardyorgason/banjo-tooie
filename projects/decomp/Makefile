@@ -100,6 +100,9 @@ ASM_PROC := $(PYTHON3_BIN) tools/asm-processor/asm_processor.py
 
 OPT_LEVEL := -O2
 CFLAGS    := -w -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm $(OPT_LEVEL) -mips2 -woff 807
+# 1E43D60.c was built unoptimised with delayed branches in the original; build that file at -g.
+$(BUILD_ROOT)/src/core1/1E43D60.c.o: OPT_LEVEL := -g
+$(BUILD_ROOT)/src/core1/1E43D60.c.o: CFLAGS := $(filter-out -O2,$(CFLAGS)) -g
 CPPFLAGS_BASE := -I include -I $(ULTRALIB_DIR)/include -I src -DBUILD_VERSION=VERSION_$(ULTRALIB_VERSION) -D_FINALROM -DF3DEX_GBI_2
 CPPFLAGS  := $(CPPFLAGS_BASE) $(NM_CPPFLAGS)
 # Excluded sources are compiled for the matching build even in a NONMATCHING one.
