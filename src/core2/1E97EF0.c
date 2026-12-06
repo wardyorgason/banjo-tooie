@@ -51,7 +51,7 @@ void _gcmapDll_entrypoint_1(void *);
 void _gcmapsects_entrypoint_18(void *, s32);
 void _gcmapsects_entrypoint_19(void *, s32);
 s32 _gcmapsects_entrypoint_6(void *, s32, s32);
-s32 _gcmapsects_entrypoint_24(void);
+s32 _gcmapsects_entrypoint_24(void *);
 void _gcmapDll_entrypoint_3(void *);
 void _gcmapDll_entrypoint_6(void *, s32);
 void _idworldmake_entrypoint_6(s32);
@@ -590,10 +590,10 @@ void func_800BF68C(void) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF6B8.s")
 #else
-// NONMATCHING: global address folded into lui/lbu instead of lui+addiu base register
+// NONMATCHING: same instructions as the original; &D_801285B0 is the argument of _gcmapsects_entrypoint_24
 s32 func_800BF6B8(void) {
     if (D_801285B0_u8(0x77)) {
-        if (_gcmapsects_entrypoint_24()) {
+        if (_gcmapsects_entrypoint_24(&D_801285B0)) {
             return 2;
         }
         return 1;
