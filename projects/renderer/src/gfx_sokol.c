@@ -1065,7 +1065,6 @@ int bt_read_screen_rgba8(void *out, int w, int h) {
  */
 void bt_present(int width, int height) {
 #ifdef __EMSCRIPTEN__
-    static const float kUvPerTexel = 32.0f;   /* raw uv units per texel */
     BtVertex v[4];
     uint16_t idx[6] = { 0, 1, 2, 0, 2, 3 };
     DrawCmd c;
@@ -1126,17 +1125,21 @@ void bt_present(int width, int height) {
         }
     }
 
-    /* NDC quad, with row 0 of the screen image at the top of the canvas. */
+    /* NDC quad with row 0 of the screen image at the top of the canvas.
+     * T7 fix: the quad uv is in the bt_draw_quad convention (0..32 spans the
+     * whole texture, the uniform divides by 32). It used to be 32*width, which
+     * made every fragment sample the last texel and painted one colour over
+     * the whole canvas. The v axis is flipped because GL texture row 0 is the
+     * bottom of the screen target, while the canvas top is NDC +1. */
     memset(v, 0, sizeof(v));
     v[0].pos[0] = -32767; v[0].pos[1] =  32767;
     v[1].pos[0] =  32767; v[1].pos[1] =  32767;
     v[2].pos[0] =  32767; v[2].pos[1] = -32767;
     v[3].pos[0] = -32767; v[3].pos[1] = -32767;
-    v[0].uv[0] = 0; v[0].uv[1] = 0;
-    v[1].uv[0] = (int16_t)(kUvPerTexel * (float)G.screen.w); v[1].uv[1] = 0;
-    v[2].uv[0] = (int16_t)(kUvPerTexel * (float)G.screen.w);
-    v[2].uv[1] = (int16_t)(kUvPerTexel * (float)G.screen.h);
-    v[3].uv[0] = 0; v[3].uv[1] = (int16_t)(kUvPerTexel * (float)G.screen.h);
+    v[0].uv[0] = 0;  v[0].uv[1] = 32;
+    v[1].uv[0] = 32; v[1].uv[1] = 32;
+    v[2].uv[0] = 32; v[2].uv[1] = 0;
+    v[3].uv[0] = 0;  v[3].uv[1] = 0;
     for (i = 0; i < 4; i++) {
         v[i].rgbaOrNormal[0] = 255;
         v[i].rgbaOrNormal[1] = 255;
@@ -1158,6 +1161,10 @@ void bt_present(int width, int height) {
     m.uvScale[1] = 1.0f;
     memset(&c, 0, sizeof(c));
     identity(c.model);
+    /* Take the quad path of applyUniforms: identity viewProj, model scale
+     * 1/32767 and uv divided by 32. The mesh path would apply the model
+     * camera and turn the full-screen quad into a pinprick sample. */
+    c.isQuad = 1;
     c.prim = 0xFFFFFFFFu;
     c.env = 0xFFFFFFFFu;
 

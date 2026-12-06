@@ -164,7 +164,11 @@
         }
         return r.arrayBuffer();
       }).then(function (buf) {
-        start(new Uint8Array(buf));
+        try {
+          start(new Uint8Array(buf));
+        } catch (e) {
+          fail("viewer start failed: " + e.message);
+        }
       }).catch(function (e) {
         fail("could not fetch /rom (" + e.message + "); start serve.py with --rom PATH");
       });

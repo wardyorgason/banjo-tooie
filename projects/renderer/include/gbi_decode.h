@@ -15,6 +15,7 @@ typedef struct {               /* one vertex, after the vertex cache */
     int16_t st[2];             /* S10.5 texture coords, as loaded */
     uint8_t rgba[4];           /* colour, or normal xyz + alpha when lighting is on */
     uint16_t mtx;              /* index into the decoder's matrix table at load time */
+    uint32_t src;              /* added by T7: RAM offset of the 16 source bytes */
 } GbiVtx;
 
 typedef struct {               /* material state at the time of a draw */

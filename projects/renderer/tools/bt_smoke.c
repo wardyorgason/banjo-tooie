@@ -142,6 +142,27 @@ static void smoke_frame(void) {
 }
 
 EMSCRIPTEN_KEEPALIVE int bt_smoke_init(void) {
+    EmscriptenWebGLContextAttributes attribs;
+    EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx;
+
+    /* sokol_gfx does not make a WebGL context; without one GLctx is undefined
+     * and the first GL call throws. Create and bind one on #canvas. */
+    emscripten_webgl_init_context_attributes(&attribs);
+    attribs.majorVersion = 2;
+    attribs.minorVersion = 0;
+    attribs.alpha = 0;
+    attribs.antialias = 0;
+    attribs.depth = 1;
+    attribs.stencil = 1;
+    ctx = emscripten_webgl_create_context("#canvas", &attribs);
+    if (ctx <= 0) {
+        fprintf(stderr, "bt_smoke: WebGL2 is not available\n");
+        return -1;
+    }
+    if (emscripten_webgl_make_context_current(ctx) != EMSCRIPTEN_RESULT_SUCCESS) {
+        fprintf(stderr, "bt_smoke: could not make the WebGL2 context current\n");
+        return -1;
+    }
     if (smoke_gfx_init() != 0) {
         return -1;
     }

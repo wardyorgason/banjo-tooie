@@ -402,6 +402,8 @@ typedef struct {
     int triCount;
     int decoderTriangles;
     int overflow;
+    int firstVertexCount;      /* T7 diagnostics: up to 4 vertices, as decoded */
+    GbiVtx firstVertex[4];
 } Collect;
 
 static int group_equal(const Group *g, const GbiState *st)
@@ -483,6 +485,12 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
         }
         fill_group(&c->scene->groups[i], st);
         c->scene->groupCount++;
+    }
+    {
+        int k;
+        for (k = 0; k < 3 && c->firstVertexCount < 4; k++) {
+            c->firstVertex[c->firstVertexCount++] = v[k];
+        }
     }
     c->scene->groups[i].triCount++;
     c->tris[c->triCount].v[0] = v[0];
@@ -611,6 +619,7 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
         int tlutBytes = (g->tlutCount > 0 ? g->tlutCount : n) * 2;
         uint8_t *tlut;
         uint8_t palRGBA[256 * 4];
+        uint8_t *index;
 
         if ((uint64_t)tlutOff + (uint64_t)tlutBytes > m->size) {
             tlutBytes = (int)(m->size - tlutOff);
@@ -620,22 +629,30 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
             return out;
         }
         tlut = (uint8_t *)malloc((size_t)tlutBytes);
-        if (!tlut) {
+        index = (uint8_t *)malloc((size_t)w * (size_t)h);
+        if (!tlut || !index) {
+            free(tlut);
+            free(index);
             free(rgba);
             return out;
         }
         memcpy(tlut, m->asset + tlutOff, (size_t)tlutBytes);
-        if (td_decode(fmt, w, h, m->asset + src,
-                      m->size - src, tlut, 0, rgba) != 0) {
+        /* T7 fix: the CI texture is the index stream, one byte per texel. It
+         * used to upload the decoded RGBA buffer as R8, so the shader read the
+         * red channel of each palette colour as an index. */
+        if (td_decode_index(fmt, w, h, m->asset + src,
+                            m->size - src, index) != 0) {
             free(tlut);
+            free(index);
             free(rgba);
             return out;
         }
         memset(palRGBA, 0, sizeof(palRGBA));
-        td_palette_rgba8(tlut, n, 0, palRGBA);
+        td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2, 0, palRGBA);
         free(tlut);
-        out = bt_tex_create(w, h, BT_FMT_R8_INDEX, rgba, 1);
+        out = bt_tex_create(w, h, BT_FMT_R8_INDEX, index, 1);
         palTex = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, palRGBA, 1);
+        free(index);
         if (out.id == 0 || palTex.id == 0) {
             if (out.id != 0) bt_tex_destroy(out);
             if (palTex.id != 0) bt_tex_destroy(palTex);
@@ -726,7 +743,14 @@ typedef struct {
     int drawnTriangles;
     int groups;
     int textures;
+    int texturedGroups;
     int nonEmpty;
+    int distinctColours;
+    int topColourSharePct;     /* share of the most common non-clear colour, per cent */
+    int distinctPositions;
+    int axMin[3], axMax[3];
+    int firstVertexCount;
+    GbiVtx firstVertex[4];
     char reason[224];
 } ModelResult;
 
@@ -873,6 +897,53 @@ static int count_non_empty(const uint8_t *px)
     return n;
 }
 
+/* Distinct non-clear colours, and the share of the most common one, in per
+ * cent of the drawn pixels. The T7 check: a flat plane gives a handful of
+ * colours and one colour covers nearly all of it. */
+static void colour_stats(const uint8_t *px, int *distinct, int *topSharePct)
+{
+    enum { MAX_COLOURS = 4096 };
+    static uint32_t key[MAX_COLOURS];
+    static int count[MAX_COLOURS];
+    int nColours = 0;
+    int drawn = 0;
+    int top = 0;
+    int i;
+
+    for (i = 0; i < VIEW_W * VIEW_H; i++) {
+        const uint8_t *p = px + (size_t)i * 4;
+        uint32_t k;
+        int j;
+
+        if (abs((int)p[0] - (int)BG[0]) <= 2 &&
+            abs((int)p[1] - (int)BG[1]) <= 2 &&
+            abs((int)p[2] - (int)BG[2]) <= 2) {
+            continue;
+        }
+        drawn++;
+        k = ((uint32_t)p[0] << 16) | ((uint32_t)p[1] << 8) | (uint32_t)p[2];
+        for (j = 0; j < nColours; j++) {
+            if (key[j] == k) {
+                break;
+            }
+        }
+        if (j == nColours) {
+            if (nColours < MAX_COLOURS) {
+                key[nColours] = k;
+                count[nColours] = 0;
+                nColours++;
+            }
+            j = nColours - 1;
+        }
+        count[j]++;
+        if (count[j] > top) {
+            top = count[j];
+        }
+    }
+    *distinct = nColours;
+    *topSharePct = drawn > 0 ? (top * 100) / drawn : 0;
+}
+
 typedef struct {
     BtVertex *v;
     int nv;
@@ -967,6 +1038,8 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
     res->decoderTriangles = col->decoderTriangles;
     res->drawnTriangles = totalTris;
     res->groups = scene->groupCount;
+    res->firstVertexCount = col->firstVertexCount;
+    memcpy(res->firstVertex, col->firstVertex, sizeof(res->firstVertex));
 
     if (scene->droppedGroups > 0) {
         snprintf(res->reason, sizeof(res->reason),
@@ -1001,13 +1074,64 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
     for (g = 0; g < scene->groupCount; g++) {
         texs[g] = get_texture(scene, m, &scene->groups[g], &pals[g]);
         build_material(&r->mats[g], &scene->groups[g], texs[g], pals[g]);
+        if (scene->groups[g].triCount > 0 && texs[g].id != 0) {
+            res->texturedGroups++;
+        }
     }
     res->textures = scene->texCount;   /* the count is only known after this */
 
-    /* Reorder the triangles by group, so each submesh is one contiguous
-     * index range, and collect the bounding box on the way. */
-    r->bbMin[0] = r->bbMin[1] = r->bbMin[2] = 1e30f;
-    r->bbMax[0] = r->bbMax[1] = r->bbMax[2] = -1e30f;
+    /* Distinct positions: exact, in a 64K-slot set of the packed int16 xyz. */
+    {
+        uint64_t *posHash = (uint64_t *)calloc(65536, sizeof(uint64_t));
+        int posN = 0;
+
+        r->bbMin[0] = r->bbMin[1] = r->bbMin[2] = 1e30f;
+        r->bbMax[0] = r->bbMax[1] = r->bbMax[2] = -1e30f;
+        res->axMin[0] = res->axMin[1] = res->axMin[2] = 0;
+        res->axMax[0] = res->axMax[1] = res->axMax[2] = 0;
+        for (i = 0; i < totalTris; i++) {
+            for (k = 0; k < 3; k++) {
+                const GbiVtx *pv = &tris[i].v[k];
+                uint64_t key;
+                uint32_t slot;
+
+                if (posN == 0 || i == 0) {
+                    int a2;
+                    for (a2 = 0; a2 < 3; a2++) {
+                        res->axMin[a2] = pv->pos[a2];
+                        res->axMax[a2] = pv->pos[a2];
+                    }
+                }
+                if (pv->pos[0] < res->axMin[0]) res->axMin[0] = pv->pos[0];
+                if (pv->pos[0] > res->axMax[0]) res->axMax[0] = pv->pos[0];
+                if (pv->pos[1] < res->axMin[1]) res->axMin[1] = pv->pos[1];
+                if (pv->pos[1] > res->axMax[1]) res->axMax[1] = pv->pos[1];
+                if (pv->pos[2] < res->axMin[2]) res->axMin[2] = pv->pos[2];
+                if (pv->pos[2] > res->axMax[2]) res->axMax[2] = pv->pos[2];
+
+                key = (uint64_t)(uint16_t)pv->pos[0] << 32 |
+                      (uint64_t)(uint16_t)pv->pos[1] << 16 |
+                      (uint64_t)(uint16_t)pv->pos[2];
+                key += 1u;   /* 0 means empty */
+                if (posHash != NULL) {
+                    slot = (uint32_t)((key * 2654435761u) >> 16) & 65535u;
+                    for (;;) {
+                        if (posHash[slot] == 0) {
+                            posHash[slot] = key;
+                            posN++;
+                            break;
+                        }
+                        if (posHash[slot] == key) {
+                            break;
+                        }
+                        slot = (slot + 1u) & 65535u;
+                    }
+                }
+            }
+        }
+        res->distinctPositions = posN;
+        free(posHash);
+    }
     for (g = 0; g < scene->groupCount; g++) {
         subFirst[g] = (uint16_t)mb.ni;
         for (i = 0; i < totalTris; i++) {
@@ -1125,6 +1249,7 @@ static int view_scene(const MbModel *m, Scene *scene, Collect *col, TriRec *tris
         return -1;
     }
     res->nonEmpty = count_non_empty(pixels);
+    colour_stats(pixels, &res->distinctColours, &res->topColourSharePct);
     if (pngPath != NULL) {
         if (!stbi_write_png(pngPath, VIEW_W, VIEW_H, 4, pixels, VIEW_W * 4)) {
             snprintf(res->reason, sizeof(res->reason), "PNG write failed for %s", pngPath);
@@ -1272,6 +1397,7 @@ int main(int argc, char **argv)
     int singleId = -1;
     int wantAll;
     int rc = 0;
+    int i;
 
     if (argc != 4) {
         fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir>\n");
@@ -1348,8 +1474,21 @@ int main(int argc, char **argv)
             printf("bt_view: model %d: decoder triangles=%d drawn triangles=%d %s\n",
                    singleId, res.decoderTriangles, res.drawnTriangles,
                    res.decoderTriangles == res.drawnTriangles ? "(equal)" : "(DIFFER)");
-            printf("bt_view: model %d: groups=%d textures=%d non-empty pixels=%d of %d\n",
-                   singleId, res.groups, res.textures, res.nonEmpty, VIEW_W * VIEW_H);
+            printf("bt_view: model %d: groups=%d textures=%d textured groups=%d non-empty pixels=%d of %d\n",
+                   singleId, res.groups, res.textures, res.texturedGroups, res.nonEmpty,
+                   VIEW_W * VIEW_H);
+            printf("bt_view: model %d: colours=%d top-share=%d%% positions=%d\n",
+                   singleId, res.distinctColours, res.topColourSharePct, res.distinctPositions);
+            printf("bt_view: model %d: x=[%d,%d] y=[%d,%d] z=[%d,%d]\n",
+                   singleId, res.axMin[0], res.axMax[0], res.axMin[1], res.axMax[1],
+                   res.axMin[2], res.axMax[2]);
+            for (i = 0; i < res.firstVertexCount; i++) {
+                const GbiVtx *fv = &res.firstVertex[i];
+                printf("bt_view: model %d: vtx %d src=0x%08x pos=(%d,%d,%d) st=(%d,%d) rgba=%02x%02x%02x%02x\n",
+                       singleId, i, fv->src, fv->pos[0], fv->pos[1], fv->pos[2],
+                       fv->st[0], fv->st[1], fv->rgba[0], fv->rgba[1], fv->rgba[2],
+                       fv->rgba[3]);
+            }
             printf("bt_view: model %d: wrote %s\n", singleId, path);
             if (res.decoderTriangles != res.drawnTriangles) {
                 rc = 8;
@@ -1413,6 +1552,17 @@ int main(int argc, char **argv)
                 continue;
             }
             drawn++;
+            fprintf(summary,
+                    "model %d: colours=%d top-share=%d%% positions=%d "
+                    "x=[%d,%d] y=[%d,%d] z=[%d,%d] textures=%d textured-groups=%d\n",
+                    id, res.distinctColours, res.topColourSharePct,
+                    res.distinctPositions, res.axMin[0], res.axMax[0],
+                    res.axMin[1], res.axMax[1], res.axMin[2], res.axMax[2],
+                    res.textures, res.texturedGroups);
+            if (res.axMax[0] == res.axMin[0] || res.axMax[1] == res.axMin[1] ||
+                res.axMax[2] == res.axMin[2]) {
+                fprintf(summary, "flat %d: an axis range is 0\n", id);
+            }
             if (res.nonEmpty * 100 > VIEW_W * VIEW_H * 2) {
                 nonEmptyOk++;
             } else {
@@ -1475,6 +1625,7 @@ cleanup:
  */
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
+#include <emscripten/html5.h>
 
 static BtAssetRom *g_rom;
 static Scene g_scene;
@@ -1487,9 +1638,32 @@ EMSCRIPTEN_KEEPALIVE int bt_viewer_start(const void *romBytes, int romSize)
 {
     BtAssetRom *rom;
     BtInitDesc init;
+    EmscriptenWebGLContextAttributes attribs;
+    EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx;
 
     if (romBytes == NULL || romSize <= 0) {
         snprintf(g_status, sizeof(g_status), "no ROM data");
+        return -1;
+    }
+    /*
+     * sokol_gfx does not create a WebGL context by itself (sokol_app usually
+     * does). Without one, GLctx is undefined inside sokol and every GL call
+     * throws "Cannot read properties of undefined (reading 'getError')".
+     */
+    emscripten_webgl_init_context_attributes(&attribs);
+    attribs.majorVersion = 2;
+    attribs.minorVersion = 0;
+    attribs.alpha = 0;
+    attribs.antialias = 0;
+    attribs.depth = 1;
+    attribs.stencil = 1;
+    ctx = emscripten_webgl_create_context("#canvas", &attribs);
+    if (ctx <= 0) {
+        snprintf(g_status, sizeof(g_status), "WebGL2 is not available");
+        return -1;
+    }
+    if (emscripten_webgl_make_context_current(ctx) != EMSCRIPTEN_RESULT_SUCCESS) {
+        snprintf(g_status, sizeof(g_status), "could not make the WebGL2 context current");
         return -1;
     }
     rom = bta_open_memory(romBytes, (size_t)romSize);
