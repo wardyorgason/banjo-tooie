@@ -1,0 +1,35 @@
+// Browser build (bt_web): runs before main.  The page has already read the ROM
+// the user picked (or fetched it from the local server) into Module.romData; it
+// goes into the in-memory filesystem at /rom/<game_id>.z64, where the runtime
+// looks for it.  Nothing is stored anywhere else.
+Module.preRun = Module.preRun || [];
+Module.preRun.push(function () {
+  try {
+    FS.mkdir('/rom');
+  } catch (e) {
+    // already exists
+  }
+  if (!Module.romData) {
+    throw new Error('bt_web: no ROM data (Module.romData) was supplied by the page');
+  }
+  FS.writeFile('/rom/banjotooie_decompressed.z64', Module.romData);
+  console.log('[web_pre.js] ROM written to /rom/banjotooie_decompressed.z64 (' + Module.romData.length + ' bytes)');
+  Module.romData = null;
+});
+
+// For the page (web/index.html), on the main browser thread only.
+// The wasm memory's SharedArrayBuffer: the audio worklet and the input/stats
+// views are made on it.  The blocks they use are static data in low memory, so
+// a view made once stays valid if the memory grows later.
+Module.btMemory = function () {
+  if (typeof wasmMemory !== 'undefined' && wasmMemory) return wasmMemory.buffer;
+  return HEAPU8.buffer;
+};
+// Worker pool state, for the "threads" status line.
+Module.btPthreads = function () {
+  if (typeof PThread === 'undefined') return null;
+  return {
+    running: PThread.runningWorkers ? PThread.runningWorkers.length : -1,
+    unused: PThread.unusedWorkers ? PThread.unusedWorkers.length : -1
+  };
+};

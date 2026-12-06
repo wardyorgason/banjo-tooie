@@ -1,0 +1,142 @@
+--- a/GLideN64/src/Graphics/OpenGLContext/GLFunctions.cpp
++++ b/GLideN64/src/Graphics/OpenGLContext/GLFunctions.cpp
+@@ -1,19 +1,31 @@
+ #ifdef __LIBRETRO__
+-#include <glsm/glsmsym.h>
+ #define NO_GL_WRAP 1
+ #endif
++#ifdef __EMSCRIPTEN__
++#define NO_GL_WRAP 1
++#endif
+ 
+ #include "GLFunctions.h"
+ 
++#ifdef __EMSCRIPTEN__
++#define ASSIGN_PROC_ADR(proc_type, proc_name) ptr##proc_name = (proc_type) shim_get_proc_address("gl"#proc_name)
++#else
+ #define ASSIGN_PROC_ADR(proc_type, proc_name) ptr##proc_name = (proc_type) rgl##proc_name
++#endif
+ #define ASSIGN_GL_PROC_ADR(proc_type, proc_name) ptr##proc_name = gl##proc_name
+ 
+-#if defined(GL_USE_DLSYM)
++#if defined(__EMSCRIPTEN__)
++// All entry points come from the current WebGL2 context.
++#define GL_GET_PROC_ADR(proc_type, proc_name) ptr##proc_name = (proc_type) shim_get_proc_address("gl"#proc_name)
++#define GL_GET_PROC_ADR_EGL(proc_type, proc_name) ptr##proc_name = (proc_type) shim_get_proc_address("egl"#proc_name)
++#elif defined(GL_USE_DLSYM)
+ // Use dlsym() to load GL symbols from the default shared object search order
+ #define GL_GET_PROC_ADR(proc_type, proc_name) ptr##proc_name = (proc_type) dlsym(RTLD_DEFAULT, "gl"#proc_name)
+ #else
+--- a/GLideN64/src/Graphics/OpenGLContext/GLFunctions.h
++++ b/GLideN64/src/Graphics/OpenGLContext/GLFunctions.h
+@@ -214,11 +214,18 @@
+ extern PFNGLEGLIMAGETARGETRENDERBUFFERSTORAGEOESPROC ptrEGLImageTargetRenderbufferStorageOES;
+ 
+ extern "C" void initGLFunctions();
++#ifdef __EMSCRIPTEN__
++// Resolves a GL entry point against the current WebGL2 context
++// (see shim/shim_gl_procs.cpp).
++extern "C" void * shim_get_proc_address(const char * name);
++#endif
+ 
+ #ifndef NO_GL_WRAP
+ #ifdef __LIBRETRO__
++#ifndef __EMSCRIPTEN__
+ #include <glsm/glsm_caps.h>
++#endif
+ #endif // __LIBRETRO__
+ #define glGetError(...) opengl::FunctionWrapper::wrGetError(__VA_ARGS__)
+ #define glBlendFunc(...) opengl::FunctionWrapper::wrBlendFunc(__VA_ARGS__)
+--- a/GLideN64/src/Graphics/OpenGLContext/ThreadedOpenGl/opengl_WrappedFunctions.h
++++ b/GLideN64/src/Graphics/OpenGLContext/ThreadedOpenGl/opengl_WrappedFunctions.h
+@@ -31,7 +31,7 @@
+ #endif
+ 
+ #if defined(__LIBRETRO__) && !defined(NO_GL_WRAP)
+-#include <glsm/glsm_state_ctl.h>
++#include <glsm/glsm_state_ctl.h>
+ #endif
+ 
+ namespace opengl {
+@@ -5114,7 +5114,9 @@
+ 	{
+ #ifdef __LIBRETRO__
+ 		*m_returnValue = m64p_error::M64ERR_SUCCESS;
++#ifndef __EMSCRIPTEN__
+ 		glsm_ctl(GLSM_CTL_STATE_CONTEXT_RESET, NULL);
++#endif
+ #else
+ 		*m_returnValue = ::CoreVideo_SetVideoMode(m_screenWidth, m_screenHeight, m_bitsPerPixel, m_mode, m_flags);
+ #endif
+@@ -5163,7 +5165,9 @@
+ 	{
+ #ifdef __LIBRETRO__
+ 		*m_returnValue = m64p_error::M64ERR_SUCCESS;
++#ifndef __EMSCRIPTEN__
+ 		glsm_ctl(GLSM_CTL_STATE_CONTEXT_RESET, NULL);
++#endif
+ #else
+ 		*m_returnValue = ::CoreVideo_SetVideoModeWithRate(m_screenWidth, m_screenHeight, m_refreshRate, m_bitsPerPixel, m_mode, m_flags);
+ #endif
+--- a/GLideN64/src/Graphics/OpenGLContext/mupen64plus/mupen64plus_DisplayWindow.cpp
++++ b/GLideN64/src/Graphics/OpenGLContext/mupen64plus/mupen64plus_DisplayWindow.cpp
+@@ -14,15 +14,14 @@
+ #include <DisplayWindow.h>
+ 
+-#include <libretro_private.h>
+ #include <mupen64plus-next_common.h>
+ using namespace opengl;
+ 
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+ uint32_t get_retro_screen_width();
+ uint32_t get_retro_screen_height();
+-#include <main/netplay.h>
++bool netplay_lag();
+ #ifdef __cplusplus
+ }
+ #endif
+--- a/GLideN64/src/Graphics/OpenGLContext/opengl_GLInfo.cpp
++++ b/GLideN64/src/Graphics/OpenGLContext/opengl_GLInfo.cpp
+@@ -1,4 +1,5 @@
+ #include <Log.h>
++#include <cstdio>
+ #include <Config.h>
+ #include "opengl_Utils.h"
+ #include "opengl_GLInfo.h"
+@@ -32,10 +33,31 @@
+ 	if (isGLES2) {
+ 		majorVersion = 2;
+ 		minorVersion = 0;
+-	} else {
++	}
++#if defined(__EMSCRIPTEN__)
++	else {
++		// WebGL2 rejects GL_MAJOR_VERSION / GL_MINOR_VERSION queries, so take
++		// the numbers from "OpenGL ES 3.0 (WebGL 2.0 ...)".
++		majorVersion = 0;
++		minorVersion = 0;
++		const char * es = strDriverVersion != nullptr ? strstr(strDriverVersion, "OpenGL ES ") : nullptr;
++		if (es != nullptr) {
++			int major = 0;
++			int minor = 0;
++			if (std::sscanf(es + 10, "%d.%d", &major, &minor) == 2) {
++				majorVersion = major;
++				minorVersion = minor;
++			}
++		}
++		if (majorVersion == 0) {
++			majorVersion = 2;
++			minorVersion = 0;
++		}
++	}
++#else
++	else {
+ 		glGetIntegerv(GL_MAJOR_VERSION, &majorVersion);
+ 		glGetIntegerv(GL_MINOR_VERSION, &minorVersion);
+ 	}
++#endif
+ 
+ #if defined(HAVE_OPENGLES2) // Overwrite
+ 	isGLES2 = true;

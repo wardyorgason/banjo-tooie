@@ -1,0 +1,630 @@
+// Headless WebAssembly harness for Banjo-Tooie (recompiled with N64Recomp).
+//
+// Links the recompiled game with the Emscripten build of N64ModernRuntime and
+// supplies a renderer that only counts display lists, audio that discards its
+// samples and input that reports no controller.  The purpose is to see how far
+// the game boots under wasm and where it stops.
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cinttypes>
+#include <memory>
+#include <string>
+#include <atomic>
+#include <vector>
+#include <algorithm>
+#include <cmath>
+#include <unistd.h>
+#include <sys/stat.h>
+
+#include "ultramodern/ultra64.h"
+#include "ultramodern/ultramodern.hpp"
+#include "librecomp/game.hpp"
+#include "librecomp/overlays.hpp"
+#include "recomp.h"
+#include "bt_config.h"
+
+extern "C" void recomp_entrypoint(uint8_t* rdram, recomp_context* ctx);
+
+// Defined in register_overlays.cpp (includes RecompiledFuncs/recomp_overlays.inl).
+void register_bt_overlays();
+
+static std::atomic<uint64_t> display_list_count{ 0 };
+static std::atomic<uint64_t> screen_update_count{ 0 };
+static std::atomic<uint64_t> audio_sample_count{ 0 };
+static std::atomic<uint32_t> game_thread_count{ 0 };
+
+#ifdef BT_WEB
+#include "web_io.hpp"
+#endif
+
+// Node only: `node bt.js --pad` reports a controller in port 1 with nothing
+// pressed (the browser build always has one), to test that path headless.
+static bool node_pad_connected = false;
+
+// ---------------------------------------------------------------- renderer --
+
+#ifndef BT_WEB
+// Node probe: BT_CAPTURE="vi:count[,vi:count...]" records, for each window of
+// screen updates, every display list (task header + an 8 MB RDRAM snapshot) and
+// every screen update (VI registers) to /dump/cap_<vi>/ (pre.js mounts
+// BT_DUMP_HOST_DIR there).  wasm/native/replay feeds these to a native
+// GLideN64 and writes the frames as images.
+extern "C" uint8_t* bt_get_rdram(void);
+namespace capture {
+struct Window { uint64_t start, count; };
+static std::vector<Window> windows;
+static bool parsed = false;
+static FILE* events = nullptr;
+static uint64_t cur_start = 0;
+static int snapshot_index = 0;
+
+static void parse() {
+    if (parsed) return;
+    parsed = true;
+    if (const char* s = getenv("BT_CAPTURE")) {
+        const char* q = s;
+        while (*q) {
+            char* e = nullptr;
+            uint64_t a = strtoull(q, &e, 10);
+            uint64_t c = 30;
+            if (e && *e == ':') c = strtoull(e + 1, &e, 10);
+            windows.push_back({ a, c });
+            q = e;
+            if (*q == ',') q++; else break;
+        }
+    }
+}
+
+// Called with the VI count before the screen update at that count.
+static void on_vi(uint64_t vi) {
+    parse();
+    if (events != nullptr && vi >= cur_start + windows[0].count) {
+        // window ended
+        fclose(events);
+        events = nullptr;
+        printf("[capture] window at VI %llu done (%d snapshots)\n", (unsigned long long)cur_start, snapshot_index);
+        windows.erase(windows.begin());
+    }
+    if (events == nullptr && !windows.empty() && vi >= windows[0].start) {
+        cur_start = vi;
+        snapshot_index = 0;
+        char dir[64];
+        snprintf(dir, sizeof(dir), "/dump/cap_%llu", (unsigned long long)vi);
+        mkdir(dir, 0755);
+        char name[96];
+        snprintf(name, sizeof(name), "%s/events.bin", dir);
+        events = fopen(name, "wb");
+        printf("[capture] window at VI %llu started: %s\n", (unsigned long long)vi, events ? name : "(open failed)");
+    }
+}
+
+static void put32(uint32_t v) { fwrite(&v, 4, 1, events); }
+
+static void on_dl(const OSTask* task) {
+    if (events == nullptr) return;
+    uint8_t* rdram = bt_get_rdram();
+    if (rdram == nullptr) return;
+    put32(1);
+    const uint32_t f[16] = {
+        (uint32_t)task->t.type, (uint32_t)task->t.flags,
+        (uint32_t)task->t.ucode_boot, (uint32_t)task->t.ucode_boot_size,
+        (uint32_t)task->t.ucode, (uint32_t)task->t.ucode_size,
+        (uint32_t)task->t.ucode_data, (uint32_t)task->t.ucode_data_size,
+        (uint32_t)task->t.dram_stack, (uint32_t)task->t.dram_stack_size,
+        (uint32_t)task->t.output_buff, (uint32_t)task->t.output_buff_size,
+        (uint32_t)task->t.data_ptr, (uint32_t)task->t.data_size,
+        (uint32_t)task->t.yield_data_ptr, (uint32_t)task->t.yield_data_size };
+    fwrite(f, 4, 16, events);
+    put32((uint32_t)snapshot_index);
+    char name[96];
+    snprintf(name, sizeof(name), "/dump/cap_%llu/rdram_%d.bin", (unsigned long long)cur_start, snapshot_index++);
+    if (FILE* r = fopen(name, "wb")) {
+        fwrite(rdram, 1, 0x800000, r);
+        fclose(r);
+    }
+    fflush(events);
+}
+
+static void on_screen(uint64_t vi) {
+    if (events == nullptr) return;
+    const ultramodern::renderer::ViRegs* regs = ultramodern::renderer::get_vi_regs();
+    put32(2);
+    put32((uint32_t)vi);
+    fwrite(regs, sizeof(*regs), 1, events);
+    fflush(events);
+}
+} // namespace capture
+#endif
+
+class CountingRenderer : public ultramodern::renderer::RendererContext {
+public:
+    CountingRenderer() {
+        setup_result = ultramodern::renderer::SetupResult::Success;
+        chosen_api = ultramodern::renderer::GraphicsApi::Auto;
+    }
+
+    bool valid() override { return true; }
+
+    bool update_config(const ultramodern::renderer::GraphicsConfig&, const ultramodern::renderer::GraphicsConfig&) override {
+        return true;
+    }
+
+    void enable_instant_present() override {}
+
+    void send_dl(const OSTask* task) override {
+#ifndef BT_WEB
+        capture::on_dl(task);
+#endif
+        uint64_t n = ++display_list_count;
+        if (n <= 10 || (n % 100) == 0) {
+            printf("[renderer] display list #%" PRIu64 ": task type %u, dl at 0x%08X\n",
+                n, (unsigned)task->t.type, (unsigned)task->t.data_ptr);
+            fflush(stdout);
+        }
+    }
+
+    void send_dummy_workload(uint32_t) override {}
+
+    void update_screen() override {
+        uint64_t n = ++screen_update_count;
+#ifndef BT_WEB
+        capture::on_vi(n);
+        capture::on_screen(n);
+#endif
+        // Probe: does the VI origin (the framebuffer the VI scans out) change?
+        const ultramodern::renderer::ViRegs* vi = ultramodern::renderer::get_vi_regs();
+        if (vi->VI_ORIGIN_REG != last_origin_) {
+            ++origin_changes_;
+            if (origin_changes_ <= 40) {
+                printf("[vi-probe] VI frame %" PRIu64 ": origin 0x%08X -> 0x%08X, width %u, status 0x%X\n",
+                    n, last_origin_, vi->VI_ORIGIN_REG, vi->VI_WIDTH_REG, vi->VI_STATUS_REG);
+            }
+            last_origin_ = vi->VI_ORIGIN_REG;
+        }
+        if ((n % 60) == 0) {
+            printf("[renderer] VI frame %" PRIu64 ": %" PRIu64 " display lists so far, %" PRIu64 " audio samples\n",
+                n, display_list_count.load(), audio_sample_count.load());
+            fflush(stdout);
+        }
+        if ((n % 600) == 0) {
+            printf("[vi-probe] VI frame %" PRIu64 ": %" PRIu64 " origin changes so far, origin 0x%08X\n",
+                n, origin_changes_, last_origin_);
+        }
+    }
+
+    void shutdown() override {}
+
+    uint32_t get_display_framerate() const override { return 60; }
+    float get_resolution_scale() const override { return 1.0f; }
+private:
+    uint32_t last_origin_ = 0xFFFFFFFFu;
+    uint64_t origin_changes_ = 0;
+};
+
+#ifdef BT_WEB
+#include "gliden64_context.hpp"
+
+// Browser build: GLideN64 (WebGL2) draws into the page's #canvas.  The display
+// list / VI counters still run so the console log shows progress.
+class CountingGLideN64 : public ultramodern::renderer::RendererContext {
+public:
+    explicit CountingGLideN64(std::unique_ptr<ultramodern::renderer::RendererContext> inner) : inner_(std::move(inner)) {
+        setup_result = inner_->get_setup_result();
+        chosen_api = inner_->get_chosen_api();
+    }
+    bool valid() override { return inner_->valid(); }
+    bool update_config(const ultramodern::renderer::GraphicsConfig& a, const ultramodern::renderer::GraphicsConfig& b) override {
+        return inner_->update_config(a, b);
+    }
+    void enable_instant_present() override { inner_->enable_instant_present(); }
+    void send_dl(const OSTask* task) override {
+        uint64_t n = ++display_list_count;
+        btweb::stats.display_lists.store((uint32_t)n, std::memory_order_relaxed);
+        if (n <= 3 || (n % 300) == 0) {
+            printf("[renderer] display list #%" PRIu64 "\n", n);
+        }
+        inner_->send_dl(task);
+    }
+    void send_dummy_workload(uint32_t fb) override { inner_->send_dummy_workload(fb); }
+    void update_screen() override {
+        uint64_t n = ++screen_update_count;
+        btweb::stats.vi_frames.store((uint32_t)n, std::memory_order_relaxed);
+        if ((n % 600) == 0) {
+            printf("[renderer] VI frame %" PRIu64 ": %" PRIu64 " display lists\n", n, display_list_count.load());
+        }
+        inner_->update_screen();
+        const uint32_t origin = ultramodern::renderer::get_vi_regs()->VI_ORIGIN_REG;
+        if (origin != last_origin_) {
+            last_origin_ = origin;
+            btweb::stats.origin_changes.fetch_add(1, std::memory_order_relaxed);
+        }
+        uint32_t fs[16];
+        gliden64_get_frame_stats(fs);
+        btweb::stats.commits.store(fs[0], std::memory_order_relaxed);
+        btweb::stats.gl_errors.store(fs[1], std::memory_order_relaxed);
+        btweb::stats.gl_last_error.store(fs[2], std::memory_order_relaxed);
+        btweb::stats.frame_hash.store(fs[3], std::memory_order_relaxed);
+        btweb::stats.frame_changes.store(fs[4], std::memory_order_relaxed);
+        btweb::stats.frame_nonblack.store(fs[5], std::memory_order_relaxed);
+        btweb::stats.render_calls.store(fs[8], std::memory_order_relaxed);
+        btweb::stats.render_black.store(fs[9], std::memory_order_relaxed);
+        btweb::stats.render_nobuf.store(fs[10], std::memory_order_relaxed);
+        btweb::stats.render_badsize.store(fs[11], std::memory_order_relaxed);
+        btweb::stats.presents.store(fs[12], std::memory_order_relaxed);
+        btweb::stats.drawn_origin.store(fs[13], std::memory_order_relaxed);
+        btweb::stats.drawn_size.store((fs[14] << 16) | (fs[15] & 0xFFFF), std::memory_order_relaxed);
+    }
+    void shutdown() override { inner_->shutdown(); }
+    uint32_t get_display_framerate() const override { return inner_->get_display_framerate(); }
+    float get_resolution_scale() const override { return inner_->get_resolution_scale(); }
+private:
+    std::unique_ptr<ultramodern::renderer::RendererContext> inner_;
+    uint32_t last_origin_ = 0xFFFFFFFFu;
+};
+
+static std::unique_ptr<ultramodern::renderer::RendererContext> create_render_context(
+    uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
+    const bool main_thread = btweb::render_mode() == btweb::RenderMode::Main;
+    printf("[renderer] creating the GLideN64 WebGL2 renderer on %s (%s)\n",
+        window_handle.canvas_selector ? window_handle.canvas_selector : "(null)",
+        main_thread ? "on the browser main thread" : "GL proxied to the browser main thread");
+    btweb::stats.renderer_state.store(1);
+    std::unique_ptr<ultramodern::renderer::RendererContext> inner;
+    if (main_thread) {
+        inner = btweb::create_on_main_thread(rdram, window_handle, developer_mode);
+    }
+    else {
+        gliden64_set_proxy_context(true);
+        inner = gliden64_create_render_context(rdram, window_handle, developer_mode);
+    }
+    const bool ok = inner->valid();
+    btweb::stats.renderer_state.store(ok ? 2 : 3);
+    printf("[renderer] GLideN64 setup %s\n", ok ? "ok" : "FAILED");
+    return std::make_unique<CountingGLideN64>(std::move(inner));
+}
+#else
+static std::unique_ptr<ultramodern::renderer::RendererContext> create_render_context(
+    uint8_t*, ultramodern::renderer::WindowHandle, bool) {
+    printf("[renderer] creating the counting renderer stub\n");
+    fflush(stdout);
+    return std::make_unique<CountingRenderer>();
+}
+#endif
+
+// ------------------------------------------------------------------- audio --
+
+// Node probe: per-second level of the game's audio, and a WAV of the first
+// seconds when BT_WAV_PATH is set (pre.js sets it when BT_DUMP_HOST_DIR is given).
+static std::vector<int16_t> wav_samples;
+static bool wav_written = false;
+static uint32_t wav_rate = 22050;
+static uint64_t level_frames = 0;
+static int level_peak = 0;
+static double level_sumsq = 0;
+static uint64_t level_nonzero = 0;
+static int level_second = 0;
+
+static void write_wav(const char* path) {
+    FILE* f = fopen(path, "wb");
+    if (f == nullptr) {
+        printf("[audio-probe] cannot write %s\n", path);
+        return;
+    }
+    const uint32_t data_bytes = (uint32_t)(wav_samples.size() * 2);
+    auto u32 = [&](uint32_t v) { fwrite(&v, 4, 1, f); };
+    auto u16 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };
+    fwrite("RIFF", 1, 4, f); u32(36 + data_bytes); fwrite("WAVE", 1, 4, f);
+    fwrite("fmt ", 1, 4, f); u32(16); u16(1); u16(2); u32(wav_rate); u32(wav_rate * 4); u16(4); u16(16);
+    fwrite("data", 1, 4, f); u32(data_bytes);
+    fwrite(wav_samples.data(), 2, wav_samples.size(), f);
+    fclose(f);
+    printf("[audio-probe] wrote %s: %u frames at %u Hz\n", path, (unsigned)(wav_samples.size() / 2), (unsigned)wav_rate);
+}
+
+static void queue_samples(int16_t* samples, size_t sample_count) {
+    audio_sample_count += sample_count;
+    // Same order as btweb::queue_samples: each 32-bit frame reads back as (R, L).
+    const char* wav_path = getenv("BT_WAV_PATH");
+    const size_t wav_frames_max = (size_t)wav_rate * (getenv("BT_WAV_SECONDS") ? atoi(getenv("BT_WAV_SECONDS")) : 8);
+    for (size_t i = 0; i + 1 < sample_count; i += 2) {
+        const int16_t l = samples[i + 1];
+        const int16_t r = samples[i];
+        const int a = std::max(std::abs((int)l), std::abs((int)r));
+        level_peak = std::max(level_peak, a);
+        level_sumsq += (double)l * l + (double)r * r;
+        if (l != 0 || r != 0) level_nonzero++;
+        level_frames++;
+        if (wav_path != nullptr && !wav_written) {
+            wav_samples.push_back(l);
+            wav_samples.push_back(r);
+            if (wav_samples.size() / 2 >= wav_frames_max) {
+                write_wav(wav_path);
+                wav_written = true;
+                wav_samples.clear();
+            }
+        }
+        if (level_frames >= wav_rate) {
+            ++level_second;
+            printf("[audio-probe] second %d: peak %d (%.1f dBFS), rms %.1f, non-zero frames %.1f%%\n",
+                level_second, level_peak, level_peak ? 20.0 * std::log10(level_peak / 32768.0) : -999.0,
+                std::sqrt(level_sumsq / (2.0 * level_frames)), 100.0 * level_nonzero / level_frames);
+            level_frames = 0; level_peak = 0; level_sumsq = 0; level_nonzero = 0;
+        }
+    }
+}
+
+static size_t get_frames_remaining() {
+    return 0;
+}
+
+static void set_frequency(uint32_t freq) {
+    if (freq != 0) wav_rate = freq;
+    printf("[audio] sample frequency set to %u\n", (unsigned)freq);
+    fflush(stdout);
+}
+
+// ------------------------------------------------------------------- input --
+
+static void poll_input() {}
+
+static bool get_input(int controller, uint16_t* buttons, float* x, float* y) {
+    if (controller == 0 && node_pad_connected) {
+        *buttons = 0;
+        *x = 0.0f;
+        *y = 0.0f;
+        return true;
+    }
+    return false;
+}
+
+static void set_rumble(int, bool) {}
+
+static ultramodern::input::connected_device_info_t get_connected_device_info(int controller) {
+    if (controller == 0 && node_pad_connected) {
+        return { ultramodern::input::Device::Controller, ultramodern::input::Pak::None };
+    }
+    return { ultramodern::input::Device::None, ultramodern::input::Pak::None };
+}
+
+// --------------------------------------------------------------------- gfx --
+
+static ultramodern::gfx_callbacks_t::gfx_data_t create_gfx() { return nullptr; }
+
+#ifdef BT_WEB
+static const char bt_canvas_selector[] = "#canvas";
+#endif
+
+static ultramodern::renderer::WindowHandle create_window(ultramodern::gfx_callbacks_t::gfx_data_t) {
+#ifdef BT_WEB
+    return ultramodern::renderer::WindowHandle{ bt_canvas_selector };
+#else
+    return ultramodern::renderer::WindowHandle{};
+#endif
+}
+
+static std::atomic<uint64_t> gfx_update_count{ 0 };
+
+extern "C" void bt_trace_dump(const char* reason);
+extern "C" void bt_probe_state(uint64_t n, const uint32_t* addrs, int count);
+extern "C" void bt_probe_ram_dump(uint64_t n);
+extern "C" uint64_t bt_overlay_call_count();
+
+static void update_gfx(void*) {
+    uint64_t n = ++gfx_update_count;
+#ifdef BT_WEB
+    if ((n % 64) == 0) {
+        btweb::stats.gfx_iterations.store((uint32_t)n, std::memory_order_relaxed);
+        btweb::stats.memory_mb.store((uint32_t)(__builtin_wasm_memory_size(0) / 16), std::memory_order_relaxed);
+        btweb::stats.overlay_calls.store((uint32_t)bt_overlay_call_count(), std::memory_order_relaxed);
+    }
+#endif
+    if ((n % 600) == 0) {
+        printf("[main] gfx loop iteration %" PRIu64 ": %" PRIu64 " display lists, %" PRIu64 " VI frames, "
+               "%" PRIu64 " audio samples, %u MB wasm memory, heap top %u MB\n",
+            n, display_list_count.load(), screen_update_count.load(), audio_sample_count.load(),
+            (unsigned)(__builtin_wasm_memory_size(0) / 16), (unsigned)((uintptr_t)sbrk(0) >> 20));
+        fflush(stdout);
+    }
+#ifndef BT_WEB
+    // Node state probe: BT_PROBE_ADDRS (pre.js passes it from the environment) = comma list of hex addresses.
+    {
+        static std::vector<uint32_t> probe_addrs;
+        static bool probe_parsed = false;
+        if (!probe_parsed) {
+            probe_parsed = true;
+            if (const char* s = getenv("BT_PROBE_ADDRS")) {
+                std::string str(s);
+                size_t pos = 0;
+                while (pos < str.size()) {
+                    size_t comma = str.find(',', pos);
+                    if (comma == std::string::npos) comma = str.size();
+                    probe_addrs.push_back((uint32_t)strtoul(str.substr(pos, comma - pos).c_str(), nullptr, 16));
+                    pos = comma + 1;
+                }
+            }
+        }
+        if (!probe_addrs.empty() && (n % 30) == 0) {
+            bt_probe_state(n, probe_addrs.data(), (int)probe_addrs.size());
+        }
+        bt_probe_ram_dump(n);
+    }
+#endif
+    // A few timed snapshots of where the game code is spending its time.
+    if (n == 1200 || n == 6000 || (n % 30000) == 0) {
+        bt_trace_dump("gfx loop snapshot");
+    }
+}
+
+// ---------------------------------------------------------------- rsp/audio --
+
+// Recompiled audio microcode (rsp/n_aspMain.cpp, RSPRecomp output).  Its text
+// is DMAed by rspboot to IMEM 0x1080 and its data to DMEM 0.
+RspExitReason n_aspMain(uint8_t* rdram, uint32_t ucode_addr);
+
+static RspUcodeFunc* get_rsp_microcode(const OSTask* task) {
+    printf("[rsp] task type %u submitted: ucode 0x%08X size 0x%X, data 0x%08X size 0x%X, "
+           "boot 0x%08X size 0x%X, output 0x%08X size 0x%X\n",
+        (unsigned)task->t.type, (unsigned)task->t.ucode, (unsigned)task->t.ucode_size,
+        (unsigned)task->t.ucode_data, (unsigned)task->t.ucode_data_size,
+        (unsigned)task->t.ucode_boot, (unsigned)task->t.ucode_boot_size,
+        (unsigned)task->t.output_buff, (unsigned)task->t.output_buff_size);
+    fflush(stdout);
+
+    switch (task->t.type) {
+    case M_AUDTASK:
+        return n_aspMain;
+    default:
+        printf("[rsp] task type %u submitted, no microcode available\n", (unsigned)task->t.type);
+        fflush(stdout);
+        return nullptr;
+    }
+}
+
+// ------------------------------------------------------------------ threads --
+
+static std::string get_game_thread_name(const OSThread* t) {
+    // Called once per game thread the runtime creates.
+    uint32_t n = ++game_thread_count;
+#ifdef BT_WEB
+    btweb::stats.game_threads.store(n);
+#endif
+    printf("[threads] game thread %d created (%u so far)\n", (int)t->id, (unsigned)n);
+    return "[Game] " + std::to_string(t->id);
+}
+
+// ---------------------------------------------------------------- callbacks --
+
+static void message_box(const char* msg) {
+    fprintf(stderr, "[error] %s\n", msg);
+    fflush(stderr);
+}
+
+int main(int argc, char** argv) {
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    printf("bt-wasm: starting\n");
+    fflush(stdout);
+    for (int i = 1; i < argc; i++) {
+        if (std::strcmp(argv[i], "--pad") == 0) {
+            node_pad_connected = true;
+            printf("bt-wasm: controller 1 connected (--pad)\n");
+        }
+    }
+#ifdef BT_WEB
+    btweb::parse_args(argc, argv);
+    btweb::announce_to_page();
+#endif
+
+    // The ROM is made visible at /rom (a NODEFS mount or NODERAWFS).  The runtime
+    // looks for <game_id>.z64 inside the config path and hashes it.
+    const char* rom_dir = "/rom";
+    if (const char* env = getenv("BT_ROM_DIR")) {
+        rom_dir = env;
+    }
+    recomp::register_config_path(rom_dir);
+    printf("bt-wasm: config path %s\n", rom_dir);
+    fflush(stdout);
+
+    recomp::GameEntry game{
+        .rom_hash = BT_ROM_HASH,
+        .internal_name = "BANJO TOOIE",
+        .display_name = "Banjo-Tooie",
+        .game_id = u8"banjotooie_decompressed",
+        .mod_game_id = "bt",
+        .save_type = recomp::SaveType::AllowAll,
+        .is_enabled = true,
+        .decompression_routine = nullptr,
+        .has_compressed_code = false,
+        .entrypoint_address = (gpr)(int32_t)BT_ENTRYPOINT,
+        .entrypoint = recomp_entrypoint,
+    };
+    recomp::register_game(game);
+
+    register_bt_overlays();
+
+    recomp::rsp::callbacks_t rsp_callbacks{
+        .get_rsp_microcode = get_rsp_microcode,
+    };
+
+    ultramodern::renderer::callbacks_t renderer_callbacks{
+        .create_render_context = create_render_context,
+    };
+
+    ultramodern::gfx_callbacks_t gfx_callbacks{
+        .create_gfx = create_gfx,
+        .create_window = create_window,
+        .update_gfx = update_gfx,
+    };
+
+#ifdef BT_WEB
+    // Web Audio (web/audio_worklet.js) and keyboard/gamepad input from the page.
+    ultramodern::audio_callbacks_t audio_callbacks{
+        .queue_samples = btweb::queue_samples,
+        .get_frames_remaining = btweb::get_frames_remaining,
+        .set_frequency = btweb::set_frequency,
+    };
+
+    ultramodern::input::callbacks_t input_callbacks{
+        .poll_input = btweb::poll_input,
+        .get_input = btweb::get_input,
+        .set_rumble = btweb::set_rumble,
+        .get_connected_device_info = btweb::get_connected_device_info,
+    };
+    (void)queue_samples; (void)get_frames_remaining; (void)set_frequency;
+    (void)poll_input; (void)get_input; (void)set_rumble; (void)get_connected_device_info;
+#else
+    ultramodern::audio_callbacks_t audio_callbacks{
+        .queue_samples = queue_samples,
+        .get_frames_remaining = get_frames_remaining,
+        .set_frequency = set_frequency,
+    };
+
+    ultramodern::input::callbacks_t input_callbacks{
+        .poll_input = poll_input,
+        .get_input = get_input,
+        .set_rumble = set_rumble,
+        .get_connected_device_info = get_connected_device_info,
+    };
+#endif
+
+    ultramodern::events::callbacks_t events_callbacks{};
+
+    ultramodern::error_handling::callbacks_t error_handling_callbacks{
+        .message_box = message_box,
+    };
+
+    ultramodern::threads::callbacks_t threads_callbacks{
+        .get_game_thread_name = get_game_thread_name,
+    };
+
+    recomp::Configuration config{};
+    // recomp::start only launches a game when one is named on the command line.
+    static char arg0[] = "bt";
+    static char arg1[] = "--game";
+    static char arg2[] = "bt";
+    static char* start_argv[] = { arg0, arg1, arg2, nullptr };
+    config.argc = 3;
+    config.argv = start_argv;
+    config.project_version = recomp::Version{ 0, 1, 0 };
+#ifdef BT_WEB
+    config.window_handle = ultramodern::renderer::WindowHandle{ bt_canvas_selector };
+#else
+    config.window_handle = ultramodern::renderer::WindowHandle{};
+#endif
+    config.rsp_callbacks = rsp_callbacks;
+    config.renderer_callbacks = renderer_callbacks;
+    config.audio_callbacks = audio_callbacks;
+    config.input_callbacks = input_callbacks;
+    config.gfx_callbacks = gfx_callbacks;
+    config.events_callbacks = events_callbacks;
+    config.error_handling_callbacks = error_handling_callbacks;
+    config.threads_callbacks = threads_callbacks;
+
+    recomp::start(config);
+
+    printf("bt-wasm: recomp::start returned: %" PRIu64 " display lists, %" PRIu64 " VI frames\n",
+        display_list_count.load(), screen_update_count.load());
+    fflush(stdout);
+    return 0;
+}
