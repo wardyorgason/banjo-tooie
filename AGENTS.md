@@ -21,6 +21,7 @@ The repository has three projects. Each project has a section in this file.
 - Put temporary files in a scratchpad folder. Do not use `/tmp`.
 - Print a maximum of 16 bytes of game data at a time.
 - Do not look at screenshots or frames of the game. Judge results by numbers.
+  - Exception: for the renderer, a Claude Sonnet or Opus agent can look at a maximum of 4 preview images for each change. The numbers stay the gate.
 - Report each acceptance criterion as met, not met or not checked. Give the command output as evidence.
 - Label each guess as a guess.
 
