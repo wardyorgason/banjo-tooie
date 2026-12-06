@@ -32,6 +32,12 @@ typedef struct {               /* one vertex, after the vertex cache */
     uint8_t rgba[4];           /* colour, or normal xyz + alpha when lighting is on */
     uint16_t mtx;              /* index into the decoder's matrix table at load time */
     uint32_t src;              /* added by T7: RAM offset of the 16 source bytes */
+    /* DEC-70 triangle accounting: what the cache held when the triangle that
+     * used this vertex was decoded. */
+    uint8_t opcode;            /* G_TRI1 0x05 / G_TRI2 0x06 / G_TRI4 0x07 */
+    uint8_t loaded;            /* 1 if the slot held a vertex loaded since reset */
+    uint8_t v0off;             /* 1 if the slot was loaded by a G_VTX with v0 != 0 */
+    uint8_t pad2;
 } GbiVtx;
 
 typedef struct {               /* material state at the time of a draw */

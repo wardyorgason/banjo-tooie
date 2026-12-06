@@ -473,6 +473,105 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     return out;
 }
 
+/* DEC-70 accounting: decode a key's texture to CPU RGBA and report how many of
+ * its texels are below the alpha reference (the cut-out test threshold). Used by
+ * the viewer's opt-in triangle accounting to say how much of a surface the
+ * cut-out class would discard. Returns 0 and fills the below/total outputs on success;
+ * -1 when there is no usable texture. */
+int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int ref,
+                                 int *below, int *total)
+{
+    TdFormat fmt;
+    int ok, w, h, i;
+    uint32_t off, tlutOff = 0;
+    size_t texelBytes, tlutBytes = 0;
+    uint8_t *rgba = NULL, *srcBytes = NULL, *tlut = NULL;
+
+    *below = 0;
+    *total = 0;
+    if (!k->texOn || k->texAddr == 0) {
+        return -1;
+    }
+    off = mat_offset(s, k->texAddr);
+    if (off == 0) {
+        return -1;
+    }
+    fmt = map_format(k->fmt, k->siz, &ok);
+    if (!ok) {
+        return -1;
+    }
+    w = material_texel_dim(k->uls, k->lrs);
+    h = material_texel_dim(k->ult, k->lrt);
+    if (w < 1 || h < 1 || (size_t)w * (size_t)h > 1024u * 1024u) {
+        return -1;
+    }
+    if (fmt == TD_CI4 || fmt == TD_CI8) {
+        int n = (fmt == TD_CI4) ? 16 : 256;
+        int tlutLen;
+        uint8_t palRGBA[256 * 4];
+        uint8_t *index = NULL;
+        size_t idxLen;
+        if (k->tlutAddr == 0) {
+            return -1;
+        }
+        tlutOff = mat_offset(s, k->tlutAddr);
+        if (tlutOff == 0) {
+            return -1;
+        }
+        tlutLen = (k->tlutCount > 0 ? k->tlutCount : n) * 2;
+        if ((uint64_t)tlutOff + (uint64_t)tlutLen > s->dataSize) {
+            tlutLen = (int)(s->dataSize - tlutOff);
+        }
+        if (tlutLen <= 0) {
+            return -1;
+        }
+        tlut = (uint8_t *)malloc((size_t)tlutLen);
+        idxLen = td_size_bytes(fmt, w, h);
+        index = (uint8_t *)malloc((size_t)w * (size_t)h);
+        srcBytes = (uint8_t *)malloc(idxLen > 0 ? idxLen : 1);
+        if (!tlut || !index || !srcBytes ||
+            read_at(s, tlutOff, tlut, (size_t)tlutLen) != 0 ||
+            read_at(s, off, srcBytes, idxLen) != 0 ||
+            td_decode_index(fmt, w, h, srcBytes, idxLen, index) != 0) {
+            free(tlut); free(index); free(srcBytes);
+            return -1;
+        }
+        memset(palRGBA, 0, sizeof(palRGBA));
+        td_palette_rgba8(tlut, n < tlutLen / 2 ? n : tlutLen / 2,
+                         k->tlutMode == 3, palRGBA);
+        free(tlut);
+        free(srcBytes);
+        /* Count the actual texels whose palette entry alpha is below the
+         * reference: the share of the surface the cut-out test would discard. */
+        for (i = 0; i < w * h; i++) {
+            if (palRGBA[(int)index[i] * 4 + 3] < ref) {
+                (*below)++;
+            }
+        }
+        *total = w * h;
+        free(index);
+        return 0;
+    }
+    texelBytes = td_size_bytes(fmt, w, h);
+    rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
+    srcBytes = (uint8_t *)malloc(texelBytes > 0 ? texelBytes : 1);
+    if (!rgba || !srcBytes || read_at(s, off, srcBytes, texelBytes) != 0 ||
+        td_decode(fmt, w, h, srcBytes, texelBytes, NULL, 0, rgba) != 0) {
+        free(rgba);
+        free(srcBytes);
+        return -1;
+    }
+    free(srcBytes);
+    for (i = 0; i < w * h; i++) {
+        if (rgba[i * 4 + 3] < ref) {
+            (*below)++;
+        }
+    }
+    *total = w * h;
+    free(rgba);
+    return 0;
+}
+
 static BtWrap map_wrap(int cm)
 {
     if (cm == 1) return BT_WRAP_MIRROR;

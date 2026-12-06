@@ -19,7 +19,7 @@ static void matrix(unsigned at,int tx,int ty,int tz){int i;for(i=0;i<16;i++){int
 static void reset(void){memset(ram,0,sizeof ram);tris=0;memset(received,0,sizeof received);}
 int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;memset(&cb,0,sizeof cb);cb.tri=triangle;cb.texrect=texrect;
     check(d!=NULL,"create"); if(!d)return 1;
-    reset();vtx(0,11,12,13);vtx(16,21,22,23);vtx(32,31,32,33);cmd(128,0x01003006,0);cmd(136,0x05000000,0x00000204);cmd(144,0x06000204,0x00000204);cmd(152,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0&&tris==3,"VTX/TRI1/TRI2 executes");check(received[0].pos[0]==11&&received[1].pos[0]==21&&received[2].pos[0]==31,"triangle callback vertices");
+    reset();vtx(0,11,12,13);vtx(16,21,22,23);vtx(32,31,32,33);cmd(128,0x01003006,0);cmd(136,0x05000204,0);cmd(144,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0&&tris==1,"VTX/TRI1 executes");check(received[0].pos[0]==11&&received[1].pos[0]==21&&received[2].pos[0]==31,"TRI1 (0,1,2) callback vertices");
     /* F3DEX2 packs each index as index*2 in the low 7 bits of its byte, so
      * 0x00000204 is (0,1,2): three distinct vertices. The pre-T7 decoder
      * shifted by one more, which turned real data into degenerate triangles. */

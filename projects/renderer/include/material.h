@@ -140,4 +140,10 @@ int material_render_class(const BtMatKey *k, int *alphaRef, int *blender);
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask);
 
+/* DEC-70 accounting: decode a key's texture and report how many of its texels
+ * have alpha below `ref` (the cut-out threshold), out of *total. Used by the
+ * viewer's opt-in triangle accounting. Returns 0 on success, -1 if unusable. */
+int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int ref,
+                                 int *below, int *total);
+
 #endif /* BTREND_MATERIAL_H */

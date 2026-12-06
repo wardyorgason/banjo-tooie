@@ -1211,6 +1211,185 @@ fail:
     return -1;
 }
 
+/* ---------------------------------------------------- triangle accounting --- */
+
+/* DEC-70: an opt-in per-triangle accounting. BT_ACCOUNT=1 in the environment
+ * makes the viewer classify every G_TRI1/G_TRI2/G_TRI4 triangle into one bucket
+ * and print an ACC line per model; "all" also prints a total. It reads the same
+ * camera and materials the draw uses and never changes what is drawn. Buckets
+ * are exclusive, tested in this order:
+ *   badindex  a vertex slot was never loaded by a G_VTX since reset;
+ *   degenerate  zero area in object space or on screen (the usual sign of a
+ *               triangle command whose indices decoded to one vertex);
+ *   backface  a cull is on and the screen winding is the culled one;
+ *   clipped   a vertex lies outside the near plane or the depth range;
+ *   alpha     a cut-out material whose texture is entirely below the alpha
+ *             reference, so the whole triangle is discarded;
+ *   drawn     everything else.
+ * Cross-cutting counts (not exclusive): v0off = a vertex loaded by a G_VTX with
+ * v0 != 0; mtx = a vertex loaded while a non-identity matrix was current (a
+ * proxy for "a matrix the viewer may have wrong"). The winding convention is
+ * NDC y up, CCW front, as the backend sets SG_FACEWINDING_CCW. */
+
+typedef struct {
+    long long total, drawn, badIndex, degenerate, backFace, clipped, alphaFull;
+    long long deg05, deg06, deg07;
+    long long v0off, mtx;
+    long long alphaBelow, alphaTexels;
+} AccStats;
+
+static AccStats g_acc;
+
+/* Transform an object-space position by the column-major view-projection and
+ * return NDC xyz (w is 1 under the orthographic camera). */
+static void acc_project(const float vp[16], const int16_t pos[3], float out[3])
+{
+    float x = (float)pos[0], y = (float)pos[1], z = (float)pos[2];
+    out[0] = vp[0]*x + vp[4]*y + vp[8]*z + vp[12];
+    out[1] = vp[1]*x + vp[5]*y + vp[9]*z + vp[13];
+    out[2] = vp[2]*x + vp[6]*y + vp[10]*z + vp[14];
+}
+
+/* Signed area of a screen triangle; positive is CCW in NDC (y up). */
+static float acc_area2(const float a[3], const float b[3], const float c[3])
+{
+    return (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1]);
+}
+
+/* Object-space cross product length squared: 0 when the three vertices are
+ * collinear or identical. */
+static float acc_obj_cross2(const TriRec *t)
+{
+    float e1[3], e2[3], cx, cy, cz;
+    int k;
+    for (k = 0; k < 3; k++) {
+        e1[k] = (float)t->v[1].pos[k] - (float)t->v[0].pos[k];
+        e2[k] = (float)t->v[2].pos[k] - (float)t->v[0].pos[k];
+    }
+    cx = e1[1]*e2[2] - e1[2]*e2[1];
+    cy = e1[2]*e2[0] - e1[0]*e2[2];
+    cz = e1[0]*e2[1] - e1[1]*e2[0];
+    return cx*cx + cy*cy + cz*cz;
+}
+
+static void account_model(const MbModel *m, const Resident *r, const TriRec *tris,
+                          int triCount, const Scene *scene, int id)
+{
+    float vp[16];
+    int below[MAX_GROUPS], total[MAX_GROUPS], alphaKnown[MAX_GROUPS];
+    AccStats s;
+    int i, g;
+
+    memset(&s, 0, sizeof(s));
+    build_camera(r->bbMin, r->bbMax, r->az, r->el, vp);
+
+    /* Per group: the cut-out share of its texture (once per group, not per tri). */
+    for (g = 0; g < scene->groupCount && g < MAX_GROUPS; g++) {
+        BtMatSource src;
+        GbiMemory mem;
+        int ref = r->mats ? r->mats[g].alphaRef : 0x80;
+        below[g] = total[g] = 0;
+        alphaKnown[g] = 0;
+        if (r->mats == NULL || r->mats[g].blend != BT_BLEND_ALPHATEST) {
+            continue;
+        }
+        mat_source(m, &src, &mem);
+        if (material_texture_alpha_stats(&src, &scene->groups[g].key,
+                                         ref ? ref : 0x80,
+                                         &below[g], &total[g]) == 0) {
+            alphaKnown[g] = 1;
+        }
+    }
+
+    for (i = 0; i < triCount; i++) {
+        const TriRec *t = &tris[i];
+        float pa[3], pb[3], pc[3], area;
+        int vbad = 0, k;
+        uint32_t gm;
+
+        s.total++;
+        for (k = 0; k < 3; k++) {
+            if (!t->v[k].loaded) {
+                vbad = 1;
+            }
+            if (t->v[k].v0off) {
+                s.v0off++;
+            }
+            if (t->v[k].mtx != 0) {
+                s.mtx++;
+            }
+        }
+        if (vbad) {
+            s.badIndex++;
+            continue;
+        }
+        acc_project(vp, t->v[0].pos, pa);
+        acc_project(vp, t->v[1].pos, pb);
+        acc_project(vp, t->v[2].pos, pc);
+        area = acc_area2(pa, pb, pc);
+        if (acc_obj_cross2(t) < 1e-6f || (area > -1e-7f && area < 1e-7f)) {
+            s.degenerate++;
+            if (t->v[0].opcode == 0x05) s.deg05++;
+            else if (t->v[0].opcode == 0x06) s.deg06++;
+            else if (t->v[0].opcode == 0x07) s.deg07++;
+            continue;
+        }
+        gm = t->group >= 0 && t->group < scene->groupCount
+             ? scene->groups[t->group].key.geomode : 0u;
+        if (((gm & G_CULL_BACK) && area < 0.0f) ||
+            ((gm & G_CULL_FRONT) && area > 0.0f)) {
+            s.backFace++;
+            continue;
+        }
+        if (pa[2] < -1.0f || pa[2] > 1.0f || pb[2] < -1.0f || pb[2] > 1.0f ||
+            pc[2] < -1.0f || pc[2] > 1.0f) {
+            s.clipped++;
+            continue;
+        }
+        g = t->group;
+        if (g >= 0 && g < scene->groupCount && alphaKnown[g] && total[g] > 0) {
+            s.alphaBelow += below[g];
+            s.alphaTexels += total[g];
+            if (below[g] == total[g]) {
+                s.alphaFull++;
+                continue;
+            }
+        }
+        s.drawn++;
+    }
+
+    printf("ACC model=%d total=%lld drawn=%lld badindex=%lld degenerate=%lld "
+           "backface=%lld clipped=%lld alpha=%lld deg05=%lld deg06=%lld deg07=%lld "
+           "v0off=%lld mtx=%lld alpha-below=%lld/%lld\n",
+           id, s.total, s.drawn, s.badIndex, s.degenerate, s.backFace, s.clipped,
+           s.alphaFull, s.deg05, s.deg06, s.deg07, s.v0off, s.mtx,
+           s.alphaBelow, s.alphaTexels);
+
+    g_acc.total += s.total;
+    g_acc.drawn += s.drawn;
+    g_acc.badIndex += s.badIndex;
+    g_acc.degenerate += s.degenerate;
+    g_acc.backFace += s.backFace;
+    g_acc.clipped += s.clipped;
+    g_acc.alphaFull += s.alphaFull;
+    g_acc.deg05 += s.deg05;
+    g_acc.deg06 += s.deg06;
+    g_acc.deg07 += s.deg07;
+    g_acc.v0off += s.v0off;
+    g_acc.mtx += s.mtx;
+    g_acc.alphaBelow += s.alphaBelow;
+    g_acc.alphaTexels += s.alphaTexels;
+}
+
+static int account_enabled(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        on = getenv("BT_ACCOUNT") != NULL;
+    }
+    return on;
+}
+
 /* Draw the resident model with its current orbit angles. Draw order follows the
  * N64: opaque and cut-out first (they write depth), then decal, then
  * translucent last, so a blended plane always lands on top of the solid
@@ -1240,7 +1419,7 @@ static void draw_resident(Resident *r)
 
 /* Decode, build the mesh, draw it, read it back. Writes the PNG when asked. */
 static int view_scene(const MbModel *m, Scene *scene, Collect *col, TriRec *tris,
-                      uint8_t *pixels, const char *pngPath, ModelResult *res)
+                      uint8_t *pixels, const char *pngPath, ModelResult *res, int id)
 {
     Resident r;
     int built;
@@ -1248,6 +1427,9 @@ static int view_scene(const MbModel *m, Scene *scene, Collect *col, TriRec *tris
     built = build_resident(m, scene, col, tris, &r, res);
     if (built <= 0) {
         return built < 0 ? -1 : 0;
+    }
+    if (account_enabled()) {
+        account_model(m, &r, tris, col->triCount, scene, id);
     }
     (void)m;
     draw_resident(&r);
@@ -1356,7 +1538,7 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
         path[0] = '\0';
     }
     if (view_scene(&model, &scene, &col, tris, pixels,
-                   writePng ? path : NULL, res) != 0) {
+                   writePng ? path : NULL, res, id) != 0) {
         goto done;
     }
     res->decoderTriangles = decoderTriangles;
@@ -1625,6 +1807,13 @@ int main(int argc, char **argv)
             }
         }
 
+        if (account_enabled()) {
+            printf("ACC total=%lld drawn=%lld badindex=%lld degenerate=%lld backface=%lld clipped=%lld alpha=%lld deg05=%lld deg06=%lld deg07=%lld v0off=%lld mtx=%lld alpha-below=%lld/%lld\n",
+                   g_acc.total, g_acc.drawn, g_acc.badIndex, g_acc.degenerate,
+                   g_acc.backFace, g_acc.clipped, g_acc.alphaFull, g_acc.deg05,
+                   g_acc.deg06, g_acc.deg07, g_acc.v0off, g_acc.mtx,
+                   g_acc.alphaBelow, g_acc.alphaTexels);
+        }
         fprintf(summary, "models=%d drawn=%d failed=%d empty=%d non_empty=%d\n",
                 models, drawn, failed, empty, nonEmptyOk);
         fclose(summary);

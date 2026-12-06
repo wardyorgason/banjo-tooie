@@ -13,6 +13,8 @@ typedef struct { uint32_t pc; } DlFrame;
 struct GbiDecoder {
     GbiState st;
     GbiVtx vtx[CACHE];
+    uint8_t vtxValid[CACHE];   /* 1 when the slot holds a vertex loaded since reset */
+    uint8_t vtxV0[CACHE];      /* 1 when that load had v0 != 0 */
     float model[MSTACK][16], projection[16];
     float matrixTable[MATRIX_TABLE][16];
     int mdepth, matrixCount;
@@ -90,7 +92,7 @@ static int load_matrix(const GbiMemory *m,uint32_t a,float *out) {
     }
     return 0;
 }
-static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c) { GbiVtx v[3]; if(!cb||!cb->tri)return; v[0]=d->vtx[a&31];v[1]=d->vtx[b&31];v[2]=d->vtx[c&31];cb->tri(cb->user,v,&d->st); }
+static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c,int op) { GbiVtx v[3]; int i,ix[3]; if(!cb||!cb->tri)return; ix[0]=a&31;ix[1]=b&31;ix[2]=c&31; for(i=0;i<3;i++){ v[i]=d->vtx[ix[i]]; v[i].loaded=d->vtxValid[ix[i]]; v[i].v0off=d->vtxV0[ix[i]]; v[i].opcode=(uint8_t)op; } cb->tri(cb->user,v,&d->st); }
 /* F3DEX2 G_SETOTHERMODE_H/L: w0 bits 0-7 are len-1, bits 8-15 are 32-sft-len,
  * so the field starts at sft and is len bits wide. w1 holds the new bits. A
  * whole-word assignment loses every other field: the ROM sets the render mode
@@ -126,11 +128,12 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
                 o->pos[0]=(int16_t)gbi_read16(&work,a);o->pos[1]=(int16_t)gbi_read16(&work,a+2);o->pos[2]=(int16_t)gbi_read16(&work,a+4);
                 o->st[0]=(int16_t)gbi_read16(&work,a+8);o->st[1]=(int16_t)gbi_read16(&work,a+10);
                 o->rgba[0]=gbi_read8(&work,a+12);o->rgba[1]=gbi_read8(&work,a+13);o->rgba[2]=gbi_read8(&work,a+14);o->rgba[3]=gbi_read8(&work,a+15);
-                o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0);o->src=(uint32_t)(off+i*16); }
+                o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0);o->src=(uint32_t)(off+i*16);
+                d->vtxValid[(first+i)&31]=1; d->vtxV0[(first+i)&31]=(first!=0); }
             break; }
-        case 0x05: { unsigned a=((w1>>17)&0x7f),b=((w1>>9)&0x7f),c=((w1>>1)&0x7f);tri(d,cb,a,b,c);break; }
-        case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c);tri(d,cb,x,y,z);break; }
-        case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f);tri(d,cb,a,b,c);tri(d,cb,a,c,x);break; }
+        case 0x05: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f);tri(d,cb,a,b,c,0x05);break; }
+        case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c,0x06);tri(d,cb,x,y,z,0x06);break; }
+        case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f);tri(d,cb,a,b,c,0x07);tri(d,cb,a,c,x,0x07);break; }
         case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
         case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
         case 0xDA: { float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;

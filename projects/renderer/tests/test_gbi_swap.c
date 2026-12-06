@@ -97,7 +97,7 @@ static void build(int swapped)
     cmd(ram, at, 0xFC129804u, 0x3F15FFFFu, swapped); at += 8; /* SETCOMBINE */
     cmd(ram, at, 0xE300010Au, 0x00100000u, swapped); at += 8; /* OTHERMODE_H cycle 2 */
     cmd(ram, at, 0xE200001Cu, 0x0C192078u, swapped); at += 8; /* OTHERMODE_L render mode */
-    cmd(ram, at, 0x05000000u, 0x00000204u, swapped); at += 8; /* TRI1 (0,1,2) */
+    cmd(ram, at, 0x05000204u, 0u, swapped); at += 8; /* TRI1 (0,1,2) */
     cmd(ram, at, 0xDF000000u, 0u, swapped);        at += 8;   /* ENDDL */
 }
 
