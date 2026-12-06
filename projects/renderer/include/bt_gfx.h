@@ -120,4 +120,9 @@ void bt_read_color(BtTarget t, void *rgba5551);  /* jiggy game CPU patch; slow p
 /* tests */
 int  bt_read_screen_rgba8(void *out, int w, int h);
 
+/* Added by T7: show the screen target on the browser canvas (Emscripten only;
+ * a no-op natively). width/height are the canvas size in pixels. Call after
+ * bt_frame_end(). */
+void bt_present(int width, int height);
+
 #endif /* BTREND_BT_GFX_H */

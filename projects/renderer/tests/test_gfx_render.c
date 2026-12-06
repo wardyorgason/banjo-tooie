@@ -590,6 +590,37 @@ int main(void) {
         g_failures++;
     }
 
+    /* T7: a destroyed texture slot is reusable. Create and destroy 100
+     * textures in turn, then one more must still succeed. Without slot reuse
+     * the 64-slot limit would reject the 65th texture. */
+    {
+        int i;
+        int ok = 1;
+        uint8_t oneTexel[4] = { 255, 255, 255, 255 };
+
+        for (i = 0; i < 100; i++) {
+            BtTex t = bt_tex_create(1, 1, BT_FMT_RGBA8, oneTexel, 1);
+            if (t.id == 0) {
+                ok = 0;
+                break;
+            }
+            bt_tex_destroy(t);
+        }
+        if (ok) {
+            BtTex last = bt_tex_create(1, 1, BT_FMT_RGBA8, oneTexel, 1);
+            printf("edge: 100 create/destroy cycles then one more: id=%u %s\n",
+                   last.id, last.id != 0 ? "PASS" : "FAIL");
+            if (last.id == 0) {
+                g_failures++;
+            } else {
+                bt_tex_destroy(last);
+            }
+        } else {
+            printf("edge: texture create failed at cycle %d FAIL\n", i);
+            g_failures++;
+        }
+    }
+
     ensure_parent_dir(PNG_PATH);
     if (!stbi_write_png(PNG_PATH, SCENE_W, SCENE_H, 4, pixels, SCENE_W * 4)) {
         fprintf(stderr, "test_gfx_render: stbi_write_png failed for %s (errno %d)\n",

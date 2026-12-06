@@ -66,9 +66,9 @@ int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks 
         case 0x01: { unsigned n=(w0>>12)&255, end=(w0>>1)&127, first=end-n; unsigned i; const uint8_t *q;
             if(n>32 || resolve(&work,w1,(size_t)n*16,&q))return -1;
             d->vertexLoadCount+=n;for(i=0;i<n;i++){ const uint8_t *v=q+i*16; GbiVtx *o=&d->vtx[(first+i)&31]; o->pos[0]=(int16_t)be16(v);o->pos[1]=(int16_t)be16(v+2);o->pos[2]=(int16_t)be16(v+4);o->st[0]=(int16_t)be16(v+8);o->st[1]=(int16_t)be16(v+10);memcpy(o->rgba,v+12,4);o->mtx=(uint16_t)(d->matrixCount?d->matrixCount-1:0); } break; }
-        case 0x05: { unsigned a=((w1>>17)&0x7f)/2,b=((w1>>9)&0x7f)/2,c=((w1>>1)&0x7f)/2;tri(d,cb,a,b,c);break; }
-        case 0x06: { unsigned a=((w0>>17)&0x7f)/2,b=((w0>>9)&0x7f)/2,c=((w0>>1)&0x7f)/2,x=((w1>>17)&0x7f)/2,y=((w1>>9)&0x7f)/2,z=((w1>>1)&0x7f)/2;tri(d,cb,a,b,c);tri(d,cb,x,y,z);break; }
-        case 0x07: { unsigned a=((w0>>17)&0x7f)/2,b=((w0>>9)&0x7f)/2,c=((w0>>1)&0x7f)/2,x=((w1>>17)&0x7f)/2;tri(d,cb,a,b,c);tri(d,cb,a,c,x);break; }
+        case 0x05: { unsigned a=((w1>>17)&0x7f),b=((w1>>9)&0x7f),c=((w1>>1)&0x7f);tri(d,cb,a,b,c);break; }
+        case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c);tri(d,cb,x,y,z);break; }
+        case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f);tri(d,cb,a,b,c);tri(d,cb,a,c,x);break; }
         case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
         case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
         case 0xDA: { const uint8_t *q; float m[16],*dst; unsigned flags=(w0>>16)&0xff; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;

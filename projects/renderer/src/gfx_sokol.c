@@ -41,12 +41,12 @@
 /* Fail the build early if BtVertex stops matching the shader's expectations. */
 typedef char bt_vertex_is_16_bytes[(sizeof(BtVertex) == 16) ? 1 : -1];
 
-#define BT_MAX_TEX    64
-#define BT_MAX_MAT    64
-#define BT_MAX_MESH   64
+#define BT_MAX_TEX    512   /* T7: a CI texture takes two slots (image + palette) */
+#define BT_MAX_MAT    512
+#define BT_MAX_MESH   256
 #define BT_MAX_TGT    16
 #define BT_MAX_BONES  64
-#define BT_MAX_CMDS   512
+#define BT_MAX_CMDS   8192  /* T7: one draw per material group; big levels have ~7800 */
 #define BT_DYN_BYTES  (64 * 1024)   /* staged quad vertex bytes, per frame */
 #define BT_DYN_IBYTES (64 * 1024)   /* staged quad index bytes, per frame */
 #define BT_MAX_PIPS   96
@@ -149,6 +149,7 @@ typedef struct {
     int frameOpen, passOpen;
     BtGlTarget *boundTarget;     /* NULL = implicit screen target */
     BtGlTarget screen;
+    int present;                 /* T7 web: draw the screen target to the canvas */
     int frameW, frameH;
     float viewProj[16];
     float perspNorm;
@@ -165,11 +166,17 @@ typedef struct {
 
     sg_sampler smpRepeat, smpMirror, smpClamp, smpPoint;
 
+    sg_pipeline presentPip;      /* T7 web: canvas blit, built on first use */
+    sg_buffer presentVb, presentIb;
+
     int loggedBadMesh, loggedBadTex, loggedBadMat, loggedBadTgt;
     int loggedZeroMesh, loggedDeadMesh;   /* draw: count each kind of bad handle once */
 } BtState;
 
 static BtState G;
+
+/* T7 web: defined with the replay helpers below. */
+static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m);
 
 /* ------------------------------------------------------------- utilities --- */
 
@@ -568,6 +575,28 @@ void bt_light(const float dir[3], const uint8_t col[4], const uint8_t amb[4]) {
 
 /* ----------------------------------------------------------- resource API --- */
 
+/* First free slot, or -1. Handles are slot index + 1, so a slot that was
+ * destroyed is reusable and handles stay valid for the slot's lifetime. */
+static int texFreeSlot(void) {
+    int i;
+    for (i = 0; i < BT_MAX_TEX; i++) {
+        if (!G.tex[i].alive) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static int meshFreeSlot(void) {
+    int i;
+    for (i = 0; i < BT_MAX_MESH; i++) {
+        if (!G.mesh[i].alive) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 BtTex bt_tex_create(int w, int h, BtTexFormat fmt, const void *pixels, int mipLevels) {
     BtTex t = { 0 };
     sg_image_desc d;
@@ -575,8 +604,10 @@ BtTex bt_tex_create(int w, int h, BtTexFormat fmt, const void *pixels, int mipLe
     sg_view v;
     TexSlot *s;
     sg_pixel_format pf;
+    int slot;
 
-    if (!G.inited || w <= 0 || h <= 0 || !pixels || G.nTex >= BT_MAX_TEX) {
+    slot = G.inited ? texFreeSlot() : -1;
+    if (!G.inited || w <= 0 || h <= 0 || !pixels || slot < 0) {
         btlog("bt_gfx: bt_tex_create rejected (state, args or limit)");
         return t;
     }
@@ -604,15 +635,17 @@ BtTex bt_tex_create(int w, int h, BtTexFormat fmt, const void *pixels, int mipLe
         btlog("bt_gfx: bt_tex_create failed (sokol view)");
         return t;
     }
-    s = &G.tex[G.nTex];
+    s = &G.tex[slot];
     s->img = img;
     s->view = v;
     s->w = w;
     s->h = h;
     s->fmt = fmt;
     s->alive = 1;
-    G.nTex++;
-    t.id = (uint32_t)G.nTex;
+    if (slot + 1 > G.nTex) {
+        G.nTex = slot + 1;
+    }
+    t.id = (uint32_t)(slot + 1);
     return t;
 }
 
@@ -673,13 +706,15 @@ BtMesh bt_mesh_create(const BtVertex *v, int nv, const uint16_t *idx, int ni,
     BtMesh m = { 0 };
     MeshSlot *s;
     int i;
+    int slot;
 
+    slot = G.inited ? meshFreeSlot() : -1;
     if (!G.inited || !v || nv <= 0 || !idx || ni <= 0 || !submeshFirst ||
-        nsub <= 0 || G.nMesh >= BT_MAX_MESH) {
+        nsub <= 0 || slot < 0) {
         btlog("bt_gfx: bt_mesh_create rejected (args or limit)");
         return m;
     }
-    s = &G.mesh[G.nMesh];
+    s = &G.mesh[slot];
     s->vbuf = sg_make_buffer(&(sg_buffer_desc){
         .size = (size_t)nv * sizeof(BtVertex),
         .data = { v, (size_t)nv * sizeof(BtVertex) },
@@ -727,8 +762,10 @@ BtMesh bt_mesh_create(const BtVertex *v, int nv, const uint16_t *idx, int ni,
     }
     s->nsub = nsub;
     s->alive = 1;
-    G.nMesh++;
-    m.id = (uint32_t)G.nMesh;
+    if (slot + 1 > G.nMesh) {
+        G.nMesh = slot + 1;
+    }
+    m.id = (uint32_t)(slot + 1);
     return m;
 }
 
@@ -1012,6 +1049,144 @@ int bt_read_screen_rgba8(void *out, int w, int h) {
         return -2;
     }
     return bt_gl_target_read(t, out);
+}
+
+/*
+ * T7 web: show the implicit screen target on the canvas. A browser build has
+ * no default swapchain pass of its own, so this ends the current frame, opens
+ * a swapchain pass over the canvas and draws the screen target as one
+ * full-screen textured quad through the same uber-shader the models use. The
+ * combiner is the plain textured one, with white prim/env so it is the
+ * identity, and the screen image is bound as tex0.
+ *
+ * width/height are the canvas size in pixels, passed in by the page so this
+ * file needs no <emscripten/html5.h>. Native builds are offscreen only, so
+ * there this is a no-op (the PNG comes from bt_read_screen_rgba8).
+ */
+void bt_present(int width, int height) {
+#ifdef __EMSCRIPTEN__
+    static const float kUvPerTexel = 32.0f;   /* raw uv units per texel */
+    BtVertex v[4];
+    uint16_t idx[6] = { 0, 1, 2, 0, 2, 3 };
+    DrawCmd c;
+    BtMaterialDesc m;
+    sg_pipeline_desc pd;
+    int i;
+
+    if (!G.inited) {
+        return;
+    }
+    if (G.frameOpen) {
+        bt_frame_end();
+    }
+    if (width <= 0 || height <= 0) {
+        width = G.frameW;
+        height = G.frameH;
+    }
+
+    if (G.presentPip.id == 0) {
+        memset(&pd, 0, sizeof(pd));
+        pd.shader = G.shd;
+        pd.layout.attrs[ATTR_uber_a_pos] = (sg_vertex_attr_state){
+            .buffer_index = 0, .offset = 0, .format = SG_VERTEXFORMAT_SHORT4 };
+        pd.layout.attrs[ATTR_uber_a_uv] = (sg_vertex_attr_state){
+            .buffer_index = 0, .offset = 8, .format = SG_VERTEXFORMAT_SHORT2 };
+        pd.layout.attrs[ATTR_uber_a_rgba] = (sg_vertex_attr_state){
+            .buffer_index = 0, .offset = 12, .format = SG_VERTEXFORMAT_UBYTE4N };
+        pd.layout.buffers[0].stride = (int)sizeof(BtVertex);
+        pd.layout.buffers[0].step_func = SG_VERTEXSTEP_PER_VERTEX;
+        pd.primitive_type = SG_PRIMITIVETYPE_TRIANGLES;
+        pd.index_type = SG_INDEXTYPE_UINT16;
+        pd.color_count = 1;
+        pd.colors[0].pixel_format = SG_PIXELFORMAT_RGBA8;
+        pd.depth.pixel_format = SG_PIXELFORMAT_NONE;
+        pd.depth.compare = SG_COMPAREFUNC_ALWAYS;
+        pd.cull_mode = SG_CULLMODE_NONE;
+        pd.sample_count = 1;
+        pd.label = "bt_present";
+        G.presentPip = sg_make_pipeline(&pd);
+        if (sg_query_pipeline_state(G.presentPip) != SG_RESOURCESTATE_VALID) {
+            btlog("bt_gfx: bt_present pipeline creation failed");
+            G.presentPip = (sg_pipeline){ 0 };
+            return;
+        }
+    }
+    if (G.presentVb.id == 0) {
+        G.presentVb = sg_make_buffer(&(sg_buffer_desc){
+            .size = sizeof(v),
+            .usage = { .vertex_buffer = true, .write_transient = true },
+            .label = "bt_present_vb" });
+        G.presentIb = sg_make_buffer(&(sg_buffer_desc){
+            .size = sizeof(idx),
+            .usage = { .index_buffer = true, .write_transient = true },
+            .label = "bt_present_ib" });
+        if (G.presentVb.id == 0 || G.presentIb.id == 0) {
+            btlog("bt_gfx: bt_present buffer creation failed");
+            return;
+        }
+    }
+
+    /* NDC quad, with row 0 of the screen image at the top of the canvas. */
+    memset(v, 0, sizeof(v));
+    v[0].pos[0] = -32767; v[0].pos[1] =  32767;
+    v[1].pos[0] =  32767; v[1].pos[1] =  32767;
+    v[2].pos[0] =  32767; v[2].pos[1] = -32767;
+    v[3].pos[0] = -32767; v[3].pos[1] = -32767;
+    v[0].uv[0] = 0; v[0].uv[1] = 0;
+    v[1].uv[0] = (int16_t)(kUvPerTexel * (float)G.screen.w); v[1].uv[1] = 0;
+    v[2].uv[0] = (int16_t)(kUvPerTexel * (float)G.screen.w);
+    v[2].uv[1] = (int16_t)(kUvPerTexel * (float)G.screen.h);
+    v[3].uv[0] = 0; v[3].uv[1] = (int16_t)(kUvPerTexel * (float)G.screen.h);
+    for (i = 0; i < 4; i++) {
+        v[i].rgbaOrNormal[0] = 255;
+        v[i].rgbaOrNormal[1] = 255;
+        v[i].rgbaOrNormal[2] = 255;
+        v[i].rgbaOrNormal[3] = 255;
+    }
+    sg_write_buffer_transient(&(sg_write_buffer_desc){
+        .src.data = { v, sizeof(v) }, .dst.buffer = G.presentVb });
+    sg_write_buffer_transient(&(sg_write_buffer_desc){
+        .src.data = { idx, sizeof(idx) }, .dst.buffer = G.presentIb });
+
+    memset(&m, 0, sizeof(m));
+    m.combiner = BT_CC_TEX_PRIM_ENV_ALT;
+    m.blend = BT_BLEND_OPAQUE;
+    m.zTest = 0;
+    m.zWrite = 0;
+    m.cull = 0;
+    m.uvScale[0] = 1.0f;
+    m.uvScale[1] = 1.0f;
+    memset(&c, 0, sizeof(c));
+    identity(c.model);
+    c.prim = 0xFFFFFFFFu;
+    c.env = 0xFFFFFFFFu;
+
+    sg_begin_pass(&(sg_pass){
+        .action = { .colors[0] = { .load_action = SG_LOADACTION_CLEAR,
+                                   .clear_value = { 0.0f, 0.0f, 0.0f, 1.0f } } },
+        .swapchain = { .width = width, .height = height, .sample_count = 1,
+                       .color_format = SG_PIXELFORMAT_RGBA8,
+                       .depth_format = SG_PIXELFORMAT_NONE },
+    });
+    sg_apply_viewport(0, 0, width, height, true);
+    sg_apply_pipeline(G.presentPip);
+    sg_apply_bindings(&(sg_bindings){
+        .vertex_buffers[0] = G.presentVb,
+        .index_buffer = G.presentIb,
+        .views[VIEW_tex0] = G.screen.color_tex,
+        .views[VIEW_tex1] = G.screen.color_tex,
+        .views[VIEW_pal] = G.whiteView,
+        .samplers[SMP_smp_linear] = G.smpClamp,
+        .samplers[SMP_smp_point] = G.smpPoint,
+    });
+    applyUniforms(&c, &m);
+    sg_draw(0, 6, 1);
+    sg_end_pass();
+    sg_commit();
+#else
+    (void)width;
+    (void)height;
+#endif
 }
 
 /* ------------------------------------------------- quad staging + replay --- */
@@ -1300,6 +1475,13 @@ int bt_init(const BtInitDesc *d) {
 
     sg_setup(&(sg_desc){
         .logger.func = slog_func,
+        /* sokol's defaults (128 images, 256 views, 64 pipelines) are smaller
+         * than the slot tables above, so a full model viewer would exhaust a
+         * pool before it exhausted a table. */
+        .buffer_pool_size = 256,
+        .image_pool_size = BT_MAX_TEX + 16,
+        .view_pool_size = BT_MAX_TEX + 16,
+        .pipeline_pool_size = BT_MAX_PIPS + 16,
         .environment.defaults.color_format = SG_PIXELFORMAT_RGBA8,
         .environment.defaults.depth_format = SG_PIXELFORMAT_DEPTH,
         .environment.defaults.sample_count = 1,

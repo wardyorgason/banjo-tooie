@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banjo-Tooie model viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #101018; color: #ddd;
+               font: 13px/1.4 system-ui, sans-serif; }
+  #app { display: flex; height: 100%; }
+  #side { width: 260px; min-width: 260px; display: flex; flex-direction: column;
+          border-right: 1px solid #262636; }
+  #side h1 { font-size: 14px; font-weight: 600; margin: 0; padding: 10px 12px;
+             border-bottom: 1px solid #262636; }
+  #filter { margin: 8px 12px 4px; padding: 4px 6px; background: #1a1a26;
+            color: #ddd; border: 1px solid #333; border-radius: 3px; }
+  #list { flex: 1; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+  #list li { padding: 3px 12px; cursor: pointer; white-space: nowrap; }
+  #list li:hover { background: #1d1d2b; }
+  #list li.sel { background: #2a2a44; color: #fff; }
+  #view { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #bar { padding: 8px 12px; border-bottom: 1px solid #262636; }
+  #status { color: #9ad; }
+  #stage { flex: 1; display: flex; align-items: center; justify-content: center;
+           min-height: 0; }
+  canvas { width: 640px; height: 480px; image-rendering: pixelated;
+           border: 1px solid #333; background: #181820; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+  #help { padding: 6px 12px; color: #777; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>Models</h1>
+    <input id="filter" type="text" placeholder="filter by id" autocomplete="off">
+    <ul id="list"></ul>
+  </div>
+  <div id="view">
+    <div id="bar"><span id="status">loading the viewer...</span></div>
+    <div id="stage"><canvas id="canvas" width="320" height="240"></canvas></div>
+    <div id="help">Drag to orbit. The ROM is fetched from /rom and never leaves this machine.</div>
+  </div>
+</div>
+<script src="../build/web/bt_viewer.js"></script>
+<script>
+  (function () {
+    var canvas = document.getElementById("canvas");
+    var statusEl = document.getElementById("status");
+    var listEl = document.getElementById("list");
+    var filterEl = document.getElementById("filter");
+
+    var az = 45.0, el = 30.0;
+    var loadedId = -1;
+    var dragging = false, lastX = 0, lastY = 0;
+    var ready = false;
+
+    function say(msg) {
+      statusEl.textContent = msg;
+    }
+    function fail(msg) {
+      say("FAILED: " + msg);
+      statusEl.style.color = "#f66";
+    }
+
+    function render() {
+      if (!ready || loadedId < 0) {
+        return;
+      }
+      Module.ccall("bt_viewer_render", null, ["number", "number", "number", "number"],
+                   [canvas.width, canvas.height, az, el]);
+    }
+
+    function load(id) {
+      if (!ready) {
+        return;
+      }
+      var rc = Module.ccall("bt_viewer_load", "number", ["number"], [id]);
+      if (rc !== 0) {
+        fail("model " + id + ": " + Module.ccall("bt_viewer_status", "string", [], []));
+        loadedId = -1;
+        return;
+      }
+      loadedId = id;
+      statusEl.style.color = "";
+      say(Module.ccall("bt_viewer_status", "string", [], []));
+      var items = listEl.querySelectorAll("li");
+      for (var i = 0; i < items.length; i++) {
+        items[i].className = (items[i].dataId === id) ? "sel" : "";
+      }
+      render();
+    }
+
+    function buildList(count) {
+      var frag = document.createDocumentFragment();
+      for (var id = 0; id < count; id++) {
+        if (Module.ccall("bt_viewer_asset_info", "number", ["number", "number", "number"],
+                         [id, 0, 0]) === 0) {
+          continue;
+        }
+        var li = document.createElement("li");
+        li.textContent = "model " + id;
+        li.dataId = id;
+        li.onclick = (function (modelId) {
+          return function () { load(modelId); };
+        })(id);
+        frag.appendChild(li);
+      }
+      listEl.appendChild(frag);
+      say("ready: " + listEl.children.length + " models");
+    }
+
+    filterEl.oninput = function () {
+      var want = filterEl.value.trim();
+      for (var i = 0; i < listEl.children.length; i++) {
+        var li = listEl.children[i];
+        li.style.display = (want === "" || String(li.dataId).indexOf(want) >= 0) ? "" : "none";
+      }
+    };
+
+    canvas.onmousedown = function (e) {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.className = "dragging";
+    };
+    window.onmouseup = function () {
+      dragging = false;
+      canvas.className = "";
+    };
+    window.onmousemove = function (e) {
+      if (!dragging || loadedId < 0) {
+        return;
+      }
+      az += (e.clientX - lastX) * 0.6;
+      el = Math.max(-85, Math.min(85, el + (e.clientY - lastY) * 0.6));
+      lastX = e.clientX;
+      lastY = e.clientY;
+      render();
+    };
+
+    function start(romBytes) {
+      var ptr = Module._malloc(romBytes.length);
+      if (!ptr) {
+        fail("out of memory for the ROM");
+        return;
+      }
+      Module.HEAPU8.set(romBytes, ptr);
+      var rc = Module.ccall("bt_viewer_start", "number", ["number", "number"],
+                            [ptr, romBytes.length]);
+      Module._free(ptr);
+      if (rc !== 0) {
+        fail(Module.ccall("bt_viewer_status", "string", [], []));
+        return;
+      }
+      ready = true;
+      buildList(Module.ccall("bt_viewer_asset_count", "number", [], []));
+    }
+
+    Module.onRuntimeInitialized = function () {
+      say("fetching the ROM from /rom...");
+      fetch("/rom").then(function (r) {
+        if (!r.ok) {
+          throw new Error("HTTP " + r.status);
+        }
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        start(new Uint8Array(buf));
+      }).catch(function (e) {
+        fail("could not fetch /rom (" + e.message + "); start serve.py with --rom PATH");
+      });
+    };
+    Module.onAbort = function () {
+      fail("the wasm module aborted (see the browser console)");
+    };
+  })();
+</script>
+</body>
+</html>

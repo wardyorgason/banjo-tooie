@@ -59,7 +59,11 @@ add_custom_target(bt_uber_shader DEPENDS "${BT_GEN}/uber_shader.h")
 set(BTGFX_SOURCES
     "${BT_ROOT}/src/gfx_sokol.c"
     "${BT_ROOT}/src/sokol_impl.c")
-if(NOT EMSCRIPTEN)
+if(EMSCRIPTEN)
+    # No GL readback on the web: the page sees the frame through bt_present(),
+    # and this file provides the same BtGlTarget API for the offscreen screen.
+    list(APPEND BTGFX_SOURCES "${BT_ROOT}/src/gl_readback_web.c")
+else()
     list(APPEND BTGFX_SOURCES "${BT_ROOT}/src/gl_readback.c")
 endif()
 add_library(btgfx STATIC
@@ -83,10 +87,11 @@ endif()
 
 
 # --- texdec (T2) -------------------------------------------------------------
-if(NOT EMSCRIPTEN)
-    add_library(texdec STATIC "${BT_ROOT}/src/texdec.c")
-    target_include_directories(texdec PUBLIC "${BT_ROOT}/include")
+# Portable C99: the native build and the web viewer both use it.
+add_library(texdec STATIC "${BT_ROOT}/src/texdec.c")
+target_include_directories(texdec PUBLIC "${BT_ROOT}/include")
 
+if(NOT EMSCRIPTEN)
     enable_testing()
     add_executable(test_texdec "${BT_ROOT}/tests/test_texdec.c")
     target_link_libraries(test_texdec PRIVATE texdec)
@@ -161,6 +166,58 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(bt_census PRIVATE gbidecode btasset)
     target_include_directories(bt_census PRIVATE "${BT_ROOT}/include")
     set_target_properties(bt_census PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+endif()
+
+# --- modelbin (T7): ModelBin parser and geo-layout walker -------------------
+add_library(modelbin STATIC "${BT_ROOT}/src/modelbin.c")
+target_include_directories(modelbin PUBLIC "${BT_ROOT}/include")
+
+if(NOT EMSCRIPTEN)
+    enable_testing()
+
+    add_executable(test_modelbin "${BT_ROOT}/tests/test_modelbin.c")
+    target_link_libraries(test_modelbin PRIVATE modelbin)
+    target_include_directories(test_modelbin PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_modelbin PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME modelbin COMMAND test_modelbin)
+endif()
+
+# --- bt_view (T7): the model viewer -----------------------------------------
+if(NOT EMSCRIPTEN)
+    add_executable(bt_view "${BT_ROOT}/tools/bt_view.c")
+    target_link_libraries(bt_view PRIVATE btgfx modelbin gbidecode btasset texdec)
+    target_include_directories(bt_view PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    target_link_libraries(bt_view PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(bt_view PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+else()
+    # The same source, built for the page: bt_viewer_start/load/render are the
+    # entry points web/viewer.html calls.
+    add_executable(bt_viewer "${BT_ROOT}/tools/bt_view.c")
+    target_link_libraries(bt_viewer PRIVATE btgfx modelbin gbidecode btasset texdec)
+    target_include_directories(bt_viewer PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    target_link_options(bt_viewer PRIVATE
+        "-sMIN_WEBGL_VERSION=2"
+        "-sMAX_WEBGL_VERSION=2"
+        "-sALLOW_MEMORY_GROWTH=1"
+        "-sSTACK_SIZE=1048576"
+        "-sEXPORTED_FUNCTIONS=['_bt_viewer_start','_bt_viewer_load','_bt_viewer_render','_bt_viewer_status','_bt_viewer_asset_count','_bt_viewer_asset_info','_malloc','_free']"
+        "-sEXPORTED_RUNTIME_METHODS=['ccall','cwrap','UTF8ToString','HEAPU8']")
+    set_target_properties(bt_viewer PROPERTIES
+        SUFFIX ".js"
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/web")
 endif()
 
 # --- bt_smoke ---------------------------------------------------------------

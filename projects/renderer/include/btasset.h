@@ -7,6 +7,9 @@
 
 typedef struct BtAssetRom BtAssetRom;
 BtAssetRom *bta_open(const char *romPath);           /* the decompressed ROM */
+/* Added by T7: open from bytes in memory (the web page fetches the ROM). The
+ * bytes are copied. */
+BtAssetRom *bta_open_memory(const void *bytes, size_t size);
 void        bta_close(BtAssetRom *r);
 int         bta_count(const BtAssetRom *r);
 /* type: 4-bit type, flags: 2-bit flags, compSize: 0 for empty entries */

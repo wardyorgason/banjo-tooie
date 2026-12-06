@@ -227,6 +227,29 @@ void bta_close(BtAssetRom *r)
     free(r);
 }
 
+/*
+ * Added by T7 for the web page: the ROM arrives as bytes, not as a file. The
+ * buffer is copied, so the caller keeps ownership of its own.
+ */
+BtAssetRom *bta_open_memory(const void *bytes, size_t size)
+{
+    BtAssetRom *r;
+
+    if (bytes == NULL || size < (size_t)(BTA_DATA_ROM + 4))
+        return NULL;
+    r = (BtAssetRom *)calloc(1, sizeof *r);
+    if (r == NULL)
+        return NULL;
+    r->rom = (uint8_t *)malloc(size);
+    if (r->rom == NULL) {
+        free(r);
+        return NULL;
+    }
+    memcpy(r->rom, bytes, size);
+    r->size = size;
+    return r;
+}
+
 int bta_count(const BtAssetRom *r)
 {
     return r != NULL ? BTA_ENTRY_COUNT : 0;
