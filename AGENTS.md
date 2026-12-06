@@ -25,8 +25,8 @@ Write C for each function. The C must do the same work as the original assembly.
 
 ## Build
 
-1. Run `make` to build the ROM. The result must be a match.
-2. Run `make NONMATCHING=1` to build the ROM from the NONMATCHING C.
+1. From `projects/decomp`, run `make` to build the ROM. The result must be a match.
+2. From `projects/decomp`, run `make NONMATCHING=1` to build the ROM from the NONMATCHING C.
 
 ## NONMATCHING form
 

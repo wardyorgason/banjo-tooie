@@ -3,7 +3,7 @@ sha1: af479771ff5e91ce3732f3d84146614ab71d8d79
 options:
   basename: banjotooie
   target_path: decompressed.us.z64
-  base_path: .
+  base_path: ..
   compiler: IDO
   find_file_boundaries: True
   header_encoding: ASCII
@@ -13,8 +13,8 @@ options:
   asm_data_macro: dlabel
   create_undefined_funcs_auto: False
   create_undefined_syms_auto: False
-  symbol_addrs_path: [ovl_symbol_addrs.us.txt, syscall_symbol_addrs.us.txt, symbol_addrs.us.txt]
-  reloc_addrs_path: [ovl_reloc_addrs.us.txt, reloc_addrs.us.txt]
+  symbol_addrs_path: [config/ovl_symbol_addrs.us.txt, config/syscall_symbol_addrs.us.txt, config/symbol_addrs.us.txt]
+  reloc_addrs_path: [config/ovl_reloc_addrs.us.txt, config/reloc_addrs.us.txt]
   create_asm_dependencies: True
   detect_redundant_function_end: False
   lib_path: build/us

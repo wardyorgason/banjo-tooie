@@ -5,12 +5,14 @@ def fail(msg):
     print(msg, file=sys.stderr)
     sys.exit(1)
 
-# Prefer to use diff_settings.py from the current working directory
-sys.path.insert(0, ".")
+# Load settings beside this script, independent of the working directory.
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
     import diff_settings
 except ModuleNotFoundError:
-    fail("Unable to find diff_settings.py in the same directory.")
+    fail("Unable to find diff_settings.py beside this script.")
 sys.path.pop(0)
 
 # ==== COMMAND-LINE ====

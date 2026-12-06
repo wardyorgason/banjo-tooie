@@ -172,10 +172,10 @@ void patch_crc_values(std::ofstream& compressed_rom, const std::vector<char>& de
 }
 
 int main(int argc, const char** argv) {
-    if (argc != 6) {
+    if (argc != 7) {
         fmt::print(stderr,
             "Compresses a decompressed Banjo Tooie ROM, using the elf file to find sections and adjust certain symbols.\n"
-            "Usage: {} [decompressed ROM] [elf file] [output compressed ROM path] [base ROM path] [decompressed base ROM path]\n", argv[0]);
+            "Usage: {} [decompressed ROM] [elf file] [output compressed ROM path] [base ROM path] [decompressed base ROM path] [overlay config path]\n", argv[0]);
         return EXIT_SUCCESS;
     }
 
@@ -189,6 +189,7 @@ int main(int argc, const char** argv) {
     const char* compressed_rom_path = argv[3];
     const char* baserom_path = argv[4];
     const char* decompressed_baserom_path = argv[5];
+    const char* overlay_config_path = argv[6];
 
     // Read the input roms
     std::vector<char> decompressed_rom_contents = read_file(decompressed_rom_path);
@@ -202,7 +203,7 @@ int main(int argc, const char** argv) {
     // Open the elf file
     ElfHandler elf_file(elf_path);
 
-    std::vector<Segment> overlays = read_config("overlays.us.toml");
+    std::vector<Segment> overlays = read_config(overlay_config_path);
     std::vector<Symbol> overlay_header_symbols;
     overlay_header_symbols.resize(overlays.size());
 

@@ -13,7 +13,7 @@ active when it is outside `#ifndef NONMATCHING` (or inside `#ifdef NONMATCHING .
 or when its C file is in the exclude list (built without -DNONMATCHING).  The output is
 only rewritten when its content changes, so make does not reassemble needlessly.
 
-Usage: nm_jtbl_filter.py --exclude nonmatching_exclude.txt --src-root src --out-root build/us-nm FILE.s...
+Usage: nm_jtbl_filter.py --exclude config/nonmatching_exclude.txt --src-root src --out-root build/us-nm FILE.s...
 """
 
 import argparse

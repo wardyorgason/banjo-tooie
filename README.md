@@ -62,12 +62,12 @@ The default build uses the assembly. Thus the default build is always an exact m
   - If you already cloned it, init the submodules recursively: `git submodule update --init --recursive`
 - Install packages for the C++ libraries fmtlib and toml11.
   - Ubuntu: `sudo apt install libfmt-dev libtoml11-dev gcc-mips-linux-gnu`
-- Install the pip requirements for splat: `python3 -m pip install -r tools/splat/requirements.txt`
-- Install the pip requirements for this project: `python3 -m pip install -r tools/requirements.txt`
-- Put a copy of Banjo-Tooie NTSC-U (SHA1 = af1a89e12b638b8d82cc4c085c8e01d4cba03fb3) in this folder. Name it `baserom.us.z64`.
-- Run `make setup` to decompress the ROM and split it.
-- Run `make` (with an optional job count) to build the ROM. The build compares the result with the original.
-- Run `make` first, then `make NONMATCHING=1` to build a ROM from the NONMATCHING C. This build does not compare the result. It needs the map and ELF of the matching build.
+- Install the pip requirements for splat: `python3 -m pip install -r tools/splat/requirements.txt` from `projects/decomp`.
+- Install the pip requirements for this project: `python3 -m pip install -r tools/requirements.txt` from `projects/decomp`.
+- Put a copy of Banjo-Tooie NTSC-U (SHA1 = af1a89e12b638b8d82cc4c085c8e01d4cba03fb3) in `projects/decomp`. Name it `baserom.us.z64`.
+- Run `make setup` from `projects/decomp` to decompress the ROM and split it.
+- Run `make` from `projects/decomp` (with an optional job count) to build the ROM. The build compares the result with the original.
+- Run `make` first, then run `make NONMATCHING=1` from `projects/decomp` to build a ROM from the NONMATCHING C. This build does not compare the result. It needs the map and ELF of the matching build.
 
 Do not add the ROM, the extracted assembly, or the assets to git.
 

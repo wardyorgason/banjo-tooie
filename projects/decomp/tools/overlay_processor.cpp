@@ -168,10 +168,10 @@ bool write_if_different(const std::filesystem::path& filepath, const std::string
 }
 
 int main(int argc, const char **argv) {
-    if (argc != 3) {
+    if (argc != 3 && argc != 4) {
         fmt::print(stderr,
             "Processes a Banjo Tooie elf file to build overlay headers and the overlay rom table.\n"
-            "Usage: {} [elf file] [output asm path]\n", argv[0]);
+            "Usage: {} [elf file] [output asm path] [optional overlay config path]\n", argv[0]);
         return EXIT_SUCCESS;
     }
 
@@ -184,7 +184,7 @@ int main(int argc, const char **argv) {
 
     ElfHandler elf_file{elf_path};
 
-    std::vector<Segment> overlays = read_config("overlays.us.toml");
+    std::vector<Segment> overlays = read_config(argc == 4 ? argv[3] : "overlays.us.toml");
 
     std::unordered_map<std::string, Segment*> segment_map{};
     std::unordered_map<std::string, Symbol*> symbol_map{};

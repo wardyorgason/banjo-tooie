@@ -1,0 +1,168 @@
+# Validating NONMATCHING functions (Ward asked for this, 2026-12-02)
+
+Goal: measure how often a "functionally equivalent" NONMATCHING function really behaves like the original, and fix the rule if it doesn't.
+
+1. Build check: build the tree with -DNONMATCHING; every NONMATCHING block must compile and link.
+2. Mechanical diff check: for each block, compile its C and compare with the original .s after normalising
+   register names (a consistent one-to-one renaming), stack-slot offsets and instruction order inside a basic block.
+   Classify: equivalent-by-renaming / needs manual review.
+3. Differential test: for leaf and near-leaf functions, run original asm and compiled C side by side in a MIPS
+   emulator (e.g. unicorn) on random inputs and memory, compare outputs, memory writes and calls made.
+4. Spot audit: Opus reviews a random sample of blocks by hand (logic reading) against the asm; count errors.
+5. Whole-game check: boot the NONMATCHING ROM in an emulator and play a few areas; compare with the original.
+Report: counts per class, error rate found by 3 and 4, and any rule change.
+
+## Flagged for extra scrutiny (lead, 2026-12-02)
+- core1/1E36640.c: every NONMATCHING block (func_80020B90/BB8/BE0/C74 by ds7; func_800200B8, 80020738, 80020760, 80020C08, 80020D80, 80020DEC by op1). The original is unoptimised code; differences include spills, nop delay slots and dead branches, beyond the register/slot rule.
+- func_800217F4 (core1, different optimisation settings).
+- func_80800F40_chamazongoldhordeofficial and chswitch_entrypoint_10: constant in a different rodata section; chswitch also lacks a dead block.
+- func_80800000_suexpressmorph: NONMATCHING note says the unrolled loop returns differ ("counter increments only three of four"); check the return values are equal for every index.
+- func_80802844_changlerboss (ds7): 0.4f lands in .rodata instead of late_rodata R_80802D88; value same, check placement.
+- op2 NONMATCHING with rodata-vs-late_rodata constants: func_80800D90_chcoderoombits (0.6f/0.2f), func_80801420_chpiranha (2500.0f).
+- ds6 gc/mapDll.c: func_80800000_gcmapDll and gcmapDll_entrypoint_0 kept NONMATCHING but differ in loop/branch shape and a CSE of a table address (worker said not true near-misses); check logic.
+- ds7 su/mumbofx.c func_808003E4_sumumbofx: kept NONMATCHING with loop guard pre-test vs do-while (shape difference); check logic.
+- include/core1/1E2B200.h: ml_cos2f declared without parameters (f32 ml_cos2f();), floats promoted to double at call sites.
+- ds4 ch/chuffycont func_808002C4_chchuffycont: kept NONMATCHING with two if-chain tails in different order; check logic.
+- func_80800078_chhotwaterpoolbits (ds2): kept with tail block order + v1/v0 result; check equivalence.
+- func_80800718_chhotwaterpoolbits (ds2): two 0.04f merged into .rodata vs R_80800920/R_80800924; float-order keep.
+- vpflicker_entrypoint_2 (dh1): float R_ labels land in .rodata + add.s order; float-order keep.
+- func_8010D490 (dh1): 100000000.0f is .late_rodata D_80126530; locals skewed; rodata keep.
+- func_808069FC_bsfirstp (ds4): keep is missing an addiu v1,v0,0x180 base and has bc1tl vs bc1fl; check equivalence.
+- func_80800000_chtoxicroomprops (ds1): keep lists block order among differences; check equivalence.
+- func_80801F30_chfactoryempspell (ds5): keep passes floats as int bit patterns (0x3F000000 etc.) through guessed s32 prototypes; fix types before relying on it.
+- vplight_entrypoint_3 (ds1): kept although the id-scan loop shape differs; check equivalence or restore pragma.
+- func_808001F0_chfishshootgame, func_808015DC_chfishshootgame (dl1): reported IDENTICAL but only tested inside #ifndef NONMATCHING (pragma active); unverified, comment says "attempt below". Re-test as plain C or remove.
+- func_80800068_chfactorybtwmdoor (ds4): text identical but branch offsets differ (block layout); kept as NONMATCHING, check.
+- func_8080068C_chmonsterinterior (ds4): keep folds an int 60 to a float literal (lui 0x4270) where the original converts at run time (li/mtc1/cvt.s.w); check.
+- sutempleboss_entrypoint_0 (ds2, 2026-12-03): kept as NONMATCHING with switch case-block order differing; check equivalence in the validation pass.
+- func_80801714_chtntmineshoot (ds5, 2026-12-03): original has a trailing dead block the C lacks; check in the validation pass.
+- func_80806068_chgameselect (dl2, 2026-12-03): kept with "compares arg2+1 instead of raw arg2"; check it is the same condition.
+- func_8080041C_chfactorytrashbelt (dh1, 2026-12-03): kept with block-order difference; check equivalence.
+- idwave_entrypoint_0 (ds2, 2026-12-03): kept with "call order" differing; check the calls are independent.
+- func_808011E0_sumultiscore (Haiku op6, 2026-12-03): kept with alpha/halving branch layout differing; check equivalence.
+- func_80801C20_chjiggygamenew (Sonnet op2, 2026-12-03): loop counter steps 1 to 5 vs original 0x60 to 0x1E0; check the indexing is equivalent.
+- func_800BDD24, func_800BE09C (Sonnet op3, 2026-12-03): loop exit bne vs sltu (i != n vs i < n); check n can't be skipped.
+- func_80802730_chfantasyathlete (Haiku ds3, 2026-12-03): uses the return of func_80802950, which is void in C; if func_80802950 is C in the NONMATCHING build the value is garbage. Fix func_80802950's return type.
+- ch/banjocurrent.c and gc/zoombox.c NONMATCHING blocks (Haiku ds2, 2026-12-03): some kept with "branch shape" differences; check equivalence.
+- func_800E1C00 (core2/1EBB4F0.c, NONMATCHING C by DeepSeek ds1): its C takes 4 params, but the original and its callers use 5 (img, pos, wScale, hScale, out). Wrong in the NONMATCHING build: fix the signature. Blocks func_800E28A4/2720/2AA4/2C54.
+- ch/factory/magnet.c (Haiku ds1, 2026-12-03): func_80800000 (sort loop shape), func_808025B4 (loop layout, dead float stores dropped), func_80800B20 (case-dispatch layout) kept on reading only; check.
+- FIXED 2026-12-03 by Sonnet ds5: func_800E1C00 now 5 params; its four callers then matched exactly. To do: func_80801108 (core2/1EDAEA0.c + header) is void in C but its caller uses the value; should return s32.
+- func_800DDDC4 (Sonnet op4, 2026-12-03): kept as NONMATCHING from the attempt file without re-checking its diff; verify.
+- func_808005D0_chnutsnbolts (Sonnet ds1, 2026-12-04): slti vs sltiu (signed vs unsigned compare); check the value can't be negative.
+- func_80804810_chstoneballcontrol (Sonnet ds3, 2026-12-04): reads an uninitialised v1 in the default case, as the original does; harmless on N64 but a port may want it zeroed.
+- func_808010C4_chmusicmenu (Sonnet op2, 2026-12-04): last edit (count==0 reorder) never rebuilt or diffed; verify.
+- func_808003D8_chnicecavemen, func_80800624_chnicecavemen (Sonnet op2): kept with block order / branch shape differences; check equivalence.
+- func_800A6B24 (Sonnet op3, 2026-12-04): last edit committed without a build; verify it compiles and matches the .s logic (constant 2000.0f).
+- func_808007A4_chhoopswoop, func_80801838_chhoopswoop (Sonnet op3): kept with block/branch layout differences; check equivalence.
+- func_8080595C_chgameselect, func_8080714C_chgameselect (Sonnet ds5, 2026-12-04): block layout / loop approximation; check equivalence.
+- func_808039D4_chquiz (Sonnet ds2, 2026-12-04): arg2 == 2 block placed differently; check equivalence.
+- func_8080160C_subaddierouteDll (Sonnet ds5, 2026-12-04): given a 6th unused s32* param so subaddierouteDll_entrypoint_7 can pass it; check against the .s.
+- func_80800A4C_chevilspirit (Sonnet op3, 2026-12-04): calls ml_cos2f(x) but the header declares f32 ml_cos2f() with no params, so the f32 is passed as a double: likely wrong in the NONMATCHING build. Fix the prototype to f32 ml_cos2f(f32) after checking callers.
+- chfirefx_entrypoint_3 (Sonnet ds5, 2026-12-04): computes lim before the func_800EFC7C call where the original computes it after; check the call can't change its inputs.
+- func_80800FD4_chlagoonufoint (DeepSeek ds3, 2026-12-04): kept with loop shape differing (bnel against a computed end pointer); check equivalence.
+- func_80802CF0_chflysaucer, func_808009DC_chflysaucer (DeepSeek op3, 2026-12-04): kept with switch case bodies in a different order; check equivalence.
+- func_808026D0_chdinoboss (DeepSeek ds4, 2026-12-04): kept with inner switch compare order / block layout differing; check equivalence.
+- func_800D7948 (DeepSeek ds1, 2026-12-04): committed with its last constant fix not rebuilt or diffed; verify.
+- core1/1E2F380.c (Sonnet ds1, 2026-12-04): func_800260B0 prototype made unprototyped s32 func_800260B0(); check it takes no float args (else they pass as double in the NONMATCHING build).
+- func_8080451C_chcollballcontrol (Sonnet ds2, 2026-12-04): reads an uninitialised stack slot in its default case, as the original does.
+- func_808008D8_gcboundDll (Sonnet ds5, 2026-12-04): four f32[2] locals the original zero-initialises are left uninitialised (ds5 says they are dead); verify they are never read.
+- func_80800F6C_gcboundDll (Sonnet ds5): divides by a constant 28 where the original divides by a variable holding 28; equivalent unless the variable can change.
+- mlspline_entrypoint_4/5 (Sonnet ds5): loop rotation not reproduced; check equivalence.
+- func_80800000_bainvisible (Sonnet op4, 2026-12-04): constant changed 748.0f -> 750.0f after its last diff; verify.
+- func_80800028_chamazonstadiumguard (Sonnet op4, 2026-12-04): tail bit test repeated in each case arm vs once; sltiu vs slti on a 6-bit field; check equivalence.
+- func_808000EC_charmouredcaveman, func_80800298_chbadbeehive (Sonnet ds5, 2026-12-04): kept with a branch shape difference; check equivalence. func_80800644_chfootwear should return s32 (its caller func_808000B8 uses the value).
+- func_8009370C (core2, declared void) really returns Unkfunc_800E0960_1*; func_80800F14_bsfirstp declares it locally (Sonnet ds1, 2026-12-04). Fix the core2 definition.
+- func_80803378_chweldarboss is declared void but returns f32 (its caller func_80801AA0_chweldarboss casts the call; Sonnet ds3, 2026-12-04). Fix the declaration.
+- func_80800348_chflysaucercrate (Sonnet ds1, 2026-12-04): sra vs srl kept as near-miss; signed vs unsigned shift, check the value cannot be negative.
+- func_80801268_gcdialogexec (Sonnet ds1, 2026-12-04): compares type against 0x1D/0x78 where the original compares type+0xC against 0x29/0x84; same unless the add wraps (check the type width).
+- func_8080059C_chbadjinjo (Sonnet ds3, 2026-12-04): passes arg 3 of _subaddierouteDll_entrypoint_5 as lhu 0xE where the original passes lw 0xC; su/baddierouteDll.h declares it u16 but beehive/bkcart declare s32/u32. Fix the header type.
+- func_808005C4_chterryegg: draft C (notes/attempts) uses a rodata byte table inside the jump-table rodata; pragma-only until the table is split out (lead reverted the unverified block).
+- func_80801AD8_chinflatableboss: prototype takes a float but func_80800A98 passes an s16 in a2 (called through a cast; Sonnet ds2, 2026-12-04). Fix the prototype.
+- func_808006F8_chamazongoldhordeofficial (Sonnet op3, 2026-12-04): kept with a branch shape difference (arg0 in a3 vs s0); check equivalence.
+- func_80802A2C_chquiz (Sonnet ds5, 2026-12-04): loop-init placement differs in the 0x1F case; check equivalence.
+- func_80800C88_chlakemonster (Sonnet ds2, 2026-12-04): branch sense differs on a couple of tests; check equivalence.
+- func_80801AF0_changlerboss is defined void but returns a value (tail call); func_808002E0_changlerboss calls it through a cast (Sonnet ds1, 2026-12-04). Fix the definition.
+- func_80800224_chfactorymagnet (Sonnet ds1): last local-order change only nmcheck-compiled, not diffed; re-diff in the validation pass.
+- func_800FB968 (DeepSeek ds1, 2026-12-04): committed C dropped calls to func_80017070/func_800177C4/func_80017EC0 and used mask=0; lead reverted to the pragma. Draft in the ds1 report is NOT usable as is.
+- func_8001608C, func_808000BC_chswampplatform (DeepSeek ds1, 2026-12-04): kept as near-misses by a run that also falsely kept func_800FB968; re-diff both in the validation pass.
+- bsfirstp_entrypoint_26 (DeepSeek op3, 2026-12-04): case bodies laid out by value not .text order, several branches inverted, frame 0xC0 vs 0xF8; check the case mapping and equivalence.
+- func_800FB968 (DeepSeek ds1 rerun, 2026-12-04): now has the full call list and mask from func_80017070; branch-likely differences only per the worker, but this function had a false keep before: re-diff in the validation pass.
+- include/ch/bounce.h: _chbounce_entrypoint_5's first parameter is declared u16 but the original passes a full word (no andi) from func_80800294_sucoasterhit; fix the header type (DeepSeek op4, 2026-12-04).
+- func_800ED964 (core2/1EC6180.c) is defined K&R-style and its header prototype is wrong; func_800ED9B4/func_800EDBA0 (Sonnet op2, 2026-12-04) call it with one argument. Fix the header and definition.
+- chbounce_entrypoint_8 (Sonnet ds1, 2026-12-04): kept with a dispatch branch layout difference; check equivalence.
+- func_80116914 (Sonnet ds3, 2026-12-04): written as void (huft_build-like); check no caller uses a return value. func_80800298_chstatueboss, dbmorph_entrypoint_3: kept with a final if/else branch sense difference; check equivalence.
+- func_808002FC_chfpsgame (Sonnet op4, 2026-12-04): calls func_808003D0 through a K&R (unprototyped) forward declaration to get a one-argument call; give func_808003D0 its real prototype in the validation pass.
+- func_800EAA2C (Sonnet op1, 2026-12-04): arg5/arg6 declared volatile only to force stack use; remove volatile in the validation pass (behaviour same).
+- func_80801058_chquiz (Sonnet ds5, 2026-12-04): K&R definition (float word passed as s32) and an unused s32 pad[2] to fix the frame; give it a real prototype in the validation pass.
+- gcdialogexec_entrypoint_0 (Sonnet ds5, 2026-12-04): weakest near-miss of that unit (store duplicated in both arms, return laid out inline); re-check equivalence.
+- func_80800338_ncpoddialog, func_808015CC_ncpoddialog, func_80801B98_ncpoddialog (Sonnet op3, 2026-12-04): kept with tail/case block order and a different loop pointer base; check equivalence (80801B98 once had wrong store offsets from DeepSeek).
+- func_808000C0_chprisonbits (Sonnet op2, 2026-12-04): 15-byte struct copy as lwl/lwr + byte tail vs lw,lw,lw,lwr; same bytes. func_80800644_chfootwear now returns s32 (earlier flag resolved).
+- func_800AC978, func_800AD2C8 (Sonnet ds3, 2026-12-04): diff not read line by line by the worker; func_80800000_scradar frame 40 vs 176 (original uses ra as a temp): re-diff all three in the validation pass.
+- func_80800554_chseaweedbaddy (Sonnet op1, 2026-12-04): case-2 shared-return branch shape differs; check equivalence.
+- func_80801164_chfactorytoxiccloud (Sonnet ds1, 2026-12-04): now declared s32 but still falls off the end (value is func_8010BA80's result in v0); add an explicit return in the validation pass - undefined behaviour in a port.
+- include/core2/1EAB8B0.h declares func_800D2054 void, but callers use its s32 result and several files redeclare it locally (Sonnet op3, 2026-12-04). Fix the header.
+- sucoaster_entrypoint_17 (Sonnet op4, 2026-12-04): guard branch shape differs; check equivalence.
+- include/ch/bounce.h _chbounce_entrypoint_5 now (s32, s32) (Sonnet ds1, 2026-12-04): earlier flag resolved.
+- func_8080027C_sucoaster (case 18 test of mem[0x16]==0 listed as a difference), func_80800A1C_chcaptainblubber (4 KB of the diff unread) (Sonnet op2, 2026-12-04): re-diff in the validation pass.
+- gcdialogexec_entrypoint_10 (Sonnet op3, 2026-12-04): ~350 diff lines (cases -4..-6, start of default) unread; re-diff in the validation pass.
+- chdinofamilyfx_entrypoint_0, func_80800220_chdinoboss, func_8080031C_cheel (Sonnet ds5, 2026-12-04): diff middles unread (output cut); re-diff in the validation pass.
+- sucoasterfly_entrypoint_4 (Sonnet op4, 2026-12-04): andi 0xF0 vs 0xFFF0 kept as near-miss; same only if the value is stored as a byte - check.
+- func_800D36A8 (Sonnet ds1, 2026-12-04): committed as NONMATCHING without a diff run (only nmcheck); re-diff in the validation pass. func_80116898/801168AC/80116850 are 64-bit hand-written asm (handwritten_asm.txt).
+- gctransitionDll_entrypoint_4 (DeepSeek ds5, 2026-12-04): unk4 is declared f32 but the original compares it as an integer (lw/slti); check the C really does an integer compare and fix the field type.
+- func_800D2054 now s32 in include/core2/1EAB8B0.h (DeepSeek ds5): earlier flag resolved. func_80800FEC_chwumbawigwam (DeepSeek ds5, 2026-12-04): default body inline vs out-of-line; check block layout equivalence.
+- chmoley_entrypoint_1 (DeepSeek op2, 2026-12-04): kept with block order changed (default falls through into the case-1 clear-flag body); confirm the original's default also reaches that body.
+- func_801164E0 (DeepSeek op1, 2026-12-04): defined (f32*, u8*, f32*, f32*, s32) but declared (f32*, s32, s32*, s32*, s32) in src/core2/1EE8860.c:16; unify the prototype.
+- func_800CE1A8 (DeepSeek op3, 2026-12-04): tail branch-block shape differs; func_800CF190 uses inverted float compares (c.le vs c.lt): equivalent except for NaN - check both.
+- func_80802AA8_bsfirstp takes FirstpPair by value but the original passes the word in a1; change its second parameter to s32 (blocks func_808078F4_bsfirstp) (DeepSeek ds5, 2026-12-04).
+- func_80800B80_chfactorytwinklies (DeepSeek ds1, 2026-12-04): c1||c2 evaluated in the other order and tail of the diff unread - check the conditions have no side effects and re-diff. func_800F43A8 calls bzero with no prototype in scope (implicit int) - add the prototype.
+- func_80801080_chsilo (dispatch beq vs bne, guessed unk6C_0 field), func_80800F34_subaddierouteDll (one store's position differs) (DeepSeek op3, 2026-12-04): check equivalence.
+- func_800D56C4 (DeepSeek ds3, 2026-12-04): original has an extra andi 0xff intermediate the C lacks - check no value is truncated to u8 in the original that the C keeps wide.
+- func_80012BB4 (DeepSeek op3, 2026-12-04): earlier give-up had D_8006A14C incremented after osPiStartDma vs before in the original; this keep claims no real difference - confirm the increment order (PI DMA path).
+- func_800D2CD0 (DeepSeek op1, 2026-12-04): index formula refined late with only nmcheck; re-diff the committed version. func_800A235C draft (uncommitted, discarded) had fixes: d is f32 at 0x18; inner clamp if (min > v) { v += 0x28; if (v > min) v = min; } else if (v < min) { v -= 0x28; ... }.
+- func_80801568_chflysaucer (DeepSeek ds5, 2026-12-04): block order of the case-4/6 tails differs; check every path reaches the same bodies.
+- func_8002D328, func_8002D030 (core1/1E44B60.c): DeepSeek op2's C (commit 83ad2639) was reverted by the lead because it moved the two pragmas into a different order and broke the matching build; reuse that C at each function's own pragma position.
+- func_80800228_chmayafarmer (DeepSeek op1, 2026-12-04): kept with block layout differing (0x95 arm first in the original); claimed per-path call order identical - verify each path.
+- func_80028DF0 (Sonnet ds5, 2026-12-04): original-side diff tail past ~line 400 unread; re-diff in the validation pass.
+- func_80802574_chdragonbrothers (Sonnet op2, 2026-12-04): second build's diff only checked at the fixed spots; re-diff in the validation pass.
+- func_8080185C_chflysaucer (Sonnet op3, 2026-12-04): original passes a0 = arg0 to func_808004F0_chflysaucer, declared void(void) in the file; check whether the callee uses a0 and fix its prototype.
+- func_80108F08 (Sonnet op3, 2026-12-04): last build's diff tail inferred, not read; re-diff in the validation pass.
+- src/overlays/gc/zoombox.c: func_80015E80/F28/ECC/F5C are implicitly declared (no prototypes); add proper prototypes in the validation pass (Sonnet op1, 2026-12-04).
+- func_8008E2AC (Sonnet coreJT proof, 2026-12-04): kept as NONMATCHING without a byte diff against the .s; diff it in the validation pass.
+- func_8080071C_chintrochar (2843 instr, Sonnet op2, 2026-12-04): C written (250 calls identical, all dispatch nodes match) but the lui/ori a1 constant sequences and stack args were not compared; lead reverted the unverified commit. Patch with the C: notes/attempts/func_8080071C_chintrochar.patch (also changes func_8080071C prototype to (Actor*, s32) and its call in func_808034C4).
+- func_8080030C_chweldarboss, glsplinecs_entrypoint_1 (Sonnet op4, 2026-12-04): final diffs only partly read; re-diff in the validation pass. func_800AF614 (1466 instr GBI builder) untouched.
+- func_800B62CC (Sonnet ds1, 2026-12-04): texture-rectangle s/t signed-clamp branches folded into plain shifts - check the clamp is really a no-op; first 100 diff lines only previewed.
+- func_80804170_chquiz, func_808058F0_chquiz (Sonnet ds1, 2026-12-04): first 56-85 lines of the final diffs not re-read; func_808058F0 leaves local v uninitialised in cases 0x1493-0x1495 as the original does.
+- func_800D6378 (Sonnet op3, 2026-12-04): returns an uninitialised local in the default case, as the original does; decide a defined value for a port. func_800D5034: only the last diff read.
+- func_800A2848 (Sonnet ds5, 2026-12-04): original normalises a2 to 0/1 (sltu t6,zero,a2); the C lacks it - check whether the normalised value is stored or compared (real difference if so).
+- func_800FD2A0 (Sonnet ds1, 2026-12-04): in case 1 the ==2 body is placed before ==3; func_8008EF3C case 11 branch layout; func_80099B94 case 21 branch layout - check equivalence.
+- func_80026BE0 (unk0 store placed after a call), func_80027090 (unk4 store order) (DeepSeek op1, 2026-12-04, core1/1E3E710.c, 1E3E910.c): stores may have moved across calls - check against the .s; fix if a callee can read the field.
+- gzreg_entrypoint_1 (DeepSeek ds3, 2026-12-04, overlays/gz/reg.c): reads hardware registers 0xA4100004/0xA4100008 (DPC); check the C does the same number of reads in the same order (hardware reads can have side effects).
+- func_80021884 / func_80021928 / func_80021794 / func_8002B684 (core1, 2026-12-04): defined by DeepSeek op4 (1E38AA0.c) while op1 gave them file-local prototypes in 1E3E710.c/1E3E910.c/1E42660.c from guesses; check all prototypes agree with the definitions (func_80021928 returns a value stored at obj+0x10).
+- func_80023008 (Opus ds6, 2026-12-04, core1/1E39CE0.c, __handleMIDIMsg): core JT function; the full NONMATCHING link was not run by the worker - confirm via the NM build/boot. Original reads uninitialised cs/vs locals in controller 0x40 (state 4) - kept as is. One dead stack store dropped in case 0xFE.
+- func_800AF614 (Opus ds7, 2026-12-04): 0x1 flag loads 4-bit with format RGBA (original's words) - kept as is.
+- func_80800020_inantab (Opus ds3, 2026-12-04): generated by script from the .s; calls/loops/returns checked by script, diff read by eye only in parts. Exact match likely needs -Olimit for antab.c.
+- func_80092E5C / func_80092DC0 / func_80092D9C (2026-12-04): declared (PlayerState*, f32*) in core2/1ECD170.c (DeepSeek op1, func_800F3BD0) but defined with s32 2nd param in core2/1E6B900.c - reconcile. func_800F3BD0 jump-table case mapping checked by hand only.
+- func_800BABB8 (DeepSeek op3, 2026-12-04, core2/1E93440.c, core JT, 1088 instr): NO instruction diff was ever read (plain C cannot link); only call list, constants and store offsets checked from the .s. Verify by disassembling the NONMATCHING object (objdump) against the .s, as Opus did for func_80023008.
+- func_8002A318 (DeepSeek ds5, 2026-12-04, core1/1E411A0.c): original does four byte stores BEFORE the func_800E9054 call/test; the build does them after - store moved across a call; fix unless func_800E9054 cannot read those fields.
+- func_80029BA0 (DeepSeek ds5, 2026-12-04): binary-search branch tree derived late from slt tests; re-check against the .s.
+- func_8002AD60 (DeepSeek op2, 2026-12-04, core1/1E42810.c, core JT): never diffed (plain C cannot link); verify by objdump of the NONMATCHING object against the .s. Also func_8002B684 prototypes in 5 files changed to s32 return.
+- Boot (Sonnet shift, 2026-12-04): NM ROM reaches frame 1000 then hangs before 3000; bisect suspects flip with code layout (func_80015670 1E2C940.c, 1EE9AB0.c), no semantic bug found. Lead: raw core2 data addresses (e.g. 0x8011A220) in overlay data that go stale when core2 grows. Fixed: bawandglow_entrypoint_3 missing arg, gcdialogDll_entrypoint_0 unk161 u16 read.
+- func_80021AD0 / func_80021A00 (DeepSeek ds1, 2026-12-04, core1/1E38AA0.c): AD0 is defined (s32 index, s32 value) but matched caller func_80012F34 (1E2A0E0.c) calls it with no args, so the original passes whatever is in a0/a1 - check what the original caller leaves there. A00 defined u8 while header says s32 (cannot change without breaking 500+ matched callers).
+- func_8002BD40 (DeepSeek op2, 2026-12-04, core1/1E42810.c): original computes 65536.0f/(f32)n and truncates; C uses integer 0x10000/n (same result for n=2..6, which the guards allow) - float op replaced, confirm n range.
+- func_8002241C (DeepSeek op2, 2026-12-04, core1/1E39CE0.c, core JT): worker's final report was missing; no evidence it was checked beyond nmcheck - verify by objdump vs .s.
+- func_800221B0 (DeepSeek op2, 2026-12-04): final report missing; re-check diff.
+- 2026-12-04 Opus boot fix (bench/nmfix1): NM ROM boots past frame 3000 with an EMPTY exclude list. Bugs found: glsplineDll_entrypoint_0 passed a scalar where the callee writes 3 words; sc/infobar .float callback pointers (filter now rewrites them as symbols); func_8001EE34 -O0 delay-slot loop end (cur = next unconditionally). VALIDATION PATTERNS to check everywhere: arrays passed as scalars, -O0 delay-slot assignments lost in loop ends.
+- 2026-12-05 lead: func_80026BE0's 'store in the jal delay slot' is NOT a bug: a delay-slot instruction executes before the callee starts. EQUIVALENT unless arg0->unk8 can change between the cached load and the call.
+- Validation still open (op2 list): items 14 (func_80804170/func_808058F0_chquiz), 15 (func_800D6378/func_800D5034 uninitialised default), 19 (gzreg_entrypoint_1 hardware reads), 23 (func_80800020_inantab full diff), 24 (func_80092E5C/DC0/D9C signature), 29.
+- 2026-12-05 op1 leftovers still open: gcdialogexec_entrypoint_0 REAL (third store to +0x19C; fix not applied), dbmorph_entrypoint_3 UNSURE, gcdialogexec_entrypoint_10 (xori count), func_80801B98, chprisonbits, seaweedbaddy, sucoaster 17/18, captainblubber, chdinofamilyfx, chdinoboss 0220, cheel, sucoasterfly_4. Tools: /home/ward/valop1/v.sh.
+- 2026-12-05 Claude Sonnet op2 (val-c2 list, merged): all items EQUIVALENT except FIXED func_800D6378 (defined return 0 in case-1/default; e3af7892) and func_80092D9C/DC0/DE4/E5C second param f32* (f5b39ce0). Notes: func_800CF190 differs only for NaN; gzreg_entrypoint_1 reads each DPC register once where the original reads twice (debug print only); func_80800020_inantab checked by call-trace emulation of every switch value (no difference); chquiz pair and func_800F3BD0/func_800D5034 jump tables mapped in full.
+- 2026-12-05 Claude Sonnet op1 (val-op1 list, 11 items): all EQUIVALENT, no commits. gcdialogexec_entrypoint_0: the earlier "third store to +0x19C" claim was WRONG (lead confirmed: the .s has exactly two sw 0x19C, one per arm). dbmorph_entrypoint_3, gcdialogexec_entrypoint_10 (full 1318-line diff), ncpoddialog 80801B98, chprisonbits, seaweedbaddy, sucoaster 17/0x27C, captainblubber, chdinofamilyfx, chdinoboss 0220, cheel, sucoasterfly_4: EQUIVALENT with evidence. zoombox.c: prototypes already present (94eb3644); 28 NM blocks swept, 24 hand-traced; func_80801C0C/80802C80/entrypoint_24/25 sweep only.
+- 2026-12-05 Claude Sonnet audit (op1): open-flag audit in units/open-flags.md. FIXED: func_808001D0_chbanjocurrent (passed func_8008FF94 result instead of character_getActiveIndex() to three calls; 86d2ea74), func_80800B20_chfactorymagnet (case 0x95 lookup id 0 instead of 0x3F6 from a branch delay slot; b44040f0). ~45 val-ds1/ds3 items EQUIVALENT (sweep-only, lower confidence: func_8010D490, chtoxicroomprops 0000, chfactorybtwmdoor 0068, func_800DDDC4, func_800BE09C). New pattern: delay-slot `addiu a0, N` hoisted from a branch target lost in C (sweep shows "li N: original k, C k-1"). Still open: ~26 val-ds3 items, val-left-op1 (func_80116914, chstatueboss 0298, func_800AC978/AD2C8, scradar 0000, func_800D36A8), scradar 808007D4 ml_cos2f.
+- 2026-12-05 Claude Sonnet op2 (open-flags + pattern sweeps, 34 commits, merged): all remaining val-ds3 and val-left-op1 items EQUIVALENT except FIXED chnicecavemen 808003D8 (missing prototype, doubles), chflysaucer 80802CF0 (stack-arg slots). Sweeps (decomp-work/sweeps/: liSweep, jalArgs2, stackSweep, constSweep, cvtSweep, callSweep, brSweep) found and fixed ~30 more real bugs: wrong constants (lavagargoyle 7 vs 28, chchuffyglow 90/180, sumultiscore 720, stoneballcontrol 470, empspell 4000, ufoint divisor 4, monsterinterior 0.0, quizremotectrl 1.0, dragonbrothers 0.999), swapped/rotated args (taxi 11, dinofamilysmall, dragonbrothers rand bounds), wrong callee (fantasycannon set vs get coords), lost calls (swampplatform 9 calls, chrainbow), dropped branch (sucoaster 80802760), unrolled ids (chquiz 80801794), float->double through missing prototypes (4), and 12 one-ulp float literals. Lower-confidence EQUIVALENT: chquiz 80802A2C, func_800D7948, nicecavemen 80800624, ufoint 80800FD4, flysaucer 808009DC, amazonstadiumguard, chbadbeehive, goldhordeofficial. callSweep output not fully traced; sweeps use block-local constant propagation only.
+- 2026-12-05 Claude Sonnet op1 (sweeps over all 2680 NM functions; .L-label parser bug fixed in sweeps/v2, outputs in WSL /home/ward/source/bt-bench/tmp/op1-sweeps/*.out; merged): FIXED chtoxicroomprops 80800390 (ml_remainder_f 45 vs 90), func_8002BAAC (scale 2 vs 8, missing n-1), and six store-across-call cases (bsfirstp 80801D70, func_80105010, dragonbrothers 80801C44, chhoney 80800244, fantasylakebits 80800344, toxicroomprops 80800758). callSweep (20 hits) and brSweep (18) fully triaged; jalArgs2/stackSweep false positives; cvtSweep 0. NOT triaged: constSweep 37 (spot-checked), liSweep 222 beyond filter, storeSweep STMOVE2 40 and STMISS 126, bitsweep 59.
+- 2026-12-05 Claude Sonnet op2 (sweep triage round 2, merged; scripts sweeps/v3, outputs WSL tmp/op2-sweeps): FIXED chfantasyeyeball 808000D8 (0.2 vs 0.4), func_800EE108 (one-ulp 0.15), lagoonufoint 80800294 (20000 vs 12000), chtransparentfish 80800B60 (store +8 vs +4), dragonbrothers 80803F4C (bitfield unk7A_8), chintrochar 80803A78 (bit 31 vs 30), glsplinenode_entrypoint_1 (bitfield order), chfactorytwinklies 808014B0 (slot base), chcoderoombits 808004B8 (extra store), chfactorysparkroom 80800DC8 (delay-slot store only when loop continues). bitsweep, STMISS, STMOVE/2 fully triaged; constAll and liSweep sampled only (not reached: most liSweep hits incl. antab, ~20 unresolved constAll). UNSURE: func_8002AD60 (-O0 JT stores per case). Least certain EQUIVALENT: gcboundDll 808008D8, func_8001608C.
+- 2026-12-05 Claude Opus op1 (differential emulator, merged; tools in WSL /home/ward/source/bt-bench/tmp/diffemu/: diffemu.py, jtcheck.py, protos.py; list differ_final.tsv): runs original and NM function on 24 shared inputs, compares calls/args, memory deltas between calls, return. Validation: flags 25/30 known pre-fix bugs (missed func_800EE108, fantasylakebits, dinofamilysmall, collballcontrol 451C, chbounce_8); 998/1000 exact-match functions same. Full run: 2438 same, 218 differ, 24 unsupported (reloc type 10, step limit). FIXED 38 functions (31 commits): 14 jump-table case labels off by one (new class, jtcheck), 13 wrong arg/offset, 5 call missing/extra/order, 4 condition/constant. NOT reached: ~190 differ entries (most likely artefacts; some probably real), unconfirmed jtcheck hits (dragonbrothers 1D40/2574, kingjinjo 0634, lighthalo 0448, glsplinecs_1, core1/core2 JT functions). Weak spot: float-range conditions.
+- 2026-12-05 Claude Opus ds3 (long attract-demo play test, mupen64plus): FIXED ncpod_entrypoint_20/26 (lost arg1 to _ncpoducam_entrypoint_3; TLB miss ~frame 5000; 67c8e750, merge pending). A second NM-only fault after frame 12,500 on the pre-fix tree; bisect unfinished.
+- 2026-12-05 Claude Opus op1 (diffemu triage of all 218 differ entries + re-run, merged at 94eba484; table WSL tmp/diffemu/triage2.tsv): 148 functions FIXED in 132 commits (delay-slot values lost, inverted conditions, bc1fl select arms swapped, wrong arg/field/offset/stride, missing args or wrong prototypes, lost returns, wrong constants/loop counts); func_80116684 back to GLOBAL_ASM only (hand-written). 83 ARTEFACT with reasons (callee-written stack, aliasing, junk arg regs, callee truncation, NaN-only, unused returns). Not reached: 8 functions whose original times out in the emulator. func_8002AD60: only case 0xB fixed, rest unreviewed. NM ROM builds and boots (frame 6000).
+- 2026-12-05 web port bisect: building src/core1/1E42810.c or 1E39CE0.c from NM C makes game audio all zeros (Node check). Audio agent assigned; port excludes both files meanwhile.
+- 2026-12-05 Claude Opus ds2 (NM audio silence, merged bcff975f): FIXED func_80022D1C (passed &s16 to func_80025084, which writes a 16-byte event; handlers read garbage, no sequence played; diffemu blind to it because stubs never write through pointers) and func_8002AD60 case 0xD (volume unk10/2 vs (unk10*2)/2, voices at half volume). func_8002BD40 second-loop and case 0xB fixes were already in decomp from op1. Node audio peaks/RMS now match the matching build. Lesson: callee writes through pointer args are a diffemu blind spot.

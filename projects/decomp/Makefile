@@ -15,11 +15,12 @@ endif
 # Sources that must be built without -DNONMATCHING even in a NONMATCHING build
 # (their C does not compile yet, or its fallback is known to break the boot).
 # One path per line, relative to the repo root, e.g. src/core2/1EE4270.c
-NM_EXCLUDE_FILE := nonmatching_exclude.txt
+NM_EXCLUDE_FILE := config/nonmatching_exclude.txt
 NM_EXCLUDE      := $(shell grep -v '^[[:space:]]*\(#\|$$\)' $(NM_EXCLUDE_FILE) 2>/dev/null)
 
 LD_SCRIPT_SRC        := banjotooie.ld
-SPLAT_YAML           := baserom.us.yaml
+SPLAT_YAML           := config/baserom.us.yaml
+LD_CONFIG_ARGS       := config/overlays.us.toml
 NM_LD_TOOL           := tools/nm_ld_script.py
 ELF                  := $(BUILD_ROOT)/banjotooie_decompressed.elf
 UNCOMPRESSED_ROM     := $(ELF:.elf=.z64)
@@ -39,7 +40,7 @@ C_SRCS     := $(shell find $(SRC_ROOT) -type f -iname '*.c' 2> /dev/null)
 S_SRCS     := $(shell find $(ASM_ROOT) -type f -iname "*.s" -not -path "asm/$(NONMATCHINGS)/*" 2> /dev/null)
 HASM_SRCS  := $(shell find $(SRC_ROOT) -type f -iname '*.s' 2> /dev/null)
 BIN_SRCS   := $(shell find $(ASSETS_ROOT) -type f -iname '*.bin' -not -iname "relocs.bin" 2> /dev/null)
-OVERLAYS   := $(shell $(PYTHON3_BIN) tools/list_overlays.py overlays.us.toml)
+OVERLAYS   := $(shell $(PYTHON3_BIN) tools/list_overlays.py config/overlays.us.toml)
 
 C_OBJS         := $(addprefix $(BUILD_ROOT)/,$(C_SRCS:.c=.c.o))
 C_EXEMPT_OBJS  := $(filter $(C_OBJS),$(addprefix $(BUILD_ROOT)/,$(NM_EXCLUDE:.c=.c.o)))
@@ -106,7 +107,7 @@ ifneq ($(C_EXEMPT_OBJS),)
 $(C_EXEMPT_OBJS): CPPFLAGS := $(CPPFLAGS_BASE)
 endif
 ASFLAGS   := -w -march=vr4300 -mabi=32 -mgp32 -mfp32 -mips3 -mno-abicalls -G0 -fno-pic -gdwarf -c -x assembler-with-cpp -D_LANGUAGE_ASSEMBLY
-LDFLAGS   := -nostdlib -T undefined_syms.us.txt --build-id=none --emit-relocs --whole-archive --no-warn-mismatch
+LDFLAGS   := -nostdlib -T config/undefined_syms.us.txt --build-id=none --emit-relocs --whole-archive --no-warn-mismatch
 BINOFLAGS := -I binary -O elf32-tradbigmips
 Z64OFLAGS := -O binary --gap-fill=0x00
 
@@ -124,7 +125,7 @@ $(UNCOMPRESSED_ROM): $(ELF)
 	$(OBJCOPY) $(Z64OFLAGS) $< $@
 
 $(ROM) : $(UNCOMPRESSED_ROM) $(ELF)
-	tools/rom_compressor $(UNCOMPRESSED_ROM) $(ELF) $(ROM) $(BASEROM) $(DECOMPRESSED_BASEROM)
+	tools/rom_compressor $(UNCOMPRESSED_ROM) $(ELF) $(ROM) $(BASEROM) $(DECOMPRESSED_BASEROM) $(LD_CONFIG_ARGS)
 	tools/n64crc $@ > /dev/null
 
 # splat's script is generated for the matching build (build/us).  The
@@ -181,14 +182,14 @@ $(OVERLAY_HEADER_OBJS): $(BUILD_ROOT)/%.bin.o: $(BUILD_ROOT)/%.s
 $(OVERLAY_TABLE_OBJ): $(OVERLAY_TABLE_SRC)
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
 
-$(OVERLAY_HEADER_SRCS) $(OVERLAY_TABLE_SRC) &: $(PRELIM_ELF)
-	tools/overlay_processor $(PRELIM_ELF) $(BUILD_ROOT)/assets > /dev/null
+$(OVERLAY_HEADER_SRCS) $(OVERLAY_TABLE_SRC) &: $(PRELIM_ELF) config/overlays.us.toml
+	tools/overlay_processor $(PRELIM_ELF) $(BUILD_ROOT)/assets $(LD_CONFIG_ARGS) > /dev/null
 
 $(OVERLAY_SYSCALLS_OBJ): $(OVERLAY_SYSCALLS_SRC)
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
 
-$(OVERLAY_SYSCALLS_SRC): overlays.us.toml
-	tools/syscall_builder $(BUILD_ROOT)/assets
+$(OVERLAY_SYSCALLS_SRC): config/overlays.us.toml
+	tools/syscall_builder $(BUILD_ROOT)/assets config/overlays.us.toml
 
 $(BIN_OBJS): $(BUILD_ROOT)/%.bin.o: %.bin | $(BIN_BUILD_DIRS)
 	$(OBJCOPY) $(BINOFLAGS) $< $@

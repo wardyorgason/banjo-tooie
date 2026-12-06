@@ -34,7 +34,7 @@ reassemble needlessly.
 
 Usage: nm_abs_filter.py --map build/us/banjotooie_decompressed.map
                         [--elf build/us/banjotooie_decompressed.elf]
-                        [--exclude nonmatching_exclude.txt --src-root src]
+                        [--exclude config/nonmatching_exclude.txt --src-root src]
                         --out-root build/us-nm FILE.s...
 """
 

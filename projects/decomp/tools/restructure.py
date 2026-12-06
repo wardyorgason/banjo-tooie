@@ -63,7 +63,7 @@ IGNORED_FILES = (
 
 PROJECT_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), os.path.pardir))
 OVERLAYS_PATH = os.path.join(PROJECT_ROOT, "src", "overlays")
-SPLAT_CONFIG = os.path.join(PROJECT_ROOT, "baserom.us.yaml")
+SPLAT_CONFIG = os.path.join(PROJECT_ROOT, "config", "baserom.us.yaml")
 
 DRY_RUN = True
 

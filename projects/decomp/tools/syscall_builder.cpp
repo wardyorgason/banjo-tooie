@@ -112,14 +112,14 @@ std::unordered_set<std::string> xori_entrypoints{
 };
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
+    if (argc != 2 && argc != 3) {
         fmt::print(stderr,
             "Builds the syscall table for Banjo-Tooie.\n"
-            "Usage: {} [output asm path]\n", argv[0]);
+            "Usage: {} [output asm path] [optional overlay config path]\n", argv[0]);
         return EXIT_SUCCESS;
     }
     
-    std::vector<Segment> overlays = read_config("overlays.us.toml");
+    std::vector<Segment> overlays = read_config(argc == 3 ? argv[2] : "overlays.us.toml");
     
     std::string output_path = std::string{argv[1]} + "/";
     std::filesystem::create_directories(output_path);
