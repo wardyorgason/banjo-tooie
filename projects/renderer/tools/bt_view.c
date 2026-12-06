@@ -363,9 +363,12 @@ static void build_camera(const float bbMin[3], const float bbMax[3],
 typedef struct {
     uint32_t combine[2], omH, omL, geomode;
     int texOn, tile, fmt, siz;
+    int palette;               /* tile palette bank (CI4) */
     uint32_t texAddr, tlutAddr;
     int tlutCount;
     int uls, ult, lrs, lrt;
+    int texScaleS, texScaleT;  /* G_TEXTURE scale, 0.16 fixed point (65536 = 1.0) */
+    int fallbackTile;          /* 1 when the selected tile was unset and tile 0 was used */
     uint8_t prim[4], env[4];
     int cms, cmt;
     int triCount;
@@ -376,6 +379,7 @@ typedef struct {
     int fmt, siz, w, h;
     uint32_t tlutAddr;
     int tlutCount;
+    int palette;               /* tile palette bank */
     BtTex tex;
     BtTex pal;
 } TexEntry;
@@ -406,19 +410,45 @@ typedef struct {
     GbiVtx firstVertex[4];
 } Collect;
 
-static int group_equal(const Group *g, const GbiState *st)
+/* Pick the tile a draw actually samples. A tile the game never configured has
+ * no size (lrs == lrt == 0) and no image address; sampling it gives one texel
+ * smeared over the submesh. Fall back to tile 0's whole descriptor in that
+ * case (the RDP keeps tile 0 as the render tile), and report it so the caller
+ * can count the fallbacks. Returns 0 when even tile 0 is unset. */
+static int resolve_tile(const GbiState *st, int *tileOut, int *fallback)
 {
     unsigned tile = st->texTile & 7;
 
+    *fallback = 0;
+    if (tile != 0 && st->tile[tile].lrs == 0 && st->tile[tile].lrt == 0 &&
+        st->texImageAddr[tile] == 0) {
+        *tileOut = 0;
+        *fallback = 1;
+        return st->tile[0].lrs != 0 || st->tile[0].lrt != 0 ||
+               st->texImageAddr[0] != 0;
+    }
+    *tileOut = (int)tile;
+    return 1;
+}
+
+static int group_equal(const Group *g, const GbiState *st)
+{
+    int tile, fb;
+
+    if (!resolve_tile(st, &tile, &fb)) {
+        return g->texOn == 0;
+    }
     return g->combine[0] == st->combine[0] &&
            g->combine[1] == st->combine[1] &&
            g->omH == st->othermodeH &&
            g->omL == st->othermodeL &&
            g->geomode == st->geometryMode &&
            g->texOn == st->texOn &&
-           g->tile == (int)tile &&
+           g->tile == tile &&
+           g->fallbackTile == fb &&
            g->fmt == st->tile[tile].fmt &&
            g->siz == st->tile[tile].siz &&
+           g->palette == st->tile[tile].palette &&
            g->texAddr == st->texImageAddr[tile] &&
            g->tlutAddr == st->tlutAddr &&
            g->tlutCount == st->tlutCount &&
@@ -428,13 +458,16 @@ static int group_equal(const Group *g, const GbiState *st)
            g->lrt == st->tile[tile].lrt &&
            g->cms == st->tile[tile].cms &&
            g->cmt == st->tile[tile].cmt &&
+           g->texScaleS == st->texScaleS &&
+           g->texScaleT == st->texScaleT &&
            memcmp(g->prim, st->prim, 4) == 0 &&
            memcmp(g->env, st->env, 4) == 0;
 }
 
 static void fill_group(Group *g, const GbiState *st)
 {
-    unsigned tile = st->texTile & 7;
+    int tile, fb;
+    int ok = resolve_tile(st, &tile, &fb);
 
     memset(g, 0, sizeof(*g));
     g->combine[0] = st->combine[0];
@@ -443,21 +476,26 @@ static void fill_group(Group *g, const GbiState *st)
     g->omL = st->othermodeL;
     g->geomode = st->geometryMode;
     g->texOn = st->texOn;
-    g->tile = (int)tile;
-    g->fmt = st->tile[tile].fmt;
-    g->siz = st->tile[tile].siz;
-    g->texAddr = st->texImageAddr[tile];
-    if (g->texAddr == 0) {
-        g->texAddr = st->texImageAddr[0];
+    g->tile = tile;
+    g->fallbackTile = fb;
+    g->texScaleS = st->texScaleS;
+    g->texScaleT = st->texScaleT;
+    if (ok) {
+        g->fmt = st->tile[tile].fmt;
+        g->siz = st->tile[tile].siz;
+        g->palette = st->tile[tile].palette;
+        g->texAddr = st->texImageAddr[tile];
+        g->uls = st->tile[tile].uls;
+        g->ult = st->tile[tile].ult;
+        g->lrs = st->tile[tile].lrs;
+        g->lrt = st->tile[tile].lrt;
+        g->cms = st->tile[tile].cms;
+        g->cmt = st->tile[tile].cmt;
+    } else {
+        g->texOn = 0;   /* no usable tile: draw untextured */
     }
     g->tlutAddr = st->tlutAddr;
     g->tlutCount = st->tlutCount;
-    g->uls = st->tile[tile].uls;
-    g->ult = st->tile[tile].ult;
-    g->lrs = st->tile[tile].lrs;
-    g->lrt = st->tile[tile].lrt;
-    g->cms = st->tile[tile].cms;
-    g->cmt = st->tile[tile].cmt;
     memcpy(g->prim, st->prim, 4);
     memcpy(g->env, st->env, 4);
     g->triCount = 0;
@@ -680,6 +718,7 @@ static BtTex get_texture(Scene *s, const MbModel *m, const Group *g, BtTex *palO
     s->tex[s->texCount].h = h;
     s->tex[s->texCount].tlutAddr = tlutOff;
     s->tex[s->texCount].tlutCount = g->tlutCount;
+    s->tex[s->texCount].palette = g->palette;
     s->tex[s->texCount].tex = out;
     s->tex[s->texCount].pal = palTex;
     s->texCount++;
@@ -731,8 +770,13 @@ static void build_material(BtMaterialDesc *d, const Group *g, BtTex tex, BtTex p
     d->palette = pal;
     d->wrapS = map_wrap(g->cms);
     d->wrapT = map_wrap(g->cmt);
-    d->uvScale[0] = 1.0f;
-    d->uvScale[1] = 1.0f;
+    /* T7 fix: G_TEXTURE scale is a 0.16 fixed-point multiplier on the S10.5
+     * texture coordinates. It was decoded into GbiState (src/gbi_decode.c:109)
+     * but never applied, so every UV was too large by 1/scale (2x here, since
+     * every model in the ROM sets 0x8000 = 0.5) and textures repeated twice as
+     * often as intended. */
+    d->uvScale[0] = g->texScaleS ? (float)g->texScaleS / 65536.0f : 1.0f;
+    d->uvScale[1] = g->texScaleT ? (float)g->texScaleT / 65536.0f : 1.0f;
     d->lodFrac = 0.0f;
 }
 
@@ -748,6 +792,10 @@ typedef struct {
     int distinctColours;
     int topColourSharePct;     /* share of the most common non-clear colour, per cent */
     int distinctPositions;
+    int fallbackGroups;        /* groups that sampled an unset tile and used tile 0 */
+    int blackPermille;         /* share of near-black drawn pixels */
+    int magentaPermille;       /* share of magenta-ish drawn pixels */
+    int whitePermille;         /* share of near-white drawn pixels */
     int axMin[3], axMax[3];
     int firstVertexCount;
     GbiVtx firstVertex[4];
@@ -895,6 +943,30 @@ static int count_non_empty(const uint8_t *px)
         }
     }
     return n;
+}
+
+/* Share of near-black, magenta-ish and near-white drawn pixels, per mille.
+ * T7: the check for the faults reported on 1534 (black) and 7526 (magenta). */
+static void pixel_fault_stats(const uint8_t *px, int *blackPm, int *magentaPm,
+                              int *whitePm)
+{
+    int i, drawn = 0, black = 0, magenta = 0, white = 0;
+
+    for (i = 0; i < VIEW_W * VIEW_H; i++) {
+        const uint8_t *p = px + (size_t)i * 4;
+        if (abs((int)p[0] - (int)BG[0]) <= 2 &&
+            abs((int)p[1] - (int)BG[1]) <= 2 &&
+            abs((int)p[2] - (int)BG[2]) <= 2) {
+            continue;
+        }
+        drawn++;
+        if (p[0] < 16 && p[1] < 16 && p[2] < 16) black++;
+        if (p[0] > 200 && p[1] < 90 && p[2] > 200) magenta++;
+        if (p[0] > 240 && p[1] > 240 && p[2] > 240) white++;
+    }
+    *blackPm = drawn ? black * 1000 / drawn : 0;
+    *magentaPm = drawn ? magenta * 1000 / drawn : 0;
+    *whitePm = drawn ? white * 1000 / drawn : 0;
 }
 
 /* Distinct non-clear colours, and the share of the most common one, in per
@@ -1077,6 +1149,9 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
         if (scene->groups[g].triCount > 0 && texs[g].id != 0) {
             res->texturedGroups++;
         }
+        if (scene->groups[g].triCount > 0 && scene->groups[g].fallbackTile) {
+            res->fallbackGroups++;
+        }
     }
     res->textures = scene->texCount;   /* the count is only known after this */
 
@@ -1250,6 +1325,8 @@ static int view_scene(const MbModel *m, Scene *scene, Collect *col, TriRec *tris
     }
     res->nonEmpty = count_non_empty(pixels);
     colour_stats(pixels, &res->distinctColours, &res->topColourSharePct);
+    pixel_fault_stats(pixels, &res->blackPermille, &res->magentaPermille,
+                      &res->whitePermille);
     if (pngPath != NULL) {
         if (!stbi_write_png(pngPath, VIEW_W, VIEW_H, 4, pixels, VIEW_W * 4)) {
             snprintf(res->reason, sizeof(res->reason), "PNG write failed for %s", pngPath);
@@ -1479,6 +1556,9 @@ int main(int argc, char **argv)
                    VIEW_W * VIEW_H);
             printf("bt_view: model %d: colours=%d top-share=%d%% positions=%d\n",
                    singleId, res.distinctColours, res.topColourSharePct, res.distinctPositions);
+            printf("bt_view: model %d: black=%dpm magenta=%dpm white=%dpm fallback-groups=%d\n",
+                   singleId, res.blackPermille, res.magentaPermille, res.whitePermille,
+                   res.fallbackGroups);
             printf("bt_view: model %d: x=[%d,%d] y=[%d,%d] z=[%d,%d]\n",
                    singleId, res.axMin[0], res.axMax[0], res.axMin[1], res.axMax[1],
                    res.axMin[2], res.axMax[2]);
@@ -1554,11 +1634,14 @@ int main(int argc, char **argv)
             drawn++;
             fprintf(summary,
                     "model %d: colours=%d top-share=%d%% positions=%d "
-                    "x=[%d,%d] y=[%d,%d] z=[%d,%d] textures=%d textured-groups=%d\n",
+                    "x=[%d,%d] y=[%d,%d] z=[%d,%d] textures=%d textured-groups=%d "
+                    "black=%dpm magenta=%dpm white=%dpm fallback-groups=%d\n",
                     id, res.distinctColours, res.topColourSharePct,
                     res.distinctPositions, res.axMin[0], res.axMax[0],
                     res.axMin[1], res.axMax[1], res.axMin[2], res.axMax[2],
-                    res.textures, res.texturedGroups);
+                    res.textures, res.texturedGroups,
+                    res.blackPermille, res.magentaPermille, res.whitePermille,
+                    res.fallbackGroups);
             if (res.axMax[0] == res.axMin[0] || res.axMax[1] == res.axMin[1] ||
                 res.axMax[2] == res.axMin[2]) {
                 fprintf(summary, "flat %d: an axis range is 0\n", id);
