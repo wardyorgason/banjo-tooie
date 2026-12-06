@@ -8,3 +8,6 @@
 # 2026-12-04: list emptied. After fixing the glsplineDll cube-scan array, the sc/infobar
 # .float callback pointers and func_8001EE34's loop end, the 1E96E60/1EB5E70 hangs bisected on
 # 2026-12-03 no longer reproduce: with every file built from its C the NM ROM passes the boot test.
+
+# DEC-72: C draws 42 fewer triangles at VI900; cause not found
+src/overlays/ch/intro/char.c
