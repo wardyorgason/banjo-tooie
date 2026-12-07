@@ -949,8 +949,8 @@ void func_808034C4_chintrochar(Actor* arg0)
     }
     if (flags & 0x40) {
         if (flags & 0x40000) {
-            func_8010FFB0(func_8008FFE8(), sp40, sp34);
-            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, sp40);
+            func_8010FFB0(func_8008FFE8(), (s32)sp40, (s32)sp34);
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, (u32)sp40);
         } else {
             _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
         }
