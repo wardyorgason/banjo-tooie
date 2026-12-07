@@ -8,9 +8,9 @@
  * value at load time and swap in a replacement.
  *
  * Defined in src/texkey.c (FNV-1a 64 over a length-prefixed stream).
- * Format, size, width and height are not part of the key: two loads of the
- * same bytes under two tile geometries are one texture, and the manifest row
- * keeps the geometry.
+ * Format, size, width and height are part of the key: two textures with the
+ * same bytes but a different format or shape are different textures, so a
+ * replacement can never land on the wrong one.
  */
 #ifndef BTREND_TEXKEY_H
 #define BTREND_TEXKEY_H
@@ -18,10 +18,13 @@
 #include <stdint.h>
 #include <stddef.h>
 
-/* The key for a texture: texels[0..n) then, for CI, tlut[0..tlutN).
- * tlut and tlutN are both 0 (or NULL) for every non-CI format. Returns 0 only
- * when n is 0. */
-uint64_t bt_texkey(const uint8_t *texels, size_t n,
+/* The key for a texture: fmt and siz are the RDP's own tile format and size
+ * numbers (0/0 = CI4, 2/1 = CI8, 0/2 = RGBA16, 4/1 = I8, ...), w and h its
+ * texel dimensions, then texels[0..n), then, for CI, tlut[0..tlutN). tlut and
+ * tlutN are both 0 (or NULL) for every non-CI format. Returns 0 only when n is
+ * 0. */
+uint64_t bt_texkey(uint8_t fmt, uint8_t siz, uint16_t w, uint16_t h,
+                   const uint8_t *texels, size_t n,
                    const uint8_t *tlut, size_t tlutN);
 
 /* Write the key as 16 lower-case hex digits plus a NUL: buf needs 17 bytes.

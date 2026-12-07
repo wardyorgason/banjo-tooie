@@ -527,6 +527,83 @@ int main(void)
         bt_frame_shutdown();
     }
 
+    /* DEC-90: the display list changes scissor after its first geometry. The
+     * queued mesh must retain the scissor that was active when each triangle
+     * was submitted, rather than inheriting the final scissor at task flush. */
+    {
+        BtFrameDesc frameDesc;
+        uint8_t *baseline = (uint8_t *)malloc((size_t)SCENE_W * SCENE_H * 4);
+        unsigned scissorCmd = DL_AT + 56;
+        int p, same;
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        build(0, BUILD_REV);
+        check(bt_frame_init(&frameDesc) == 0, "scissor test baseline init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0, "scissor baseline list runs");
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(baseline, SCENE_W, SCENE_H) == 0, "scissor baseline readback");
+
+        build(0, BUILD_REV);
+        memmove(ram + scissorCmd + 8, ram + scissorCmd, 16);
+        cmd(scissorCmd, 0xED000000u | (40u * 4u << 12) | (30u * 4u),
+            (280u * 4u << 12) | (210u * 4u));
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "inset scissor test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0, "inset scissor list runs");
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0, "inset scissor readback");
+        same = 1;
+        for (p = 0; p < SCENE_W * SCENE_H; p++) {
+            int x = p % SCENE_W, y = p / SCENE_W;
+            const uint8_t *q = px + (size_t)p * 4;
+            if ((x < 40 || x >= 280 || y < 30 || y >= 210) &&
+                (q[0] > 2 || q[1] > 2 || q[2] > 2)) same = 0;
+        }
+        check(same, "inset SETSCISSOR keeps all pixels outside its rect clear");
+
+        /* A FILLRECT submitted under the inset scissor must remain inset even
+         * though the final scissor command restores the full frame. */
+        build(0, BUILD_REV);
+        memmove(ram + scissorCmd + 8, ram + scissorCmd, 16);
+        cmd(scissorCmd, 0xED000000u | (40u * 4u << 12) | (30u * 4u),
+            (280u * 4u << 12) | (210u * 4u));
+        cmd(scissorCmd + 24, 0xF7000000u, 0xFFFFFFFFu);
+        cmd(scissorCmd + 32, 0xF61F01F0u, 0u);
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "inset FILLRECT test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0, "inset FILLRECT list runs");
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0, "inset FILLRECT readback");
+        same = 1;
+        for (p = 0; p < SCENE_W * SCENE_H; p++) {
+            int x = p % SCENE_W, y = p / SCENE_W;
+            const uint8_t *q = px + (size_t)p * 4;
+            if ((x < 40 || x >= 280 || y < 30 || y >= 210) &&
+                (q[0] > 2 || q[1] > 2 || q[2] > 2)) same = 0;
+        }
+        check(same, "FILLRECT retains submit-time inset scissor");
+
+        /* Full frame scissor must be pixel-identical to no scissor. */
+        build(0, BUILD_REV);
+        memmove(ram + scissorCmd + 8, ram + scissorCmd, 16);
+        cmd(scissorCmd, 0xED000000u, (SCENE_W * 4u << 12) | (SCENE_H * 4u));
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "full scissor test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0, "full scissor list runs");
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0, "full scissor readback");
+        check(baseline && memcmp(px, baseline, (size_t)SCENE_W * SCENE_H * 4) == 0,
+              "full-frame SETSCISSOR leaves output unchanged");
+        free(baseline);
+    }
+
     /* DEC-85 edge case (out-of-range vertex matrix index) has its own ctest:
      * tests/test_frame_geom_edge.c drives frame_geom_tri directly. */
 

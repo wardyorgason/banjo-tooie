@@ -55,6 +55,8 @@ typedef struct {
     uint8_t fogColor[4];
     int first;                 /* first index of this batch */
     int count;                 /* indices in this batch */
+    int scissorX, scissorY, scissorW, scissorH;
+    int scissorRefW, scissorRefH;
 } Batch;
 
 static struct {
@@ -75,6 +77,8 @@ static struct {
 
     int16_t vscale[4], vtrans[4];
     int viewportSet;
+    int scissorX, scissorY, scissorW, scissorH, scissorSet;
+    int scissorRefW, scissorRefH;
 } G;
 
 /* ------------------------------------------------------------------ helpers --- */
@@ -334,6 +338,8 @@ static void flush_task(void)
     for (i = 0; i < G.nb; i++) {
         const Batch *b = &G.batches[i];
 
+        bt_scissor_scaled(b->scissorX, b->scissorY, b->scissorW, b->scissorH,
+                          b->scissorRefW, b->scissorRefH);
         bt_draw_mesh_fog(mesh, i, b->model, b->prim, b->env,
                          b->frameFog, b->fogMul, b->fogOff, b->fogColor);
     }
@@ -342,9 +348,12 @@ static void flush_task(void)
 
 static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
                          const uint8_t prim[4], const uint8_t env[4],
-                         int frameFog, float mul, float off, const uint8_t fog[4])
+                         int frameFog, float mul, float off, const uint8_t fog[4],
+                         int scissorX, int scissorY, int scissorW, int scissorH)
 {
     return b->mat.id == m.id &&
+           b->scissorX == scissorX && b->scissorY == scissorY &&
+           b->scissorW == scissorW && b->scissorH == scissorH &&
            memcmp(b->model, model, sizeof(b->model)) == 0 &&
            memcmp(b->prim, prim, 4) == 0 &&
            memcmp(b->env, env, 4) == 0 && b->frameFog == frameFog &&
@@ -375,6 +384,7 @@ void frame_geom_begin(FrameCtx *f)
     /* The previous task's geometry is complete now. Viewport state is per-DL. */
     flush_task();
     G.viewportSet = 0;
+    G.scissorSet = 0;
 }
 
 void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
@@ -388,6 +398,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     Batch *b;
     const float *lightModelview;
     int i;
+    int sx, sy, sw, sh;
 
     (void)texSize;
     if (!f || !st) {
@@ -410,8 +421,14 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     memcpy(fogColor, st->fog, 4);
     if (st->geometryMode & G_LIGHTING) f->stats.litTris++;
     if (frameFog) f->stats.fogTris++;
+    sx = G.scissorSet ? G.scissorX : 0;
+    sy = G.scissorSet ? G.scissorY : 0;
+    sw = G.scissorSet ? G.scissorW : f->width;
+    sh = G.scissorSet ? G.scissorH : f->height;
+
     if (G.nb == 0 || !batch_matches(&G.batches[G.nb - 1], m, model, prim, env,
-                                     frameFog, fogMul, fogOff, fogColor) ||
+                                     frameFog, fogMul, fogOff, fogColor,
+                                     sx, sy, sw, sh) ||
         G.nv + 3 > FG_MAX_VERTS) {
         if (reserve_batch() != 0) {
             G.dropped++;
@@ -428,6 +445,9 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         memcpy(b->fogColor, fogColor, 4);
         b->first = G.ni;
         b->count = 0;
+        b->scissorX = sx; b->scissorY = sy;
+        b->scissorW = sw; b->scissorH = sh;
+        b->scissorRefW = f->width; b->scissorRefH = f->height;
     }
     b = &G.batches[G.nb - 1];
     if (reserve_verts(3) != 0 || reserve_idx(3) != 0) {
@@ -455,6 +475,22 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     }
     G.nv += 3;
     b->count += 3;
+}
+
+void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h)
+{
+    int x1, y1;
+    if (!f) return;
+    x1 = x + w; y1 = y + h;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x1 > f->width) x1 = f->width;
+    if (y1 > f->height) y1 = f->height;
+    G.scissorX = x; G.scissorY = y;
+    G.scissorW = x1 > x ? x1 - x : 0;
+    G.scissorH = y1 > y ? y1 - y : 0;
+    G.scissorRefW = f->width; G.scissorRefH = f->height;
+    G.scissorSet = 1;
 }
 
 void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtrans[4])

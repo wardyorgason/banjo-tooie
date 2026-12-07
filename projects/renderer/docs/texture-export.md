@@ -11,22 +11,29 @@ Output goes only under `<outdir>` (the tool refuses a path outside
 
 ## The key
 
-    uint64_t bt_texkey(const uint8_t *texels, size_t n,
+    uint64_t bt_texkey(fmt, siz, w, h,
+                       const uint8_t *texels, size_t n,
                        const uint8_t *tlut, size_t tlutN);   /* src/texkey.c */
 
+`fmt` and `siz` are the RDP's own tile format and size numbers (0/0 = CI4,
+2/1 = CI8, 0/2 = RGBA16, 4/1 = I8, ...), `w` and `h` the texel dimensions.
 FNV-1a 64 (offset basis 14695981039346656037, prime 1099511628211) over a
 length-prefixed stream:
 
-    key = FNV1a64( le64(n) || texels[0..n) || le64(tlutN) || tlut[0..tlutN) )
+    key = FNV1a64( fmt, siz, le16(w), le16(h),
+                   le64(n) || texels[0..n) || le64(tlutN) || tlut[0..tlutN) )
 
-`le64` is the count as 8 little-endian bytes. For every non-CI format `tlut`
-and `tlutN` are 0 and only the texels and their length are hashed.
+The 6-byte prefix is hashed first, then the same length-prefixed stream as
+before: `le64` is the count as 8 little-endian bytes. For every non-CI format
+`tlut` and `tlutN` are 0 and only the texels and their length are hashed.
 
 The key sees what the asset stores, and nothing else: not the decoded RGBA, not
-the format, size, width or height, not an address, not the decode or the cache.
-The renderer computes it the same way at load time from the bytes it reads for
-a texture and swaps in the replacement. Two loads of the same bytes under two
-tile geometries are one key; the manifest row keeps the geometry.
+an address, not the decode or the cache. Format, size, width and height are
+part of the key, so two textures with the same bytes but a different format or
+shape (an I4 against an IA4, a 64x32 against a 32x64) are two keys: a
+replacement can never land on the wrong one. The renderer computes the key the
+same way at load time from the bytes and tile it reads for a texture and swaps
+in the replacement.
 
 `bt_texkey_format(key, buf)` writes 16 lower-case hex digits (buf needs 17).
 

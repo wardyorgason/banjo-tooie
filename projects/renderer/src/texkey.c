@@ -9,11 +9,15 @@
  * The stream is length-prefixed so the boundary between the texels and the
  * palette cannot be moved by a texture whose bytes spell the start of another:
  *
- *   key = FNV1a64( le64(n) || texels[0..n) || le64(tlutN) || tlut[0..tlutN) )
+ *   key = FNV1a64( fmt, siz, le16(w), le16(h),
+ *                  le64(n) || texels[0..n) || le64(tlutN) || tlut[0..tlutN) )
  *
- * le64 is the length as 8 little-endian bytes. The counts differ, so a CI
+ * The 6-byte prefix is the tile's format and size numbers and its texel width
+ * and height, little-endian: two textures with the same bytes but a different
+ * format or shape (an I4 against an IA4, a 64x32 against a 32x64) are different
+ * keys. le64 is the length as 8 little-endian bytes. The counts differ, so a CI
  * texture and a non-CI texture never collide on the same bytes. texkey has no
- * other input: no format, no size, no width or height, no address.
+ * other input: no address.
  */
 #include "texkey.h"
 
@@ -32,29 +36,38 @@ static uint64_t fnv1a(uint64_t h, const uint8_t *p, size_t n)
     return h;
 }
 
-uint64_t bt_texkey(const uint8_t *texels, size_t n,
+uint64_t bt_texkey(uint8_t fmt, uint8_t siz, uint16_t w, uint16_t h,
+                   const uint8_t *texels, size_t n,
                    const uint8_t *tlut, size_t tlutN)
 {
     uint8_t len[8];
-    uint64_t h = FNV_OFFSET;
+    uint8_t head[6];
+    uint64_t hkey = FNV_OFFSET;
     int i;
 
     if (n == 0) {
         return 0;
     }
+    head[0] = fmt;
+    head[1] = siz;
+    head[2] = (uint8_t)(w & 0xFF);
+    head[3] = (uint8_t)(w >> 8);
+    head[4] = (uint8_t)(h & 0xFF);
+    head[5] = (uint8_t)(h >> 8);
+    hkey = fnv1a(hkey, head, sizeof(head));
     for (i = 0; i < 8; i++) {
         len[i] = (uint8_t)((uint64_t)n >> (8 * i));
     }
-    h = fnv1a(h, len, sizeof(len));
-    h = fnv1a(h, texels, n);
+    hkey = fnv1a(hkey, len, sizeof(len));
+    hkey = fnv1a(hkey, texels, n);
     if (tlut != NULL && tlutN > 0) {
         for (i = 0; i < 8; i++) {
             len[i] = (uint8_t)((uint64_t)tlutN >> (8 * i));
         }
-        h = fnv1a(h, len, sizeof(len));
-        h = fnv1a(h, tlut, tlutN);
+        hkey = fnv1a(hkey, len, sizeof(len));
+        hkey = fnv1a(hkey, tlut, tlutN);
     }
-    return h;
+    return hkey;
 }
 
 char *bt_texkey_format(uint64_t key, char *buf)

@@ -4,6 +4,8 @@
  * No ROM and no GPU: every byte below is made up here. Covered:
  *   - the key is stable across calls and changes when one texel byte or one
  *     palette byte changes (src/texkey.c);
+ *   - the key separates the same bytes under another format or shape (I
+ *     against IA, 64x32 against 32x64);
  *   - the same CI texels under two palettes give two keys, so the export
  *     writes two textures (the CI-per-palette rule);
  *   - I8 decodes grey with alpha 255 and no tint, and classifies as alpha
@@ -62,8 +64,8 @@ static void test_key_stable(void)
     char a[17], b[17];
 
     begin_test();
-    bt_texkey_format(bt_texkey(texels, sizeof(texels), NULL, 0), a);
-    bt_texkey_format(bt_texkey(texels, sizeof(texels), NULL, 0), b);
+    bt_texkey_format(bt_texkey(4, 1, 2, 4, texels, sizeof(texels), NULL, 0), a);
+    bt_texkey_format(bt_texkey(4, 1, 2, 4, texels, sizeof(texels), NULL, 0), b);
     check_str("key is stable", a, b);
     check(strlen(a) == 16);
     end_test("key: stable and 16 hex digits");
@@ -76,16 +78,34 @@ static void test_key_changes(void)
     uint64_t base, oneTexel, oneTlut;
 
     begin_test();
-    base = bt_texkey(texels, sizeof(texels), tlut, sizeof(tlut));
+    base = bt_texkey(2, 1, 2, 4, texels, sizeof(texels), tlut, sizeof(tlut));
     texels[4] ^= 0x10;
-    oneTexel = bt_texkey(texels, sizeof(texels), tlut, sizeof(tlut));
+    oneTexel = bt_texkey(2, 1, 2, 4, texels, sizeof(texels), tlut, sizeof(tlut));
     texels[4] ^= 0x10;
     tlut[2] ^= 0x01;
-    oneTlut = bt_texkey(texels, sizeof(texels), tlut, sizeof(tlut));
+    oneTlut = bt_texkey(2, 1, 2, 4, texels, sizeof(texels), tlut, sizeof(tlut));
     check(base != oneTexel);   /* one texel byte changed */
     check(base != oneTlut);    /* one palette byte changed */
-    check(bt_texkey(NULL, 0, NULL, 0) == 0);   /* empty is refused */
+    check(bt_texkey(2, 1, 2, 4, NULL, 0, NULL, 0) == 0);   /* empty is refused */
     end_test("key: changes when one texel or one palette byte changes");
+}
+
+/* Format, size, width and height are part of the key: the same bytes under two
+ * tile geometries are two textures, so a replacement can never land on the wrong
+ * one. The numbers are the RDP's own: fmt 4 = I, fmt 3 = IA. */
+static void test_key_format_and_shape(void)
+{
+    static const uint8_t texels[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
+    uint64_t i4, ia4, wide, tall;
+
+    begin_test();
+    i4 = bt_texkey(4, 0, 4, 4, texels, sizeof(texels), NULL, 0);   /* I4 */
+    ia4 = bt_texkey(3, 0, 4, 4, texels, sizeof(texels), NULL, 0);  /* IA4 */
+    check(i4 != ia4);          /* same bytes, another format: another key */
+    wide = bt_texkey(4, 0, 64, 32, texels, sizeof(texels), NULL, 0);
+    tall = bt_texkey(4, 0, 32, 64, texels, sizeof(texels), NULL, 0);
+    check(wide != tall);       /* same bytes, another shape: another key */
+    end_test("key: format and shape separate same-bytes textures");
 }
 
 /* CI-per-palette: the same index bytes with two TLUTs must be two keys, so the
@@ -100,9 +120,9 @@ static void test_ci_per_palette(void)
     begin_test();
     memcpy(palB, palA, sizeof(palB));
     palB[0] = 0x00;          /* the same indices, another palette */
-    a = bt_texkey(idx, sizeof(idx), palA, sizeof(palA));
-    b = bt_texkey(idx, sizeof(idx), palB, sizeof(palB));
-    again = bt_texkey(idx, sizeof(idx), palA, sizeof(palA));
+    a = bt_texkey(2, 0, 4, 2, idx, sizeof(idx), palA, sizeof(palA));
+    b = bt_texkey(2, 0, 4, 2, idx, sizeof(idx), palB, sizeof(palB));
+    again = bt_texkey(2, 0, 4, 2, idx, sizeof(idx), palA, sizeof(palA));
     check(a != b);           /* two keys, two exported textures */
     check(a == again);       /* one palette stays one texture */
     end_test("CI: same texels with two palettes give two keys");
@@ -210,6 +230,7 @@ int main(void)
 {
     test_key_stable();
     test_key_changes();
+    test_key_format_and_shape();
     test_ci_per_palette();
     test_i8_greyscale();
     test_ia_alpha_binary();

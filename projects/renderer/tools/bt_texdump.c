@@ -295,11 +295,13 @@ static int export_pair(const GbiMemory *mem, uint32_t dataSize, uint32_t texBase
             reason = R_SHORT_READ;
             goto out;
         }
-        palKey = bt_texkey(tlut, tlutBytes, NULL, 0);
+        palKey = bt_texkey(0, 0, 0, 0, tlut, tlutBytes, NULL, 0);
     }
 
     /* Key first: a load that repeats a texture merges without decoding. */
-    key = bt_texkey(srcBytes, texelBytes, tlut, tlutBytes);
+    key = bt_texkey((uint8_t)srcTile->fmt, (uint8_t)srcTile->siz,
+                    (uint16_t)w, (uint16_t)h,
+                    srcBytes, texelBytes, tlut, tlutBytes);
     e = table_find(t, key);
     if (e != NULL) {
         t->dupMerged++;

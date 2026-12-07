@@ -33,6 +33,7 @@ typedef struct {
     int colorImageWidth, colorImageDirty, colorImageSize;
     uint32_t pendingReadAddr;
     int scissorX, scissorY, scissorW, scissorH, scissorSet;
+    int scissorN64X, scissorN64Y, scissorN64W, scissorN64H;
     BtTarget rdpTargets[8];
     uint32_t rdpTargetAddrs[8];
     int rdpTargetWidths[8];
@@ -58,6 +59,7 @@ void frame_geom_begin(FrameCtx *f);
 void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
                     const int texSize[2]);
 void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtrans[4]);
+void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h);
 void frame_geom_end(FrameCtx *f);
 float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
 void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,

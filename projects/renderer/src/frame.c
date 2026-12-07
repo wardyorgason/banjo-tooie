@@ -89,6 +89,7 @@ static void cb_setzimg(void *user, uint32_t addr)
 static void cb_scissor(void *user, int ulx, int uly, int lrx, int lry)
 {
     FrameCtx *f = (FrameCtx *)user;
+    frame_geom_scissor(f, ulx >> 2, uly >> 2, (lrx - ulx) >> 2, (lry - uly) >> 2);
     frame_rdp_scissor(f, ulx, uly, lrx, lry);
 }
 

@@ -91,6 +91,11 @@ void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                           cycle_type(st) == (int)G_CYC_FILL ||
                           cycle_type(st) == (int)G_CYC_COPY,
                           &x, &y, &w, &h);
+    bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
+                      f->scissorSet ? f->scissorN64Y : 0,
+                      f->scissorSet ? f->scissorN64W : f->width,
+                      f->scissorSet ? f->scissorN64H : f->height,
+                      f->width, f->height);
     if (w <= 0 || h <= 0) return;
     color[0] = (uint8_t)clamp_byte(st->fill[0]);
     color[1] = (uint8_t)clamp_byte(st->fill[1]);
@@ -110,6 +115,11 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
     if (!f || lrx <= ulx || lry <= uly || !m.id || !texSize ||
         texSize[0] <= 0 || texSize[1] <= 0) return;
     frame_rdp_rect_bounds(f, ulx, uly, lrx, lry, 0, &x, &y, &w, &h);
+    bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
+                      f->scissorSet ? f->scissorN64Y : 0,
+                      f->scissorSet ? f->scissorN64W : f->width,
+                      f->scissorSet ? f->scissorN64H : f->height,
+                      f->width, f->height);
     if (w <= 0 || h <= 0) return;
     /* S/T are S10.5, derivatives are S5.10 per screen pixel. */
     s0 = (float)s / 32.0f;
@@ -339,6 +349,10 @@ void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry)
     if (h < 0) h = 0;
     f->scissorX = x; f->scissorY = y;
     f->scissorW = w; f->scissorH = h;
+    f->scissorN64X = ulx >> 2; f->scissorN64Y = uly >> 2;
+    f->scissorN64W = (lrx - ulx) >> 2;
+    f->scissorN64H = (lry - uly) >> 2;
     f->scissorSet = 1;
-    bt_scissor(x, y, w, h);
+    bt_scissor_scaled(f->scissorN64X, f->scissorN64Y,
+                      f->scissorN64W, f->scissorN64H, f->width, f->height);
 }

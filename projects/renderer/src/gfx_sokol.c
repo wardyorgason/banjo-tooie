@@ -129,6 +129,7 @@ typedef struct {
     float quadX, quadY, quadW, quadH;
     uint32_t targetId;           /* target bound when the command was recorded */
     int scissorOn, scissorX, scissorY, scissorW, scissorH;
+    int scissorRefW, scissorRefH;
     uint32_t quadVOff, quadIOff; /* assigned at flush time */
 } DrawCmd;
 
@@ -166,6 +167,7 @@ typedef struct {
     int clearColor, clearDepth;
     int viewportX, viewportY, viewportW, viewportH;
     int scissorOn, scissorX, scissorY, scissorW, scissorH;
+    int scissorRefW, scissorRefH;
 
     DrawCmd *cmds;
     int nCmds;
@@ -563,11 +565,17 @@ void bt_clear(const uint8_t rgba[4], int color, int depth) {
 }
 
 void bt_scissor(int x, int y, int w, int h) {
+    bt_scissor_scaled(x, y, w, h, G.frameW, G.frameH);
+}
+
+void bt_scissor_scaled(int x, int y, int w, int h, int refW, int refH) {
     G.scissorOn = 1;
     G.scissorX = x;
     G.scissorY = y;
     G.scissorW = w;
     G.scissorH = h;
+    G.scissorRefW = refW > 0 ? refW : G.frameW;
+    G.scissorRefH = refH > 0 ? refH : G.frameH;
 }
 
 void bt_viewport(int x, int y, int w, int h) {
@@ -962,6 +970,7 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
+    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
     c->mesh = m.id;
     c->submesh = submesh;
     if (model) {
@@ -1086,6 +1095,7 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
+    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
     c->mdesc.uvScale[0] = (s1 - s0) * 32.0f;
     c->mdesc.uvScale[1] = (t1 - t0) * 32.0f;
     c->mdesc.uvOffset[0] = s0;
@@ -1113,6 +1123,7 @@ void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]) {
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
+    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
     defaultMaterial(&c->mdesc);
     c->mdesc.combiner = BT_CC_TEX_PRIM_ENV;
     c->mdesc.blend = BT_BLEND_OPAQUE;
@@ -1501,9 +1512,17 @@ static void replay(void) {
             opened = 1;
             sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
         }
-        if (c->scissorOn) sg_apply_scissor_rect(c->scissorX, c->scissorY,
-                                                c->scissorW, c->scissorH, true);
-        else sg_apply_scissor_rect(0, 0, G.frameW, G.frameH, true);
+        if (c->scissorOn) {
+            int refW = c->scissorRefW > 0 ? c->scissorRefW :
+                       (G.scissorRefW > 0 ? G.scissorRefW : G.frameW);
+            int refH = c->scissorRefH > 0 ? c->scissorRefH :
+                       (G.scissorRefH > 0 ? G.scissorRefH : G.frameH);
+            int sx = c->scissorX * t->w / refW;
+            int sy = c->scissorY * t->h / refH;
+            int sw = c->scissorW * t->w / refW;
+            int sh = c->scissorH * t->h / refH;
+            sg_apply_scissor_rect(sx, sy, sw, sh, true);
+        } else sg_apply_scissor_rect(0, 0, t->w, t->h, true);
         const BtMaterialDesc *m;
         BtMaterialDesc built;
         PipKey key;

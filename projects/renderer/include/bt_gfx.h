@@ -90,6 +90,7 @@ void bt_frame_flush(void);  /* replay queued draws, then continue recording */
 void bt_target_bind(BtTarget t);                 /* 0 = screen */
 void bt_clear(const uint8_t rgba[4], int color, int depth);
 void bt_scissor(int x, int y, int w, int h);
+void bt_scissor_scaled(int x, int y, int w, int h, int refW, int refH);
 void bt_viewport(int x, int y, int w, int h);
 void bt_camera(const float viewProj[16], float perspNorm);
 void bt_fog(const uint8_t rgba[4], float nearZ, float farZ);
