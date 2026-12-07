@@ -139,3 +139,65 @@ and calls `bt_smoke_init` after `Module.onRuntimeInitialized`.
 
 CMake 4.2 warns that it cannot build Emscripten shared libraries; that is
 harmless for this executable-only project.
+
+## Model oracle (DEC-113)
+
+The model oracle measures one model against GLideN64. It renders a model
+twice and compares the two pictures by numbers, with no images to look at.
+
+- Side A is GLideN64's native replay.
+- Side B is `bt_replay`, the project's own renderer.
+
+`tools/bt_view.c` makes the capture. `--capture <dir>` writes one model's draw
+as a web-port capture, `events.bin` plus `rdram_0.bin`. Both replays read that
+capture.
+
+    build/native/bt_view <rom> <id> <outdir> --capture <capdir>
+
+The capture holds an F3DEX2 display list. The model's microcode string says
+`fifo 2.08`, and GLideN64 reads that as F3DEX2. The list sets the standard N64
+viewport, `{640, 480, 511, 0}` for scale and translate, and loads an
+orthographic projection with a look-at modelview.
+
+The modelview uses row vectors. The N64 computes `view = (x,y,z,1) . MV`, so
+the translation of the look-at belongs in row 3. A transpose puts it in the
+last column, which both readers ignore, and the model leaves the screen.
+
+### Run the oracle
+
+    bash tools/model_oracle.sh [id ...]
+
+With no ids the script runs the ten named models and 20 controls. It takes the
+controls evenly from the model ids that `bt_view --list-models` prints. The
+script writes each result under
+`/home/ward/source/bt-bench/tmp/render/t7/a3/model-oracle`:
+
+- `cap_<id>/` is the capture.
+- `A/<id>.png` is the side-A frame.
+- `B/<id>.png` is the side-B frame.
+- `log/<id>.log` holds both runs' output.
+- `table.txt` is the table that `tools/model_oracle_compare.py` writes.
+
+`bt_view <rom> --list-models x` prints every type-0 model id, one per line. It
+needs no GPU.
+
+### Read the table
+
+The table has one row for each id:
+
+- `A model%` and `B model%` give the share of the picture that is not the
+  background fill. The script measures side A inside its VI picture rect, and
+  side B over the whole 320x240 image.
+- `mean` is the mean absolute RGB difference at 304x228, the best of the four
+  flips.
+- `%>16` is the share of pixels more than 16 apart.
+- `A tiles` and `B tiles` give the texture counts. Side A reports none, so its
+  cell is `-`. The side-B cell is `created/view`, the material cache count and
+  `bt_view`'s own texture count.
+- `status` is `ok`, `differs` or `no reference`. `differs` means `mean` is
+  more than 20 or the two shares are more than 1.5x apart. `no reference`
+  means side A drew nothing usable, and the cell gives the reason.
+
+A share below 2 % on both sides is too small for the ratio test, so the status
+then depends on `mean` alone.
+

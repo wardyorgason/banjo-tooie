@@ -38,6 +38,8 @@ By default, world textures use `RealESRGAN_x4plus_anime_6B`. UI textures (HUD sp
 
 Use `--classes path/to/key-classes.json` to assign keys to classes, for example `{"0123456789abcdef":"ui"}`. The script assigns `world` to keys without a class override. Use `--limit 50` to run a smoke test on at most 50 textures.
 
+A failed texture no longer stops the run: the script logs `key -> ErrorType: message` and continues to the next one. The output manifest omits the bad row, and `failures.json` in the output folder lists `{key, error}` for each. The script prints `ok=N failures=M` and exits 0 when nothing failed, or 2 when anything did.
+
 The script processes each texture in these steps:
 
 1. Bleed the nearest opaque RGB color into transparent texels.

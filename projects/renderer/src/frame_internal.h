@@ -41,6 +41,16 @@ typedef struct {
     int rdpTargetWidths[8];
     int rdpTargetDirty[8];
     int rdpTargetDrawn[8];      /* DEC-95: drew at least once (survives readback) */
+    /* DEC-109: rows written, GLideN64-style (m_height): starts at 1 when the
+     * target is created and grows to the highest row a triangle, fill or
+     * texrect wrote plus one. The present range is start..start+width*height*2
+     * instead of the whole colour image. rdpTargetLastDraw is a serial of the
+     * most recent draw into the target (0 = never drawn), for the DEC-109
+     * fallback: no range contains the VI origin -> show the most recently
+     * drawn target, the way GLideN64 keeps showing its previous buffer. */
+    int rdpTargetHeights[8];
+    int rdpTargetLastDraw[8];
+    int drawSerial;
     int screenDirty;
     int rdpTargetCount;
     uint32_t viOrigin, lastScreenAddr;   /* DEC-95: raw VI origin, not a buffer base */
@@ -87,6 +97,9 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
 void frame_rdp_write_rgba(FrameCtx *f, uint32_t addr, int width, int h,
                           const uint8_t *rgba, int siz);
 void frame_rdp_mark_draw(FrameCtx *f);
+/* DEC-109: record that a draw wrote through pixel row `row` of the current
+ * colour image (0 = top), growing the target's m_height-style row count. */
+void frame_rdp_draw_rows(FrameCtx *f, int row);
 void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
 int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,

@@ -1,7 +1,11 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import torch
+from PIL import Image
 
-from tools.upscale.upscale import alpha_upscale, choose_device, compose_output, upscale_rgb
+from tools.upscale.upscale import alpha_upscale, choose_device, compose_output, main as upscale_main, upscale_rgb
 
 
 class NearestModel:
@@ -48,3 +52,54 @@ def test_alpha_none_is_fully_opaque_or_absent_in_output():
     assert result.mode == "RGB"
     assert result.size == (8, 4)
     assert choose_device("cpu").type == "cpu"
+
+
+def _write_export(export: Path, corrupt_key: str | None = None) -> None:
+    """Write a 3-row synthetic export, making one PNG unreadable when corrupt_key is set."""
+    (export / "tex").mkdir(parents=True, exist_ok=True)
+    rows = []
+    for key in ("good1", "good2", "bad"):
+        relative = f"tex/{key}.png"
+        path = export / relative
+        if key == corrupt_key:
+            path.write_bytes(b"this is not a png")
+        else:
+            Image.fromarray(np.full((4, 6, 3), 40, dtype=np.uint8)).save(path)
+        rows.append({"key": key, "file": relative, "class": "world",
+                     "wrapS": "wrap", "wrapT": "wrap", "alpha": "full"})
+    manifest = {"textures": rows}
+    (export / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+
+def _run_export(monkeypatch, tmp_path: Path, corrupt_key: str | None = None) -> int:
+    export = tmp_path / "in"
+    output = tmp_path / "out"
+    _write_export(export, corrupt_key)
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"model_dir": ".", "models": {"world": "fake.pth"}}), encoding="utf-8")
+    (tmp_path / "fake.pth").write_bytes(b"stub")
+    monkeypatch.setattr("tools.upscale.upscale.load_spandrel", lambda path, device: NearestModel())
+    code = upscale_main([str(export), str(output), "--config", str(config), "--device", "cpu"])
+    return code
+
+
+def test_corrupt_png_is_skipped_and_reported(monkeypatch, tmp_path):
+    code = _run_export(monkeypatch, tmp_path, corrupt_key="bad")
+    output = tmp_path / "out"
+    written = json.loads((output / "manifest.json").read_text(encoding="utf-8"))["textures"]
+    assert [row["key"] for row in written] == ["good1", "good2"]
+    assert (output / "tex" / "good1.png").is_file()
+    assert (output / "tex" / "good2.png").is_file()
+    assert not (output / "tex" / "bad.png").exists()
+    failures = json.loads((output / "failures.json").read_text(encoding="utf-8"))
+    assert len(failures) == 1
+    assert failures[0]["key"] == "bad"
+    assert failures[0]["error"].startswith("UnidentifiedImageError")
+    assert code == 2
+
+
+def test_clean_export_reports_no_failures(monkeypatch, tmp_path):
+    code = _run_export(monkeypatch, tmp_path)
+    failures = json.loads((tmp_path / "out" / "failures.json").read_text(encoding="utf-8"))
+    assert failures == []
+    assert code == 0
