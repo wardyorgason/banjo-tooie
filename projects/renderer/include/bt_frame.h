@@ -24,6 +24,7 @@ typedef struct {
      * drawn); badMtxTris = vertex 0's index is out of range (the live matrix
      * is drawn). */
     uint32_t mixedMtxTris, badMtxTris;
+    uint32_t fbReads;
 } BtFrameStats;
 
 int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */

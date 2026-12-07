@@ -1102,6 +1102,16 @@ void bt_read_color(BtTarget t, void *rgba5551) {
     btlog("bt_gfx: bt_read_color not implemented in T6 (ignored)");
 }
 
+int bt_target_read_rgba8(BtTarget target, void *rgba8, int w, int h) {
+    BtGlTarget *t;
+    if (!G.inited || !rgba8 || w <= 0 || h <= 0) return -1;
+    t = target.id == 0 ? &G.screen :
+        (target.id <= (uint32_t)G.nTgt && G.tgt[target.id - 1].alive ?
+         &G.tgt[target.id - 1].t : NULL);
+    if (!t || t->w != w || t->h != h) return -2;
+    return bt_gl_target_read(t, rgba8);
+}
+
 int bt_read_screen_rgba8(void *out, int w, int h) {
     BtGlTarget *t;
     if (!G.inited || !out) {
@@ -1519,12 +1529,10 @@ static void replay(void) {
     sg_commit();
 }
 
-void bt_frame_end(void) {
+static void flush_queued(void) {
     int i;
 
-    if (!G.inited || !G.frameOpen) {
-        return;
-    }
+    if (!G.inited || !G.frameOpen || G.nCmds == 0) return;
 
     /* Stage quad geometry, then upload the dynamic pool BEFORE the first
      * bind (sg_write_buffer_transient may only run before the resource is
@@ -1553,7 +1561,18 @@ void bt_frame_end(void) {
     }
 
     replay();
+    G.nCmds = 0;
+    G.clearColor = 0;
+    G.clearDepth = 0;
+}
 
+void bt_frame_flush(void) {
+    flush_queued();
+}
+
+void bt_frame_end(void) {
+    if (!G.inited || !G.frameOpen) return;
+    flush_queued();
     G.frameOpen = 0;
 }
 

@@ -139,6 +139,7 @@ typedef struct {
     uint32_t dl;
     uint32_t snap;
     uint32_t colorImage;
+    uint32_t fbReads;
 } TaskRec;
 
 static int read_file(const char *path, void *dst, size_t n)
@@ -379,8 +380,12 @@ int main(int argc, char **argv)
         total.errors += st.errors;
         total.mixedMtxTris += st.mixedMtxTris;
         total.badMtxTris += st.badMtxTris;
+        total.fbReads += st.fbReads;
         tasks[i].colorImage = st.lastColorImage;
+        tasks[i].fbReads = st.fbReads;
 
+        if (getenv("BT_FB_TRACE"))
+            fprintf(stderr, "FBSTAT capture_task=%d reads=%u\n", i, st.fbReads);
         if (viFound && viOrigin >= 0x260u &&
             tasks[i].colorImage == viOrigin - 0x260u) {
             showTask = i; /* last matching SETCIMG task wins */
@@ -410,9 +415,9 @@ int main(int argc, char **argv)
     printf("shown_task=%d colorImage=0x%08X VI=%u VI_origin=0x%08X VI_buffer=0x%08X\n",
            showTask, (unsigned)tasks[showTask].colorImage, (unsigned)viEvent,
            (unsigned)viOrigin, (unsigned)(viOrigin >= 0x260u ? viOrigin - 0x260u : 0));
-    printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d\n",
+    printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d fbReads=%u\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
-           total.errors, count_nonblack(pixels, g_w, g_h));
+           total.errors, count_nonblack(pixels, g_w, g_h), total.fbReads);
     printf("mixedMtxTris=%u badMtxTris=%u\n", total.mixedMtxTris, total.badMtxTris);
 
     bt_frame_shutdown();

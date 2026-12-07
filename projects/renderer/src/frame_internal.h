@@ -24,14 +24,28 @@
 typedef struct {
     GbiDecoder *decoder;
     GbiMemory mem;
+    const uint8_t *sourceRdram;
     BtFrameStats stats;
     int width, height;
     int initialised;
     uint32_t colorImageAddr, depthImageAddr;
+    int colorImageWidth, colorImageDirty, colorImageSize;
+    uint32_t pendingReadAddr;
     int scissorX, scissorY, scissorW, scissorH, scissorSet;
     BtTarget rdpTargets[8];
     uint32_t rdpTargetAddrs[8];
+    int rdpTargetWidths[8];
+    int rdpTargetDirty[8];
+    int screenDirty;
     int rdpTargetCount;
+    struct { uint32_t addr; uint32_t bytes; int width, fmt, siz; int written; } traceImages[32];
+    int traceImageCount, traceTask, traceOp, traceEnabled;
+    /* DEC-86: the last readback's raw RGBA, kept while BT_FB_TRACE is set so a
+     * texture decode can be compared with the colour the readback stored. */
+    uint8_t *traceReadRgba;
+    int traceReadW, traceReadH;
+    int traceMatPrints;
+    uint8_t *rdramCopy;
     BtTexCache textures;   /* material cache, owned by frame_material (A5) */
 } FrameCtx;
 
@@ -52,6 +66,13 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2]);
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width);
+int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
+/* DEC-86: pack readback RGBA into the RDRAM copy as the colour image's format
+ * (siz = G_IM_SIZ_*: 1 = 8b one byte/pixel R channel, 2 = RGBA16, 3 = RGBA32);
+ * exactly width*height*bpp bytes, clamped at ramSize. ctests call this. */
+void frame_rdp_write_rgba(FrameCtx *f, uint32_t addr, int width, int h,
+                          const uint8_t *rgba, int siz);
+void frame_rdp_mark_draw(FrameCtx *f);
 void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
 int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,

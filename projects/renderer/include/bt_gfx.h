@@ -84,6 +84,7 @@ void       bt_target_destroy(BtTarget t);
 /* frame */
 void bt_frame_begin(int width, int height, int widescreen);
 void bt_frame_end(void);
+void bt_frame_flush(void);  /* replay queued draws, then continue recording */
 void bt_target_bind(BtTarget t);                 /* 0 = screen */
 void bt_clear(const uint8_t rgba[4], int color, int depth);
 void bt_scissor(int x, int y, int w, int h);
@@ -121,6 +122,7 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
 void bt_copy_screen_to_tex(BtTex dst);           /* freeze frame, bubble lens */
 int  bt_read_depth(int x, int y, float *depth01, int nPoints);  /* lens flare; may be one frame late */
 void bt_read_color(BtTarget t, void *rgba5551);  /* jiggy game CPU patch; slow path */
+int  bt_target_read_rgba8(BtTarget t, void *rgba8, int w, int h);
 
 /* tests */
 int  bt_read_screen_rgba8(void *out, int w, int h);

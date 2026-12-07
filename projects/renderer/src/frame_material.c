@@ -31,7 +31,10 @@
  * animated textures does not run out of material slots.
  */
 #include "frame_internal.h"
+#include "texdec.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define FRAME_MAT_MAX      512      /* == BT_MAX_MAT in src/gfx_sokol.c */
@@ -251,6 +254,27 @@ static void build_key(const GbiState *st, BtMatKey *k, int *usable)
 
 /* -------------------------------------------------------------------- API --- */
 
+/* DEC-86 trace: a local copy of material.c's static map_format, so the trace
+ * can decode one texel row without changing the shared code. */
+static TdFormat trace_map_format(int fmt, int siz, int *ok)
+{
+    *ok = 1;
+    switch (fmt) {
+    case 0:  if (siz == 2) return TD_RGBA16;
+             if (siz == 3) return TD_RGBA32; break;
+    case 2:  if (siz == 0) return TD_CI4;
+             if (siz == 1) return TD_CI8; break;
+    case 3:  if (siz == 0) return TD_IA4;
+             if (siz == 1) return TD_IA8;
+             if (siz == 2) return TD_IA16; break;
+    case 4:  if (siz == 0) return TD_I4;
+             if (siz == 1) return TD_I8; break;
+    default: break;
+    }
+    *ok = 0;
+    return TD_RGBA16;
+}
+
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
 {
     BtMatSource src;
@@ -294,6 +318,65 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
             texHash = material_texture_hash(&src, &key);
             texSize[0] = material_texel_dim(key.uls, key.lrs);
             texSize[1] = material_texel_dim(key.ult, key.lrt);
+        }
+    }
+
+    /* DEC-86 trace: when the texture sits inside a colour image read back this
+     * frame, print the texels the decode produces against the colour the
+     * readback stored at the same pixels (first row, up to 8 texels). */
+    if (f->traceEnabled && f->traceReadRgba && key.texOn && key.texAddr != 0 &&
+        f->traceMatPrints < 8) {
+        int i;
+        for (i = 0; i < f->traceImageCount && i < 32; i++) {
+            uint32_t img = f->traceImages[i].addr;
+            uint64_t imgBytes = (uint64_t)f->traceImages[i].bytes;
+            if (key.texAddr < img || key.texAddr >= img + imgBytes) continue;
+            {
+                int tw = material_texel_dim(key.uls, key.lrs);
+                int th = material_texel_dim(key.ult, key.lrt);
+                int okFmt = 1, x, n;
+                TdFormat fmt = trace_map_format(key.fmt, key.siz, &okFmt);
+                uint32_t byteOff = key.texAddr - img;
+                int bpp = f->traceImages[i].siz == 1 ? 1 :
+                          (f->traceImages[i].siz == 3 ? 4 : 2);
+                int rowBytes = (f->traceReadW > 0 ? f->traceReadW : 1) * bpp;
+                int ox = (int)(byteOff % (uint32_t)rowBytes) / bpp;
+                int oy = (int)(byteOff / (uint32_t)rowBytes);
+                size_t need = okFmt ? td_size_bytes(fmt, tw, th) : 0;
+                uint8_t *srcB = (need > 0) ? malloc(need) : NULL;
+                uint8_t *dec = NULL;
+
+                f->traceMatPrints++;
+                fprintf(stderr, "FBTRACE task=%d TEXEL fmt=%d(%d,%d) tex=%dx%d addr=0x%08X image=0x%08X off=(%d,%d) tile=%u line=%u tmem=%u cache=%s\n",
+                        f->traceTask, (int)fmt, key.fmt, key.siz, tw, th,
+                        (unsigned)key.texAddr, (unsigned)img, ox, oy,
+                        (unsigned)(st->texTile & 7u),
+                        (unsigned)st->tile[st->texTile & 7u].line,
+                        (unsigned)st->tile[st->texTile & 7u].tmem,
+                        cache_find(&key, texHash) >= 0 ? "hit" : "miss");
+                if (srcB && need <= (size_t)8u * 1024u * 1024u &&
+                    gbi_read_bytes(&f->mem, key.texAddr, srcB, need) == 0) {
+                    dec = malloc((size_t)tw * (size_t)th * 4u);
+                    if (dec && td_decode(fmt, tw, th, srcB, need, NULL, 0, dec) == 0) {
+                        n = tw < 8 ? tw : 8;
+                        for (x = 0; x < n; x++) {
+                            int rx = ox + x, ry = oy;
+                            const uint8_t *rp;
+                            if (rx >= f->traceReadW) { rx = 0; ry++; }
+                            if (ry < 0 || ry >= f->traceReadH || rx >= f->traceReadW)
+                                continue;
+                            rp = f->traceReadRgba + ((size_t)ry * f->traceReadW + rx) * 4u;
+                            fprintf(stderr, "FBTRACE task=%d TEXEL x=%d decode=%02X%02X%02X%02X readback=%02X%02X%02X%02X\n",
+                                    f->traceTask, x,
+                                    dec[x * 4], dec[x * 4 + 1], dec[x * 4 + 2], dec[x * 4 + 3],
+                                    rp[0], rp[1], rp[2], rp[3]);
+                        }
+                    }
+                }
+                free(dec);
+                free(srcB);
+            }
+            break;
         }
     }
     if (!key.texOn) {

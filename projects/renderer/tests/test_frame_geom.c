@@ -415,6 +415,71 @@ int main(void)
     check(coverage_pct(px) > 0, "the identity live matrix still draws (clipped triangle)");
     check(coverage_pct(px) < 60, "identity draws a sliver, not a full frame");
 
+    /* DEC-86: frame-buffer textures, driven the whole way through a synthetic
+     * display list via bt_frame_draw_task. Task 1 renders into an offscreen
+     * colour image X (0x80000800, RGBA16, width 32): SETCIMG X, the fill cycle,
+     * a red fill colour and a 32x32 FILLRECT. Task 2 switches back to the screen
+     * (0x003DE240); that SETCIMG reads X's target back into the writable RDRAM
+     * copy, so the following SETTIMG X / SETTILE / LOADBLOCK / SETTILESIZE and
+     * the copy-mode TEXRECT (12,12..20,20) sample the red that was rendered,
+     * not stale RDRAM. Command words are the F3DEX2 encodings from
+     * tests/test_gbi.c and tests/test_frame.c (DEC-84): rectangle coordinates
+     * are 10.2 fixed point, so pixel 31 is 124 and pixel 20 is 80. */
+    {
+        unsigned at = DL_AT;
+        int r, g, b;
+        BtFrameDesc frameDesc;
+        memset(ram, 0, sizeof ram);
+        cmd(at, 0xFF10001Fu, 0x80000800u); at += 8; /* SETCIMG X, width 32 */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0xF8000001u); at += 8; /* fill colour: red */
+        cmd(at, 0xF61F01F0u, 0x00000000u); at += 8; /* FILLRECT 0,0..31,31 */
+        cmd(at, 0xFF10003Fu, 0x003DE240u); at += 8; /* screen, width 64 */
+        cmd(at, 0xEF200000u, 0x00000000u); at += 8; /* copy cycle */
+        cmd(at, 0xFD10001Fu, 0x80000800u); at += 8; /* SETTIMG X */
+        cmd(at, 0xF5100000u, 0x00000000u); at += 8; /* SETTILE load tile 0 RGBA16 */
+        cmd(at, 0xF3000000u, 0x00000000u); at += 8; /* LOADBLOCK tile 0 */
+        cmd(at, 0xF5100000u, 0x00000000u); at += 8; /* render tile 0 */
+        cmd(at, 0xF2000000u, 0x00000000u); at += 8; /* SETTILESIZE 1x1 */
+        cmd(at, 0xD7000001u, 0x00000000u); at += 8; /* G_TEXTURE on, tile 0 */
+        cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8; /* TEX_PRIM_ENV combiner */
+        cmd(at, 0xE4050050u, 0x00030030u); at += 8; /* TEXRECT 12,12..20,20 */
+        cmd(at, 0xE1000000u, 0x00000000u); at += 8; /* S/T origin 0,0 */
+        cmd(at, 0xF1000000u, 0x04000400u); at += 8; /* 1 texel per pixel */
+        cmd(at, 0xDF000000u, 0x00000000u); at += 8; /* ENDDL */
+
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        check(bt_frame_init(&frameDesc) == 0, "framebuffer texture test init");
+        rc = bt_frame_draw_task(0x80000000u + DL_AT, &st);
+        check(rc == 0, "framebuffer texture display list runs");
+        check(st.errors == 0, "framebuffer texture list: no errors");
+        check(st.fillrects == 1 && st.texrects == 1,
+              "the list draws one FILLRECT and one TEXRECT");
+        check(st.fbReads == 1,
+              "the SETCIMG switch reads the colour image back to RDRAM");
+        printf("  fbReads=%u\n", st.fbReads);
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "framebuffer texture screen read succeeds");
+        r = px[((size_t)14 * SCENE_W + 14) * 4 + 0];
+        g = px[((size_t)14 * SCENE_W + 14) * 4 + 1];
+        b = px[((size_t)14 * SCENE_W + 14) * 4 + 2];
+        if (!(r > 240 && g < 8 && b < 8)) {
+            printf("  screen (14,14) r=%d g=%d b=%d, want ~248,0,0 "
+                   "(test vs code: the fill went to the offscreen target and the "
+                   "TEXRECT must sample the readback)\n", r, g, b);
+        }
+        check(r > 240 && g < 8 && b < 8,
+              "the screen pixel equals the fill colour (RGBA16 rounded)");
+        bt_frame_shutdown();
+    }
+
     /* DEC-85 edge case (out-of-range vertex matrix index) has its own ctest:
      * tests/test_frame_geom_edge.c drives frame_geom_tri directly. */
 

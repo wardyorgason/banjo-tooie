@@ -15,6 +15,8 @@
 #include "bt_frame.h"
 
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "gbi_decode.h"
 #include "frame_internal.h"
@@ -34,6 +36,7 @@ static void cb_tri(void *user, const GbiVtx v[3], const GbiState *st)
     BtMaterial m;
     int texSize[2];
 
+    frame_rdp_mark_draw(f);
     f->stats.tris++;
     /* The material is looked up once per draw; A5 caches it. */
     m = frame_material_get(f, st, texSize);
@@ -50,6 +53,7 @@ static void cb_fillrect(void *user, int ulx, int uly, int lrx, int lry,
                         const GbiState *st)
 {
     FrameCtx *f = (FrameCtx *)user;
+    frame_rdp_mark_draw(f);
     f->stats.fillrects++;
     frame_rdp_fillrect(f, ulx, uly, lrx, lry, st);
 }
@@ -62,6 +66,7 @@ static void cb_texrect(void *user, int ulx, int uly, int lrx, int lry, int tile,
     BtMaterial m;
     int texSize[2];
 
+    frame_rdp_mark_draw(f);
     f->stats.texrects++;
     m = frame_material_get(f, st, texSize);
     frame_rdp_texrect(f, ulx, uly, lrx, lry, tile, s, t, dsdx, dtdy, flip, st,
@@ -95,6 +100,93 @@ static void cb_unknown(void *user, uint32_t w0, uint32_t w1)
     f->stats.unknownOps++;
 }
 
+static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
+                       const GbiState *st)
+{
+    FrameCtx *f = (FrameCtx *)user;
+    int i;
+    if (!f->traceEnabled) return;
+    if (opcode == 0xFF) {
+        unsigned fmt = (w0 >> 21) & 7u, siz = (w0 >> 19) & 3u;
+        fprintf(stderr, "FBTRACE task=%d op=%d SETCIMG w0=0x%08X addr=0x%08X fmt=%u size=%u width=%u\n",
+                f->traceTask, f->traceOp, (unsigned)w0, (unsigned)w1,
+                fmt, siz, (unsigned)((w0 & 0xfffu) + 1u));
+        f->traceImages[f->traceImageCount < 32 ? f->traceImageCount++ : 31].addr = w1;
+        if (f->traceImageCount <= 32) {
+            int at = f->traceImageCount - 1;
+            f->traceImages[at].width = (int)((w0 & 0xfffu) + 1u);
+            f->traceImages[at].fmt = (int)fmt;
+            f->traceImages[at].siz = (int)siz;
+            f->traceImages[at].bytes = (uint32_t)f->traceImages[at].width *
+                                       (uint32_t)f->height *
+                                       (siz == 1 ? 1u : (siz == 3 ? 4u : 2u));
+            f->traceImages[at].written = 0;
+        }
+    } else if (opcode == 0xFD) {
+        uint32_t addr = st->texImagePhys[0];
+        for (i = 0; i < f->traceImageCount && i < 32; i++) {
+            uint64_t start = f->traceImages[i].addr;
+            uint64_t end = start + f->traceImages[i].bytes;
+            if (addr >= start && addr < end) {
+                unsigned t = st->texTile & 7u;
+                fprintf(stderr, "FBTRACE task=%d op=%d SETTIMG fmt=%u size=%u width=%u addr=0x%08X image=0x%08X range=[0x%08X,0x%08llX) tile=%u tfmt=%u tsiz=%u line=%u tmem=%u\n",
+                        f->traceTask, f->traceOp,
+                        (unsigned)((w0 >> 21) & 7u), (unsigned)((w0 >> 19) & 3u),
+                        (unsigned)((w0 & 0xfffu) + 1u),
+                        (unsigned)addr, (unsigned)f->traceImages[i].addr,
+                        (unsigned)start, (unsigned long long)end, t,
+                        (unsigned)st->tile[t].fmt, (unsigned)st->tile[t].siz,
+                        (unsigned)st->tile[t].line, (unsigned)st->tile[t].tmem);
+                break;
+            }
+        }
+    } else if (opcode == 0xF3 || opcode == 0xF4 || opcode == 0xF0) {
+        uint32_t addr = st->texImagePhys[(w1 >> 24) & 7u];
+        for (i = 0; i < f->traceImageCount && i < 32; i++) {
+            uint64_t start = f->traceImages[i].addr;
+            uint64_t end = start + f->traceImages[i].bytes;
+            if (f->traceImages[i].written && addr >= start && addr < end) {
+                fprintf(stderr, "FBTRACE task=%d op=%d LOAD%02X addr=0x%08X range=[0x%08X,0x%08llX) image=0x%08X width=%d tile=%u fmt=%u size=%u line=%u tmem=%u\n",
+                        f->traceTask, f->traceOp, opcode, (unsigned)addr,
+                        (unsigned)start, (unsigned long long)end,
+                        (unsigned)f->traceImages[i].addr, f->traceImages[i].width,
+                        (unsigned)((w1 >> 24) & 7u),
+                        (unsigned)st->tile[(w1 >> 24) & 7u].fmt,
+                        (unsigned)st->tile[(w1 >> 24) & 7u].siz,
+                        (unsigned)st->tile[(w1 >> 24) & 7u].line,
+                        (unsigned)st->tile[(w1 >> 24) & 7u].tmem);
+                break;
+            }
+        }
+    } else if (opcode == 0xE4 || opcode == 0xE5 || opcode == 0x05 || opcode == 0x06 || opcode == 0x07) {
+        for (i = 0; i < f->traceImageCount && i < 32; i++) {
+            unsigned t;
+            for (t = 0; t < 8; t++) {
+                uint32_t addr = st->texImagePhys[t];
+                if (f->traceImages[i].written && addr >= f->traceImages[i].addr &&
+                    addr < f->traceImages[i].addr + f->traceImages[i].bytes) {
+                    fprintf(stderr, "FBTRACE task=%d op=%d SAMPLE%02X addr=0x%08X image=0x%08X\n",
+                            f->traceTask, f->traceOp, opcode, (unsigned)addr,
+                            (unsigned)f->traceImages[i].addr);
+                    i = f->traceImageCount;
+                    break;
+                }
+            }
+        }
+    } else if (opcode == 0xF6) {
+        fprintf(stderr, "FBTRACE task=%d op=%d FILLRECT\n", f->traceTask, f->traceOp);
+    }
+    if (opcode == 0x05 || opcode == 0x06 || opcode == 0x07) {
+        for (i = 0; i < f->traceImageCount && i < 32; i++)
+            f->traceImages[i].written = 1;
+    }
+    if (opcode == 0xF6) {
+        for (i = 0; i < f->traceImageCount && i < 32; i++)
+            if (f->traceImages[i].addr == f->colorImageAddr) f->traceImages[i].written = 1;
+    }
+    f->traceOp++;
+}
+
 /* --- public API ----------------------------------------------------------- */
 
 int bt_frame_init(const BtFrameDesc *d)
@@ -109,7 +201,15 @@ int bt_frame_init(const BtFrameDesc *d)
     if (!f->decoder) {
         return -1;
     }
-    f->mem.ram = d->rdram;
+    f->rdramCopy = (uint8_t *)malloc(d->rdramSize);
+    if (!f->rdramCopy) {
+        gbi_destroy(f->decoder);
+        memset(f, 0, sizeof(*f));
+        return -1;
+    }
+    memcpy(f->rdramCopy, d->rdram, d->rdramSize);
+    f->sourceRdram = d->rdram;
+    f->mem.ram = f->rdramCopy;
     f->mem.ramBase = 0x80000000u;
     f->mem.ramSize = d->rdramSize;
     f->mem.wordSwapped = d->wordSwapped ? 1 : 0;
@@ -139,8 +239,18 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
     cb.setzimg = cb_setzimg;
     cb.scissor = cb_scissor;
     cb.unknown = cb_unknown;
+    cb.command = cb_command;
 
+    f->traceEnabled = getenv("BT_FB_TRACE") != NULL;
+    f->traceTask++;
+    f->traceOp = 0;
+    f->traceMatPrints = 0;
+    if (f->sourceRdram != f->rdramCopy)
+        memcpy(f->rdramCopy, f->sourceRdram, f->mem.ramSize);
     memset(&f->stats, 0, sizeof(f->stats));
+    f->colorImageDirty = 0;
+    memset(f->rdpTargetDirty, 0, sizeof(f->rdpTargetDirty));
+    f->screenDirty = 0;
     f->stats.tasks = 1;
     gbi_reset(f->decoder);
     frame_geom_begin(f);
@@ -172,5 +282,7 @@ void bt_frame_shutdown(void)
     if (f->decoder) {
         gbi_destroy(f->decoder);
     }
+    free(f->rdramCopy);
+    free(f->traceReadRgba);
     memset(f, 0, sizeof(*f));
 }

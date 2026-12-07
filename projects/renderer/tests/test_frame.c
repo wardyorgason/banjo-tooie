@@ -158,6 +158,74 @@ int main(void)
               "inverted rectangle has empty bounds");
     }
 
+    /* DEC-86: an 8-bit colour image read back writes exactly width*rows bytes,
+     * one per pixel, the R channel (GLideN64 _RGBAtoR8: the byte unchanged). */
+    {
+        static uint8_t copy[4096];
+        uint8_t rgba[8 * 4 * 4];
+        FrameCtx f;
+        int x, y, changed = 0, bad = 0, ok;
+
+        memset(copy, 0xFF, sizeof copy);
+        for (y = 0; y < 4; y++) for (x = 0; x < 8; x++) {
+            uint8_t *p = rgba + ((size_t)y * 8 + x) * 4u;
+            p[0] = (uint8_t)(y * 8 + x);   /* R varies per pixel */
+            p[1] = 0x55;
+            p[2] = 0xAA;
+            p[3] = 0xFF;
+        }
+        memset(&f, 0, sizeof f);
+        f.rdramCopy = copy;
+        f.mem.ram = copy;
+        f.mem.ramBase = 0x80000000u;
+        f.mem.ramSize = sizeof copy;
+        f.mem.wordSwapped = 0;
+        frame_rdp_write_rgba(&f, 0x00000100u, 8, 4, rgba, 1);
+        for (y = 0; y < (int)sizeof copy; y++) {
+            if (copy[y] != 0xFF) {
+                changed++;
+                if (y < 0x100 || y >= 0x100 + 32 || copy[y] != (uint8_t)(y - 0x100)) {
+                    bad++;
+                }
+            }
+        }
+        check(changed == 32, "8-bit readback writes exactly width*rows bytes");
+        check(bad == 0 && changed == 32, "8-bit bytes are the R channel at pixel i");
+        /* 16-bit stays 2 bytes/pixel: same call with siz=2 writes 64 bytes. */
+        memset(copy, 0xFF, sizeof copy);
+        frame_rdp_write_rgba(&f, 0x00000100u, 8, 4, rgba, 2);
+        ok = 1;
+        for (y = 0x100; y < 0x100 + 64; y++) {
+            if (copy[y] == 0xFF) ok = 0;
+        }
+        check(ok, "16-bit readback still writes 2 bytes per pixel");
+    }
+
+    /* DEC-86 edge case: a readback whose range crosses the end of RDRAM writes
+     * nothing at or past ramSize (a guard region past ramSize stays intact). */
+    {
+        static uint8_t copy[512];
+        uint8_t rgba[16 * 10 * 4];
+        FrameCtx f;
+        int i, past = 0;
+
+        memset(copy, 0xAB, sizeof copy);
+        memset(rgba, 0x77, sizeof rgba);
+        memset(&f, 0, sizeof f);
+        f.rdramCopy = copy;
+        f.mem.ram = copy;
+        f.mem.ramBase = 0x80000000u;
+        f.mem.ramSize = 100;      /* the image (32 + 160 bytes) crosses it */
+        f.mem.wordSwapped = 0;
+        frame_rdp_write_rgba(&f, 0x00000020u, 16, 10, rgba, 1);
+        for (i = 100; i < (int)sizeof copy; i++) {
+            if (copy[i] != 0xAB) past++;
+        }
+        check(past == 0, "no write past ramSize when the readback crosses it");
+        check(copy[32] == 0x77 && copy[99] == 0x77,
+              "bytes before ramSize are written");
+    }
+
     if (failures) {
         fprintf(stderr, "%d tests failed\n", failures);
         return 1;

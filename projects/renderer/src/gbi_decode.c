@@ -204,6 +204,7 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xE1: case 0xF1: case 0xE6: case 0xE7: case 0xE8: case 0xE9: case 0x00: case 0xDD: case 0x03: case 0x04: case 0xD6: case 0xD5: case 0xD4: case 0xD3: case 0xD2: case 0xD1: case 0xD0: case 0xCF: case 0xCE: case 0xCD: case 0xCC: case 0xCB: case 0xCA: case 0xC9: case 0xC8: case 0xC7: case 0xC6: case 0xC5: case 0xC4: case 0xC3: case 0xC2: case 0xC1: case 0xC0: break;
         default: if(cb&&cb->unknown)cb->unknown(cb->user,w0,w1);break;
         }
+        if (cb && cb->command) cb->command(cb->user, (uint8_t)op, w0, w1, &d->st);
     }
 }
 int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {

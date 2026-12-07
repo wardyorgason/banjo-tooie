@@ -72,6 +72,8 @@ typedef struct {
     void (*scissor)(void *user, int ulx, int uly, int lrx, int lry);
     void (*viewport)(void *user, const int16_t vscale[4], const int16_t vtrans[4]);
     void (*unknown)(void *user, uint32_t w0, uint32_t w1);  /* opcode not handled */
+    void (*command)(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
+                    const GbiState *st); /* optional post-decode trace */
 } GbiCallbacks;
 
 typedef struct GbiDecoder GbiDecoder;
