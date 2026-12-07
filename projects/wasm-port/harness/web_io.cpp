@@ -19,6 +19,7 @@
 #include <emscripten/threading.h>
 
 #include "gliden64_context.hpp"
+#include "btlog.h"
 #include "btweb_render.hpp"
 
 // GLideN64 settings from the page (defined in gliden64_glue.cpp).
@@ -207,11 +208,14 @@ void announce_to_page() {
     // Port 1 is always plugged in: the keyboard (and the first gamepad) drive it.
     input_block.connected[0].store(1);
 
+    btlog("[web] announce_to_page: stats, audio ring and input ready\n");
     MAIN_THREAD_EM_ASM({
         if (Module['btAttach']) {
-            Module['btAttach']({ stats: $0, audioRing: $1, input: $2, audioCapacity: $3 });
+            Module['btAttach']({ stats: $0, audioRing: $1, input: $2, audioCapacity: $3,
+                                 logRing: $4, logRingSize: $5, logPhase: $6, logPhaseSize: $7 });
         }
-    }, &stats, &audio_ring, &input_block, audio_capacity_frames);
+    }, &stats, &audio_ring, &input_block, audio_capacity_frames,
+       btlog_ring(), btlog_ring_size(), btlog_phase(), btlog_phase_size());
 }
 
 // --------------------------------------------------------------- renderer --
@@ -287,8 +291,13 @@ public:
         /* DEC-117: synchronous, because bt_frame_draw_task reads RDRAM that
          * the game thread may change as soon as this returns. The time spent is
          * counted inside the bt renderer (btweb_render.cpp), which both targets
-         * compile and whose send_dl wraps this proxy. */
-        on_main_thread([&] { inner_->send_dl(task); });
+         * compile and whose send_dl wraps this proxy. DEC-120: the phase marks
+         * the main-thread task, so a stall names what it was running. */
+        on_main_thread([&] {
+            btlog_set_phase(BTPH_SEND_DL_BEGIN, (uint32_t)(uintptr_t)task);
+            inner_->send_dl(task);
+            btlog_set_phase(BTPH_SEND_DL_END, (uint32_t)(uintptr_t)task);
+        });
     }
     void send_dummy_workload(uint32_t fb) override {
         on_main_thread([&] { inner_->send_dummy_workload(fb); });
@@ -302,7 +311,11 @@ public:
          * (?render=main, ?render=proxy) is not changed: it keeps the
          * synchronous call below. */
         if (btweb::render_mode() != btweb::RenderMode::Bt) {
-            on_main_thread([&] { inner_->update_screen(); });
+            on_main_thread([&] {
+                btlog_set_phase(BTPH_UPDATE_SCREEN_BEGIN, 0);
+                inner_->update_screen();
+                btlog_set_phase(BTPH_UPDATE_SCREEN_END, 0);
+            });
             return;
         }
         if (present_pending_.exchange(true, std::memory_order_acq_rel)) {
@@ -315,7 +328,9 @@ public:
          * inner_ outlive it: the renderer is destroyed only after the gfx
          * thread exits, which is behind that shutdown proxy. */
         on_main_thread_async([this, t0] {
+            btlog_set_phase(BTPH_UPDATE_SCREEN_BEGIN, 0);
             inner_->update_screen();
+            btlog_set_phase(BTPH_UPDATE_SCREEN_END, 0);
             btweb::record_update_ms(emscripten_get_now() - t0);
             present_pending_.store(false, std::memory_order_release);
         });

@@ -19,6 +19,24 @@
 #define G_CULL_BACK 0x00000400u
 #define G_CULL_FRONT 0x00000200u
 
+/* DEC-120: the first-texture hook (material.h). Called once per process, on the
+ * thread that decodes first; the port's hook is a btlog line. */
+static BtMaterialFirstTextureFn g_firstTextureFn;
+static int g_firstTextureDone;
+
+void material_set_first_texture_hook(BtMaterialFirstTextureFn fn)
+{
+    g_firstTextureFn = fn;
+}
+
+static void material_note_first_texture(int w, int h, int fmt, int siz)
+{
+    if (g_firstTextureFn && !g_firstTextureDone) {
+        g_firstTextureDone = 1;
+        g_firstTextureFn(w, h, fmt, siz);
+    }
+}
+
 /* othermode_L bits (gbi.h: G_MDSFT_RENDERMODE = 3, so these are absolute). */
 #define OM_Z_CMP         0x00000010u
 #define OM_Z_UPD         0x00000020u
@@ -643,6 +661,9 @@ cache:  /* both the pack-hit and the decoded path record their texture here */
 
 done:
     if (reasonOut) *reasonOut = reason;
+    if (reason == BT_TEXREASON_OK && out.id != 0) {
+        material_note_first_texture(w, h, k->fmt, k->siz);
+    }
     return out;
 }
 

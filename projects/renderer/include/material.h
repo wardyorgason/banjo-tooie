@@ -155,6 +155,12 @@ uint32_t material_source_hash(const BtMatSource *s, uint32_t off, size_t n,
  * untextured or the address is outside the image. */
 uint32_t material_texture_offset(const BtMatSource *s, const BtMatKey *k);
 
+/* DEC-120: called once, the first time this run decodes a texture (pack hit or
+ * normal decode). The port uses it for one log line, so a log that stops before
+ * it names where it stopped. The library calls it at most once per process. */
+typedef void (*BtMaterialFirstTextureFn)(int w, int h, int fmt, int siz);
+void material_set_first_texture_hook(BtMaterialFirstTextureFn fn);
+
 /* A5: material_source_hash for a key (resolves the address, format, size and
  * palette). 0 when the texture is unusable or outside the image. */
 uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k);
