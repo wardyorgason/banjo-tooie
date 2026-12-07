@@ -3,6 +3,7 @@
 #include "bt_record.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define RAM_SIZE 4096
@@ -154,10 +155,61 @@ static void test_invalid_and_overwritten_markers(void)
     bt_frame_shutdown();
 }
 
+/* DEC-111: a capture saves the phase B record ring and a replay in another
+ * process imports it. Export then reset then import must leave the ring able to
+ * serve the exported markers, so the same three records draw again. */
+static void test_export_import(void)
+{
+    BtFrameStats stats;
+    BtRecord r;
+    uint32_t markers[3];
+    size_t n = 4u + (size_t)BT_REC_MAX * (sizeof(BtRecord) + sizeof(uint32_t));
+    uint8_t *buf;
+    int i;
+
+    buf = (uint8_t *)malloc(n);
+    check(buf != NULL, "export buffer allocated");
+    if (!buf) return;
+
+    bt_record_reset();
+    drawCount = 0;
+    bt_record_set_draw_hook(draw_hook);
+    for (i = 0; i < 3; i++) {
+        r = record_with_id(20 + i);
+        markers[i] = bt_record_push(&r);
+        check(markers[i] != 0, "export test push returns marker");
+    }
+    check(bt_record_export(buf, n) == n, "export fills the exact size");
+    check(bt_record_export(buf, n - 1) == 0, "export with too small a cap returns 0");
+    check(bt_record_import(buf, n - 1) == -1, "import with a wrong length returns -1");
+    check(bt_record_import(buf, n + 1) == -1, "import with a longer wrong length returns -1");
+
+    bt_record_reset();
+    check(bt_record_import(buf, n) == 0, "import after reset succeeds");
+    check(bt_record_count() == 3, "import restores the ring count");
+    /* reset() also clears the hook, as at boot; register it again. */
+    bt_record_set_draw_hook(draw_hook);
+
+    setup_frame(0);
+    command(128, 0x00000042u, markers[0], 0);
+    command(136, 0x00000042u, markers[1], 0);
+    command(144, 0x00000042u, markers[2], 0);
+    command(152, 0xDF000000u, 0, 0);
+    check(bt_frame_draw_task(DL_ADDR, &stats) == 0, "imported marker list decodes");
+    check(drawCount == 3, "imported markers draw three records");
+    check(draws[0] == 20 && draws[1] == 21 && draws[2] == 22,
+          "imported records keep their ids");
+    check(bt_record_errors() == 0, "imported markers cause no error");
+    check(stats.unknownOps == 0, "imported marker list has no unknown opcodes");
+    bt_frame_shutdown();
+    free(buf);
+}
+
 int main(void)
 {
     test_order_and_bare_noop();
     test_invalid_and_overwritten_markers();
+    test_export_import();
     if (failures) {
         fprintf(stderr, "%d tests failed\n", failures);
         return 1;

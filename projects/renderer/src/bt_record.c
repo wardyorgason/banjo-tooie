@@ -77,6 +77,71 @@ void bt_record_set_draw_hook(BtRecordDrawHook hook)
     g_drawHook = hook;
 }
 
+/* DEC-111: the phase B marker ring is per-process, so a capture saved by one
+ * process (the port harness) and replayed by another (bt_replay) must carry the
+ * ring with it. The export is a raw host-endian snapshot: 4-byte write position
+ * followed by every slot, written slot by slot so the struct layout on either
+ * side never has to match. */
+size_t bt_record_export(void *buf, size_t cap)
+{
+    uint8_t *p = (uint8_t *)buf;
+    uint32_t position = BT_LOAD_ACQUIRE(&g_writePosition);
+    unsigned i;
+
+    if (cap < 4u + (size_t)BT_REC_MAX * sizeof(BtRecordSlot))
+        return 0;
+
+    p[0] = (uint8_t)(position >> 24);
+    p[1] = (uint8_t)(position >> 16);
+    p[2] = (uint8_t)(position >> 8);
+    p[3] = (uint8_t)position;
+    p += 4;
+    for (i = 0; i < BT_REC_MAX; i++) {
+        const BtRecordSlot *slot = &g_slots[i];
+        uint32_t sequence = __atomic_load_n(&slot->sequence, __ATOMIC_ACQUIRE);
+        size_t j;
+
+        for (j = 0; j < sizeof(BtRecord); j++)
+            p[j] = ((const uint8_t *)&slot->record)[j];
+        p += sizeof(BtRecord);
+        p[0] = (uint8_t)(sequence >> 24);
+        p[1] = (uint8_t)(sequence >> 16);
+        p[2] = (uint8_t)(sequence >> 8);
+        p[3] = (uint8_t)sequence;
+        p += 4;
+    }
+    return 4u + (size_t)BT_REC_MAX * sizeof(BtRecordSlot);
+}
+
+int bt_record_import(const void *buf, size_t len)
+{
+    const uint8_t *p = (const uint8_t *)buf;
+    uint32_t position;
+    unsigned i;
+
+    if (!p || len != 4u + (size_t)BT_REC_MAX * sizeof(BtRecordSlot))
+        return -1;
+
+    position = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+               ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+    p += 4;
+    for (i = 0; i < BT_REC_MAX; i++) {
+        BtRecordSlot *slot = &g_slots[i];
+        uint32_t sequence;
+        size_t j;
+
+        for (j = 0; j < sizeof(BtRecord); j++)
+            ((uint8_t *)&slot->record)[j] = p[j];
+        p += sizeof(BtRecord);
+        sequence = ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+                   ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+        p += 4;
+        __atomic_store_n(&slot->sequence, sequence, __ATOMIC_RELEASE);
+    }
+    BT_STORE_RELEASE(&g_writePosition, position);
+    return 0;
+}
+
 void bt_record_draw(uint32_t w1)
 {
     uint32_t slot = w1 & 0xffffu;

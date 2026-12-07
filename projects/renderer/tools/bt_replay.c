@@ -34,6 +34,7 @@
 
 #include "bt_gfx.h"
 #include "bt_frame.h"
+#include "bt_record.h"
 #include "frame_internal.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -154,6 +155,45 @@ static int read_file(const char *path, void *dst, size_t n)
     got = fread(dst, 1, n, f);
     fclose(f);
     return got == n ? 0 : -1;
+}
+
+/* DEC-111: phase B markers point into the host record ring, which lives in the
+ * process that built the display list. A capture saved by the port harness can
+ * therefore only be replayed if the ring travels with it. The capture writes
+ * records_<snap>.bin next to rdram_<snap>.bin; a capture without one predates
+ * the ring save, and the replay then behaves as before (markers error, counts
+ * stay as they were). Returns 0, or -1 if the file exists but is unusable. */
+static int load_records(const char *dir, uint32_t snap)
+{
+    char recpath[1024];
+    FILE *f;
+    long size;
+    uint8_t *buf;
+
+    snprintf(recpath, sizeof(recpath), "%s/records_%u.bin", dir, snap);
+    f = fopen(recpath, "rb");
+    if (!f) {
+        return 0;
+    }
+    fseek(f, 0, SEEK_END);
+    size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (size <= 0) {
+        fclose(f);
+        fprintf(stderr, "bt_replay: cannot read %s\n", recpath);
+        return -1;
+    }
+    buf = (uint8_t *)malloc((size_t)size);
+    if (!buf || fread(buf, 1, (size_t)size, f) != (size_t)size ||
+        bt_record_import(buf, (size_t)size) != 0) {
+        fprintf(stderr, "bt_replay: bad record ring in %s\n", recpath);
+        free(buf);
+        fclose(f);
+        return -1;
+    }
+    free(buf);
+    fclose(f);
+    return 0;
 }
 
 /* events.bin is little-endian uint32 words; the host may be either. */
@@ -385,6 +425,13 @@ int main(int argc, char **argv)
         snprintf(path, sizeof(path), "%s/rdram_%u.bin", argv[1], (unsigned)tasks[i].snap);
         if (read_file(path, rdram, RDRAM_SIZE) != 0) {
             fprintf(stderr, "bt_replay: cannot read %s\n", path);
+            bt_frame_shutdown();
+            bt_shutdown();
+            egl_close(&egl);
+            rc = 1;
+            goto cleanup;
+        }
+        if (load_records(argv[1], tasks[i].snap) != 0) {
             bt_frame_shutdown();
             bt_shutdown();
             egl_close(&egl);
