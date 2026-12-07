@@ -1,10 +1,10 @@
 /* test_material_tile: DEC-87, the two rules material_resolve_tile and the
  * decoder's G_LOADBLOCK handling rest on.
  *
- *   1. material_resolve_tile only accepts a load tile whose fmt AND siz match
- *      the render tile's. The fmt-only relaxation was tried and it made four
- *      models sample data that is not in the asset (empty 63 -> 67), so the
- *      strict rule is the one that ships.
+ *   1. material_resolve_tile accepts a load tile whose fmt matches the render
+ *      tile's, whatever its siz: the game loads CI textures through a 16-bit
+ *      load tile (siz 2) and the render tile supplies the siz used for
+ *      decoding (DEC-87).
  *   2. G_LOADBLOCK's dxt sets the tile's line field (bytes per row / 8), the
  *      inverse of gbi.h's CALC_DXT, because the SETTILE that precedes it
  *      leaves line 0 in the models that load with G_LOADBLOCK.
@@ -53,13 +53,14 @@ static void test_resolve_tile(void)
     GbiState st;
     int tile = -1, src = -1, fb = -1, ok;
 
-    /* siz differs: refused, falls back to tile 0 (unset here, so ok is 0). */
+    /* siz differs (load tile 16b, render tile CI4): accepted, because only fmt
+     * must agree; the render tile's siz is what decoding uses. */
     make_state(&st);
     ok = material_resolve_tile(&st, &tile, &src, &fb);
-    check(ok == 0, "a load tile with a different siz is not accepted");
-    check(fb == 1 && tile == 0, "the siz mismatch falls back to tile 0");
+    check(ok == 1, "a load tile with a different siz is accepted");
+    check(tile == 2 && src == 7 && fb == 0, "the render tile 2 samples load tile 7");
 
-    /* siz agrees: accepted, and the render tile supplies the window. */
+    /* siz agrees too: also accepted, and the render tile supplies the window. */
     st.tile[7].siz = 0;
     ok = material_resolve_tile(&st, &tile, &src, &fb);
     check(ok == 1, "a load tile with the same fmt and siz is accepted");

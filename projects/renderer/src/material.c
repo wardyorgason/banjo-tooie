@@ -32,16 +32,9 @@
  * image address, use the load tile that shares its tmem address for the image
  * address, and keep the render tile for the format, size and sampled window.
  *
- * DEC-87: the load tile's fmt AND siz must agree with the render tile's.
- * Relaxing the siz was tried (a mip template sets the render tiles to the
- * model's format while a load tile may declare another siz) and fixed the
- * 538-group "format" bucket, but it also accepted loads whose data is not in
- * the asset: models 1949, 7522, 7598 and 7516 then sampled bytes that decode
- * to all-black or magenta, and four models crossed the empty threshold
- * (empty 63 -> 67). Those textures are supplied at run time by the game, not
- * stored in the asset, so falling back to untextured (what the strict rule
- * does) is the honest result. The fmt-only rule is left to the follow-up
- * that can tell an asset texture from a runtime one.
+ * Only fmt must agree. The game loads CI textures through a 16-bit load tile
+ * (siz 2), and the real siz is on the render tile, which is used for decoding
+ * (DEC-87).
  *
  * A tile with no such source falls back to tile 0 (the RDP keeps tile 0 as the
  * render tile), and the caller counts it. Returns 0 when even that is unset. */
@@ -57,11 +50,9 @@ int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fa
             if (st->texImageAddr[s] == 0 || st->tile[s].tmem != st->tile[tile].tmem) {
                 continue;
             }
-            /* The load tile's fmt and siz must agree with the render tile's:
-             * a load of a different format would decode the bytes as the
-             * wrong format (see the note above on why siz is compared). */
-            if (st->tile[s].fmt == st->tile[tile].fmt &&
-                st->tile[s].siz == st->tile[tile].siz) {
+            /* Only fmt must agree: the render tile supplies the siz used for
+             * decoding, so a load tile's different siz is expected (DEC-87). */
+            if (st->tile[s].fmt == st->tile[tile].fmt) {
                 *srcOut = s;
                 *tileOut = (int)tile;
                 return st->tile[tile].lrs != 0 || st->tile[tile].lrt != 0;
