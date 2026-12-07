@@ -19,7 +19,7 @@ Config config;
 extern "C" {
 int bt_gl_fbemu = -1;  // frameBufferEmulation.enable (default 1)
 int bt_gl_copy = -1;   // frameBufferEmulation.copyToRDRAM: 0 off, 1 sync, 2 double buffer (default), 3 triple
-int bt_gl_swap = -1;   // frameBufferEmulation.bufferSwapMode: 0 every VI (default), 1 VI origin change, 2 color image change
+int bt_gl_swap = -1;   // frameBufferEmulation.bufferSwapMode: 0 every VI, 1 VI origin change (default), 2 color image change
 int bt_gl_depth = -1;  // frameBufferEmulation.copyDepthToRDRAM: 0 off, 1 from VRAM, 2 software render (default)
 
 // Generic settings, "section.name=value,section.name=value" (?gl-set= on the page,
@@ -90,6 +90,8 @@ void bt_gliden64_config_overrides(void) {
     // Banjo-Tooie defaults for the port (see notes/wasm-handover-9.md), before the URL overrides.
     bt_apply_gl_settings(BT_GL_DEFAULTS);
     if (bt_gl_settings != nullptr) bt_apply_gl_settings(bt_gl_settings);
+    // DEC-97: default to swapping when the VI origin changes; ?gl-swap overrides this below.
+    config.frameBufferEmulation.bufferSwapMode = 1;
     if (bt_gl_fbemu >= 0) config.frameBufferEmulation.enable = (u32)bt_gl_fbemu;
     if (bt_gl_copy >= 0) config.frameBufferEmulation.copyToRDRAM = (u32)bt_gl_copy;
     if (bt_gl_swap >= 0) config.frameBufferEmulation.bufferSwapMode = (u32)bt_gl_swap;

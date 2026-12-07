@@ -124,7 +124,7 @@
   var texpackParam = params.get('texpack');
   //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
   //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
-  //   every VI / VI origin change / color image change; depth to RDRAM off/VRAM/software)
+  //   every VI / VI origin change (default) / color image change; depth to RDRAM off/VRAM/software)
   //   ?scale=1..4   bt renderer internal resolution scale (DEC-114; default 1)
   var glArgs = [];
   var scaleArg = null;
