@@ -19,6 +19,7 @@
 #include <emscripten/threading.h>
 
 #include "gliden64_context.hpp"
+#include "btweb_render.hpp"
 
 // GLideN64 settings from the page (defined in gliden64_glue.cpp).
 extern "C" int bt_gl_fbemu, bt_gl_copy, bt_gl_swap, bt_gl_depth;
@@ -163,6 +164,9 @@ void parse_args(int argc, char** argv) {
         else if (arg == "--render=main") {
             g_render_mode = RenderMode::Main;
         }
+        else if (arg == "--render=bt") {
+            g_render_mode = RenderMode::Bt;
+        }
         else if (arg.rfind("--gl-", 0) == 0 && arg.find('=') != std::string::npos) {
             // GLideN64 settings (game/gliden64_glue.cpp).
             const std::string key = arg.substr(5, arg.find('=') - 5);
@@ -180,9 +184,12 @@ void parse_args(int argc, char** argv) {
         }
     }
     stats.render_mode.store((uint32_t)g_render_mode);
-    printf("[web] render mode: %s\n", g_render_mode == RenderMode::Main
+    const char* mode = g_render_mode == RenderMode::Main
         ? "main (GLideN64 on the browser main thread)"
-        : "proxy (GL calls proxied from the gfx thread)");
+        : g_render_mode == RenderMode::Proxy
+            ? "proxy (GL calls proxied from the gfx thread)"
+            : "bt renderer";
+    printf("[web] render mode: %s\n", mode);
 }
 
 RenderMode render_mode() {
@@ -229,10 +236,16 @@ public:
     MainThreadRenderer(uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
         on_main_thread([&] {
             gliden64_set_proxy_context(false);
-            inner_ = gliden64_create_render_context(rdram, window_handle, developer_mode);
+            inner_ = btweb::render_mode() == btweb::RenderMode::Bt
+                ? btweb::create_bt_renderer_context(rdram, window_handle)
+                : gliden64_create_render_context(rdram, window_handle, developer_mode);
             valid_ = inner_->valid();
             setup_result = inner_->get_setup_result();
             chosen_api = inner_->get_chosen_api();
+            if (btweb::render_mode() == btweb::RenderMode::Bt) {
+                btweb::stats.render_mode.store(3);
+                btweb::stats.renderer_state.store(btweb::bt_renderer_backend_ready() ? 2 : 3);
+            }
         });
     }
     ~MainThreadRenderer() override {

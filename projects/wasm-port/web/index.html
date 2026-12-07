@@ -116,7 +116,7 @@
   //   ?sound=0       do not start audio with the ROM button
   var params = new URLSearchParams(location.search);
   var mirrorConsole = params.get('log') === '1';
-  var renderMode = params.get('render') === 'proxy' ? 'proxy' : 'main';
+  var renderMode = params.get('render') === 'proxy' ? 'proxy' : (params.get('render') === 'bt' ? 'bt' : 'main');
   var autoSound = params.get('sound') !== '0';
   var usePads = params.get('pads') !== '0';  // ?pads=0 ignores all gamepads
   //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
@@ -136,7 +136,8 @@
   var errorListEl = document.getElementById('errorlist');
   document.getElementById('modeinfo').textContent =
     'Renderer: ' + (renderMode === 'main' ? 'GLideN64 on the main thread (default; ?render=proxy for the proxied-GL fallback)'
-                                          : 'proxied GL from the renderer thread (?render=proxy)') +
+                                          : renderMode === 'proxy' ? 'proxied GL from the renderer thread (?render=proxy)'
+                                          : 'bt renderer (?render=bt)') +
     '. Console mirror: ' + (mirrorConsole ? 'on' : 'off (?log=1 mirrors the whole console here)') + '.' +
     (glArgs.length ? ' GLideN64: ' + glArgs.join(' ') + '.' : '');
 
@@ -537,7 +538,7 @@
     if (s) {
       row('main()', s[12] ? 'started' : 'not yet');
       row('game threads', s[6]);
-      row('renderer', (rendererStates[s[7]] || s[7]) + (s[8] === 1 ? ' (main thread)' : s[8] === 2 ? ' (proxied GL)' : ''),
+      row('renderer', (rendererStates[s[7]] || s[7]) + (s[8] === 1 ? ' (main thread)' : s[8] === 2 ? ' (proxied GL)' : s[8] === 3 ? ' (bt renderer)' : ''),
           s[7] === 3 ? 'bad' : s[7] === 2 ? 'good' : '');
       row('VI frames', s[3] + ' (' + st.rates.vi.toFixed(1) + '/s, target 60)');
       row('display lists', s[2] + ' (' + st.rates.dl.toFixed(1) + '/s = game FPS, 20 under Node)');

@@ -24,6 +24,7 @@
 #include "librecomp/overlays.hpp"
 #include "recomp.h"
 #include "bt_config.h"
+#include "btweb_render.hpp"
 
 extern "C" void recomp_entrypoint(uint8_t* rdram, recomp_context* ctx);
 
@@ -205,6 +206,7 @@ private:
 
 #ifdef BT_WEB
 #include "gliden64_context.hpp"
+#include "btweb_render.hpp"
 
 // Browser build: GLideN64 (WebGL2) draws into the page's #canvas.  The display
 // list / VI counters still run so the console log shows progress.
@@ -266,13 +268,18 @@ private:
 
 static std::unique_ptr<ultramodern::renderer::RendererContext> create_render_context(
     uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
-    const bool main_thread = btweb::render_mode() == btweb::RenderMode::Main;
+    const bool bt_mode = btweb::render_mode() == btweb::RenderMode::Bt;
+    const bool main_thread = btweb::render_mode() != btweb::RenderMode::Proxy;
     printf("[renderer] creating the GLideN64 WebGL2 renderer on %s (%s)\n",
         window_handle.canvas_selector ? window_handle.canvas_selector : "(null)",
         main_thread ? "on the browser main thread" : "GL proxied to the browser main thread");
     btweb::stats.renderer_state.store(1);
     std::unique_ptr<ultramodern::renderer::RendererContext> inner;
-    if (main_thread) {
+    if (bt_mode) {
+        inner = btweb::create_on_main_thread(rdram, window_handle, developer_mode);
+        btweb::stats.render_mode.store(3);
+    }
+    else if (main_thread) {
         inner = btweb::create_on_main_thread(rdram, window_handle, developer_mode);
     }
     else {
@@ -286,7 +293,13 @@ static std::unique_ptr<ultramodern::renderer::RendererContext> create_render_con
 }
 #else
 static std::unique_ptr<ultramodern::renderer::RendererContext> create_render_context(
-    uint8_t*, ultramodern::renderer::WindowHandle, bool) {
+    uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool) {
+    const char* render = std::getenv("BT_RENDER");
+    if (render != nullptr && std::strcmp(render, "bt") == 0) {
+        printf("[renderer] selecting bt renderer from BT_RENDER=bt\n");
+        fflush(stdout);
+        return btweb::create_bt_renderer_context(rdram, window_handle);
+    }
     printf("[renderer] creating the counting renderer stub\n");
     fflush(stdout);
     return std::make_unique<CountingRenderer>();

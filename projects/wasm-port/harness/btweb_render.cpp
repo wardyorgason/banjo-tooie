@@ -1,0 +1,202 @@
+#include "btweb_render.hpp"
+
+#include <atomic>
+#include <cstdio>
+#include <memory>
+#include <utility>
+
+#ifdef BT_WEB
+#include <emscripten/html5.h>
+#include <emscripten/proxying.h>
+#include <emscripten/threading.h>
+#endif
+
+extern "C" {
+#include "bt_frame.h"
+#include "bt_gfx.h"
+}
+
+namespace btweb {
+namespace {
+
+constexpr int kFrameWidth = 304;
+constexpr int kFrameHeight = 228;
+constexpr uint32_t kRdramSize = 0x00800000u;
+std::atomic<uint64_t> g_tasks{0}, g_tris{0}, g_errors{0};
+std::atomic<bool> g_backend_ready{false};
+
+class BtRendererContext final : public ultramodern::renderer::RendererContext {
+public:
+    explicit BtRendererContext(uint8_t* rdram) : rdram_(rdram) {
+        chosen_api = ultramodern::renderer::GraphicsApi::OpenGLES;
+        setup_result = ultramodern::renderer::SetupResult::Success;
+#ifdef BT_WEB
+        on_main_thread([&] { initialize_backend(); });
+#else
+        std::printf("[bt-render] no WebGL backend in Node; decoding tasks only\n");
+#endif
+        const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight };
+        frame_ready_ = bt_frame_init(&frame) == 0;
+        if (!frame_ready_) std::printf("[bt-render] bt_frame_init failed\n");
+        std::fflush(stdout);
+    }
+
+    ~BtRendererContext() override { shutdown(); }
+
+    bool valid() override { return true; }
+    bool update_config(const ultramodern::renderer::GraphicsConfig&,
+                       const ultramodern::renderer::GraphicsConfig&) override { return true; }
+    void enable_instant_present() override {}
+
+    void send_dl(const OSTask* task) override {
+        if (task == nullptr || task->t.type != 1 || !frame_ready_) return;
+        if (backend_ready_ && !gfx_frame_open_) {
+#ifdef BT_WEB
+            on_main_thread([&] {
+                bt_frame_begin(kFrameWidth, kFrameHeight, 0);
+                gfx_frame_open_ = true;
+            });
+#else
+            bt_frame_begin(kFrameWidth, kFrameHeight, 0);
+            gfx_frame_open_ = true;
+#endif
+        }
+        auto draw_task = [&] {
+            BtFrameStats stats{};
+            const int rc = bt_frame_draw_task(task->t.data_ptr, &stats);
+            const uint64_t tasks = ++g_tasks;
+            const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
+            const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
+            if ((tasks % 300) == 0) {
+                std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                    (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
+                std::fflush(stdout);
+            }
+        };
+#ifdef BT_WEB
+        if (backend_ready_) on_main_thread(draw_task);
+        else draw_task();
+#else
+        draw_task();
+#endif
+    }
+
+    void send_dummy_workload(uint32_t) override {}
+
+    void update_screen() override {
+        if (backend_ready_ && gfx_frame_open_) {
+#ifdef BT_WEB
+            on_main_thread([&] {
+                if (frame_ready_) bt_frame_end_frame();
+                bt_frame_end();
+                bt_present(640, 480);
+                gfx_frame_open_ = false;
+            });
+#else
+            if (frame_ready_) bt_frame_end_frame();
+            bt_frame_end();
+            gfx_frame_open_ = false;
+#endif
+        }
+        else if (frame_ready_) {
+            bt_frame_end_frame();
+        }
+        ++frames_;
+        if ((frames_ % 60) == 0) {
+            uint64_t tasks, tris, errors;
+            bt_renderer_frame_stats(tasks, tris, errors);
+            std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu\n",
+                (unsigned long long)frames_, (unsigned long long)tasks,
+                (unsigned long long)tris, (unsigned long long)errors);
+            std::fflush(stdout);
+        }
+    }
+
+    void shutdown() override {
+        if (frame_ready_) {
+            bt_frame_shutdown();
+            frame_ready_ = false;
+        }
+        if (backend_ready_) {
+#ifdef BT_WEB
+            on_main_thread([&] { bt_shutdown(); });
+#else
+            bt_shutdown();
+#endif
+            backend_ready_ = false;
+            g_backend_ready.store(false);
+        }
+    }
+
+    uint32_t get_display_framerate() const override { return 60; }
+    float get_resolution_scale() const override { return 1.0f; }
+
+private:
+#ifdef BT_WEB
+    template <typename F>
+    static void run_on_main(void* arg) { (*static_cast<F*>(arg))(); }
+
+    template <typename F>
+    static void on_main_thread(F&& f) {
+        if (emscripten_is_main_browser_thread()) {
+            f();
+            return;
+        }
+        auto fn = std::forward<F>(f);
+        if (!emscripten_proxy_sync(emscripten_proxy_get_system_queue(),
+                emscripten_main_runtime_thread_id(), run_on_main<decltype(fn)>, &fn)) {
+            std::printf("[bt-render] could not run a call on the browser main thread\n");
+        }
+    }
+
+    void initialize_backend() {
+        EmscriptenWebGLContextAttributes attributes;
+        emscripten_webgl_init_context_attributes(&attributes);
+        attributes.majorVersion = 2;
+        attributes.minorVersion = 0;
+        attributes.alpha = 0;
+        attributes.depth = 1;
+        attributes.stencil = 0;
+        attributes.antialias = 0;
+        attributes.enableExtensionsByDefault = 1;
+        attributes.proxyContextToMainThread = EMSCRIPTEN_WEBGL_CONTEXT_PROXY_DISALLOW;
+        attributes.renderViaOffscreenBackBuffer = 0;
+        const EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = emscripten_webgl_create_context("#canvas", &attributes);
+        if (context <= 0) {
+            std::printf("[bt-render] WebGL2 context creation failed: %d; decoding tasks without drawing\n", (int)context);
+            return;
+        }
+        if (emscripten_webgl_make_context_current(context) != EMSCRIPTEN_RESULT_SUCCESS) {
+            std::printf("[bt-render] could not make WebGL2 context current; decoding tasks without drawing\n");
+            return;
+        }
+        const BtInitDesc init = { kFrameWidth, kFrameHeight, nullptr };
+        backend_ready_ = bt_init(&init) == 0;
+        g_backend_ready.store(backend_ready_);
+        if (!backend_ready_) std::printf("[bt-render] bt_init failed; decoding tasks without drawing\n");
+    }
+#endif
+
+    uint8_t* rdram_;
+    bool backend_ready_ = false;
+    bool frame_ready_ = false;
+    bool gfx_frame_open_ = false;
+    uint64_t frames_ = 0;
+};
+
+} // namespace
+
+std::unique_ptr<ultramodern::renderer::RendererContext> create_bt_renderer_context(
+    uint8_t* rdram, ultramodern::renderer::WindowHandle) {
+    return std::make_unique<BtRendererContext>(rdram);
+}
+
+bool bt_renderer_backend_ready() { return g_backend_ready.load(); }
+
+void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors) {
+    tasks = g_tasks.load();
+    tris = g_tris.load();
+    errors = g_errors.load();
+}
+
+} // namespace btweb
