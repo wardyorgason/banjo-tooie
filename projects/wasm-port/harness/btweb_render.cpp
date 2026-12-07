@@ -61,33 +61,45 @@ public:
             gfx_frame_open_ = true;
 #endif
         }
-        BtFrameStats stats{};
-        const int rc = bt_frame_draw_task(task->t.data_ptr, &stats);
-        const uint64_t tasks = ++g_tasks;
-        const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
-        const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
-        if ((tasks % 300) == 0) {
-            std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
-                (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
-            std::fflush(stdout);
-        }
+        auto draw_task = [&] {
+            BtFrameStats stats{};
+            const int rc = bt_frame_draw_task(task->t.data_ptr, &stats);
+            const uint64_t tasks = ++g_tasks;
+            const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
+            const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
+            if ((tasks % 300) == 0) {
+                std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                    (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
+                std::fflush(stdout);
+            }
+        };
+#ifdef BT_WEB
+        if (backend_ready_) on_main_thread(draw_task);
+        else draw_task();
+#else
+        draw_task();
+#endif
     }
 
     void send_dummy_workload(uint32_t) override {}
 
     void update_screen() override {
-        if (frame_ready_) bt_frame_end_frame();
         if (backend_ready_ && gfx_frame_open_) {
 #ifdef BT_WEB
             on_main_thread([&] {
+                if (frame_ready_) bt_frame_end_frame();
                 bt_frame_end();
                 bt_present(640, 480);
                 gfx_frame_open_ = false;
             });
 #else
+            if (frame_ready_) bt_frame_end_frame();
             bt_frame_end();
             gfx_frame_open_ = false;
 #endif
+        }
+        else if (frame_ready_) {
+            bt_frame_end_frame();
         }
         ++frames_;
         if ((frames_ % 60) == 0) {
