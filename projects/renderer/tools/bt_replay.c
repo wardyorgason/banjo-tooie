@@ -34,6 +34,7 @@
 
 #include "bt_gfx.h"
 #include "bt_frame.h"
+#include "frame_internal.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -195,6 +196,7 @@ int main(int argc, char **argv)
     size_t pos;
     int i, rc = 0;
     uint32_t viOrigin = 0;
+    uint32_t matFallbacks = 0;
     int viFound = 0, showTask = -1, viEvent = 0;
 
     if (argc != 3 && argc != 4) {
@@ -388,6 +390,7 @@ int main(int argc, char **argv)
         total.fogMul = st.fogMul;
         total.fogOff = st.fogOff;
         memcpy(total.fogColor, st.fogColor, sizeof(total.fogColor));
+        matFallbacks += st.matFallbacks;
         tasks[i].colorImage = st.lastColorImage;
         tasks[i].fbReads = st.fbReads;
 
@@ -425,11 +428,24 @@ int main(int argc, char **argv)
     printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d fbReads=%u\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
            total.errors, count_nonblack(pixels, g_w, g_h), total.fbReads);
-    printf("mixedMtxTris=%u badMtxTris=%u\n", total.mixedMtxTris, total.badMtxTris);
+    printf("mixedMtxTris=%u badMtxTris=%u matFallbacks=%u\n", total.mixedMtxTris,
+           total.badMtxTris, matFallbacks);
     printf("litTris=%u fogTris=%u movememLights=%u numLight=%u fogMulOff=%d,%d fogColor=%u,%u,%u,%u\n",
            total.litTris, total.fogTris, total.movememLights, total.numLights,
            total.fogMul, total.fogOff, total.fogColor[0], total.fogColor[1],
            total.fogColor[2], total.fogColor[3]);
+    {
+        BtMatCacheStats cs;
+
+        frame_material_cache_stats(frame_ctx(), &cs);
+        printf("matCache entries=%d limit=%d created=%u evicted=%u overflow=%u errors=%u untextured=%u\n",
+               cs.entries, cs.limit, cs.created, cs.evicted, cs.overflow, cs.errors,
+               cs.untextured);
+    }
+
+    /* DEC-92: the opt-in (BT_MODE_CENSUS=1) per-tuple draw table, sorted by
+     * draws. Silent when the variable is not set. */
+    frame_material_census_dump(stdout);
 
     bt_frame_shutdown();
     bt_shutdown();

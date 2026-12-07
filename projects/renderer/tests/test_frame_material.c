@@ -9,7 +9,10 @@
  *   4  the cache limit: past it the least recently used entry is evicted, the
  *      table stays at the limit, and an evicted state rebuilds on the next use;
  *   5  a texture address outside RDRAM gives an untextured material with
- *      texSize 0,0 and counts an error (the A5 edge case).
+ *      texSize 0,0 and counts an error (the A5 edge case);
+ *   6  DEC-92: more than 600 distinct materials through the frame cache do not
+ *      exhaust the backend's 512-material table: eviction destroys the slot
+ *      and bt_material_create reuses it, so no draw falls back.
  *
  * The texture data is synthetic. Nothing here reads a ROM.
  */
@@ -411,18 +414,50 @@ int main(void)
         check(s1.created == 9, "4 nine materials were created");
         check(s1.hits == 0 && s1.misses == 9, "4 every lookup missed");
 
-        /* The first state was evicted: it rebuilds, and it is a new handle. */
+        /* The first state was evicted: it rebuilds (DEC-92: into a reused
+         * backend slot, so the handle may repeat - what matters is that it is
+         * live and the cache did not grow). */
         base_state(&st, 0x80000100u);
         again = frame_material_get(f, &st, texSize);
         frame_material_cache_stats(f, &s1);
-        check(again.id != 0 && again.id != first.id,
-              "4 an evicted state rebuilds with a new material");
+        check(again.id != 0, "4 an evicted state rebuilds with a live material");
         check(s1.misses == 10 && s1.entries == 4, "4 ten misses, still 4 entries");
 
         /* A state that is still in the table is a hit. */
         again = frame_material_get(f, &st, texSize);
         frame_material_cache_stats(f, &s1);
         check(s1.hits == 1 && s1.misses == 10, "4 a live state is a hit");
+    }
+
+    /* --- 6: DEC-92, more than 600 distinct materials ---------------------- */
+    {
+        BtMatCacheStats s0, s1;
+        uint32_t fallbacks0;
+        int i, live = 1;
+
+        frame_material_reset(f);
+        frame_material_cache_stats(f, &s0);
+        fallbacks0 = f->stats.matFallbacks;
+        /* Distinct combiner words make distinct keys: 700 materials, well past
+         * the backend's 512 slots. */
+        for (i = 0; i < 700; i++) {
+            base_state(&st, 0x80000100u);
+            st.combine[0] = 0xFC120000u | (uint32_t)i;
+            st.combine[1] = 0x3F15FFFFu;
+            if (frame_material_get(f, &st, texSize).id == 0) {
+                live = 0;
+            }
+        }
+        frame_material_cache_stats(f, &s1);
+        check(live, "6 every one of 700 materials was created");
+        check(s1.created == 700, "6 700 materials created through the cache");
+        /* 700 creates into a 512-slot backend: eviction must have run, and
+         * the slot it freed must have been reusable (else create would have
+         * been rejected and matFallbacks would have risen). */
+        check(s1.evicted > 0, "6 eviction ran past the backend's 512 slots");
+        check(f->stats.matFallbacks == fallbacks0,
+              "6 no draw fell back to the default material");
+        check(s1.overflow == s0.overflow, "6 no material-create overflow");
     }
 
     bt_frame_shutdown();

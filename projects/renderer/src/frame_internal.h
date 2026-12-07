@@ -15,6 +15,7 @@
 #define BTREND_FRAME_INTERNAL_H
 
 #include <stdint.h>
+#include <stdio.h>
 
 #include "bt_frame.h"
 #include "gbi_decode.h"
@@ -104,5 +105,12 @@ typedef struct {
 void frame_material_reset(FrameCtx *f);            /* drop the table (no destroys) */
 void frame_material_set_limit(FrameCtx *f, int limit);
 void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
+
+/* DEC-92: the opt-in (BT_MODE_CENSUS=1) per-tuple draw census. reset is
+ * called from frame_material_reset; dump writes the table sorted by draws to
+ * fp, and enabled says whether the environment variable turned it on. */
+void frame_material_census_reset(void);
+int  frame_material_census_enabled(void);
+void frame_material_census_dump(FILE *fp);
 
 #endif /* BTREND_FRAME_INTERNAL_H */

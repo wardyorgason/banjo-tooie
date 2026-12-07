@@ -29,6 +29,9 @@ typedef struct {
     uint32_t numLights;
     int16_t fogMul, fogOff;
     uint8_t fogColor[4];
+    /* DEC-92: draws whose material create was rejected (bt_material_create
+     * returned 0), so the backend drew them with its default material. */
+    uint32_t matFallbacks;
 } BtFrameStats;
 
 int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */

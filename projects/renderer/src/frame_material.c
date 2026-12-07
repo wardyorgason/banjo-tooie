@@ -47,6 +47,9 @@ typedef struct {
     uint32_t texHash;               /* content hash of the texture bytes */
     uint32_t used;                  /* LRU tick */
     BtMaterial mat;
+    /* DEC-92: what the entry's material actually does, kept so the census can
+     * report a cache hit without rebuilding the description. */
+    int cls, blend, alphaRef, zTest, zWrite, cull, combiner;
 } MatEntry;
 
 static struct {
@@ -59,6 +62,43 @@ static struct {
     uint32_t tick;
     uint32_t hits, misses, created, evicted, overflow, errors, untextured;
 } C;
+
+/* ------------------------------------------------------- DEC-92 census ---
+ *
+ * BT_MODE_CENSUS=1 makes frame_material_get record one row per distinct
+ * (combiner pair, othermode H/L, geometry-mode bits that the render class
+ * reads) tuple: how many draws used it, the material we chose, and whether
+ * that material was a fallback. The table is dumped by bt_replay at exit.
+ *
+ * A "fallback" is a draw that reached the backend's default material: the
+ * material cache could not hand bt_gfx a material for the draw. The reasons
+ * are counted separately:
+ *   create  bt_material_create returned 0 (backend table full / not inited);
+ *   tex     the decoder named a texture outside RDRAM (drawn untextured);
+ *   tile    the render tile had no image address and no load tile matched, so
+ *           tile 0 was sampled (material_resolve_tile's fallback).
+ * A combiner outside the 8 named ones (BT_CC_CUSTOM) is not a fallback: the
+ * shader evaluates its raw words.
+ */
+#define FRAME_CENSUS_MAX 2048
+
+typedef struct {
+    uint32_t w0, w1, omH, omL, geomode;  /* geomode = the bits the class reads */
+    uint32_t draws;
+    int cls, blend, alphaRef, zTest, zWrite, cull, combiner;
+    uint32_t failed;                   /* draws whose material create was rejected */
+    uint32_t texFail, tileFail;
+} CensusRow;
+
+static struct {
+    int on;                            /* BT_MODE_CENSUS was set */
+    CensusRow row[FRAME_CENSUS_MAX];
+    int count;
+    uint32_t draws, failed, texFail, tileFail, created, evicted, overflow;
+} K;
+
+/* Geometry-mode bits the render class and material_build read. */
+#define CENSUS_GEOMODE_MASK 0x00030600u   /* G_LIGHTING | G_CULL_BACK | G_CULL_FRONT | G_FOG */
 
 /* ---------------------------------------------------------------- hashing --- */
 
@@ -177,12 +217,10 @@ static int cache_find(const BtMatKey *k, uint32_t texHash)
 }
 
 /* Drop the least recently used entry so its table slot can be reused. The
- * material handle is not destroyed: bt_gfx records the handle in a draw
- * command and reads its description at bt_frame_end, so destroying it during
- * the frame would break that draw; and bt_material_create appends to a fixed
- * table rather than reusing a destroyed slot (src/gfx_sokol.c), so destroying
- * would not return the slot either. The entry's material stays alive in the
- * backend and simply leaves the cache. */
+ * entry's material is destroyed (DEC-92), which returns its backend slot:
+ * bt_material_create reuses a destroyed slot, so the 512-material table cannot
+ * be exhausted by a long session. The destroy is immediate and safe because a
+ * draw command copies the material description when it is recorded. */
 static void cache_evict_one(void)
 {
     int i, victim = 0;
@@ -194,6 +232,9 @@ static void cache_evict_one(void)
         if (C.entries[i].used < C.entries[victim].used) {
             victim = i;
         }
+    }
+    if (C.entries[victim].mat.id != 0) {
+        bt_material_destroy(C.entries[victim].mat);
     }
     C.entries[victim] = C.entries[C.count - 1];
     C.count--;
@@ -252,6 +293,138 @@ static void build_key(const GbiState *st, BtMatKey *k, int *usable)
     *usable = 1;
 }
 
+/* ------------------------------------------------------------- census --- */
+
+/* The render class a built description implements. material_build maps the
+ * class onto the blend, so this reads it back (the class itself is not in
+ * BtMaterialDesc). */
+static int desc_class(const BtMaterialDesc *d)
+{
+    switch (d->blend) {
+    case BT_BLEND_ALPHA: return RM_XLU;
+    case BT_BLEND_DECAL: return RM_DECAL;
+    case BT_BLEND_ALPHATEST: return RM_CUTOUT;
+    default: return RM_OPAQUE;
+    }
+}
+
+/* Record one draw. key is the cache key the draw resolved to; the class and
+ * material fields are what the draw's material does (from the built
+ * description or the cached entry). createFailed/texFail/tileFail are the
+ * three reasons a draw reaches the backend's default material. */
+static void census_record(const BtMatKey *k, int cls, int blend, int alphaRef,
+                          int zTest, int zWrite, int cull, int combiner,
+                          int createFailed, int texFail, int tileFail)
+{
+    uint32_t geomode = k->geomode & CENSUS_GEOMODE_MASK;
+    int i;
+
+    if (!K.on) {
+        return;
+    }
+    K.draws++;
+    if (createFailed) K.failed++;
+    if (texFail) K.texFail++;
+    if (tileFail) K.tileFail++;
+
+    for (i = 0; i < K.count; i++) {
+        CensusRow *r = &K.row[i];
+
+        if (r->w0 == k->combine[0] && r->w1 == k->combine[1] &&
+            r->omH == k->omH && r->omL == k->omL && r->geomode == geomode) {
+            break;
+        }
+    }
+    if (i == K.count) {
+        if (K.count >= FRAME_CENSUS_MAX) {
+            return;
+        }
+        memset(&K.row[i], 0, sizeof(K.row[i]));
+        K.row[i].w0 = k->combine[0];
+        K.row[i].w1 = k->combine[1];
+        K.row[i].omH = k->omH;
+        K.row[i].omL = k->omL;
+        K.row[i].geomode = geomode;
+        K.count++;
+    }
+    K.row[i].draws++;
+    K.row[i].cls = cls;
+    K.row[i].blend = blend;
+    K.row[i].alphaRef = alphaRef;
+    K.row[i].zTest = zTest;
+    K.row[i].zWrite = zWrite;
+    K.row[i].cull = cull;
+    K.row[i].combiner = combiner;
+    if (createFailed) K.row[i].failed++;
+    if (texFail) K.row[i].texFail++;
+    if (tileFail) K.row[i].tileFail++;
+}
+
+static const char *census_class_name(int cls)
+{
+    switch (cls) {
+    case RM_XLU: return "xlx";
+    case RM_DECAL: return "decal";
+    case RM_CUTOUT: return "cutout";
+    default: return "opaque";
+    }
+}
+
+static const char *census_combiner_name(int cc)
+{
+    static const char *n[] = {
+        "TEX_PRIM_ENV", "SHADE_PRIM_ENV", "MIP_LERP", "TEX_PRIM_ENV_PRIM_A",
+        "TEX_PRIM_ENV_ALT", "TEX1_PRIM_LERP", "SHADE_PRIM_ENV_PRIM_A",
+        "MIP_LERP_PRIM_A", "CUSTOM"
+    };
+    return (cc >= 0 && cc <= BT_CC_CUSTOM) ? n[cc] : "?";
+}
+
+void frame_material_census_reset(void)
+{
+    memset(&K, 0, sizeof(K));
+    K.on = getenv("BT_MODE_CENSUS") != NULL;
+}
+
+int frame_material_census_enabled(void)
+{
+    return K.on;
+}
+
+/* Dump the census, sorted by draws descending, to fp. Called by bt_replay at
+ * exit; the header names the columns. */
+void frame_material_census_dump(FILE *fp)
+{
+    int order[FRAME_CENSUS_MAX];
+    int i, j;
+
+    if (!K.on || !fp) {
+        return;
+    }
+    for (i = 0; i < K.count; i++) {
+        order[i] = i;
+    }
+    for (i = 1; i < K.count; i++) {
+        int v = order[i];
+        for (j = i - 1; j >= 0 && K.row[order[j]].draws < K.row[v].draws; j--) {
+            order[j + 1] = order[j];
+        }
+        order[j + 1] = v;
+    }
+    fprintf(fp, "BT_MODE_CENSUS draws=%u tuples=%d failed=%u texFail=%u tileFail=%u\n",
+            K.draws, K.count, K.failed, K.texFail, K.tileFail);
+    fprintf(fp, "draws w0 w1 omH omL geomode class blend alphaRef zTest zWrite cull combiner failed texFail tileFail\n");
+    for (i = 0; i < K.count; i++) {
+        const CensusRow *r = &K.row[order[i]];
+
+        fprintf(fp, "%u %08X %08X %08X %08X %08X %s %d %d %d %d %d %s %u %u %u\n",
+                r->draws, r->w0, r->w1, r->omH, r->omL, r->geomode,
+                census_class_name(r->cls), r->blend, r->alphaRef,
+                r->zTest, r->zWrite, r->cull, census_combiner_name(r->combiner),
+                r->failed, r->texFail, r->tileFail);
+    }
+}
+
 /* -------------------------------------------------------------------- API --- */
 
 /* DEC-86 trace: a local copy of material.c's static map_format, so the trace
@@ -285,6 +458,7 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
     uint32_t texHash = 0;
     int cutout = 0;
     int usable = 0;
+    int texFail = 0;
     int index;
 
     texSize[0] = 0;
@@ -301,7 +475,6 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
 
     build_key(st, &key, &usable);
     (void)usable;
-
     if (key.texOn && key.texAddr != 0) {
         uint32_t off = material_texture_offset(&src, &key);
 
@@ -310,6 +483,7 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
              * count it (A5 edge case). */
             C.errors++;
             f->stats.errors++;
+            texFail = 1;
             key.texOn = 0;
             key.texAddr = 0;
             key.tlutAddr = 0;
@@ -385,9 +559,13 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
 
     index = cache_find(&key, texHash);
     if (index >= 0) {
+        MatEntry *e = &C.entries[index];
+
         C.hits++;
-        C.entries[index].used = ++C.tick;
-        return C.entries[index].mat;
+        e->used = ++C.tick;
+        census_record(&key, e->cls, e->blend, e->alphaRef, e->zTest, e->zWrite,
+                      e->cull, e->combiner, 0, texFail, key.fallbackTile);
+        return e->mat;
     }
     C.misses++;
 
@@ -400,10 +578,23 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
         cache_evict_one();
     }
     mat = bt_material_create(&desc);
+    /* DEC-92: the backend table can be full before this cache reaches its own
+     * limit (another user of bt_gfx holds slots, or the two limits differ), so
+     * a rejected create evicts one entry - which destroys its material and
+     * returns the slot - and retries. Only when every entry is gone and the
+     * backend still refuses is the draw a real fallback. */
+    while (mat.id == 0 && C.count > 0) {
+        cache_evict_one();
+        mat = bt_material_create(&desc);
+    }
     if (mat.id == 0) {
         /* The backend is not initialised or its material table is full. Not a
          * frame error (the frame can still draw untextured): counted here. */
         C.overflow++;
+        f->stats.matFallbacks++;
+        census_record(&key, desc_class(&desc), (int)desc.blend, desc.alphaRef,
+                      desc.zTest, desc.zWrite, desc.cull, (int)desc.combiner,
+                      1, texFail, key.fallbackTile);
         return mat;
     }
     C.created++;
@@ -414,17 +605,28 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
         C.entries[at].texHash = texHash;
         C.entries[at].used = ++C.tick;
         C.entries[at].mat = mat;
+        C.entries[at].cls = desc_class(&desc);
+        C.entries[at].blend = (int)desc.blend;
+        C.entries[at].alphaRef = desc.alphaRef;
+        C.entries[at].zTest = desc.zTest;
+        C.entries[at].zWrite = desc.zWrite;
+        C.entries[at].cull = desc.cull;
+        C.entries[at].combiner = (int)desc.combiner;
         C.count++;
         cache_index_entry(at);
     } else {
         C.overflow++;
     }
+    census_record(&key, desc_class(&desc), (int)desc.blend, desc.alphaRef,
+                  desc.zTest, desc.zWrite, desc.cull, (int)desc.combiner,
+                  0, texFail, key.fallbackTile);
     return mat;
 }
 
 void frame_material_reset(FrameCtx *f)
 {
     cache_clear(f);
+    frame_material_census_reset();
 }
 
 void frame_material_set_limit(FrameCtx *f, int limit)

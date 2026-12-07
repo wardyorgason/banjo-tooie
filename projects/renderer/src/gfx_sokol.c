@@ -713,14 +713,33 @@ void bt_tex_destroy(BtTex t) {
 
 BtMaterial bt_material_create(const BtMaterialDesc *d) {
     BtMaterial m = { 0 };
-    if (!G.inited || !d || G.nMat >= BT_MAX_MAT) {
+    int slot = -1;
+    int i;
+
+    if (!G.inited || !d) {
         btlog("bt_gfx: bt_material_create rejected");
         return m;
     }
-    G.mat[G.nMat].desc = *d;
-    G.mat[G.nMat].alive = 1;
-    G.nMat++;
-    m.id = (uint32_t)G.nMat;
+    /* DEC-92: reuse a destroyed slot before growing the table. Draw commands
+     * copy the description when they are recorded (drawMeshCommon), so a slot
+     * that a later material takes over cannot change a draw already queued in
+     * this frame. */
+    for (i = 0; i < G.nMat; i++) {
+        if (!G.mat[i].alive) {
+            slot = i;
+            break;
+        }
+    }
+    if (slot < 0) {
+        if (G.nMat >= BT_MAX_MAT) {
+            btlog("bt_gfx: bt_material_create rejected");
+            return m;
+        }
+        slot = G.nMat++;
+    }
+    G.mat[slot].desc = *d;
+    G.mat[slot].alive = 1;
+    m.id = (uint32_t)slot + 1u;
     return m;
 }
 
@@ -728,6 +747,9 @@ void bt_material_destroy(BtMaterial m) {
     if (!G.inited || m.id == 0 || m.id > (uint32_t)G.nMat || !G.mat[m.id - 1].alive) {
         return;
     }
+    /* DEC-92: the slot is free at once. A draw command copies the material
+     * description when it is recorded (drawMeshCommon), so a draw already
+     * queued in this frame keeps its own copy and does not read this slot. */
     memset(&G.mat[m.id - 1], 0, sizeof(MatSlot));
 }
 
@@ -958,6 +980,13 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
         c->mat = 0;
         c->inlineMat = 1;
         c->mdesc = *ovr;
+    } else if (c->mat != 0 && c->mat <= (uint32_t)G.nMat && G.mat[c->mat - 1].alive) {
+        /* DEC-92: copy the description now, so the slot may be destroyed (its
+         * slot reused by another material) before bt_frame_end without
+         * changing this draw. */
+        c->mdesc = G.mat[c->mat - 1].desc;
+        c->mat = 0;
+        c->inlineMat = 1;
     }
     return 0;
 }
