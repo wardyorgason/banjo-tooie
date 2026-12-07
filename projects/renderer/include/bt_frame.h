@@ -18,6 +18,7 @@ typedef struct {
 typedef struct {
     uint32_t tasks, commands, tris, texrects, fillrects;
     uint32_t targetBinds, unknownOps, errors;
+    uint32_t lastColorImage; /* last SETCIMG address in this task */
 } BtFrameStats;
 
 int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */

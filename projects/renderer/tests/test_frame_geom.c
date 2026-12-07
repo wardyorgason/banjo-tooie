@@ -120,8 +120,8 @@ static void build(int two)
     /* 1/256: object +-128 maps to NDC +-0.5. */
     put_matrix(MTX_AT, 1.0f / 256.0f);
     for (i = 0; i < 4; i++) {
-        put16_be(VP_AT + (unsigned)i * 2, (uint16_t)(SCENE_W * 2));
-        put16_be(VP_AT + 8 + (unsigned)i * 2, (uint16_t)(SCENE_W * 2));
+        put16_be(VP_AT + (unsigned)i * 2, (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
+        put16_be(VP_AT + 8 + (unsigned)i * 2, (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
     }
 
     cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8;   /* SETCOMBINE TEX_PRIM_ENV */
@@ -289,9 +289,14 @@ int main(void)
     nonblack = count_nonblack(px);
     printf("  nonblack=%d\n", nonblack);
     check(nonblack > 0, "the triangle is on screen");
-    /* Inside the triangle: object (64,64) -> NDC (0.25,0.25) -> pixel (200,90). */
-    check(px[((size_t)90 * SCENE_W + 200) * 4 + 0] > 128,
-          "the pixel inside the triangle is lit");
+    /* Positive NDC y appears toward the top in the top-row-first readback. */
+    check(px[((size_t)140 * SCENE_W + 190) * 4 + 0] > 128,
+          "the viewport maps positive NDC y toward the top");
+    check(px[((size_t)220 * SCENE_W + 200) * 4 + 0] < 128,
+          "the viewport y sign does not mirror the triangle downward");
+    check(px[((size_t)80 * SCENE_W + 170) * 4 + 0] < 128 &&
+          px[((size_t)80 * SCENE_W + 300) * 4 + 0] < 128,
+          "the viewport confines coverage to the 160x120 region");
 
     /* Two triangles, same batch. */
     bt_frame_begin(SCENE_W, SCENE_H, 0);

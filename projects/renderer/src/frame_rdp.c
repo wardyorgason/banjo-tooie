@@ -128,6 +128,7 @@ void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
     (void)fmt;
     (void)siz;
     if (!f) return;
+    f->stats.lastColorImage = addr;
     if (addr == f->depthImageAddr && addr != 0) {
         f->colorImageAddr = addr;
         bt_target_bind((BtTarget){ 0 });

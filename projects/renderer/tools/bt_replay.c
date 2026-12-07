@@ -8,10 +8,10 @@
  * snapshot index (word 12 is the display-list address); type 2 is followed by
  * the VI count and 14 ViRegs words.
  *
- * Every type-1 task in the capture is drawn, in order, into one frame, and the
- * frame is written to out.png. The tasks are the census's tasks (A1 walked all
- * of them), so the triangle count printed here is the census's per-capture
- * count.
+ * Every type-1 task is replayed in order. The screen is captured after each
+ * task writing the colour image selected by the last VI origin; the last such
+ * task is shown. If no task matches, a warning is printed and the last task is
+ * shown. The tasks are the census's tasks (A1 walked all of them).
  *
  * Prints one line:
  *   tasks= commands= tris= texrects= fillrects= errors= nonblack=
@@ -135,6 +135,7 @@ static void egl_close(EglCtx *e)
 typedef struct {
     uint32_t dl;
     uint32_t snap;
+    uint32_t colorImage;
 } TaskRec;
 
 static int read_file(const char *path, void *dst, size_t n)
@@ -189,6 +190,8 @@ int main(int argc, char **argv)
     uint8_t *pixels;
     size_t pos;
     int i, rc = 0;
+    uint32_t viOrigin = 0;
+    int viFound = 0, showTask = -1, viEvent = 0;
 
     if (argc != 3 && argc != 4) {
         fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH]\n");
@@ -271,6 +274,15 @@ int main(int argc, char **argv)
             tasks[nTasks].snap = snap;
             nTasks++;
         } else if (type == 2) {
+            uint32_t viCount;
+
+            if (pos + 4 + 14 * 4 > (size_t)evSize) {
+                break;
+            }
+            viCount = le32(events + pos);
+            viOrigin = le32(events + pos + 4 + 1 * 4);
+            viFound = 1;
+            viEvent = (int)viCount;
             pos += 4 + 14 * 4;
         } else {
             fprintf(stderr, "bt_replay: bad event type %u at byte %lu\n",
@@ -343,6 +355,8 @@ int main(int argc, char **argv)
             goto cleanup;
         }
         memset(&st, 0, sizeof(st));
+        /* Keep every task's deferred draw commands in the same frame: tasks
+         * can contribute different pieces of the VI image. */
         if (bt_frame_draw_task(tasks[i].dl, &st) != 0) {
             fprintf(stderr, "bt_replay: task %d: bad display list 0x%08X\n",
                     i, (unsigned)tasks[i].dl);
@@ -360,13 +374,23 @@ int main(int argc, char **argv)
         total.targetBinds += st.targetBinds;
         total.unknownOps += st.unknownOps;
         total.errors += st.errors;
+        tasks[i].colorImage = st.lastColorImage;
+
+        if (viFound && viOrigin >= 0x260u &&
+            tasks[i].colorImage == viOrigin - 0x260u) {
+            showTask = i; /* last matching SETCIMG task wins */
+        }
     }
     bt_frame_end_frame();
     bt_target_bind((BtTarget){ 0 });
     bt_frame_end();
-
+    if (showTask < 0) {
+        fprintf(stderr, "bt_replay: warning: no task color image matches VI origin 0x%08X; showing last task\n",
+                (unsigned)viOrigin);
+        showTask = nTasks - 1;
+    }
     if (bt_read_screen_rgba8(pixels, g_w, g_h) != 0) {
-        fprintf(stderr, "bt_replay: readback failed\n");
+        fprintf(stderr, "bt_replay: readback failed after task %d\n", showTask);
         bt_frame_shutdown();
         bt_shutdown();
         egl_close(&egl);
@@ -378,6 +402,9 @@ int main(int argc, char **argv)
         rc = 6;
     }
 
+    printf("shown_task=%d colorImage=0x%08X VI=%u VI_origin=0x%08X VI_buffer=0x%08X\n",
+           showTask, (unsigned)tasks[showTask].colorImage, (unsigned)viEvent,
+           (unsigned)viOrigin, (unsigned)(viOrigin >= 0x260u ? viOrigin - 0x260u : 0));
     printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
            total.errors, count_nonblack(pixels, g_w, g_h));

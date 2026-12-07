@@ -26,12 +26,10 @@
  * destroyed at the first frame_geom_begin after bt_frame_end_frame, which the
  * caller follows with bt_frame_end (the backend replays draw commands there).
  *
- * The viewport (vscale/vtrans, 1/4 pixel units) is recorded but not used: the
- * backend maps NDC to the whole target, which is what the N64 viewport does
- * for the 320x240 frames this path draws. Labelled as a guess.
- *
- * No Y flip: N64 clip y is up, like GL, and the readback already returns the
- * top row first.
+ * The viewport (vscale/vtrans, 1/4 pixel units) is folded into the model
+ * matrix: screen = vtrans + ndc * vscale. The target conversion includes the
+ * Y sign flip because N64 screen coordinates grow down while GL NDC grows up.
+ * If no viewport was received, preserve the previous full-target mapping.
  *
  * Lighting is out of scope: with G_LIGHTING the vertex bytes hold a normal,
  * so the vertices are white.
@@ -161,16 +159,33 @@ static void build_model(FrameCtx *f, float out[16])
     if (!mv || !pj) {
         memset(out, 0, 16 * sizeof(float));
         out[0] = out[5] = out[10] = out[15] = 1.0f;
-        return;
-    }
-    for (c = 0; c < 4; c++) {
-        for (r = 0; r < 4; r++) {
-            float s = 0.0f;
+    } else {
+        for (c = 0; c < 4; c++) {
+            for (r = 0; r < 4; r++) {
+                float s = 0.0f;
 
-            for (k = 0; k < 4; k++) {
-                s += mv[k * 4 + c] * pj[r * 4 + k];
+                for (k = 0; k < 4; k++) {
+                    s += mv[k * 4 + c] * pj[r * 4 + k];
+                }
+                out[c * 4 + r] = s;
             }
-            out[c * 4 + r] = s;
+        }
+    }
+    if (G.viewportSet && f->width > 0 && f->height > 0) {
+        float sx = (float)G.vscale[0] / (2.0f * (float)f->width);
+        float sy = (float)G.vscale[1] / (2.0f * (float)f->height);
+        float tx = (float)G.vtrans[0] / (2.0f * (float)f->width) - 1.0f;
+        float ty = 1.0f - (float)G.vtrans[1] / (2.0f * (float)f->height);
+        float rowX[4], rowY[4];
+
+        /* The N64 viewport's positive y maps toward the top row. */
+        for (c = 0; c < 4; c++) {
+            rowX[c] = sx * out[c * 4 + 0] + tx * out[c * 4 + 3];
+            rowY[c] = sy * out[c * 4 + 1] + ty * out[c * 4 + 3];
+        }
+        for (c = 0; c < 4; c++) {
+            out[c * 4 + 0] = rowX[c];
+            out[c * 4 + 1] = rowY[c];
         }
     }
 }
@@ -258,8 +273,9 @@ void frame_geom_begin(FrameCtx *f)
         destroy_meshes();
         G.ended = 0;
     }
-    /* The previous task's geometry is complete now. */
+    /* The previous task's geometry is complete now. Viewport state is per-DL. */
     flush_task();
+    G.viewportSet = 0;
 }
 
 void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
