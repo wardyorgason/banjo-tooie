@@ -234,6 +234,26 @@ void on_main_thread(std::function<void()> f) {
     }
 }
 
+// DEC-117: same as run_function, but frees the heap copy made by
+// on_main_thread_async after it has run.
+void run_function_owned(void* arg) {
+    std::function<void()>* fn = static_cast<std::function<void()>*>(arg);
+    (*fn)();
+    delete fn;
+}
+
+// DEC-117: queue f for the browser main thread without waiting for it. The
+// caller must keep `f` alive until it has run (the present path owns it until
+// it clears its in-flight flag).
+void on_main_thread_async(std::function<void()> f) {
+    if (emscripten_is_main_browser_thread()) {
+        f();
+        return;
+    }
+    emscripten_proxy_async(emscripten_proxy_get_system_queue(),
+        emscripten_main_runtime_thread_id(), run_function_owned, new std::function<void()>(std::move(f)));
+}
+
 class MainThreadRenderer : public ultramodern::renderer::RendererContext {
 public:
     MainThreadRenderer(uint8_t* rdram, ultramodern::renderer::WindowHandle window_handle, bool developer_mode) {
@@ -264,13 +284,41 @@ public:
         on_main_thread([&] { inner_->enable_instant_present(); });
     }
     void send_dl(const OSTask* task) override {
+        /* DEC-117: synchronous, because bt_frame_draw_task reads RDRAM that
+         * the game thread may change as soon as this returns. The time spent is
+         * counted inside the bt renderer (btweb_render.cpp), which both targets
+         * compile and whose send_dl wraps this proxy. */
         on_main_thread([&] { inner_->send_dl(task); });
     }
     void send_dummy_workload(uint32_t fb) override {
         on_main_thread([&] { inner_->send_dummy_workload(fb); });
     }
     void update_screen() override {
-        on_main_thread([&] { inner_->update_screen(); });
+        /* DEC-117: the bt path does not wait for its present. At 16.6 ms per VI
+         * a present that takes longer than one VI used to pile whole-frame
+         * tasks on the main thread for ever, and the page never returned to its
+         * event loop. Now a VI that arrives while the previous present is still
+         * queued is dropped and counted; send_dl stays synchronous. GLideN64
+         * (?render=main, ?render=proxy) is not changed: it keeps the
+         * synchronous call below. */
+        if (btweb::render_mode() != btweb::RenderMode::Bt) {
+            on_main_thread([&] { inner_->update_screen(); });
+            return;
+        }
+        if (present_pending_.exchange(true, std::memory_order_acq_rel)) {
+            btweb::record_present_dropped();
+            return;
+        }
+        const double t0 = emscripten_get_now();
+        /* The task is queued on the same system queue as the synchronous
+         * proxies, so it runs before a later shutdown proxy (FIFO). `this` and
+         * inner_ outlive it: the renderer is destroyed only after the gfx
+         * thread exits, which is behind that shutdown proxy. */
+        on_main_thread_async([this, t0] {
+            inner_->update_screen();
+            btweb::record_update_ms(emscripten_get_now() - t0);
+            present_pending_.store(false, std::memory_order_release);
+        });
     }
     void shutdown() override {
         on_main_thread([&] { inner_->shutdown(); });
@@ -282,6 +330,7 @@ public:
 private:
     std::unique_ptr<ultramodern::renderer::RendererContext> inner_;
     bool valid_ = false;
+    std::atomic<bool> present_pending_{false};
 };
 
 } // namespace
