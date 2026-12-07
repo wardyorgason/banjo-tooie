@@ -284,6 +284,7 @@ endif()
 # frame.c routes the decoder callbacks; the three stub files are owned by
 # A3 (geom), A4 (rdp) and A5 (material) and change without touching frame.c.
 add_library(btframe STATIC
+    "${BT_ROOT}/src/bt_record.c"
     "${BT_ROOT}/src/frame.c"
     "${BT_ROOT}/src/frame_geom.c"
     "${BT_ROOT}/src/frame_rdp.c"
@@ -302,6 +303,13 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame COMMAND test_frame)
+
+    add_executable(test_marker "${BT_ROOT}/tests/test_marker.c")
+    target_link_libraries(test_marker PRIVATE btframe)
+    target_include_directories(test_marker PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_marker PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME marker COMMAND test_marker)
 
     # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
     # recipe as test_gfx_render) because bt_material_create needs the backend.

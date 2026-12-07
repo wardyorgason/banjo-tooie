@@ -20,6 +20,7 @@
 
 #include "gbi_decode.h"
 #include "frame_internal.h"
+#include "bt_record.h"
 
 static FrameCtx g_frame;
 
@@ -106,6 +107,10 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
 {
     FrameCtx *f = (FrameCtx *)user;
     int i;
+    if (opcode == 0x00 && (w0 & 0xffu) == 0x42u) {
+        bt_record_draw(w1);
+        return;
+    }
     if (opcode == 0xDC && (w0 & 0xffu) == 0x0au) f->stats.movememLights++;
     if (opcode == 0xDB && ((w0 >> 16) & 0xffu) == 0x02u)
         f->stats.numLights = st->numLights;
