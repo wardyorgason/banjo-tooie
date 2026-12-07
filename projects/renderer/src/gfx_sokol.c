@@ -113,6 +113,8 @@ typedef struct {
 
 typedef struct {
     int isQuad;                  /* 1 = 2D quad/fill, 0 = mesh submesh */
+    int kind;                    /* DEC-95: 0 draw, 1 clear, 2 fill, 3 texrect */
+    int seq;                     /* DEC-95: submission order, for the cmd trace */
     int inlineMat;               /* 1 = mdesc came from bt_draw_mesh_override */
     uint32_t mesh;               /* mesh slot id (quads: 0) */
     int submesh;
@@ -171,6 +173,8 @@ typedef struct {
 
     DrawCmd *cmds;
     int nCmds;
+    int cmdSeq;                 /* DEC-95: submission counter for the cmd trace */
+    int traceOn;                /* DEC-95: BT_GFX_TRACE dumps the replay order */
 
     sg_sampler smpRepeat, smpMirror, smpClamp, smpPoint;
 
@@ -532,6 +536,11 @@ void bt_frame_begin(int width, int height, int widescreen) {
     identity(G.viewProj);
     G.perspNorm = 1.0f;
     G.fogOn = 0;
+    G.traceOn = getenv("BT_GFX_TRACE") != NULL;   /* DEC-95 */
+    G.cmdSeq = 0;
+    if (G.traceOn) {
+        fprintf(stderr, "GFXTRACE frame begin\n");
+    }
 }
 
 void bt_target_bind(BtTarget t) {
@@ -562,6 +571,10 @@ void bt_clear(const uint8_t rgba[4], int color, int depth) {
     G.clearRGBA = packRGBA(rgba);
     G.clearColor = color;
     G.clearDepth = depth;
+    if (G.traceOn) {
+        fprintf(stderr, "GFXTRACE bt_clear color=%d depth=%d target=%u seq=%d\n",
+                color, depth, targetId(), G.cmdSeq);
+    }
 }
 
 void bt_scissor(int x, int y, int w, int h) {
@@ -892,7 +905,16 @@ void bt_target_destroy(BtTarget t) {
 
 /* ------------------------------------------------------------- draw record --- */
 
-static DrawCmd *pushCmd(void) {
+/* DEC-95: what a queued command is, for the BT_GFX_TRACE order dump. */
+static const char *cmdKind(const DrawCmd *c) {
+    if (c->kind == 1) return "clear";
+    if (c->kind == 2) return "fill";
+    if (c->kind == 3) return "texrect";
+    return c->isQuad ? "quad" : "mesh";
+}
+
+static DrawCmd *pushCmd(int kind) {
+    DrawCmd *c;
     if (!G.inited || !G.frameOpen) {
         btlog("bt_gfx: draw outside bt_frame_begin/bt_frame_end (ignored)");
         return NULL;
@@ -901,7 +923,35 @@ static DrawCmd *pushCmd(void) {
         btlog("bt_gfx: command buffer full (draw ignored)");
         return NULL;
     }
-    return &G.cmds[G.nCmds++];
+    c = &G.cmds[G.nCmds++];
+    memset(c, 0, sizeof(*c));
+    c->kind = kind;
+    c->seq = G.cmdSeq++;
+    return c;
+}
+
+/* DEC-95: one line per queued command, after the caller filled it in. */
+static void traceCmd(const DrawCmd *c) {
+    if (!G.traceOn) return;
+    if (!c->isQuad) {
+        fprintf(stderr, "GFXTRACE cmd seq=%d kind=%s target=%u mesh=%u sub=%d "
+                "scissor=%d(%d,%d %dx%d) comb=%d blend=%d zT=%d zW=%d prim=%08X "
+                "fog=%d(%02X%02X%02X)\n",
+                c->seq, cmdKind(c), c->targetId, c->mesh, c->submesh,
+                c->scissorOn, c->scissorX, c->scissorY, c->scissorW, c->scissorH,
+                (int)c->mdesc.combiner, (int)c->mdesc.blend, c->mdesc.zTest,
+                c->mdesc.zWrite, c->prim,
+                c->frameFog, c->frameFogColor[0], c->frameFogColor[1],
+                c->frameFogColor[2]);
+        return;
+    }
+    fprintf(stderr, "GFXTRACE cmd seq=%d kind=%s target=%u rect=(%.0f,%.0f %gx%g) "
+            "scissor=%d(%d,%d %dx%d) comb=%d blend=%d zT=%d zW=%d prim=%08X\n",
+            c->seq, cmdKind(c), c->targetId,
+            (double)c->quadX, (double)c->quadY, (double)c->quadW, (double)c->quadH,
+            c->scissorOn, c->scissorX, c->scissorY, c->scissorW, c->scissorH,
+            (int)c->mdesc.combiner, (int)c->mdesc.blend, c->mdesc.zTest,
+            c->mdesc.zWrite, c->prim);
 }
 
 static void defaultMaterial(BtMaterialDesc *m) {
@@ -960,11 +1010,10 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
         btlog("bt_gfx: bone palette missing (rejected)");
         return -6;
     }
-    c = pushCmd();
+    c = pushCmd(0);
     if (!c) {
         return -7;
     }
-    memset(c, 0, sizeof(*c));
     c->isQuad = 0;
     c->targetId = targetId();
     c->scissorOn = G.scissorOn;
@@ -997,6 +1046,7 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
         c->mat = 0;
         c->inlineMat = 1;
     }
+    traceCmd(c);
     return 0;
 }
 
@@ -1045,13 +1095,13 @@ void bt_draw_quad(BtTex t, BtTex palette, float x, float y, float w, float h,
         }
         return;
     }
-    c = pushCmd();
+    c = pushCmd(0);
     if (!c) {
         return;
     }
-    memset(c, 0, sizeof(*c));
     c->isQuad = 1;
     identity(c->model);
+    c->targetId = targetId();
     defaultMaterial(&c->mdesc);
     /* lerp(PRIM, TEXEL0, 1) * SHADE = TEXEL0 * colour; env.a = 1 keeps alpha. */
     c->mdesc.combiner = BT_CC_TEX_PRIM_ENV;
@@ -1070,6 +1120,7 @@ void bt_draw_quad(BtTex t, BtTex palette, float x, float y, float w, float h,
     c->quadY = y;
     c->quadW = w;
     c->quadH = h;
+    traceCmd(c);
 }
 
 void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
@@ -1084,9 +1135,8 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
         }
         return;
     }
-    c = pushCmd();
+    c = pushCmd(3);
     if (!c) return;
-    memset(c, 0, sizeof(*c));
     c->isQuad = 1;
     identity(c->model);
     c->mat = m.id;
@@ -1107,16 +1157,16 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
     c->quadY = y;
     c->quadW = w;
     c->quadH = h;
+    traceCmd(c);
 }
 
 void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]) {
     DrawCmd *c;
     if (w <= 0 || h <= 0) return;
-    c = pushCmd();
+    c = pushCmd(2);
     if (!c) {
         return;
     }
-    memset(c, 0, sizeof(*c));
     c->isQuad = 1;
     identity(c->model);
     c->targetId = targetId();
@@ -1130,14 +1180,17 @@ void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]) {
     c->mdesc.zTest = 0;
     c->mdesc.zWrite = 0;
     /* tex0 stays 0: white 1x1 fallback; lerp(PRIM, white, env.rgb=0) * SHADE
-     * with shade = white gives exactly prim = rgba */
+     * with shade = white gives exactly prim = rgba. packRGBA is byte0=R, so
+     * RGB 0 with A 255 is 0xFF000000 (0x000000FF would be RED=255: the fill
+     * turned red - DEC-95). */
     c->prim = packRGBA(rgba);
-    c->env = 0x000000FFu;
+    c->env = 0xFF000000u;
     c->shade = 0xFFFFFFFFu;
     c->quadX = (float)x;
     c->quadY = (float)y;
     c->quadW = (float)w;
     c->quadH = (float)h;
+    traceCmd(c);
 }
 
 /* ---------------------------------------------------------------- effects --- */
@@ -1494,6 +1547,15 @@ static void replay(void) {
     });
     G.passOpen = 1;
     opened = 1;
+
+    if (G.traceOn) {
+        fprintf(stderr, "GFXTRACE replay: pass0 target=%u clearColor=%d clearDepth=%d rgba=%08X\n",
+                activeId, G.clearColor, G.clearDepth, G.clearRGBA);
+        for (i = 0; i < G.nCmds; i++) {
+            fprintf(stderr, "GFXTRACE replay seq=%d kind=%s target=%u idx=%d\n",
+                    G.cmds[i].seq, cmdKind(&G.cmds[i]), G.cmds[i].targetId, i);
+        }
+    }
 
     sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
 

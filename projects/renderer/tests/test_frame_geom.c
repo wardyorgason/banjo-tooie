@@ -479,7 +479,11 @@ int main(void)
         memset(ram, 0, sizeof ram);
         cmd(at, 0xFF10001Fu, 0x80000800u); at += 8; /* SETCIMG X, width 32 */
         cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
-        cmd(at, 0xF7000000u, 0xF8000001u); at += 8; /* fill colour: red */
+        cmd(at, 0xF7000000u, 0x0000F801u); at += 8; /* fill colour red: RGBA16
+                                                     * 5551 = r5=31,a=1 (was
+                                                     * 0xF8000001, the RGBA8
+                                                     * byte form, which is
+                                                     * black as 5551) */
         cmd(at, 0xF61F01F0u, 0x00000000u); at += 8; /* FILLRECT 0,0..31,31 */
         cmd(at, 0xFF10003Fu, 0x003DE240u); at += 8; /* screen, width 64 */
         cmd(at, 0xEF200000u, 0x00000000u); at += 8; /* copy cycle */
@@ -602,6 +606,134 @@ int main(void)
         check(baseline && memcmp(px, baseline, (size_t)SCENE_W * SCENE_H * 4) == 0,
               "full-frame SETSCISSOR leaves output unchanged");
         free(baseline);
+    }
+
+    /* DEC-95: a black FILLRECT then a triangle on one target. The frame is
+     * cleared green first, so a black fill pixel proves the FILLRECT ran, and
+     * red there would be the env-byte bug (env 0x000000FF is RED under
+     * packRGBA byte0=R: mix(prim, texel, env.rgb) then takes the white texel's
+     * red channel). The triangle must survive on top. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned at = DL_AT;
+        int i, black = 0;
+        static const uint8_t GREEN[4] = { 0, 255, 0, 255 };
+
+        /* Built from scratch (build() would leave an ENDDL in the way). */
+        memset(ram, 0, sizeof ram);
+        put_vertex(VERT0_AT + 0, 0, 0, 0);
+        put_vertex(VERT0_AT + 16, 128, 0, 0);
+        put_vertex(VERT0_AT + 32, 0, 128, 0);
+        put_matrix(MTX_AT, 1.0f / 256.0f);
+        for (i = 0; i < 4; i++) {
+            put16_be(VP_AT + (unsigned)i * 2,
+                     (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
+            put16_be(VP_AT + 8 + (unsigned)i * 2,
+                     (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
+        }
+        cmd(at, 0xFF10013Fu, 0x003DE240u); at += 8; /* SETCIMG screen RGBA16 320 */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0x00000001u); at += 8; /* fill colour black 5551 */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT 0,0..319,239 */
+        cmd(at, 0xEF000000u, 0x00000000u); at += 8; /* back to 1-cycle */
+        cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8; /* TEX_PRIM_ENV combiner */
+        cmd(at, 0xFA000000u, 0xFFFFFFFFu); at += 8; /* PRIM white */
+        cmd(at, 0xFB000000u, 0xFFFFFFFFu); at += 8; /* ENV white */
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8; /* VTX 3 */
+        cmd(at, 0xDA000007u, 0x80000000u + MTX_AT); at += 8;    /* MTX A */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT); at += 8;     /* VIEWPORT */
+        cmd(at, 0x05000204u, 0u); at += 8;                      /* TRI1 0,1,2 */
+        cmd(at, 0xDF000000u, 0u); at += 8;                      /* ENDDL */
+
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear(GREEN, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "fill-then-tri test init");
+        rc = bt_frame_draw_task(0x80000000u + DL_AT, &st);
+        check(rc == 0, "fill-then-tri display list runs");
+        check(st.errors == 0, "fill-then-tri list: no errors");
+        check(st.fillrects == 1 && st.tris == 1,
+              "the list draws one FILLRECT and one triangle");
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "fill-then-tri readback");
+
+        /* The triangle: calibrated in the legacy frame above at (190,140). */
+        check(px[((size_t)140 * SCENE_W + 190) * 4 + 0] > 128 &&
+              px[((size_t)140 * SCENE_W + 190) * 4 + 1] > 128 &&
+              px[((size_t)140 * SCENE_W + 190) * 4 + 2] > 128,
+              "the triangle's pixels survive the fill before it");
+        /* A fill pixel outside the triangle: black, not red (env bug) and not
+         * the green pass clear (fill never ran). */
+        printf("  fill pixel (40,40)=(%d,%d,%d) tri (190,140)=(%d,%d,%d)\n",
+               px[((size_t)40 * SCENE_W + 40) * 4 + 0],
+               px[((size_t)40 * SCENE_W + 40) * 4 + 1],
+               px[((size_t)40 * SCENE_W + 40) * 4 + 2],
+               px[((size_t)140 * SCENE_W + 190) * 4 + 0],
+               px[((size_t)140 * SCENE_W + 190) * 4 + 1],
+               px[((size_t)140 * SCENE_W + 190) * 4 + 2]);
+        check(px[((size_t)40 * SCENE_W + 40) * 4 + 0] < 8 &&
+              px[((size_t)40 * SCENE_W + 40) * 4 + 1] < 8 &&
+              px[((size_t)40 * SCENE_W + 40) * 4 + 2] < 8,
+              "the fill reads black, not red and not the clear green");
+        check(px[((size_t)220 * SCENE_W + 300) * 4 + 0] < 8 &&
+              px[((size_t)220 * SCENE_W + 300) * 4 + 1] < 8 &&
+              px[((size_t)220 * SCENE_W + 300) * 4 + 2] < 8,
+              "a second fill pixel also reads black");
+        for (i = 0; i < SCENE_W * SCENE_H; i++) {
+            const uint8_t *q = px + (size_t)i * 4;
+            if (q[0] < 4 && q[1] < 4 && q[2] < 4) black++;
+        }
+        printf("  black=%d (triangle covers ~3160 px)\n", black);
+        check(black > 70000,
+              "the fill covers the frame outside the triangle");
+    }
+
+    /* DEC-95 edge case: a FILLRECT while the colour image IS the z-buffer image
+     * clears depth only and must leave the colour target unchanged. The screen
+     * was filled green first; a red or black pixel would be the fill painting
+     * the screen. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned at = DL_AT;
+        int r, g, b;
+
+        memset(ram, 0, sizeof ram);
+        cmd(at, 0xFF10013Fu, 0x003DE240u); at += 8; /* SETCIMG screen RGBA16 320 */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0x000007C1u); at += 8; /* fill colour green 5551 */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT full -> green */
+        cmd(at, 0xFE000000u, 0x00137840u); at += 8; /* SETZIMG 0x137840 */
+        cmd(at, 0xFF10013Fu, 0x00137840u); at += 8; /* SETCIMG == the z image */
+        cmd(at, 0xF7000000u, 0x0000F801u); at += 8; /* fill colour red 5551 */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT into the z image */
+        cmd(at, 0xDF000000u, 0u); at += 8;          /* ENDDL */
+
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "z-buffer FILLRECT test init");
+        rc = bt_frame_draw_task(0x80000000u + DL_AT, &st);
+        check(rc == 0, "z-buffer FILLRECT display list runs");
+        check(st.errors == 0, "z-buffer FILLRECT list: no errors");
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "z-buffer FILLRECT readback");
+        r = px[((size_t)120 * SCENE_W + 160) * 4 + 0];
+        g = px[((size_t)120 * SCENE_W + 160) * 4 + 1];
+        b = px[((size_t)120 * SCENE_W + 160) * 4 + 2];
+        printf("  z-fill screen pixel (160,120)=(%d,%d,%d), want green (0,255,0)\n",
+               r, g, b);
+        check(r < 8 && g > 240 && b < 8,
+              "a FILLRECT into the z-buffer image leaves the colour target unchanged");
     }
 
     /* DEC-85 edge case (out-of-range vertex matrix index) has its own ctest:

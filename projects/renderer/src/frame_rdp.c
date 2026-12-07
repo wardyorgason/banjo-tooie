@@ -1,8 +1,25 @@
 /*
  * frame_rdp: RDP rectangles and target selection. C99.
  *
- * N64 rectangle coordinates are 10.2 fixed point. bt_gfx's 2D entry points
- * use pixel coordinates, so coordinates are rounded down to whole pixels.
+ * The decoder hands the rectangle callbacks their words as the RDP stores them:
+ *
+ *   FILLRECT  G_FILLRECT: lrx/lry in w0[29:20]/w0[11:2], ulx/uly in
+ *             w1[29:20]/w1[11:2] - plain PIXELS, 10 bits each.
+ *             (bk-decomp include/2.0L/PR/gbi.h:4320-4327, gDPFillRectangle:
+ *             _SHIFTL(lrx, 14, 10) with no *4. GLideN64 decodes it the same
+ *             way in RDP.cpp:92-100 and passes pixels to gDPFillRectangle.)
+ *   TEXRECT   G_TEXRECT: 12-bit fields holding 10.2 fixed point.
+ *             (gbi.h:4485, gSPTextureRectangle: _SHIFTL(xh, 12, 12), the
+ *             caller passes *4 values. GLideN64 RDP.cpp:301-324 divides by 4
+ *             unless the cycle type is COPY.)
+ *   SCISSOR   G_SETSCISSOR: 12-bit fields holding 10.2 fixed point.
+ *             (gbi.h:4274-4284, gDPSetScissor: _SHIFTL(ulx*4.0, 12, 12).)
+ *
+ * DEC-95: frame_rdp_rect_bounds used to shift ALL of them by 2, which turned a
+ * full-screen FILLRECT (0,0)-(303,227) into 76x57 - the whole frame was cleared
+ * to a quarter size, so each frame's translucent layers piled up on the last
+ * frame's pixels. It now takes pixel coordinates; the callers that carry 10.2
+ * (TEXRECT, SCISSOR) convert before calling.
  */
 #include "frame_internal.h"
 
@@ -24,11 +41,19 @@ static int clamp_byte(unsigned v)
     return v > 255u ? 255 : (int)v;
 }
 
+/* 10.2 fixed point to a whole pixel, rounded down (GLideN64 _FIXED2FLOAT). */
+static int fixed_to_pixel(int v)
+{
+    return v >> 2;
+}
+
+/* ulx/uly/lrx/lry are in PIXELS. includeLast adds the lower-right edge for the
+ * cycles that draw it (GLideN64 gDP.cpp:797-800: ++lrx/++lry for G_CYC_FILL). */
 int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
                            int includeLast, int *x, int *y, int *w, int *h)
 {
-    int x0 = ulx >> 2, y0 = uly >> 2;
-    int x1 = lrx >> 2, y1 = lry >> 2;
+    int x0 = ulx, y0 = uly;
+    int x1 = lrx, y1 = lry;
     if (includeLast) {
         x1++;
         y1++;
@@ -77,6 +102,30 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width)
     }
 }
 
+/* DEC-95: G_SETFILLCOLOR's word is a texel in the colour image's format, not
+ * four RGBA8 bytes. GLideN64 expands it in gDPGetFillColor (gDP.cpp:268-282):
+ * 5551 when the image is 16-bit or narrower (siz < 3), RGBA8 otherwise.
+ * Reading the bytes raw turned the title screen's black 5551 clear
+ * (word 0x00010001) into RGBA (0,1,0,1) - a transparent no-op - so nothing was
+ * ever cleared and each frame's translucent layers piled up on the last. */
+void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4])
+{
+    if (colorImageSize < 3) {
+        unsigned r5 = (c >> 11) & 0x1Fu, g5 = (c >> 6) & 0x1Fu;
+        unsigned b5 = (c >> 1) & 0x1Fu, a1 = c & 1u;
+
+        color[0] = (uint8_t)((r5 << 3) | (r5 >> 2));
+        color[1] = (uint8_t)((g5 << 3) | (g5 >> 2));
+        color[2] = (uint8_t)((b5 << 3) | (b5 >> 2));
+        color[3] = (uint8_t)(a1 ? 255 : 0);
+    } else {
+        color[0] = (uint8_t)clamp_byte((c >> 24) & 0xFFu);
+        color[1] = (uint8_t)clamp_byte((c >> 16) & 0xFFu);
+        color[2] = (uint8_t)clamp_byte((c >> 8) & 0xFFu);
+        color[3] = (uint8_t)clamp_byte(c & 0xFFu);
+    }
+}
+
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                         const GbiState *st)
 {
@@ -87,20 +136,30 @@ void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
         bt_clear((const uint8_t[4]){0,0,0,255}, 0, 1);
         return;
     }
-    frame_rdp_rect_bounds(f, ulx, uly, lrx, lry,
-                          cycle_type(st) == (int)G_CYC_FILL ||
-                          cycle_type(st) == (int)G_CYC_COPY,
-                          &x, &y, &w, &h);
+    /* GLideN64 gDP.cpp:797-800: a FILL cycle draws the lower-right edge
+     * (++lrx/++lry); otherwise only a zero-height rect is widened (lry == uly
+     * -> ++lry). COPY does not add the edge. */
+    {
+        int includeLast = cycle_type(st) == (int)G_CYC_FILL;
+        int zeroHeight = cycle_type(st) != (int)G_CYC_FILL && lry == uly;
+
+        frame_rdp_rect_bounds(f, ulx, uly, lrx, zeroHeight ? lry + 1 : lry,
+                              includeLast, &x, &y, &w, &h);
+    }
     bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
                       f->scissorSet ? f->scissorN64Y : 0,
                       f->scissorSet ? f->scissorN64W : f->width,
                       f->scissorSet ? f->scissorN64H : f->height,
                       f->width, f->height);
     if (w <= 0 || h <= 0) return;
-    color[0] = (uint8_t)clamp_byte(st->fill[0]);
-    color[1] = (uint8_t)clamp_byte(st->fill[1]);
-    color[2] = (uint8_t)clamp_byte(st->fill[2]);
-    color[3] = (uint8_t)clamp_byte(st->fill[3]);
+    frame_rdp_fill_color(((uint32_t)st->fill[0] << 24) | ((uint32_t)st->fill[1] << 16) |
+                         ((uint32_t)st->fill[2] << 8) | (uint32_t)st->fill[3],
+                         f->colorImageSize, color);
+    if (f->traceEnabled) {
+        fprintf(stderr, "FBTRACE task=%d FILLRECT img=0x%08X rect=(%d,%d %dx%d) color=%u,%u,%u,%u\n",
+                f->traceTask, (unsigned)f->colorImageAddr, x, y, w, h,
+                color[0], color[1], color[2], color[3]);
+    }
     bt_draw_fill(x, y, w, h, color);
 }
 
@@ -114,7 +173,10 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
     (void)st;
     if (!f || lrx <= ulx || lry <= uly || !m.id || !texSize ||
         texSize[0] <= 0 || texSize[1] <= 0) return;
-    frame_rdp_rect_bounds(f, ulx, uly, lrx, lry, 0, &x, &y, &w, &h);
+    /* TEXRECT carries 10.2 (gbi.h:4485); rect_bounds wants pixels. */
+    frame_rdp_rect_bounds(f, fixed_to_pixel(ulx), fixed_to_pixel(uly),
+                          fixed_to_pixel(lrx), fixed_to_pixel(lry),
+                          0, &x, &y, &w, &h);
     bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
                       f->scissorSet ? f->scissorN64Y : 0,
                       f->scissorSet ? f->scissorN64W : f->width,
@@ -344,7 +406,10 @@ void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry)
     int x, y, w, h;
     if (!f) return;
     f->scissorSet = 0;
-    frame_rdp_rect_bounds(f, ulx, uly, lrx, lry, 0, &x, &y, &w, &h);
+    /* SCISSOR carries 10.2 (gbi.h:4274-4284); rect_bounds wants pixels. */
+    frame_rdp_rect_bounds(f, fixed_to_pixel(ulx), fixed_to_pixel(uly),
+                          fixed_to_pixel(lrx), fixed_to_pixel(lry),
+                          0, &x, &y, &w, &h);
     if (w < 0) w = 0;
     if (h < 0) h = 0;
     f->scissorX = x; f->scissorY = y;

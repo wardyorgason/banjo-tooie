@@ -66,7 +66,9 @@ static void build(int swapped)
     cmd(ram, at, 0xFF100000u, 0x003DE240u, swapped);     at += 8; /* SETCIMG, 16-bit, 512 wide */
     cmd(ram, at, 0xFE000000u, 0x00300000u, swapped);     at += 8; /* SETZIMG */
     cmd(ram, at, 0x05000000u, 0x00000204u, swapped);     at += 8; /* TRI1 (0,1,2) */
-    cmd(ram, at, 0xF6000000u, 0x00100000u, swapped);     at += 8; /* FILLRECT 0,0..16,16 */
+    /* FILLRECT (0,0)-(16,16): the 10-bit fields are PIXELS, not 10.2
+     * (gbi.h:4320-4327, gDPFillRectangle stores lrx unshifted). */
+    cmd(ram, at, 0xF6040040u, 0x00000000u, swapped);     at += 8;
     cmd(ram, at, 0xE4000000u, 0x00200000u, swapped);     at += 8; /* TEXRECT 0,0..32,32 */
     cmd(ram, at, 0xE1000000u, 0x00000000u, swapped);     at += 8; /* RDPHALF_1 */
     cmd(ram, at, 0xF1000000u, 0x00000000u, swapped);     at += 8; /* RDPHALF_2 */
@@ -142,17 +144,17 @@ int main(void)
         memset(&st, 0, sizeof st);
         st.othermodeH = 3u << 20;
         check(frame_rdp_rect_bounds(&f, 4, 8, 20, 24, 1, &x, &y, &w, &h) &&
-              x == 1 && y == 2 && w == 5 && h == 5,
+              x == 4 && y == 8 && w == 17 && h == 17,
               "fill/copy bounds include lower-right edge");
         st.othermodeH = 1u << 20;
         check(frame_rdp_rect_bounds(&f, 4, 8, 20, 24, 0, &x, &y, &w, &h) &&
-              x == 1 && y == 2 && w == 4 && h == 4,
+              x == 4 && y == 8 && w == 16 && h == 16,
               "1/2-cycle bounds exclude lower-right edge");
         frame_rdp_scissor(&f, 8, 8, 32, 32);
         check(frame_rdp_rect_bounds(&f, 0, 0, 80, 80, 0, &x, &y, &w, &h) &&
               x == 2 && y == 2 && w == 6 && h == 6,
               "scissor clips rectangle bounds");
-        check(!frame_rdp_rect_bounds(&f, 0, 0, 4, 4, 0, &x, &y, &w, &h),
+        check(!frame_rdp_rect_bounds(&f, 0, 0, 1, 1, 0, &x, &y, &w, &h),
               "rectangle outside scissor has empty bounds");
         check(!frame_rdp_rect_bounds(&f, 40, 40, 20, 20, 0, &x, &y, &w, &h),
               "inverted rectangle has empty bounds");
@@ -224,6 +226,57 @@ int main(void)
         check(past == 0, "no write past ramSize when the readback crosses it");
         check(copy[32] == 0x77 && copy[99] == 0x77,
               "bytes before ramSize are written");
+    }
+
+    /* DEC-95: a FILLRECT (0,0)-(303,227) covers the whole 304x228 frame. Its
+     * 10-bit fields are pixels (gbi.h:4320-4327), so the old >>2 shrank it to
+     * 76x57 and the frame was never cleared. */
+    {
+        FrameCtx f;
+        GbiState st;
+        int x, y, w, h;
+
+        memset(&f, 0, sizeof f);
+        f.width = 304;
+        f.height = 228;
+        memset(&st, 0, sizeof st);
+        st.othermodeH = 3u << 20;        /* G_CYC_FILL: the last edge counts */
+        check(frame_rdp_rect_bounds(&f, 0, 0, 303, 227, 1, &x, &y, &w, &h) &&
+              x == 0 && y == 0 && w == 304 && h == 228,
+              "DEC-95 FILLRECT (0,0)-(303,227) covers all 304x228");
+        /* The 10-bit FILLRECT word from the title screen, decoded by hand. */
+        {
+            uint32_t w0 = 0xF6000000u | (303u << 14) | (227u << 2);
+            int ulx = (int)((0u >> 14) & 0x3ff), uly = (int)((0u >> 2) & 0x3ff);
+            int lrx = (int)((w0 >> 14) & 0x3ff), lry = (int)((w0 >> 2) & 0x3ff);
+
+            check(ulx == 0 && uly == 0 && lrx == 303 && lry == 227,
+                  "DEC-95 FILLRECT word decodes to pixel coordinates");
+            check(frame_rdp_rect_bounds(&f, ulx, uly, lrx, lry, 1, &x, &y, &w, &h) &&
+                  w == 304 && h == 228,
+                  "DEC-95 decoded word covers the frame");
+        }
+
+        /* The fill word is a texel in the image format, expanded like
+         * GLideN64 gDPGetFillColor (gDP.cpp:268-282). */
+        {
+            uint8_t c[4];
+
+            frame_rdp_fill_color(0x00010001u, 2, c);   /* black 5551 */
+            check(c[0] == 0 && c[1] == 0 && c[2] == 0 && c[3] == 255,
+                  "DEC-95 black 5551 clear expands to opaque black");
+            frame_rdp_fill_color(0xF801F801u, 2, c);   /* red 5551 */
+            check(c[0] == 255 && c[1] == 0 && c[2] == 0 && c[3] == 255,
+                  "DEC-95 5551 fill word expands to opaque red");
+            frame_rdp_fill_color(0xFFFFFFFFu, 2, c);
+            check(c[0] == 255 && c[1] == 255 && c[2] == 255 && c[3] == 255,
+                  "DEC-95 white 5551 clear expands to opaque white");
+            frame_rdp_fill_color(0x00010001u, 1, c);   /* 8-bit image: same 5551 */
+            check(c[3] == 255, "DEC-95 8-bit image also expands 5551");
+            frame_rdp_fill_color(0x10203040u, 3, c);   /* 32-bit: RGBA8 bytes */
+            check(c[0] == 0x10 && c[1] == 0x20 && c[2] == 0x30 && c[3] == 0x40,
+                  "DEC-95 32-bit fill word is RGBA8");
+        }
     }
 
     if (failures) {

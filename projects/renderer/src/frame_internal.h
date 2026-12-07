@@ -68,6 +68,9 @@ void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
 /* --- frame_rdp.c (A4) ----------------------------------------------------- */
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                         const GbiState *st);
+/* DEC-95: expand a G_SETFILLCOLOR word to RGBA8 the way GLideN64
+ * gDPGetFillColor does (5551 when colorImageSize < 3, RGBA8 otherwise). */
+void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4]);
 void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile,
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2]);
