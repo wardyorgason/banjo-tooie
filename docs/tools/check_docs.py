@@ -146,6 +146,17 @@ ED_EXCEPTIONS = {
     "indeed", "shed", "embed", "hundred", "kindred", "naked", "wicked",
 }
 
+# Past participles that are also adjectives ("the signed area",
+# "the compressed data"). Rule 5 stays quiet about them when no agent
+# follows "by", because "the counter is signed" uses an adjective, not a
+# passive verb. A real passive with an agent ("the file is signed by the
+# tool") is still reported. (GUESS: the list is hand-made from the
+# checker's own warnings.)
+PASSIVE_ADJECTIVES = {
+    "signed", "unsigned", "untested", "aligned", "unaligned", "compressed",
+    "uncompressed", "decompressed", "related", "fixed", "nested", "unused",
+}
+
 BE_FORMS = {"is", "are", "was", "were", "be", "been", "being", "am"}
 MODALS = ("should", "would", "could")
 
@@ -897,18 +908,27 @@ class Checker:
                 continue
             for offset in (1, 2):
                 other = index + offset
-                if other < len(lower) and is_participle(lower[other]):
-                    issues.append(
-                        Issue(
-                            path,
-                            line,
-                            WARNING,
-                            R_PASSIVE,
-                            f'possible passive voice: '
-                            f'"{tokens[index]} {tokens[other]}"',
-                        )
+                if other >= len(lower) or not is_participle(lower[other]):
+                    continue
+                # An -ed adjective ("the counter is signed") is not a
+                # passive. With an agent after "by" ("is signed by the
+                # tool") it is one, so the warning stays.
+                if (
+                    lower[other] in PASSIVE_ADJECTIVES
+                    and "by" not in lower[other + 1:other + 4]
+                ):
+                    continue
+                issues.append(
+                    Issue(
+                        path,
+                        line,
+                        WARNING,
+                        R_PASSIVE,
+                        f'possible passive voice: '
+                        f'"{tokens[index]} {tokens[other]}"',
                     )
-                    break
+                )
+                break
 
         # Rule 6: modal verbs.
         for modal in MODALS:
