@@ -191,6 +191,53 @@ if(NOT EMSCRIPTEN)
     add_test(NAME modelbin COMMAND test_modelbin)
 endif()
 
+# --- texkey + texdump (DEC-88): the texture export --------------------------
+# The key the renderer will look replacements up by (src/texkey.c) and the
+# export's shared helpers (src/texdump.c) are portable C99 libraries; the tool
+# itself is native-only (it writes PNGs and walks the ROM), so neither the tool
+# nor its test enters the web build.
+add_library(texkey STATIC "${BT_ROOT}/src/texkey.c")
+target_include_directories(texkey PUBLIC "${BT_ROOT}/include")
+
+add_library(texdump STATIC "${BT_ROOT}/src/texdump.c")
+target_link_libraries(texdump PUBLIC texdec)
+target_include_directories(texdump PUBLIC "${BT_ROOT}/include")
+
+if(NOT EMSCRIPTEN)
+    enable_testing()
+
+    add_executable(test_texdump
+        "${BT_ROOT}/tests/test_texdump.c"
+        "${BT_ROOT}/third_party/stb/stb_image_write.h")
+    target_link_libraries(test_texdump PRIVATE texdump texkey)
+    target_include_directories(test_texdump PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    set_target_properties(test_texdump PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME texdump COMMAND test_texdump)
+
+    # bt_texdump: walks the ROM's model display lists and writes one PNG per
+    # unique (texels, palette) key plus manifest.json. No GPU, no EGL.
+    add_executable(bt_texdump "${BT_ROOT}/tools/bt_texdump.c")
+    target_link_libraries(bt_texdump PRIVATE
+        texkey texdump modelbin gbidecode btasset material texdec)
+    target_include_directories(bt_texdump PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    # material.c pulls in btgfx (BtTex), which is built against EGL and GL; the
+    # tool itself never opens a display.
+    target_link_libraries(bt_texdump PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(bt_texdump PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+endif()
+
 # --- material (A2): shared material model for the viewer and bt_frame -------
 add_library(material STATIC "${BT_ROOT}/src/material.c")
 target_link_libraries(material PUBLIC btgfx texdec gbidecode)
