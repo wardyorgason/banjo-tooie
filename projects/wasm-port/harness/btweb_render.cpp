@@ -2,6 +2,8 @@
 
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <utility>
 
@@ -14,6 +16,7 @@
 extern "C" {
 #include "bt_frame.h"
 #include "bt_gfx.h"
+#include "texpack.h"
 }
 
 namespace btweb {
@@ -24,6 +27,13 @@ constexpr int kFrameHeight = 228;
 constexpr uint32_t kRdramSize = 0x00800000u;
 std::atomic<uint64_t> g_tasks{0}, g_tris{0}, g_errors{0};
 std::atomic<bool> g_backend_ready{false};
+#ifdef BT_WEB
+/* The page's Module.arguments, kept so load_texpack can find --texpack=.
+ * Set by set_program_args from web_io.cpp's parse_args, which runs before the
+ * renderer is created. */
+int g_argc = 0;
+char** g_argv = nullptr;
+#endif
 
 class BtRendererContext final : public ultramodern::renderer::RendererContext {
 public:
@@ -38,6 +48,7 @@ public:
         const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight };
         frame_ready_ = bt_frame_init(&frame) == 0;
         if (!frame_ready_) std::printf("[bt-render] bt_frame_init failed\n");
+        load_texpack();
         std::fflush(stdout);
     }
 
@@ -119,9 +130,17 @@ public:
         if ((frames_ % 60) == 0) {
             uint64_t tasks, tris, errors;
             bt_renderer_frame_stats(tasks, tris, errors);
-            std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu\n",
+            std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu",
                 (unsigned long long)frames_, (unsigned long long)tasks,
                 (unsigned long long)tris, (unsigned long long)errors);
+            /* DEC-115: with no pack loaded nothing about packs appears, so a
+             * run without BT_TEXPACK / --texpack logs as it did before. */
+            if (bt_texpack_active()) {
+                const BtTexpackStats ts = bt_texpack_stats();
+                std::printf(" texpack-hits=%ld texpack-misses=%ld texpack-decoded=%ld",
+                    ts.hits, ts.misses, ts.decoded);
+            }
+            std::printf("\n");
             std::fflush(stdout);
         }
     }
@@ -130,6 +149,14 @@ public:
         if (frame_ready_) {
             bt_frame_shutdown();
             frame_ready_ = false;
+        }
+        /* DEC-115: the pack's counters, printed once at exit and only when a
+         * pack was loaded (bt_view/bt_replay print the same line). */
+        if (bt_texpack_active()) {
+            const BtTexpackStats ts = bt_texpack_stats();
+            std::printf("[bt-render] texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld\n",
+                ts.entries, ts.hits, ts.misses, ts.decoded, ts.badPng);
+            std::fflush(stdout);
         }
         if (backend_ready_) {
 #ifdef BT_WEB
@@ -156,6 +183,33 @@ private:
                 (unsigned long long)frame, (unsigned)origin);
             std::fflush(stdout);
         }
+    }
+
+    /* DEC-115: load the replacement texture pack (DEC-107) after bt_frame_init.
+     * Node reads BT_TEXPACK from the environment through NODEFS (the pack lives
+     * on the host file system, like the ROM at /rom); the web build reads the
+     * --texpack= argument, which the page passes after it fetched the pack into
+     * MEMFS at /texpack (web/index.html, web_pre.js). A pack that will not load
+     * is reported once and ignored: the run draws the originals. */
+    void load_texpack() {
+        const char* dir = nullptr;
+#ifdef BT_WEB
+        for (int i = 0; i < g_argc && dir == nullptr; i++) {
+            const char* arg = g_argv[i];
+            if (std::strncmp(arg, "--texpack=", 10) == 0 && arg[10] != '\0') dir = arg + 10;
+        }
+#else
+        dir = std::getenv("BT_TEXPACK");
+#endif
+        if (dir == nullptr || dir[0] == '\0') return;
+        if (bt_texpack_load(dir) == 0) {
+            const BtTexpackStats ts = bt_texpack_stats();
+            std::printf("[bt-render] texpack loaded entries=%d from %s\n", ts.entries, dir);
+        } else {
+            std::printf("[bt-render] warning: texpack %s: %s (using the original textures)\n",
+                dir, bt_texpack_error());
+        }
+        std::fflush(stdout);
     }
 
 #ifdef BT_WEB
@@ -196,7 +250,7 @@ private:
             std::printf("[bt-render] could not make WebGL2 context current; decoding tasks without drawing\n");
             return;
         }
-        const BtInitDesc init = { kFrameWidth, kFrameHeight, nullptr };
+        const BtInitDesc init = { kFrameWidth, kFrameHeight, 1, nullptr };
         backend_ready_ = bt_init(&init) == 0;
         g_backend_ready.store(backend_ready_);
         if (!backend_ready_) std::printf("[bt-render] bt_init failed; decoding tasks without drawing\n");
@@ -218,6 +272,13 @@ std::unique_ptr<ultramodern::renderer::RendererContext> create_bt_renderer_conte
 }
 
 bool bt_renderer_backend_ready() { return g_backend_ready.load(); }
+
+#ifdef BT_WEB
+void set_program_args(int argc, char** argv) {
+    g_argc = argc;
+    g_argv = argv;
+}
+#endif
 
 void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors) {
     tasks = g_tasks.load();

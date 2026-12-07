@@ -15,6 +15,30 @@ Module.preRun.push(function () {
   FS.writeFile('/rom/banjotooie_decompressed.z64', Module.romData);
   console.log('[web_pre.js] ROM written to /rom/banjotooie_decompressed.z64 (' + Module.romData.length + ' bytes)');
   Module.romData = null;
+
+  // DEC-115: the replacement texture pack the page fetched (?texpack=). The
+  // paths come from manifest.json and stay inside /texpack (the page rejects
+  // ".." and absolute paths), so mkdir + writeFile per file is enough. Without
+  // a pack nothing here runs and no pack line is logged.
+  var files = Module.texpackFiles;
+  if (files) {
+    FS.mkdir('/texpack');
+    var count = 0;
+    for (var rel in files) {
+      var parts = rel.split('/');
+      var path = '/texpack';
+      for (var i = 0; i < parts.length - 1; i++) {
+        path += '/' + parts[i];
+        try { FS.mkdir(path); } catch (e) {
+          // already exists
+        }
+      }
+      FS.writeFile(path + '/' + parts[parts.length - 1], files[rel]);
+      count++;
+    }
+    console.log('[web_pre.js] wrote ' + count + ' texpack files to /texpack');
+    Module.texpackFiles = null;
+  }
 });
 
 // For the page (web/index.html), on the main browser thread only.

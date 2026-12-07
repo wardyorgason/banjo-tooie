@@ -119,6 +119,9 @@
   var renderMode = params.get('render') === 'proxy' ? 'proxy' : (params.get('render') === 'bt' ? 'bt' : 'main');
   var autoSound = params.get('sound') !== '0';
   var usePads = params.get('pads') !== '0';  // ?pads=0 ignores all gamepads
+  //   ?texpack=packs/test   a replacement texture pack (DEC-115) at that
+  //   site-relative path; fetched into MEMFS at /texpack before the game starts
+  var texpackParam = params.get('texpack');
   //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
   //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
   //   every VI / VI origin change / color image change; depth to RDRAM off/VRAM/software)
@@ -169,6 +172,73 @@
   // Lines from the game that mean something went wrong.
   var errorPattern = /\[error\]|abort|Assertion|FAILED|failed|exception|RuntimeError|\[lookup-fail\]|cannot decode|outside section|no recompiled function|Incorrect|unreachable|out of memory|Cannot enlarge/i;
   function setStatus(text) { statusEl.textContent = text; }
+
+  // -------------------------------------------------------------- texpack --
+  // One warning, mirrored into the log (DEC-115): a rejected path, a missing
+  // pack or a fetch error never stops the game; it runs with the originals.
+  function warnTexpack(text) {
+    var line = '[page] texpack: ' + text;
+    console.warn(line);
+    log(line);
+  }
+
+  // DEC-115: accept only a simple site-relative path, and never "..".
+  function texpackDir(param) {
+    if (typeof param !== 'string' || param === '') return null;
+    if (!/^[A-Za-z0-9_.\-/]+$/.test(param)) return null;
+    if (param.indexOf('..') !== -1) return null;
+    var dir = param.replace(/^\.?\/+/, '').replace(/\/+$/, '');
+    return dir === '' ? null : dir;
+  }
+
+  // Fetch manifest.json, then every "file" it names, 8 at a time, into a map
+  // of path -> bytes. Progress goes to the status line. Resolves with
+  // {files, count}; rejects on the first error.
+  function fetchTexpack(dir) {
+    var files = {};
+    var done = 0, total = 0, failed = null;
+
+    function fetchOne(rel) {
+      return fetch(dir + '/' + rel).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + rel);
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        files[rel] = new Uint8Array(buf);
+        done++;
+        if (done === total || (done % 25) === 0) {
+          setStatus('Texture pack ' + dir + ': ' + done + '/' + total + ' files');
+        }
+      });
+    }
+
+    return fetch(dir + '/manifest.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' for manifest.json');
+      return r.text();
+    }).then(function (text) {
+      var names = [];
+      var re = /"file"\s*:\s*"([^"]+)"/g, m;
+      while ((m = re.exec(text)) !== null) {
+        // A manifest row the renderer itself rejects (texpack.c) is skipped.
+        if (m[1].charAt(0) !== '/' && m[1].indexOf('..') === -1) names.push(m[1]);
+      }
+      if (names.length === 0) throw new Error('manifest.json names no files');
+      total = names.length;
+      var nextIndex = 0;
+      function step() {
+        if (failed) return Promise.resolve();
+        if (nextIndex >= total) return Promise.resolve();
+        var n = nextIndex++;
+        return fetchOne(names[n]).then(step, function (e) { failed = e; });
+      }
+      var workers = [];
+      for (var w = 0; w < 8; w++) workers.push(step());
+      return Promise.all(workers).then(function () {
+        if (failed) throw failed;
+        setStatus('Texture pack ' + dir + ': ' + total + ' files fetched');
+        return { files: files, count: total };
+      });
+    });
+  }
 
   if (mirrorConsole) {
     document.getElementById('logbox').open = true;
@@ -233,6 +303,27 @@
     document.getElementById('romfile').disabled = true;
     var bytes = new Uint8Array(buffer);
     checkRom(bytes);
+
+    // DEC-115: ?texpack= is fetched before the game starts. A rejected path,
+    // a missing pack or a fetch error logs one warning and the game starts
+    // with the original textures.
+    var dir = texpackParam ? texpackDir(texpackParam) : null;
+    if (texpackParam && !dir) {
+      warnTexpack('rejected "' + texpackParam + '" (letters, digits, "_", ".", "-", "/", and no ".."; using the original textures)');
+    }
+    if (!dir) { launch(buffer, null); return; }
+    setStatus('Fetching texture pack ' + dir + '...');
+    fetchTexpack(dir).then(function (pack) {
+      launch(buffer, { dir: dir, files: pack.files, count: pack.count });
+    }, function (err) {
+      warnTexpack(String(err && err.message ? err.message : err) + ' (using the original textures)');
+      launch(buffer, null);
+    });
+  }
+
+  // Loads the game. `pack` is null without ?texpack=, so nothing about packs
+  // is passed on and the run is as it was before (DEC-115).
+  function launch(buffer, pack) {
     setStatus('Starting (' + (buffer.byteLength / 1048576).toFixed(1) + ' MB ROM)...');
     st.startTime = performance.now();
 
@@ -243,9 +334,13 @@
     }
 
     window.Module = {
-      romData: bytes,
+      romData: new Uint8Array(buffer),
       canvas: document.getElementById('canvas'),
-      arguments: ['--render=' + renderMode].concat(glArgs),
+      arguments: ['--render=' + renderMode].concat(glArgs)
+          .concat(pack ? ['--texpack=/texpack'] : []),
+      // DEC-115: the fetched pack, written into MEMFS at /texpack in
+      // web_pre.js's preRun (the same way romData becomes /rom/...).
+      texpackFiles: pack ? pack.files : null,
       print: function (t) { out(t, false); },
       printErr: function (t) { out(t, true); },
       setStatus: function (t) { if (t) st.wasm = t; },

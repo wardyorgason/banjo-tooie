@@ -156,6 +156,9 @@ ultramodern::input::connected_device_info_t get_connected_device_info(int contro
 static RenderMode g_render_mode = RenderMode::Main;
 
 void parse_args(int argc, char** argv) {
+    // DEC-115: keep the arguments for the renderer, which reads --texpack=
+    // (btweb_render.cpp) when the bt renderer is created later.
+    set_program_args(argc, argv);
     for (int i = 1; i < argc; i++) {
         const std::string arg = argv[i];
         if (arg == "--render=proxy") {

@@ -96,10 +96,18 @@ add_custom_command(
     VERBATIM)
 add_custom_target(bt_renderer_shader DEPENDS "${BT_RENDERER_GEN}/uber_shader.h")
 
+# DEC-115: material.c looks replacements up through texpack (DEC-107), so
+# texpack.c and its key hash (texkey.c) go into the library too; texpack.c
+# compiles stb_image itself, so no separate stb source is needed.  The port
+# loads the pack: BT_TEXPACK on Node, ?texpack= on the page.
+# bt_record.c: the phase B record ring (DEC-110) - frame.c needs its symbols.
 add_library(bt_renderer STATIC
     "${BT_RENDERER_DIR}/src/gbi_decode.c"
     "${BT_RENDERER_DIR}/src/texdec.c"
     "${BT_RENDERER_DIR}/src/material.c"
+    "${BT_RENDERER_DIR}/src/texkey.c"
+    "${BT_RENDERER_DIR}/src/texpack.c"
+    "${BT_RENDERER_DIR}/src/bt_record.c"
     "${BT_RENDERER_DIR}/src/frame.c"
     "${BT_RENDERER_DIR}/src/frame_geom.c"
     "${BT_RENDERER_DIR}/src/frame_rdp.c"
@@ -110,6 +118,9 @@ add_library(bt_renderer STATIC
     "${BT_RENDERER_GEN}/uber_shader.h")
 add_dependencies(bt_renderer bt_renderer_shader)
 set_target_properties(bt_renderer PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON)
+# DEC-115: both executables link with -pthread -sSHARED_MEMORY=1, so every
+# object in the link needs atomics/bulk-memory; -pthread enables them.
+target_compile_options(bt_renderer PRIVATE -pthread)
 target_include_directories(bt_renderer PUBLIC "${BT_RENDERER_DIR}/include")
 target_include_directories(bt_renderer PRIVATE
     "${BT_RENDERER_DIR}/src"

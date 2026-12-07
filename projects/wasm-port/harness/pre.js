@@ -17,6 +17,24 @@ Module.preRun.push(function () {
   if (typeof process !== "undefined" && process.env.BT_CAPTURE) ENV.BT_CAPTURE = process.env.BT_CAPTURE;
   if (typeof process !== "undefined" && process.env.BT_PAD_SCRIPT) ENV.BT_PAD_SCRIPT = process.env.BT_PAD_SCRIPT;
   if (typeof process !== "undefined" && process.env.BT_RENDER) ENV.BT_RENDER = process.env.BT_RENDER;
+  // DEC-115: a replacement texture pack, mounted like /rom so the renderer can
+  // open it by path (btweb_render.cpp reads BT_TEXPACK). Off by default: no
+  // variable, no mount, no pack lines in the log.
+  var texpackHost = typeof process !== 'undefined' && process.env.BT_TEXPACK_HOST_DIR;
+  if (texpackHost) {
+    try { FS.mkdir('/texpack'); } catch (e) {
+      // already exists
+    }
+    // A folder that is not there mounts nothing: /texpack stays empty and the
+    // renderer reports the missing manifest.json once (one warning, run on).
+    try {
+      FS.mount(NODEFS, { root: texpackHost }, '/texpack');
+      console.log('[pre.js] mounted /texpack -> ' + texpackHost);
+    } catch (e) {
+      // no [pre.js] line: the renderer's warning is the only pack line.
+    }
+    ENV.BT_TEXPACK = '/texpack';
+  }
   // Probe output (audio WAV): BT_DUMP_HOST_DIR is mounted at /dump.
   var dumpHost = typeof process !== 'undefined' && process.env.BT_DUMP_HOST_DIR;
   if (dumpHost) {

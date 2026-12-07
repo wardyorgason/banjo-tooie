@@ -104,3 +104,40 @@ uses `BT_RENDER=bt` to decode tasks and report task, triangle and error counts.
 The bt page can run from a separate site directory. Copy the files from
 `web/`, `bt_web.js`, `bt_web.wasm`, `rom.z64` and `rom.json` into that directory.
 Serve it on loopback, for example with `python3 -m http.server 8082 --bind 127.0.0.1`.
+
+## Replacement textures (DEC-115)
+
+The bt renderer loads a replacement texture pack (DEC-107): a folder with
+`manifest.json` and the `tex/` PNGs it names. Both builds take it before the
+game starts, and both ignore it when it is not there.
+
+Node sets `BT_TEXPACK_HOST_DIR`; `pre.js` mounts that folder on the host at
+`/texpack`, the same way it mounts the ROM at `/rom`, and sets `BT_TEXPACK`.
+The renderer then reads `BT_TEXPACK`:
+
+```sh
+BT_RENDER=bt BT_TEXPACK_HOST_DIR=/path/to/pack timeout 20 node bt.js
+```
+
+One warning names a pack that will not load, and the run draws the originals:
+
+```
+[bt-render] warning: texpack /texpack: cannot open /texpack/manifest.json (using the original textures)
+```
+
+On the page, `?texpack=<site-relative path>` fetches `manifest.json` and the
+PNGs it names, 8 at a time, with progress in the status line. It writes them
+into MEMFS at `/texpack` and passes `--texpack=/texpack`. The path allows only
+letters, digits, `_`, `.`, `-` and `/`, and never `..`. A rejected path, a
+missing pack or a fetch error logs one warning and the game starts with the
+original textures. Only `?render=bt` uses the pack.
+
+With a pack loaded, the frame line carries its counters and the exit prints one
+totals line:
+
+```
+[bt-render] frame=600 ... texpack-hits=412 texpack-misses=98 texpack-decoded=57
+[bt-render] texpack entries=10568 hits=412 misses=98 decoded=57 bad-png=0
+```
+
+Without a pack, neither line appears and the run is as it was before.
