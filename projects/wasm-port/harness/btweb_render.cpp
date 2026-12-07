@@ -1,6 +1,7 @@
 #include "btweb_render.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -29,6 +30,35 @@ constexpr int kFrameHeight = 228;
 constexpr uint32_t kRdramSize = 0x00800000u;
 std::atomic<uint64_t> g_tasks{0}, g_tris{0}, g_errors{0};
 std::atomic<bool> g_backend_ready{false};
+/* DEC-117: how long send_dl (the synchronous proxy to the main thread) and
+ * update_screen (the present) take. Microseconds are kept in integers so the
+ * counters can be atomics. send_dl samples come from the gfx thread and
+ * present samples from the main thread; the frame line resets both windows. */
+std::atomic<uint64_t> g_send_n{0}, g_send_us_sum{0}, g_send_us_max{0};
+std::atomic<uint64_t> g_update_n{0}, g_update_us_sum{0}, g_update_us_max{0};
+/* DEC-117: VIs dropped because the previous present was still queued. Counted
+ * here, not in web_io.cpp's Stats, so the Node target (which does not compile
+ * web_io.cpp) links as well. */
+std::atomic<uint32_t> g_presents_dropped{0};
+
+static double now_ms() {
+#ifdef BT_WEB
+    return emscripten_get_now();
+#else
+    using clock = std::chrono::steady_clock;
+    return std::chrono::duration<double, std::milli>(clock::now().time_since_epoch()).count();
+#endif
+}
+
+static void add_sample(std::atomic<uint64_t>& n, std::atomic<uint64_t>& sum,
+                       std::atomic<uint64_t>& maxv, double ms) {
+    const uint64_t us = ms > 0.0 ? (uint64_t)(ms * 1000.0) : 0;
+    n.fetch_add(1, std::memory_order_relaxed);
+    sum.fetch_add(us, std::memory_order_relaxed);
+    uint64_t prev = maxv.load(std::memory_order_relaxed);
+    while (us > prev && !maxv.compare_exchange_weak(prev, us)) {
+    }
+}
 #ifdef BT_WEB
 /* The page's Module.arguments, kept so load_texpack can find --texpack=.
  * Set by set_program_args from web_io.cpp's parse_args, which runs before the
@@ -67,36 +97,40 @@ public:
     void enable_instant_present() override {}
 
     void send_dl(const OSTask* task) override {
-        if (task == nullptr || task->t.type != 1 || !frame_ready_) return;
-        if (backend_ready_ && !gfx_frame_open_) {
+        /* DEC-117: time the whole call (the synchronous proxy and the decode),
+         * so the frame line says what the gfx thread waited for. The timer wraps
+         * the body, not only the proxy: under Node there is no proxy and the
+         * decode is the work. */
+        const double t0 = now_ms();
+        if (task != nullptr && task->t.type == 1 && frame_ready_) {
+            /* DEC-117: the frame-open check moved inside draw_task. update_screen
+             * is asynchronous now, so a present queued at the previous VI may
+             * still be waiting on the main thread when this runs; only the main
+             * thread, in queue order, knows whether the frame is open. */
+            auto draw_task = [&] {
+                if (backend_ready_ && !gfx_frame_open_.load(std::memory_order_relaxed)) {
+                    bt_frame_begin(kFrameWidth, kFrameHeight, 0);
+                    gfx_frame_open_.store(true, std::memory_order_relaxed);
+                }
+                BtFrameStats stats{};
+                const int rc = bt_frame_draw_task(task->t.data_ptr, &stats);
+                const uint64_t tasks = ++g_tasks;
+                const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
+                const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
+                if ((tasks % 300) == 0) {
+                    std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                        (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
+                    std::fflush(stdout);
+                }
+            };
 #ifdef BT_WEB
-            on_main_thread([&] {
-                bt_frame_begin(kFrameWidth, kFrameHeight, 0);
-                gfx_frame_open_ = true;
-            });
+            if (backend_ready_) on_main_thread(draw_task);
+            else draw_task();
 #else
-            bt_frame_begin(kFrameWidth, kFrameHeight, 0);
-            gfx_frame_open_ = true;
+            draw_task();
 #endif
         }
-        auto draw_task = [&] {
-            BtFrameStats stats{};
-            const int rc = bt_frame_draw_task(task->t.data_ptr, &stats);
-            const uint64_t tasks = ++g_tasks;
-            const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
-            const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
-            if ((tasks % 300) == 0) {
-                std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
-                    (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
-                std::fflush(stdout);
-            }
-        };
-#ifdef BT_WEB
-        if (backend_ready_) on_main_thread(draw_task);
-        else draw_task();
-#else
-        draw_task();
-#endif
+        btweb::record_send_dl_ms(now_ms() - t0);
     }
 
     void send_dummy_workload(uint32_t) override {}
@@ -109,7 +143,7 @@ public:
          * before the first VI swap. */
         const uint32_t vi_origin = ultramodern::renderer::get_vi_regs()->VI_ORIGIN_REG;
         const uint64_t frame = frames_ + 1;
-        if (backend_ready_ && gfx_frame_open_) {
+        if (backend_ready_ && gfx_frame_open_.load(std::memory_order_relaxed)) {
 #ifdef BT_WEB
             on_main_thread([&] {
                 if (frame_ready_) {
@@ -117,8 +151,13 @@ public:
                     bt_frame_end_frame();
                 }
                 bt_frame_end();
-                bt_present(640, 480);
-                gfx_frame_open_ = false;
+                /* DEC-117: present into the real canvas. At ?scale=N the page
+                 * makes the backing store 640*N x 480*N (web/index.html), so
+                 * this is where the scaled frame reaches the canvas. */
+                int cw = 640, ch = 480;
+                emscripten_get_canvas_element_size("#canvas", &cw, &ch);
+                bt_present(cw > 0 ? cw : 640, ch > 0 ? ch : 480);
+                gfx_frame_open_.store(false, std::memory_order_relaxed);
             });
 #else
             if (frame_ready_) {
@@ -126,7 +165,7 @@ public:
                 bt_frame_end_frame();
             }
             bt_frame_end();
-            gfx_frame_open_ = false;
+            gfx_frame_open_.store(false, std::memory_order_relaxed);
 #endif
         }
         else if (frame_ready_) {
@@ -137,9 +176,24 @@ public:
         if ((frames_ % 60) == 0) {
             uint64_t tasks, tris, errors;
             bt_renderer_frame_stats(tasks, tris, errors);
+            /* DEC-117: take the timing windows for the last 60 frames and
+             * start new ones, so each line reports its own second. */
+            const uint64_t send_n = g_send_n.exchange(0, std::memory_order_relaxed);
+            const uint64_t send_sum = g_send_us_sum.exchange(0, std::memory_order_relaxed);
+            const uint64_t send_max = g_send_us_max.exchange(0, std::memory_order_relaxed);
+            const uint64_t upd_n = g_update_n.exchange(0, std::memory_order_relaxed);
+            const uint64_t upd_sum = g_update_us_sum.exchange(0, std::memory_order_relaxed);
+            const uint64_t upd_max = g_update_us_max.exchange(0, std::memory_order_relaxed);
+            const uint32_t dropped = g_presents_dropped.exchange(0, std::memory_order_relaxed);
             std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu",
                 (unsigned long long)frames_, (unsigned long long)tasks,
                 (unsigned long long)tris, (unsigned long long)errors);
+            std::printf(" senddl-ms=%.1f/%.1f update-ms=%.1f/%.1f presented=%llu dropped=%u",
+                send_n ? (double)send_sum / (1000.0 * (double)send_n) : 0.0,
+                (double)send_max / 1000.0,
+                upd_n ? (double)upd_sum / (1000.0 * (double)upd_n) : 0.0,
+                (double)upd_max / 1000.0,
+                (unsigned long long)upd_n, dropped);
             /* DEC-115: with no pack loaded nothing about packs appears, so a
              * run without BT_TEXPACK / --texpack logs as it did before. */
             if (bt_texpack_active()) {
@@ -267,7 +321,7 @@ private:
     uint8_t* rdram_;
     bool backend_ready_ = false;
     bool frame_ready_ = false;
-    bool gfx_frame_open_ = false;
+    std::atomic<bool> gfx_frame_open_{false};
     uint64_t frames_ = 0;
 };
 
@@ -305,6 +359,20 @@ void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors) 
     tasks = g_tasks.load();
     tris = g_tris.load();
     errors = g_errors.load();
+}
+
+/* DEC-117: the send_dl sample is taken inside BtRendererContext::send_dl; the
+ * present sample comes from web_io.cpp's asynchronous update_screen. */
+void record_send_dl_ms(double ms) {
+    add_sample(g_send_n, g_send_us_sum, g_send_us_max, ms);
+}
+
+void record_update_ms(double ms) {
+    add_sample(g_update_n, g_update_us_sum, g_update_us_max, ms);
+}
+
+void record_present_dropped() {
+    g_presents_dropped.fetch_add(1, std::memory_order_relaxed);
 }
 
 } // namespace btweb
