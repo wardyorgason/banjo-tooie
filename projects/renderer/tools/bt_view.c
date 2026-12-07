@@ -49,10 +49,45 @@
 
 #include "bt_gfx.h"
 #include "btasset.h"
+#include "btmesh.h"
 #include "gbi_decode.h"
 #include "material.h"
 #include "modelbin.h"
 #include "texdec.h"
+
+#ifndef __EMSCRIPTEN__
+static int g_fromBtm;
+static const char *g_btmDir;
+static int g_dumpMats;   /* BT_DUMP_MATS=1: per-material numeric trace */
+static int g_dumpId;     /* the model id the trace is for */
+static int g_dumpVerts;  /* BT_DUMP_VERTS=1: per-vertex trace in draw order */
+
+static void dump_vert(const char *path, int id, int g, int k, const BtVertex *v)
+{
+    printf("VTX %s %d %d %d pos=%d,%d,%d uv=%d,%d rgba=%02x%02x%02x%02x bone=%d\n",
+           path, id, g, k, v->pos[0], v->pos[1], v->pos[2], v->uv[0], v->uv[1],
+           v->rgbaOrNormal[0], v->rgbaOrNormal[1], v->rgbaOrNormal[2],
+           v->rgbaOrNormal[3], v->bone);
+}
+
+/* One line per material, identical fields from both render paths so the two
+ * traces can be diffed. Used to diagnose geometry/material differences by
+ * numbers only. */
+static void dump_key(const char *path, int id, int g, const BtMatKey *k, int triCount)
+{
+    printf("MAT %s %d %d tri=%d comb=%08x,%08x om=%08x,%08x geo=%08x "
+           "fmt=%d siz=%d pal=%d tlutMode=%d texAddr=%08x tlutAddr=%08x tlutCnt=%d "
+           "tile=%d,%d,%d,%d cms=%d cmt=%d sS=%d sT=%d fb=%d texOn=%d "
+           "prim=%02x%02x%02x%02x env=%02x%02x%02x%02x blend=%02x%02x%02x%02x\n",
+           path, id, g, triCount, k->combine[0], k->combine[1], k->omH, k->omL,
+           k->geomode, k->fmt, k->siz, k->palette, k->tlutMode, k->texAddr,
+           k->tlutAddr, k->tlutCount, k->uls, k->ult, k->lrs, k->lrt, k->cms,
+           k->cmt, k->texScaleS, k->texScaleT, k->fallbackTile, k->texOn,
+           k->prim[0], k->prim[1], k->prim[2], k->prim[3],
+           k->env[0], k->env[1], k->env[2], k->env[3],
+           k->blend[0], k->blend[1], k->blend[2], k->blend[3]);
+}
+#endif
 
 #ifndef __EMSCRIPTEN__
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -61,7 +96,7 @@
 
 #define VIEW_W g_viewW
 #define VIEW_H g_viewH
-#define OUT_BASE "/home/ward/source/bt-bench/tmp/render/t7"
+#define OUT_BASE "/home/ward/source/bt-bench/tmp/render"
 #define SYNTHETIC_RAM (1024u * 1024u)
 #define MAX_TRIANGLES 300000
 #define MAX_GROUPS 8192           /* one draw per group; bt_gfx holds 8192 cmds */
@@ -990,6 +1025,10 @@ typedef struct {
     int *groupTri;
     float bbMin[3], bbMax[3];
     float az, el;
+#ifndef __EMSCRIPTEN__
+    int fileMesh;
+    BtMeshFile *file;
+#endif
 } Resident;
 
 static void free_resident(Resident *r, Scene *scene)
@@ -1004,6 +1043,12 @@ static void free_resident(Resident *r, Scene *scene)
         if (scene->textures.tex[g].pal.id != 0) bt_tex_destroy(scene->textures.tex[g].pal);
     }
     scene->textures.texCount = 0;
+#ifndef __EMSCRIPTEN__
+    if (r->fileMesh && r->file != NULL) {
+        btmesh_free(r->file);
+        free(r->file);
+    }
+#endif
     free(r->mats);
     free(r->groupTri);
     memset(r, 0, sizeof(*r));
@@ -1079,6 +1124,12 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
         if (scene->groups[g].triCount > 0 && scene->groups[g].key.fallbackTile) {
             res->fallbackGroups++;
         }
+#ifndef __EMSCRIPTEN__
+        if (g_dumpMats) {
+            dump_key("gbi", g_dumpId, g, &scene->groups[g].key,
+                     scene->groups[g].triCount);
+        }
+#endif
     }
     res->textures = scene->textures.texCount;   /* the count is only known after this */
 
@@ -1168,6 +1219,11 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
                              "more than %d distinct vertices", MAX_VERTICES);
                     goto fail;
                 }
+#ifndef __EMSCRIPTEN__
+                if (g_dumpVerts) {
+                    dump_vert("gbi", g_dumpId, g, mb.ni, &v);
+                }
+#endif
                 idx[mb.ni++] = (uint16_t)vi;
 
                 if (v.pos[0] < r->bbMin[0]) r->bbMin[0] = (float)v.pos[0];
@@ -1496,6 +1552,214 @@ static int load_asset(BtAssetRom *rom, int id, uint8_t **asset, size_t *size,
     return 0;
 }
 
+#ifndef __EMSCRIPTEN__
+/* Render a BTMESH file using only mesh records for geometry and material state. */
+static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult *res)
+{
+    char path[512];
+    char err[200];
+    BtMeshFile *file;
+    Resident r;
+    Scene scene;
+    MbModel model;
+    GbiMemory mem;
+    BtMatSource source;
+    BtVertex *vertices = NULL;
+    uint16_t *indices = NULL;
+    uint16_t *first = NULL;
+    BtMaterial *subMat = NULL;
+    int g;
+    int k;
+    int rc = -1;
+
+    memset(&r, 0, sizeof(r));
+    memset(&scene, 0, sizeof(scene));
+    memset(res, 0, sizeof(*res));
+    file = (BtMeshFile *)calloc(1, sizeof(*file));
+    if (file == NULL) {
+        snprintf(res->reason, sizeof(res->reason), "out of memory");
+        return -1;
+    }
+    snprintf(path, sizeof(path), "%s/%d.btm", g_btmDir, id);
+    if (btmesh_load(path, file, err, sizeof(err)) != 0) {
+        snprintf(res->reason, sizeof(res->reason), "%s", err);
+        free(file);
+        return -1;
+    }
+    if (file->assetId != (uint32_t)id || file->geoOffset > file->geoDataSize ||
+        mb_parse(file->geoData, file->geoDataSize, &model, err, sizeof(err)) != 0) {
+        snprintf(res->reason, sizeof(res->reason), "invalid source asset in BTMESH");
+        btmesh_free(file);
+        free(file);
+        return -1;
+    }
+
+    /* The embedded asset is only a texture-data source. The mesh arrays below
+     * provide every position, index and draw material. */
+    memset(&mem, 0, sizeof(mem));
+    mem.ram = model.asset;
+    mem.ramSize = (uint32_t)model.size;
+    source.mem = &mem;
+    source.segBase = model.texBase;
+    source.dataSize = (uint32_t)model.size;
+    source.addrMode = BT_MAT_ADDR_SEG2;
+    if (file->vertexCount == 0 || file->indexCount == 0 || file->materialCount == 0) {
+        /* The gbi path's build_resident returns 0 with "no triangles" for a
+         * model whose display lists draw nothing, and view_scene writes no
+         * PNG then. Do the same so both paths produce the same file set. */
+        snprintf(res->reason, sizeof(res->reason), "no triangles");
+        res->nonEmpty = 0;
+        rc = 0;
+        goto done;
+    }
+
+    vertices = (BtVertex *)calloc(file->vertexCount ? file->vertexCount : 1, sizeof(*vertices));
+    indices = (uint16_t *)calloc(file->indexCount ? file->indexCount : 1, sizeof(*indices));
+    first = (uint16_t *)calloc((size_t)file->materialCount + 1, sizeof(*first));
+    subMat = (BtMaterial *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*subMat));
+    r.mats = (BtMaterialDesc *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*r.mats));
+    r.groupTri = (int *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*r.groupTri));
+    if (vertices == NULL || indices == NULL || first == NULL || subMat == NULL ||
+        r.mats == NULL || r.groupTri == NULL) {
+        snprintf(res->reason, sizeof(res->reason), "out of memory");
+        goto done;
+    }
+
+    for (g = 0; g < 3; g++) {
+        r.bbMin[g] = 1e30f;
+        r.bbMax[g] = -1e30f;
+    }
+    for (k = 0; k < (int)file->vertexCount; k++) {
+        const BtMeshFileVertex *in = &file->vertices[k];
+        BtVertex *v = &vertices[k];
+        v->pos[0] = in->position[0];
+        v->pos[1] = in->position[1];
+        v->pos[2] = in->position[2];
+        memcpy(v->rgbaOrNormal, in->rgbaOrNormal, 4);
+        /* The gbi path forces vertex alpha to 255 (the game writes the drawn
+         * alpha at run time and the stored alpha is not it; see build_resident
+         * above). Do the same here so the two paths shade identically. */
+        v->rgbaOrNormal[3] = 255;
+        for (g = 0; g < 3; g++) {
+            if (v->pos[g] < r.bbMin[g]) r.bbMin[g] = (float)v->pos[g];
+            if (v->pos[g] > r.bbMax[g]) r.bbMax[g] = (float)v->pos[g];
+        }
+    }
+    for (k = 0; k < (int)file->indexCount; k++) {
+        if (file->indices[k] > 65535) {
+            snprintf(res->reason, sizeof(res->reason), "mesh index exceeds renderer capacity");
+            goto done;
+        }
+        indices[k] = (uint16_t)file->indices[k];
+    }
+
+    for (g = 0; g < (int)file->materialCount; g++) {
+        const BtMeshFileMaterial *m = &file->materials[g];
+        BtMatKey key;
+        BtTex tex;
+        BtTex pal;
+        int cutmask = 0;
+        int tw = material_texel_dim(m->uls, m->lrs);
+        int th = material_texel_dim(m->ult, m->lrt);
+        int j;
+
+        memset(&key, 0, sizeof(key));
+        key.combine[0] = m->combine[0];
+        key.combine[1] = m->combine[1];
+        key.omH = m->othermodeH;
+        key.omL = m->othermodeL;
+        key.geomode = m->geometryMode;
+        key.texOn = m->texOn;
+        key.fmt = m->fmt;
+        key.siz = m->siz;
+        key.palette = m->palette;
+        key.tlutMode = m->tlutMode;
+        key.texAddr = (uint32_t)m->texAddrRaw;
+        key.tlutAddr = (uint32_t)m->tlutAddrRaw;
+        key.tlutCount = m->tlutCount;
+        key.uls = m->uls;
+        key.ult = m->ult;
+        key.lrs = m->lrs;
+        key.lrt = m->lrt;
+        key.texScaleS = (int)m->texScaleS32;
+        key.texScaleT = (int)m->texScaleT32;
+        key.cms = m->cms;
+        key.cmt = m->cmt;
+        key.fallbackTile = m->fallbackTile;
+        memcpy(key.prim, m->prim, 4);
+        memcpy(key.env, m->env, 4);
+        memcpy(key.blend, m->blend, 4);
+        tex = material_get_texture(&scene.textures, &source, &key, &pal, &cutmask);
+        material_build(&r.mats[g], &key, tex, pal, cutmask);
+        r.groupTri[g] = (int)m->indexCount / 3;
+        first[g] = (uint16_t)m->firstIndex;
+        if (g_dumpMats) {
+            dump_key("btm", id, g, &key, r.groupTri[g]);
+        }
+        for (j = 0; j < (int)m->indexCount; j++) {
+            uint32_t vi = file->indices[m->firstIndex + (uint32_t)j];
+            const BtMeshFileVertex *src = &file->vertices[vi];
+            BtVertex *dst = &vertices[vi];
+            if (m->geometryMode & G_LIGHTING) {
+                dst->rgbaOrNormal[0] = 255;
+                dst->rgbaOrNormal[1] = 255;
+                dst->rgbaOrNormal[2] = 255;
+            }
+            dst->uv[0] = (int16_t)(src->uv[0] * 32.0f * tw * 65536.0f /
+                                   (m->texScaleS32 ? m->texScaleS32 : 65536));
+            dst->uv[1] = (int16_t)(src->uv[1] * 32.0f * th * 65536.0f /
+                                   (m->texScaleT32 ? m->texScaleT32 : 65536));
+            if (g_dumpVerts) {
+                dump_vert("btm", id, g, j, dst);
+            }
+        }
+    }
+    first[file->materialCount] = (uint16_t)file->indexCount;
+    r.mesh = bt_mesh_create(vertices, (int)file->vertexCount, indices,
+                            (int)file->indexCount, first, subMat,
+                            (int)file->materialCount);
+    if (r.mesh.id == 0) {
+        snprintf(res->reason, sizeof(res->reason), "mesh creation failed");
+        goto done;
+    }
+    res->drawnTriangles = (int)file->indexCount / 3;
+    res->decoderTriangles = res->drawnTriangles;   /* the file is the only geometry source */
+    r.groupCount = (int)file->materialCount;
+    r.az = 45.0f;
+    r.el = 30.0f;
+    r.fileMesh = 1;
+    r.file = file;
+    file = NULL;
+    res->groups = r.groupCount;
+    draw_resident(&r);
+    if (bt_read_screen_rgba8(pixels, VIEW_W, VIEW_H) != 0) {
+        snprintf(res->reason, sizeof(res->reason), "readback failed");
+        goto done;
+    }
+    res->nonEmpty = count_non_empty(pixels);
+    if (outdir != NULL) {
+        snprintf(path, sizeof(path), "%s/%d.png", outdir, id);
+        if (!stbi_write_png(path, VIEW_W, VIEW_H, 4, pixels, VIEW_W * 4)) {
+            snprintf(res->reason, sizeof(res->reason), "PNG write failed");
+            goto done;
+        }
+    }
+    rc = 0;
+
+done:
+    free(vertices);
+    free(indices);
+    free(first);
+    free(subMat);
+    if (file != NULL) {
+        btmesh_free(file);
+        free(file);
+    }
+    free_resident(&r, &scene);
+    return rc;
+}
+#endif
+
 /* Render one model. Returns 0 when drawn, -1 when it failed (reason set). */
 static int view_one(BtAssetRom *rom, int id, const char *outdir,
                     uint8_t *pixels, ModelResult *res, int writePng)
@@ -1594,22 +1858,28 @@ int main(int argc, char **argv)
     int rc = 0;
     int i;
 
-    if (argc != 4 && argc != 5) {
-        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir> [WxH]\n");
+    int arg;
+    if (argc < 4) {
+        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir> [WxH] [--from-btm <dir>]\n");
         return 2;
     }
     romPath = argv[1];
     target = argv[2];
     outdir = argv[3];
-    if (argc == 5) {
-        int w = 0, h = 0;
-        if (sscanf(argv[4], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
-            w > 4096 || h > 4096) {
-            fprintf(stderr, "bt_view: '%s' is not a WxH size (16..4096)\n", argv[4]);
-            return 2;
+    for (arg = 4; arg < argc; arg++) {
+        if (strcmp(argv[arg], "--from-btm") == 0 && arg + 1 < argc) {
+            g_fromBtm = 1;
+            g_btmDir = argv[++arg];
+        } else {
+            int w = 0, h = 0;
+            if (sscanf(argv[arg], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
+                w > 4096 || h > 4096) {
+                fprintf(stderr, "bt_view: unexpected option '%s'\n", argv[arg]);
+                return 2;
+            }
+            g_viewW = w;
+            g_viewH = h;
         }
-        g_viewW = w;
-        g_viewH = h;
     }
 
     wantAll = (strcmp(target, "all") == 0);
@@ -1621,6 +1891,12 @@ int main(int argc, char **argv)
         fprintf(stderr, "bt_view: outdir must be under %s\n", OUT_BASE);
         return 2;
     }
+    if (g_fromBtm && g_btmDir == NULL) {
+        fprintf(stderr, "bt_view: --from-btm requires a directory\n");
+        return 2;
+    }
+    g_dumpMats = getenv("BT_DUMP_MATS") != NULL;
+    g_dumpVerts = getenv("BT_DUMP_VERTS") != NULL;
 
     rom = bta_open(romPath);
     if (!rom) {
@@ -1671,8 +1947,10 @@ int main(int argc, char **argv)
         ModelResult res;
         char path[512];
 
+        g_dumpId = singleId;
         snprintf(path, sizeof(path), "%s/%d.png", outdir, singleId);
-        if (view_one(rom, singleId, outdir, pixels, &res, 1) != 0) {
+        if ((g_fromBtm ? view_btm_one(singleId, outdir, pixels, &res) :
+                         view_one(rom, singleId, outdir, pixels, &res, 1)) != 0) {
             fprintf(stderr, "bt_view: model %d failed: %s\n", singleId, res.reason);
             rc = 7;
         } else {
@@ -1757,7 +2035,9 @@ int main(int argc, char **argv)
                 continue;
             }
             models++;
-            if (view_one(rom, id, outdir, pixels, &res, 1) != 0) {
+            g_dumpId = id;
+            if ((g_fromBtm ? view_btm_one(id, outdir, pixels, &res) :
+                             view_one(rom, id, outdir, pixels, &res, 1)) != 0) {
                 failed++;
                 fprintf(summary, "failed %d: %s\n", id, res.reason);
                 if (res.drawnTriangles > 0 || res.reason[0] == '\0') {

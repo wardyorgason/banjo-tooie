@@ -180,6 +180,15 @@ endif()
 add_library(modelbin STATIC "${BT_ROOT}/src/modelbin.c")
 target_include_directories(modelbin PUBLIC "${BT_ROOT}/include")
 
+# --- btmesh (DEC-94): versioned offline mesh container ----------------------
+add_library(btmesh STATIC "${BT_ROOT}/src/btmesh.c")
+target_include_directories(btmesh PUBLIC "${BT_ROOT}/include")
+
+# --- btmeshbuild (DEC-94): decoded triangles to BTMESH, viewer grouping -----
+add_library(btmeshbuild STATIC "${BT_ROOT}/src/btmesh_build.c")
+target_link_libraries(btmeshbuild PUBLIC btmesh material gbidecode)
+target_include_directories(btmeshbuild PUBLIC "${BT_ROOT}/include")
+
 if(NOT EMSCRIPTEN)
     enable_testing()
 
@@ -242,6 +251,25 @@ endif()
 add_library(material STATIC "${BT_ROOT}/src/material.c")
 target_link_libraries(material PUBLIC btgfx texdec gbidecode)
 target_include_directories(material PUBLIC "${BT_ROOT}/include")
+
+if(NOT EMSCRIPTEN)
+    add_executable(test_btmesh "${BT_ROOT}/tests/test_btmesh.c")
+    target_link_libraries(test_btmesh PRIVATE btmesh)
+    set_target_properties(test_btmesh PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME btmesh COMMAND test_btmesh)
+    add_executable(bt_convert "${BT_ROOT}/tools/bt_convert.c")
+    target_link_libraries(bt_convert PRIVATE btmesh btmeshbuild btasset modelbin gbidecode material)
+    target_include_directories(bt_convert PRIVATE "${BT_ROOT}/include")
+    set_target_properties(bt_convert PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    # DEC-94: a hand-built display list through the decoder and the builder,
+    # then back through btmesh_load.
+    add_executable(test_btmesh_convert "${BT_ROOT}/tests/test_btmesh_convert.c")
+    target_link_libraries(test_btmesh_convert PRIVATE btmesh btmeshbuild gbidecode material)
+    target_include_directories(test_btmesh_convert PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_btmesh_convert PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME btmesh_convert COMMAND test_btmesh_convert)
+endif()
 
 # --- bt_frame (A2): the frame path between gbi_decode and bt_gfx -----------
 # frame.c routes the decoder callbacks; the three stub files are owned by
@@ -323,7 +351,7 @@ endif()
 # --- bt_view (T7): the model viewer -----------------------------------------
 if(NOT EMSCRIPTEN)
     add_executable(bt_view "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec)
+    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec btmesh)
     target_include_directories(bt_view PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"
