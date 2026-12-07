@@ -65,6 +65,10 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
 void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtrans[4]);
 void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h);
 void frame_geom_end(FrameCtx *f);
+/* DEC-112: turn the triangles batched so far into queued draws immediately;
+ * frame.c's marker branch calls it before a fill record so the draw order in
+ * the queue matches the display list. */
+void frame_geom_flush(void);
 float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
 void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
                           const float modelview[16], uint8_t rgb[3]);
@@ -72,6 +76,10 @@ void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
 /* --- frame_rdp.c (A4) ----------------------------------------------------- */
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                         const GbiState *st);
+/* DEC-112: the phase B fill marker's draw: the GBI rectangle (ulx..lry,
+ * inclusive lower-right edge, in pixels) and the raw G_SETFILLCOLOR word. */
+void frame_rdp_fill_raw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                        uint32_t fillWord);
 /* DEC-95: expand a G_SETFILLCOLOR word to RGBA8 the way GLideN64
  * gDPGetFillColor does (5551 when colorImageSize < 3, RGBA8 otherwise). */
 void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4]);

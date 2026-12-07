@@ -493,6 +493,7 @@ int main(int argc, char **argv)
         total.tris += st.tris;
         total.texrects += st.texrects;
         total.fillrects += st.fillrects;
+        total.hostFills += st.hostFills;
         total.targetBinds += st.targetBinds;
         total.unknownOps += st.unknownOps;
         total.errors += st.errors;
@@ -553,9 +554,13 @@ int main(int argc, char **argv)
     printf("shown_task=%d colorImage=0x%08X VI=%u VI_origin=0x%08X\n",
            showTask, (unsigned)tasks[showTask].colorImage, (unsigned)viEvent,
            (unsigned)viOrigin);
-    printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d fbReads=%u\n",
+    /* DEC-112: hostFills are the fills drawn from records_<snap>.bin markers
+     * (0 for a capture without phase B), recordErrors the markers the ring
+     * could not serve. */
+    printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u hostFills=%u errors=%u nonblack=%d fbReads=%u recordErrors=%u\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
-           total.errors, count_nonblack(pixels, g_w, g_h), total.fbReads);
+           total.hostFills, total.errors, count_nonblack(pixels, g_w, g_h),
+           total.fbReads, (unsigned)bt_record_errors());
     printf("mixedMtxTris=%u badMtxTris=%u matFallbacks=%u\n", total.mixedMtxTris,
            total.badMtxTris, matFallbacks);
     printf("litTris=%u fogTris=%u movememLights=%u numLight=%u fogMulOff=%d,%d fogColor=%u,%u,%u,%u\n",

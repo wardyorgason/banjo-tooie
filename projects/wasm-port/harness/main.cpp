@@ -26,6 +26,10 @@
 #include "recomp.h"
 #include "bt_config.h"
 #include "btweb_render.hpp"
+extern "C" {
+#include "bt_record.h"   /* DEC-112: bt_record_export (capture) and
+                          * bt_record_errors (the exit fills line) */
+}
 
 extern "C" void recomp_entrypoint(uint8_t* rdram, recomp_context* ctx);
 
@@ -126,6 +130,26 @@ static void on_dl(const OSTask* task) {
         fwrite(rdram, 1, 0x800000, r);
         fclose(r);
     }
+    // DEC-112: with phase B on (BT_PHASEB set), the markers in this display
+    // list point into the host record ring, which bt_replay in another process
+    // cannot see unless the ring travels with the capture (bt_record_export,
+    // DEC-111). Without BT_PHASEB there are no markers, so no file: the
+    // capture stays exactly as it was.
+    if (const char* phaseb = getenv("BT_PHASEB")) {
+        if (phaseb[0] != '\0') {
+            static std::vector<uint8_t> recBuf;
+            const size_t cap = 4u + (size_t)BT_REC_MAX * (sizeof(BtRecord) + sizeof(uint32_t));
+            if (recBuf.empty()) recBuf.resize(cap);
+            snprintf(name, sizeof(name), "/dump/cap_%llu/records_%d.bin",
+                     (unsigned long long)cur_start, snapshot_index - 1);
+            if (FILE* r = fopen(name, "wb")) {
+                const size_t n = bt_record_export(recBuf.data(), recBuf.size());
+                if (n > 0) fwrite(recBuf.data(), 1, n, r);
+                fclose(r);
+                printf("[capture] wrote %s (%zu bytes of records)\n", name, n);
+            }
+        }
+    }
     fflush(events);
 }
 
@@ -138,6 +162,17 @@ static void on_screen(uint64_t vi) {
     fflush(events);
 }
 } // namespace capture
+
+// DEC-112: the capture also has to work under the bt renderer, which is the
+// only renderer whose display lists contain phase B markers. Without these
+// hooks a phase B capture would only ever come from the counting stub, where
+// nothing is drawn.
+extern "C" void bt_capture_dl(const OSTask* task) { capture::on_dl(task); }
+extern "C" void bt_capture_vi(uint64_t vi)
+{
+    capture::on_vi(vi);
+    capture::on_screen(vi);
+}
 #endif
 
 class CountingRenderer : public ultramodern::renderer::RendererContext {
@@ -513,6 +548,18 @@ static void update_gfx(void*) {
             n, display_list_count.load(), screen_update_count.load(), audio_sample_count.load(),
             (unsigned)(__builtin_wasm_memory_size(0) / 16), (unsigned)((uintptr_t)sbrk(0) >> 20));
         fflush(stdout);
+        // DEC-112: with a group list set, state the record counters on every
+        // renderer (the frame line only exists on the bt renderer). Runs with
+        // no group log exactly as before.
+        {
+            const char* phaseb = std::getenv("BT_PHASEB");
+            if (phaseb != nullptr && phaseb[0] != '\0') {
+                printf("[phaseb] gfx iteration %" PRIu64 ": groups=%s pushes=%llu record-errors=%u\n",
+                    n, phaseb, (unsigned long long)bt_phaseb_pushes(),
+                    (unsigned)bt_record_errors());
+                fflush(stdout);
+            }
+        }
     }
 #ifndef BT_WEB
     // Node state probe: BT_PROBE_ADDRS (pre.js passes it from the environment) = comma list of hex addresses.
@@ -619,6 +666,24 @@ int main(int argc, char** argv) {
         btweb::set_render_scale(scale);
         printf("[bt-render] internal resolution scale: %d\n", scale);
         fflush(stdout);
+    }
+    // DEC-112: the phase B group list, read once before the game starts (the
+    // replacements in phaseb.cpp check it through bt_phaseb_enabled). Node
+    // reads BT_PHASEB; the page passes ?phaseb= as --phaseb= (an argument
+    // wins over the environment, like --scale= above).
+    {
+        const char* list = std::getenv("BT_PHASEB");
+        for (int i = 1; i < argc; i++) {
+            if (std::strncmp(argv[i], "--phaseb=", 9) == 0) {
+                list = argv[i] + 9;
+                printf("[phaseb] --phaseb=%s\n", list);
+            }
+        }
+        btweb::phaseb_set(list);
+        if (list != nullptr && list[0] != '\0') {
+            printf("[phaseb] groups: %s\n", list);
+            fflush(stdout);
+        }
     }
 #ifdef BT_WEB
     btweb::parse_args(argc, argv);
@@ -735,5 +800,19 @@ int main(int argc, char** argv) {
     printf("bt-wasm: recomp::start returned: %" PRIu64 " display lists, %" PRIu64 " VI frames\n",
         display_list_count.load(), screen_update_count.load());
     fflush(stdout);
+    // DEC-112: the run totals the fills comparison reads (phase B off vs on):
+    // fillrects counts GBI FILLRECTs, hostFills fills drawn from markers, and
+    // pushes/record-errors say how many records the replacements made and how
+    // many markers could not be served.
+    {
+        uint64_t tasks, tris, errors, fillrects, hostFills;
+        btweb::bt_renderer_frame_stats(tasks, tris, errors, fillrects, hostFills);
+        printf("bt-wasm: fills: fillrects=%llu hostFills=%llu (tris=%llu errors=%llu "
+               "record-errors=%u pushes=%llu)\n",
+            (unsigned long long)fillrects, (unsigned long long)hostFills,
+            (unsigned long long)tris, (unsigned long long)errors,
+            (unsigned)bt_record_errors(), (unsigned long long)bt_phaseb_pushes());
+        fflush(stdout);
+    }
     return 0;
 }

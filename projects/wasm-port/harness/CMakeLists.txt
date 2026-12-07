@@ -136,6 +136,7 @@ target_include_directories(bt_renderer PRIVATE
 add_executable(bt
     main.cpp
     btweb_render.cpp
+    phaseb.cpp
     stubs.cpp
     register_overlays.cpp
     ${RSP_DIR}/n_aspMain.cpp
@@ -204,6 +205,7 @@ target_link_options(bt PRIVATE
 add_executable(bt_web
     main.cpp
     btweb_render.cpp
+    phaseb.cpp
     stubs.cpp
     register_overlays.cpp
     gliden64_glue.cpp

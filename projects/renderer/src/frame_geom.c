@@ -525,3 +525,12 @@ void frame_geom_end(FrameCtx *f)
     flush_task();
     G.ended = 1;
 }
+
+/* DEC-112: flush the triangles batched so far into queued draws now, so a fill
+ * that follows them in the same display list is queued after them. Called from
+ * frame.c's marker branch before the fill is drawn (the draw order between
+ * decode and queue then matches the original command order). */
+void frame_geom_flush(void)
+{
+    flush_task();
+}

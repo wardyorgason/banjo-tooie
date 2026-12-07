@@ -18,8 +18,17 @@
 extern "C" {
 #include "bt_frame.h"
 #include "bt_gfx.h"
+#include "bt_record.h"
 #include "texpack.h"
 }
+
+#ifndef BT_WEB
+// DEC-112: the Node-only capture hooks (main.cpp), so a run under the bt
+// renderer can save the display lists and VI updates of a window - the only
+// display lists that carry phase B markers.
+extern "C" void bt_capture_dl(const OSTask* task);
+extern "C" void bt_capture_vi(uint64_t vi);
+#endif
 
 namespace btweb {
 namespace {
@@ -28,6 +37,8 @@ constexpr int kFrameWidth = 304;
 constexpr int kFrameHeight = 228;
 constexpr uint32_t kRdramSize = 0x00800000u;
 std::atomic<uint64_t> g_tasks{0}, g_tris{0}, g_errors{0};
+/* DEC-112: GBI FILLRECTs and marker-drawn fills, summed over the run. */
+std::atomic<uint64_t> g_fillrects{0}, g_hostFills{0};
 std::atomic<bool> g_backend_ready{false};
 #ifdef BT_WEB
 /* The page's Module.arguments, kept so load_texpack can find --texpack=.
@@ -68,6 +79,9 @@ public:
 
     void send_dl(const OSTask* task) override {
         if (task == nullptr || task->t.type != 1 || !frame_ready_) return;
+#ifndef BT_WEB
+        bt_capture_dl(task);          /* DEC-112: save the list with its markers */
+#endif
         if (backend_ready_ && !gfx_frame_open_) {
 #ifdef BT_WEB
             on_main_thread([&] {
@@ -85,6 +99,10 @@ public:
             const uint64_t tasks = ++g_tasks;
             const uint64_t tris = g_tris.fetch_add(stats.tris) + stats.tris;
             const uint64_t errors = g_errors.fetch_add(stats.errors + (rc < 0 ? 1u : 0u)) + stats.errors + (rc < 0 ? 1u : 0u);
+            /* DEC-112: fills on the GBI path and fills from markers, for the
+             * run logs (fillrects off == fillrects + hostFills on). */
+            g_fillrects.fetch_add(stats.fillrects, std::memory_order_relaxed);
+            g_hostFills.fetch_add(stats.hostFills, std::memory_order_relaxed);
             if ((tasks % 300) == 0) {
                 std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
                     (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
@@ -133,13 +151,30 @@ public:
             note_vi_origin(vi_origin, frame);
             bt_frame_end_frame();
         }
+#ifndef BT_WEB
+        bt_capture_vi(frame);          /* DEC-112: same count as the stub's */
+#endif
         ++frames_;
         if ((frames_ % 60) == 0) {
-            uint64_t tasks, tris, errors;
-            bt_renderer_frame_stats(tasks, tris, errors);
+            uint64_t tasks, tris, errors, fillrects, hostFills;
+            bt_renderer_frame_stats(tasks, tris, errors, fillrects, hostFills);
             std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu",
                 (unsigned long long)frames_, (unsigned long long)tasks,
                 (unsigned long long)tris, (unsigned long long)errors);
+            /* DEC-112: fills only appear in the line when there are some, so a
+             * run without fills logs as it did before. */
+            if (fillrects != 0 || hostFills != 0) {
+                std::printf(" fillrects=%llu hostFills=%llu",
+                    (unsigned long long)fillrects, (unsigned long long)hostFills);
+            }
+            /* DEC-112: the record ring's health as soon as a run pushes records
+             * or fails to serve one (a timed-out run never reaches the exit
+             * line, so these are read here). */
+            if (bt_phaseb_pushes() != 0 || bt_record_errors() != 0) {
+                std::printf(" pushes=%llu record-errors=%u",
+                    (unsigned long long)bt_phaseb_pushes(),
+                    (unsigned)bt_record_errors());
+            }
             /* DEC-115: with no pack loaded nothing about packs appears, so a
              * run without BT_TEXPACK / --texpack logs as it did before. */
             if (bt_texpack_active()) {
@@ -301,10 +336,13 @@ void set_program_args(int argc, char** argv) {
 }
 #endif
 
-void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors) {
+void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors,
+                             uint64_t& fillrects, uint64_t& hostFills) {
     tasks = g_tasks.load();
     tris = g_tris.load();
     errors = g_errors.load();
+    fillrects = g_fillrects.load(std::memory_order_relaxed);
+    hostFills = g_hostFills.load(std::memory_order_relaxed);
 }
 
 } // namespace btweb

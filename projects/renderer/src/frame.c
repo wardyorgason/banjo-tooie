@@ -108,6 +108,21 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
     FrameCtx *f = (FrameCtx *)user;
     int i;
     if (opcode == 0x00 && (w0 & 0xffu) == 0x42u) {
+        BtRecord rec;
+        /* DEC-112: a fill marker is drawn through the frame path, so the fill
+         * keeps the draw order with the triangles around it: flush the
+         * triangles batched so far first (frame_geom_flush), then queue the
+         * fill exactly as a GBI FILLRECT with the same words would. */
+        if (bt_record_peek(w1, &rec) && (BtRecKind)rec.kind == BT_REC_FILL) {
+            frame_geom_flush();
+            frame_rdp_mark_draw(f);
+            f->stats.hostFills++;
+            frame_rdp_fill_raw(f, rec.a[0], rec.a[1], rec.a[2], rec.a[3],
+                               rec.rgba);
+            return;
+        }
+        /* Any other record (and an invalid marker: bt_record_draw counts its
+         * own error) is drawn the way B0 defined it. */
         bt_record_draw(w1);
         return;
     }
