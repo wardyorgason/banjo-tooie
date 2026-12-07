@@ -125,11 +125,16 @@
   //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
   //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
   //   every VI / VI origin change / color image change; depth to RDRAM off/VRAM/software)
+  //   ?scale=1..4   bt renderer internal resolution scale (DEC-114; default 1)
   var glArgs = [];
+  var scaleArg = null;
   params.forEach(function (value, key) {
     if (/^gl-(fbemu|copy|swap|depth)$/.test(key) && /^[0-9]$/.test(value)) glArgs.push('--' + key + '=' + value);
     // ?gl-set=generalEmulation.enableLOD=0,frameBufferEmulation.copyToRDRAM=0 (see game/gliden64_glue.cpp)
     if (key === 'gl-set' && /^[A-Za-z0-9_.=,x]+$/.test(value)) glArgs.push('--gl-set=' + value);
+    // ?scale=N: only the digits reach the wasm as --scale=N (main.cpp clamps
+    // 1..4); anything else stays at the default of 1.
+    if (key === 'scale') { if (/^[0-9]+$/.test(value)) { scaleArg = value; glArgs.push('--scale=' + value); } }
   });
 
   var statusEl = document.getElementById('status');
@@ -142,6 +147,7 @@
                                           : renderMode === 'proxy' ? 'proxied GL from the renderer thread (?render=proxy)'
                                           : 'bt renderer (?render=bt)') +
     '. Console mirror: ' + (mirrorConsole ? 'on' : 'off (?log=1 mirrors the whole console here)') + '.' +
+    (scaleArg ? ' bt renderer scale: ' + scaleArg + ' (internal resolution; default 1).' : '') +
     (glArgs.length ? ' GLideN64: ' + glArgs.join(' ') + '.' : '');
 
   // ------------------------------------------------------------ log/errors --

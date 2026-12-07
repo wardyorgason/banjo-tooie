@@ -53,6 +53,8 @@ extern Stats stats;
 enum class RenderMode : uint32_t { Main = 1, Proxy = 2, Bt = 3 };
 
 // Parses --render=main|proxy|bt from argv (the page passes Module.arguments).
+// The --scale=N argument of DEC-114 is read in main.cpp, which both targets
+// compile.
 void parse_args(int argc, char** argv);
 RenderMode render_mode();
 

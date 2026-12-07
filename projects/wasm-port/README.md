@@ -141,3 +141,10 @@ totals line:
 ```
 
 Without a pack, neither line appears and the run is as it was before.
+
+## Internal resolution scale
+
+`?scale=N` (1..4) and `BT_SCALE=N` set the internal resolution scale of the bt
+renderer (DEC-100, DEC-114). The bt renderer draws at N times the N64 size, and
+reads back at N64 size. The default is 1. A value outside 1..4 clamps into the
+range, so a bad value never stops the run.
