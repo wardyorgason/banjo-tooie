@@ -5,7 +5,10 @@
 # Run from WSL from the repository root: bash tools/a6/a6_run.sh
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
-BT=/mnt/c/Users/wardy/source/banjo-tooie-wt/bt-render-vp/build/native/bt_replay
+# Side B defaults to the bt-render-vp worktree; point BT_REPLAY at another
+# worktree's build/native/bt_replay to compare it instead (DEC-85: this
+# worktree's vtx-matrix branch).
+BT="${BT_REPLAY:-/mnt/c/Users/wardy/source/banjo-tooie-wt/bt-render-vp/build/native/bt_replay}"
 CAPROOT=/home/ward/source/bt-bench/tmp/webnm/frames/cull/matching
 ADIR=/home/ward/source/bt-bench/tmp/webnm/frames/a6gl
 BDIR=/home/ward/source/bt-bench/tmp/render/t7/a3/a6

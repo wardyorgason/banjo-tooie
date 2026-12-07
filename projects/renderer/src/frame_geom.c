@@ -148,26 +148,59 @@ static int reserve_batch(void)
     return 0;
 }
 
-/* model[col*4+row] = sum_k mv[k*4+col] * pj[row*4+k]: (MV . P) transposed,
- * the column-vector form bt_gfx wants. */
-static void build_model(FrameCtx *f, float out[16])
+/* DEC-85: F3DEX2 transforms a vertex with the modelview*projection in force
+ * when G_VTX loaded it, not at triangle time, so a triangle's matrix comes from
+ * its vertices' load-time index (GbiVtx.mtx). If the three vertices disagree,
+ * vertex 0 wins and the case is counted in the task's stats (mixedMtxTris,
+ * printed by bt_replay).
+ * An out-of-range index is a decoder error: fall back to the matrix live at
+ * draw time and counted (badMtxTris and the task's errors), except when no
+ * G_MTX has run at all: the vertex's index 0 is then the identity, which is
+ * what the live matrices hold, so that is correct, not an error.
+ * model[col*4+row] = mvp[row*4+col]: the combined MV*P transposed, the
+ * column-vector form bt_gfx wants; the N64 stores M[r][c] at m[c*4+r]. */
+static void build_model(FrameCtx *f, int mtxIndex, float out[16])
 {
-    const float *mv = f->decoder ? gbi_modelview(f->decoder) : NULL;
-    const float *pj = f->decoder ? gbi_projection(f->decoder) : NULL;
+    const float *mvp = f->decoder ? gbi_matrix_mvp(f->decoder, mtxIndex) : NULL;
     int c, r, k;
 
-    if (!mv || !pj) {
-        memset(out, 0, 16 * sizeof(float));
-        out[0] = out[5] = out[10] = out[15] = 1.0f;
+    if (!mvp) {
+        const float *mv = f->decoder ? gbi_modelview(f->decoder) : NULL;
+        const float *pj = f->decoder ? gbi_projection(f->decoder) : NULL;
+        int table = f->decoder ? gbi_matrix_count(f->decoder) : 0;
+
+        /* matrixCount == 0 means no G_MTX has run: the vertex's index 0 is the
+         * identity, which is exactly what the live matrices hold, so that is
+         * correct behaviour, not an error. A positive index past the table end
+         * is a decoder error: use the live matrix and count it. */
+        if (table > 0) {
+            f->stats.badMtxTris++;
+            f->stats.errors++;
+        }
+        if (!mv || !pj) {
+            /* No live matrix either: identity, folded through the viewport
+             * below like every other path. */
+            memset(out, 0, 16 * sizeof(float));
+            out[0] = out[5] = out[10] = out[15] = 1.0f;
+        } else {
+            /* Live matrix (out-of-range index only): the old combined form. */
+            for (c = 0; c < 4; c++) {
+                for (r = 0; r < 4; r++) {
+                    float s = 0.0f;
+
+                    for (k = 0; k < 4; k++) {
+                        s += mv[k * 4 + c] * pj[r * 4 + k];
+                    }
+                    out[c * 4 + r] = s;
+                }
+            }
+        }
     } else {
+        /* mvp holds the combined MV*P in the decoder's element order
+         * (M[r][c] = arr[c*4+r]); bt_gfx wants the transpose. */
         for (c = 0; c < 4; c++) {
             for (r = 0; r < 4; r++) {
-                float s = 0.0f;
-
-                for (k = 0; k < 4; k++) {
-                    s += mv[k * 4 + c] * pj[r * 4 + k];
-                }
-                out[c * 4 + r] = s;
+                out[c * 4 + r] = mvp[r * 4 + c];
             }
         }
     }
@@ -290,7 +323,13 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     if (!f || !st) {
         return;
     }
-    build_model(f, model);
+    /* DEC-85: the triangle's matrix is the one its vertices were loaded under.
+     * The three can disagree (the game moved the matrix between the loads);
+     * vertex 0's matrix is used and the case counted. */
+    if (v[0].mtx != v[1].mtx || v[0].mtx != v[2].mtx) {
+        f->stats.mixedMtxTris++;
+    }
+    build_model(f, (int)v[0].mtx, model);
     memcpy(prim, st->prim, 4);
     memcpy(env, st->env, 4);
 

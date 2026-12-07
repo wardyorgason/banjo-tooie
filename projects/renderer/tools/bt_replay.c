@@ -15,6 +15,9 @@
  *
  * Prints one line:
  *   tasks= commands= tris= texrects= fillrects= errors= nonblack=
+ *   mixedMtxTris= (DEC-85: triangles whose three vertices carry different
+ *   load-time matrix indices; vertex 0's matrix is drawn) badMtxTris= (vertex
+ *   0's index out of range: the live matrix is drawn and errors counts it)
  *
  * Output goes only under /home/ward/source/bt-bench/tmp/render/t7/a3.
  */
@@ -374,6 +377,8 @@ int main(int argc, char **argv)
         total.targetBinds += st.targetBinds;
         total.unknownOps += st.unknownOps;
         total.errors += st.errors;
+        total.mixedMtxTris += st.mixedMtxTris;
+        total.badMtxTris += st.badMtxTris;
         tasks[i].colorImage = st.lastColorImage;
 
         if (viFound && viOrigin >= 0x260u &&
@@ -408,6 +413,7 @@ int main(int argc, char **argv)
     printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
            total.errors, count_nonblack(pixels, g_w, g_h));
+    printf("mixedMtxTris=%u badMtxTris=%u\n", total.mixedMtxTris, total.badMtxTris);
 
     bt_frame_shutdown();
     bt_shutdown();

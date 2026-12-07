@@ -46,6 +46,21 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
     cmd(160,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0&&gbi_matrix_count(d)==3,"projection load and modelview push/multiply/pop");
     {const float *projection=gbi_projection(d),*loaded=gbi_matrix(d,1);check(projection&&projection[12]==2.0f&&projection[13]==3.0f&&projection[14]==4.0f,"projection/load flags come from low byte");check(loaded&&loaded[0]==1.0f&&loaded[12]==5.0f&&loaded[13]==7.0f&&loaded[14]==11.0f,"inverted PUSH bit pushes modelview on zero bit");}
     {const float *result=gbi_matrix(d,2),*base=gbi_modelview(d);check(result&&result[12]==18.0f&&result[13]==24.0f&&result[14]==30.0f,"modelview push multiply values");check(base&&base[12]==0.0f&&base[13]==0.0f&&base[14]==0.0f,"F3DEX2 pop restores pre-push modelview");}
+    /* DEC-85: gbi_matrix_mvp is the combined MV*P in force after the i-th G_MTX.
+     * P = translate(2,3,4), M0 = I, M1 = translate(5,7,11), M2 = M1 *
+     * translate(13,17,19) = translate(18,24,30). The decoder's element order is
+     * N64 M[r][c] = arr[c*4+r], so the translations sit at arr[12..14] and the
+     * products at arr[12..14] too: (I*P)[12..14] = (2,3,4), (M1*P)[12..14] =
+     * (7,10,15), (M2*P)[12..14] = (20,27,34). */
+    {const float *m0=gbi_matrix_mvp(d,0),*m1=gbi_matrix_mvp(d,1),*m2=gbi_matrix_mvp(d,2),*bad=gbi_matrix_mvp(d,3);
+     printf("mvp translations: entry0=(%.1f,%.1f,%.1f) entry1=(%.1f,%.1f,%.1f) entry2=(%.1f,%.1f,%.1f)\n",
+            m0?m0[12]:-999.0f,m0?m0[13]:-999.0f,m0?m0[14]:-999.0f,
+            m1?m1[12]:-999.0f,m1?m1[13]:-999.0f,m1?m1[14]:-999.0f,
+            m2?m2[12]:-999.0f,m2?m2[13]:-999.0f,m2?m2[14]:-999.0f);
+     check(m0&&m0[0]==1.0f&&m0[12]==2.0f&&m0[13]==3.0f&&m0[14]==4.0f,"mvp entry 0 is I*P (snapshot after a PROJECTION load)");
+     check(m1&&m1[0]==1.0f&&m1[12]==7.0f&&m1[13]==10.0f&&m1[14]==15.0f,"mvp entry 1 is M1*P (snapshot after a MODELVIEW load)");
+     check(m2&&m2[0]==1.0f&&m2[12]==20.0f&&m2[13]==27.0f&&m2[14]==34.0f,"mvp entry 2 is M2*P (snapshot after a MODELVIEW multiply)");
+     check(bad==NULL,"mvp out of range returns NULL");}
     reset();cmd(128,0xDE000000,256); /* gsSPDisplayList(dl): G_DL_PUSH */ cmd(136,0xDF000000,0);cmd(256,0xFC000000,0x12345678);cmd(264,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0,"G_DL call returns");
     reset();cmd(128,0xDE010000,256); /* gsSPBranchList(dl): G_DL_NOPUSH */ cmd(136,0xFC000000,0x87654321);cmd(256,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0,"G_DL branch does not return");
     reset();cmd(128,0xFD1002FF,0x00000300); /* gsDPSetTextureImage(RGBA,16b,256,0x300) */ cmd(136,0xF5400000,0x00000000); /* gsDPSetTile(RGBA,16b,0,0,tile0,...) */ cmd(144,0xF3000000,0x00000000); /* gsDPLoadBlock(tile0,0,0,0,0) */ cmd(152,0xF2000000,0x00000000); /* gsDPSetTileSize(tile0,0,0,0,0) */ cmd(160,0x05000204,0);cmd(168,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0,"texture load commands");check(receivedState.texImageAddr[0]==0x300&&receivedState.tile[0].fmt==2,"texture source address and format reach tile state");

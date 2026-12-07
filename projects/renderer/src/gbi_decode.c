@@ -17,6 +17,9 @@ struct GbiDecoder {
     uint8_t vtxV0[CACHE];      /* 1 when that load had v0 != 0 */
     float model[MSTACK][16], projection[16];
     float matrixTable[MATRIX_TABLE][16];
+    /* DEC-85: the combined modelview*projection in force after the same G_MTX,
+     * so a vertex can carry the matrix it was loaded under. */
+    float mvpTable[MATRIX_TABLE][16];
     int mdepth, matrixCount;
     uint32_t imageAddr;
     uint32_t imagePhys;        /* A5: imageAddr resolved through the segment table */
@@ -81,6 +84,12 @@ const float *gbi_modelview(const GbiDecoder *d) { return d ? d->model[d->mdepth 
 const float *gbi_matrix(const GbiDecoder *d, int i) {
     return d && i >= 0 && i < d->matrixCount ? d->matrixTable[i] : NULL;
 }
+/* DEC-85: the MV*P combined in force after the i-th G_MTX. The decoder's
+ * matrices are row-vector, N64 element order: M[r][c] = m[c*4+r], so
+ * (MV*P)[r][c] = sum_k MV[r][k]*P[k][c] = sum_k mv[k*4+r]*pj[c*4+k]. */
+const float *gbi_matrix_mvp(const GbiDecoder *d, int i) {
+    return d && i >= 0 && i < d->matrixCount ? d->mvpTable[i] : NULL;
+}
 const float *gbi_projection(const GbiDecoder *d) { return d ? d->projection : NULL; }
 static int load_matrix(const GbiMemory *m,uint32_t a,float *out) {
     size_t off; int i;
@@ -141,7 +150,7 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xDA: { float m[16],*dst; unsigned flags=(w0&0xff)^1u; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
             if(load_matrix(&work,w1,m))return -1;
             if(proj)dst=d->projection; else { if(push){if(d->mdepth<MSTACK){memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}else d->matrixOverflows++;}dst=d->model[d->mdepth-1]; }
-            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){memcpy(d->matrixTable[d->matrixCount],dst,64);d->matrixCount++;} break; }
+            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){int c2,r2,k2;const float *mvtop=d->model[d->mdepth-1];memcpy(d->matrixTable[d->matrixCount],dst,64);/* combined MV*P for the per-vertex load-time matrix (DEC-85): (MV*P)[r][c] = sum_k MV[r][k]*P[k][c], snapshot for BOTH matrix kinds (a projection load updates P first) */for(c2=0;c2<4;c2++)for(r2=0;r2<4;r2++){float s2=0;for(k2=0;k2<4;k2++)s2+=mvtop[k2*4+r2]*d->projection[c2*4+k2];d->mvpTable[d->matrixCount][c2*4+r2]=s2;}d->matrixCount++;} break; }
         case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n<d->mdepth)d->mdepth-=n;else d->matrixUnderflows++;break; }
         case 0xD9: d->st.geometryMode=(d->st.geometryMode&(w0&0xffffffu))|w1;break;
         case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;

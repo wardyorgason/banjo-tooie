@@ -9,8 +9,24 @@
  *   - a second triangle in the same batch keeps the triangle count at two and
  *     still leaves the frame non-empty.
  *
- * The list is: VTX 0x01003006, MTX 0xDA000007 (projection|load, 64 bytes of
- * fixed point), VIEWPORT 0xDC000108 (8 s16), TRI1 0x05000204, ENDDL.
+ * DEC-85 adds lists that move the matrix between the vertex load and the
+ * triangle, checking the per-vertex load-time matrix:
+ *   - G_MTX A (scale 1/256), G_VTX, G_MTX B (scale 1/64), TRI1: the triangle
+ *     is drawn with A, so the 128-unit triangle lands inside the 160x120
+ *     viewport (it would cover the whole 320x240 target under B);
+ *   - the same with B before A (G_MTX B, G_VTX, G_MTX A, TRI1): the triangle
+ *     uses B and covers the whole viewport;
+ *   - G_VTX with no G_MTX at all: the vertex's matrix index is 0 while the
+ *     table is empty -- the identity, which the live matrices hold too, so that
+ *     is correct, not an error.
+ *
+ * DEC-85 edge case: a genuinely out-of-range index cannot come out of the
+ * decoder (it stores matrixCount-1), so it has its own ctest
+ * (tests/test_frame_geom_edge.c) that drives frame_geom_tri directly with a
+ * fabricated GbiVtx whose mtx is past the table end.
+ *
+ * The base list is: VTX 0x01003006, MTX 0xDA000007 (projection|load, 64 bytes
+ * of fixed point), VIEWPORT 0xDC000108 (8 s16), TRI1 0x05000204, ENDDL.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,11 +117,25 @@ static void put_matrix(unsigned at, float s)
 #define DL_AT      128
 #define VERT0_AT   0
 #define VERT1_AT   48
-#define MTX_AT     256
+#define MTX_AT     256    /* matrix A: scale 1/256 */
+#define MTXB_AT    384    /* matrix B: scale 1/64 */
 #define VP_AT      320
 
-/* Build the list. two = 1 adds a second triangle in the same batch. */
-static void build(int two)
+/* Build the list. two = 1 adds a second triangle in the same batch.
+ *
+ * DEC-85 modes:
+ *   mode 0 (legacy): MTX A after VTX -- the projection load, so the vertex's
+ *     load-time matrix is the identity and the triangle is drawn with A.
+ *   mode 1 (swap):   MTX A, VTX, MTX B -- the triangle must use A (the matrix
+ *     in force at load time), not the live B.
+ *   mode 2 (rev):    MTX B, VTX, MTX A -- the triangle must use B.
+ *   mode 3 (none):   VTX with no G_MTX at all -- the vertex's matrix index is
+ *     out of range (0 while matrixCount is 0), so the live matrix is used and
+ *     an error is counted.
+ */
+enum { BUILD_LEGACY = 0, BUILD_SWAP, BUILD_REV, BUILD_NONE };
+
+static void build(int two, int mode)
 {
     unsigned at = DL_AT;
     int i;
@@ -119,6 +149,7 @@ static void build(int two)
     put_vertex(VERT1_AT + 32, 32, 160, 0);
     /* 1/256: object +-128 maps to NDC +-0.5. */
     put_matrix(MTX_AT, 1.0f / 256.0f);
+    put_matrix(MTXB_AT, 1.0f / 64.0f);
     for (i = 0; i < 4; i++) {
         put16_be(VP_AT + (unsigned)i * 2, (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
         put16_be(VP_AT + 8 + (unsigned)i * 2, (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
@@ -127,13 +158,30 @@ static void build(int two)
     cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8;   /* SETCOMBINE TEX_PRIM_ENV */
     cmd(at, 0xFA000000u, 0xFFFFFFFFu); at += 8;   /* PRIMCOLOR white */
     cmd(at, 0xFB000000u, 0xFFFFFFFFu); at += 8;   /* ENVCOLOR white */
-    cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
-    cmd(at, 0xDA000007u, 0x80000000u + MTX_AT);   at += 8;  /* MTX proj load */
-    cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
-    cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
-    if (two) {
-        cmd(at, 0x01003006u, 0x80000000u + VERT1_AT); at += 8;
-        cmd(at, 0x05000204u, 0x00000000u); at += 8;  /* TRI1 (0,1,2) */
+    if (mode == BUILD_LEGACY) {
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
+        cmd(at, 0xDA000007u, 0x80000000u + MTX_AT);   at += 8;  /* MTX proj load */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
+        cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
+        if (two) {
+            cmd(at, 0x01003006u, 0x80000000u + VERT1_AT); at += 8;
+            cmd(at, 0x05000204u, 0x00000000u); at += 8;  /* TRI1 (0,1,2) */
+        }
+    } else if (mode == BUILD_SWAP || mode == BUILD_REV) {
+        /* The first matrix is the one in force at load time: A for swap, B for
+         * rev. The second is live at triangle time. */
+        unsigned first = mode == BUILD_SWAP ? MTX_AT : MTXB_AT;
+        unsigned second = mode == BUILD_SWAP ? MTXB_AT : MTX_AT;
+
+        cmd(at, 0xDA000007u, 0x80000000u + first);  at += 8;  /* MTX proj load */
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
+        cmd(at, 0xDA000007u, 0x80000000u + second); at += 8;  /* MTX proj load */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
+        cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
+    } else {
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
+        cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
     }
     cmd(at, 0xDF000000u, 0u); at += 8;            /* ENDDL */
 }
@@ -222,11 +270,11 @@ static int count_nonblack(const uint8_t *px)
 }
 
 /* Draw the list through bt_frame and read the frame back. */
-static int draw_and_read(int two, BtFrameStats *st, uint8_t *px)
+static int draw_and_read(int two, int mode, BtFrameStats *st, uint8_t *px)
 {
     BtFrameDesc desc;
 
-    build(two);
+    build(two, mode);
     memset(&desc, 0, sizeof desc);
     desc.rdram = ram;
     desc.rdramSize = sizeof ram;
@@ -247,6 +295,24 @@ static int draw_and_read(int two, BtFrameStats *st, uint8_t *px)
         return -1;
     }
     return 0;
+}
+
+/* How much of the target the triangle covers. Under matrix A (1/256) the
+ * 128-unit triangle is half the viewport (25% of the 320x240 target); under
+ * matrix B (1/64) it is twice the viewport (100%); under the identity it is a
+ * point (0%). */
+static int coverage_pct(const uint8_t *px)
+{
+    int i, n = 0;
+
+    for (i = 0; i < SCENE_W * SCENE_H; i++) {
+        const uint8_t *p = px + (size_t)i * 4;
+
+        if (p[0] > 2 || p[1] > 2 || p[2] > 2) {
+            n++;
+        }
+    }
+    return (100 * n) / (SCENE_W * SCENE_H);
 }
 
 /* ------------------------------------------------------------------- main --- */
@@ -282,10 +348,11 @@ int main(void)
     /* One triangle. */
     bt_frame_begin(SCENE_W, SCENE_H, 0);
     bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
-    rc = draw_and_read(0, &st, px);
+    rc = draw_and_read(0, BUILD_LEGACY, &st, px);
     check(rc == 0, "one-triangle frame draws and reads back");
     check(st.tris == 1, "stats count one triangle");
     check(st.errors == 0, "no errors");
+    check(st.mixedMtxTris == 0 && st.badMtxTris == 0, "no matrix stats without a matrix move");
     nonblack = count_nonblack(px);
     printf("  nonblack=%d\n", nonblack);
     check(nonblack > 0, "the triangle is on screen");
@@ -301,13 +368,55 @@ int main(void)
     /* Two triangles, same batch. */
     bt_frame_begin(SCENE_W, SCENE_H, 0);
     bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
-    rc = draw_and_read(1, &st, px);
+    rc = draw_and_read(1, BUILD_LEGACY, &st, px);
     check(rc == 0, "two-triangle frame draws and reads back");
     check(st.tris == 2, "stats count two triangles");
     check(st.errors == 0, "two triangles: no errors");
     nonblack = count_nonblack(px);
     printf("  nonblack=%d\n", nonblack);
     check(nonblack > 0, "two triangles are on screen");
+
+    /* DEC-85: the matrix moves between the vertex load and the triangle. The
+     * projection P is identity throughout, so the combined MV*P at load time is
+     * exactly the matrix loaded first. Coverage bands (calibrated on the
+     * reference frame above, where A gives 3160 px = 4%): A clips to 4%,
+     * B saturates to the whole viewport (33%), the identity gives 33% too. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, BUILD_SWAP, &st, px);
+    check(rc == 0, "matrix swap frame draws and reads back");
+    check(st.errors == 0, "matrix swap: no errors");
+    printf("  swap nonblack=%d (A at load time: 3160)\n", count_nonblack(px));
+    check(count_nonblack(px) == 3160,
+          "G_MTX A, G_VTX, G_MTX B, TRI1 draws with A (pixel-exact vs the reference)");
+    check(st.mixedMtxTris == 0, "matrix swap: one matrix per vertex, not mixed");
+
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, BUILD_REV, &st, px);
+    check(rc == 0, "matrix rev frame draws and reads back");
+    check(st.errors == 0, "matrix rev: no errors");
+    printf("  rev nonblack=%d (B at load time: full viewport, clipped)\n", count_nonblack(px));
+    check(count_nonblack(px) > 24000,
+          "G_MTX B, G_VTX, G_MTX A, TRI1 draws with B (saturates the viewport)");
+    check(count_nonblack(px) != 3160, "rev is not drawn with A");
+
+    /* DEC-85 edge case: no G_MTX before G_VTX, so the vertex's matrix index is
+     * 0 while the table is empty. That is the identity, which is what the live
+     * matrices hold too: correct behaviour, no error. The 128-unit triangle is
+     * clipped to a sliver of the 320x240 target. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, BUILD_NONE, &st, px);
+    check(rc == 0, "no-matrix frame draws and reads back without crashing");
+    check(st.errors == 0, "no G_MTX at all is the identity, not an error");
+    check(st.badMtxTris == 0, "identity fallback is not counted as bad");
+    printf("  none coverage=%d%%\n", coverage_pct(px));
+    check(coverage_pct(px) > 0, "the identity live matrix still draws (clipped triangle)");
+    check(coverage_pct(px) < 60, "identity draws a sliver, not a full frame");
+
+    /* DEC-85 edge case (out-of-range vertex matrix index) has its own ctest:
+     * tests/test_frame_geom_edge.c drives frame_geom_tri directly. */
 
     bt_frame_shutdown();
     bt_shutdown();

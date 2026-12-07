@@ -236,9 +236,11 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_material COMMAND test_frame_material)
 
-    # A3: triangles through bt_frame, drawn and read back.
+    # A3: triangles through bt_frame, drawn and read back. DEC-85 extends it
+    # with the matrix-in-time lists (A/B swapped, none) and the out-of-range
+    # vertex matrix driven directly through frame_geom_tri.
     add_executable(test_frame_geom "${BT_ROOT}/tests/test_frame_geom.c")
-    target_link_libraries(test_frame_geom PRIVATE btframe)
+    target_link_libraries(test_frame_geom PRIVATE btframe gbidecode)
     target_include_directories(test_frame_geom PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"
@@ -251,6 +253,24 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame_geom PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_geom COMMAND test_frame_geom)
+
+    # DEC-85 edge case: a vertex whose load-time matrix index is out of range
+    # (fabricated; the decoder clamps its own indices). The live matrix must be
+    # used, an error counted, nothing crashing.
+    add_executable(test_frame_geom_edge "${BT_ROOT}/tests/test_frame_geom_edge.c")
+    target_link_libraries(test_frame_geom_edge PRIVATE btframe gbidecode)
+    target_include_directories(test_frame_geom_edge PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_geom_edge PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_geom_edge PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_geom_edge COMMAND test_frame_geom_edge)
 endif()
 
 # --- bt_view (T7): the model viewer -----------------------------------------

@@ -19,6 +19,11 @@ typedef struct {
     uint32_t tasks, commands, tris, texrects, fillrects;
     uint32_t targetBinds, unknownOps, errors;
     uint32_t lastColorImage; /* last SETCIMG address in this task */
+    /* DEC-85: per-vertex load-time matrices. mixedMtxTris = a triangle whose
+     * three vertices carry different matrix indices (vertex 0's matrix is
+     * drawn); badMtxTris = vertex 0's index is out of range (the live matrix
+     * is drawn). */
+    uint32_t mixedMtxTris, badMtxTris;
 } BtFrameStats;
 
 int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */

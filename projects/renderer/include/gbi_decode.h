@@ -30,7 +30,7 @@ typedef struct {               /* one vertex, after the vertex cache */
     int16_t pos[3];            /* object space, as loaded */
     int16_t st[2];             /* S10.5 texture coords, as loaded */
     uint8_t rgba[4];           /* colour, or normal xyz + alpha when lighting is on */
-    uint16_t mtx;              /* index into the decoder's matrix table at load time */
+    uint16_t mtx;              /* index into the decoder's matrix table at load time (DEC-85: gbi_matrix_mvp gives the combined MV*P in force then) */
     uint32_t src;              /* added by T7: RAM offset of the 16 source bytes */
     /* DEC-70 triangle accounting: what the cache held when the triangle that
      * used this vertex was decoded. */
@@ -86,6 +86,13 @@ int          gbi_last_error(const GbiDecoder *d);
 uint32_t     gbi_error_count(const GbiDecoder *d);
 /* Matrix table: every G_MTX load appends the resulting modelview (float 4x4, column-major). */
 int          gbi_matrix_count(const GbiDecoder *d);
+/* DEC-85: the combined modelview*projection in force after the i-th G_MTX
+ * (same indexing as gbi_matrix, N64 element order like the rest of the decoder:
+ * M[r][c] = arr[c*4+r]). A vertex's GbiVtx.mtx indexes this: F3DEX2 transforms
+ * a vertex with the matrix in force when G_VTX loaded it, not at triangle
+ * time. NULL when the index is out of range; the caller then falls back to the
+ * live matrix and counts an error. */
+const float *gbi_matrix_mvp(const GbiDecoder *d, int index);
 /* Number of G_POPMTX underflows since reset; an invalid pop leaves depth unchanged. */
 uint32_t     gbi_matrix_underflows(const GbiDecoder *d);
 /* Number of G_MTX pushes skipped because the modelview stack was full. */
