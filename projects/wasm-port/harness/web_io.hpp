@@ -50,9 +50,9 @@ struct Stats {
 
 extern Stats stats;
 
-enum class RenderMode : uint32_t { Main = 1, Proxy = 2 };
+enum class RenderMode : uint32_t { Main = 1, Proxy = 2, Bt = 3 };
 
-// Parses --render=main|proxy from argv (the page passes Module.arguments).
+// Parses --render=main|proxy|bt from argv (the page passes Module.arguments).
 void parse_args(int argc, char** argv);
 RenderMode render_mode();
 

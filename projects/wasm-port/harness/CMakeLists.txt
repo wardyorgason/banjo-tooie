@@ -20,6 +20,7 @@ set(BT_VARIANT "matching" CACHE STRING "Game code variant: matching or nm")
 set(BT_VARIANT_DIR "${BT_WASM_DIR}/variants/${BT_VARIANT}" CACHE PATH "The generated code of one variant")
 set(BT_GFX_DIR "${BT_WASM_DIR}/gfx" CACHE PATH "The GLideN64 tree, libretro-common and libgliden64.a")
 set(BT_RSP_DIR "${BT_WASM_DIR}/rsp" CACHE PATH "The generated RSP audio microcode C")
+set(BT_RENDERER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../renderer" CACHE PATH "The bt renderer sources")
 
 set(WASM_DIR "${BT_WASM_DIR}")
 set(RUNTIME_DIR "${BT_RUNTIME_DIR}")
@@ -77,8 +78,48 @@ target_include_directories(RecompiledFuncs PRIVATE
     "${RUNTIME_DIR}/ultramodern/include"
 )
 
+# The bt renderer is an opt-in WebGL2 implementation. Build its C99 sources
+# into the browser port even when GLideN64 remains selected at runtime.
+set(BT_RENDERER_GEN "${CMAKE_CURRENT_BINARY_DIR}/bt-renderer-gen")
+set(BT_RENDERER_SHDC "${BT_RENDERER_DIR}/tools/bin/sokol-shdc")
+if(NOT EXISTS "${BT_RENDERER_SHDC}")
+    message(FATAL_ERROR "sokol-shdc not found at ${BT_RENDERER_SHDC}. Run projects/renderer/scripts/fetch_shdc.sh first.")
+endif()
+add_custom_command(
+    OUTPUT "${BT_RENDERER_GEN}/uber_shader.h"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${BT_RENDERER_GEN}"
+    COMMAND "${BT_RENDERER_SHDC}" -i "${BT_RENDERER_DIR}/shaders/uber.glsl"
+            -o "${BT_RENDERER_GEN}/uber_shader.h"
+            -l "glsl410:glsl300es:wgsl" -f sokol_impl
+    DEPENDS "${BT_RENDERER_DIR}/shaders/uber.glsl" "${BT_RENDERER_SHDC}"
+    COMMENT "sokol-shdc: renderer uber.glsl"
+    VERBATIM)
+add_custom_target(bt_renderer_shader DEPENDS "${BT_RENDERER_GEN}/uber_shader.h")
+
+add_library(bt_renderer STATIC
+    "${BT_RENDERER_DIR}/src/gbi_decode.c"
+    "${BT_RENDERER_DIR}/src/texdec.c"
+    "${BT_RENDERER_DIR}/src/material.c"
+    "${BT_RENDERER_DIR}/src/frame.c"
+    "${BT_RENDERER_DIR}/src/frame_geom.c"
+    "${BT_RENDERER_DIR}/src/frame_rdp.c"
+    "${BT_RENDERER_DIR}/src/frame_material.c"
+    "${BT_RENDERER_DIR}/src/gfx_sokol.c"
+    "${BT_RENDERER_DIR}/src/sokol_impl.c"
+    "${BT_RENDERER_DIR}/src/gl_readback_web.c"
+    "${BT_RENDERER_GEN}/uber_shader.h")
+add_dependencies(bt_renderer bt_renderer_shader)
+set_target_properties(bt_renderer PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON)
+target_include_directories(bt_renderer PUBLIC "${BT_RENDERER_DIR}/include")
+target_include_directories(bt_renderer PRIVATE
+    "${BT_RENDERER_DIR}/src"
+    "${BT_RENDERER_DIR}/third_party"
+    "${BT_RENDERER_DIR}/third_party/stb"
+    "${BT_RENDERER_GEN}")
+
 add_executable(bt
     main.cpp
+    btweb_render.cpp
     stubs.cpp
     register_overlays.cpp
     ${RSP_DIR}/n_aspMain.cpp
@@ -101,6 +142,7 @@ target_include_directories(bt PRIVATE
 )
 
 target_link_libraries(bt PRIVATE
+    bt_renderer
     $<TARGET_OBJECTS:RecompiledFuncs>
     "${RUNTIME_BUILD}/librecomp/liblibrecomp.a"
     "${RUNTIME_BUILD}/ultramodern/libultramodern.a"
@@ -129,6 +171,10 @@ target_link_options(bt PRIVATE
     -sSTACK_SIZE=2MB
     -sINITIAL_MEMORY=1280MB
     -sDISABLE_EXCEPTION_CATCHING=0
+    -sMIN_WEBGL_VERSION=2
+    -sMAX_WEBGL_VERSION=2
+    -sFULL_ES3=1
+    -sGL_ENABLE_GET_PROC_ADDRESS=1
     -lnodefs.js
     --pre-js "${CMAKE_CURRENT_SOURCE_DIR}/pre.js"
 )
@@ -141,6 +187,7 @@ target_link_options(bt PRIVATE
 
 add_executable(bt_web
     main.cpp
+    btweb_render.cpp
     stubs.cpp
     register_overlays.cpp
     gliden64_glue.cpp
@@ -169,6 +216,7 @@ set_source_files_properties(gliden64_glue.cpp ${PORT_GFX_DIR}/src/gliden64_conte
     PROPERTIES COMPILE_OPTIONS "${GLIDEN64_INCLUDES};${GLIDEN64_DEFS}")
 
 target_link_libraries(bt_web PRIVATE
+    bt_renderer
     $<TARGET_OBJECTS:RecompiledFuncs>
     "${GFX_DIR}/build/libgliden64.a"
     "${RUNTIME_BUILD}/librecomp/liblibrecomp.a"

@@ -61,6 +61,16 @@ owner's playable build comes from them.
 
 ## Test
 
-The Node build takes the ROM from `BT_ROM_HOST_DIR`. Run the 90 s capture
-with `wasm/tmp/measure.sh` and read `docs/notes/wasm-port-status.md`,
-section 5.
+The Node build reads the ROM from `BT_ROM_HOST_DIR`. Run the 90 s capture
+with `wasm/tmp/measure.sh`. Read section 5 of
+`docs/notes/wasm-port-status.md` for the test details.
+
+## Renderer choice
+
+The page uses GLideN64 by default. Add `?render=bt` to select the bt renderer.
+The bt renderer needs a WebGL2 browser context. The Node build has no GL and
+uses `BT_RENDER=bt` to decode tasks and report task, triangle and error counts.
+
+The bt page can run from a separate site directory. Copy the files from
+`web/`, `bt_web.js`, `bt_web.wasm`, `rom.z64` and `rom.json` into that directory.
+Serve it on loopback, for example with `python3 -m http.server 8082 --bind 127.0.0.1`.
