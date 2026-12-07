@@ -5,6 +5,8 @@
 #include <memory>
 #include <utility>
 
+#include "web_io.hpp"
+
 #ifdef BT_WEB
 #include <emscripten/html5.h>
 #include <emscripten/proxying.h>
@@ -35,7 +37,12 @@ public:
 #else
         std::printf("[bt-render] no WebGL backend in Node; decoding tasks only\n");
 #endif
-        const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight };
+        // DEC-114: the internal resolution scale (1..4) comes from ?scale=N on
+        // the page or BT_SCALE under Node (read and clamped in main.cpp).
+        const int scale = btweb::render_scale();
+        std::printf("[bt-render] internal resolution scale: %d (N64 frame %dx%d)\n",
+            scale, kFrameWidth, kFrameHeight);
+        const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight, scale };
         frame_ready_ = bt_frame_init(&frame) == 0;
         if (!frame_ready_) std::printf("[bt-render] bt_frame_init failed\n");
         std::fflush(stdout);
@@ -196,7 +203,7 @@ private:
             std::printf("[bt-render] could not make WebGL2 context current; decoding tasks without drawing\n");
             return;
         }
-        const BtInitDesc init = { kFrameWidth, kFrameHeight, nullptr };
+        const BtInitDesc init = { kFrameWidth, kFrameHeight, btweb::render_scale(), nullptr };
         backend_ready_ = bt_init(&init) == 0;
         g_backend_ready.store(backend_ready_);
         if (!backend_ready_) std::printf("[bt-render] bt_init failed; decoding tasks without drawing\n");
@@ -211,6 +218,20 @@ private:
 };
 
 } // namespace
+
+// DEC-114: the scale lives here (not in web_io.cpp) because the Node target
+// compiles this file but not web_io.cpp. main.cpp reads BT_SCALE and --scale=
+// and stores the value through set_render_scale; the renderer prints it again
+// at init.
+static int g_render_scale = 1;
+
+int btweb::render_scale() {
+    return g_render_scale;
+}
+
+void btweb::set_render_scale(int scale) {
+    g_render_scale = scale < 1 ? 1 : (scale > 4 ? 4 : scale);
+}
 
 std::unique_ptr<ultramodern::renderer::RendererContext> create_bt_renderer_context(
     uint8_t* rdram, ultramodern::renderer::WindowHandle) {

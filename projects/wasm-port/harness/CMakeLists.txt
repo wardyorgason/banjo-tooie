@@ -107,7 +107,13 @@ add_library(bt_renderer STATIC
     "${BT_RENDERER_DIR}/src/gfx_sokol.c"
     "${BT_RENDERER_DIR}/src/sokol_impl.c"
     "${BT_RENDERER_DIR}/src/gl_readback_web.c"
+    "${BT_RENDERER_DIR}/src/bt_record.c"
     "${BT_RENDERER_GEN}/uber_shader.h")
+# DEC-110/DEC-111: bt_record.c reads and writes its ring with compiler atomics,
+# which Emscripten lowers to wasm atomics; those need the feature at compile
+# time because the harness links with -sSHARED_MEMORY=1.
+set_source_files_properties("${BT_RENDERER_DIR}/src/bt_record.c"
+    PROPERTIES COMPILE_OPTIONS "-matomics;-mbulk-memory")
 add_dependencies(bt_renderer bt_renderer_shader)
 set_target_properties(bt_renderer PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON)
 target_include_directories(bt_renderer PUBLIC "${BT_RENDERER_DIR}/include")
