@@ -896,7 +896,9 @@ void func_80803418_chintrochar(Actor* arg0, s32 arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808034C4_chintrochar.s")
 #else
-// NONMATCHING: only register choice, stack slots/frame size and instruction order differ
+// NONMATCHING: same calls, same stores; only register choice and the two temp arrays' stack
+// slots differ (sp+0x3C/sp+0x30 here, sp+0x40/sp+0x34 in the original). Frame 0x60 and the
+// four frame stores (ra, s2, s1, s0) match the original.
 extern u8 func_8080416C_chintrochar[];
 
 void func_808034C4_chintrochar(Actor* arg0)
@@ -906,10 +908,9 @@ void func_808034C4_chintrochar(Actor* arg0)
     s32 flags;
     s32 i;
     u8* p;
-    void* ctrl;
     s32 v;
-    s32 sp40[3];
-    s32 sp34[3];
+    f32 sp40[3];
+    f32 sp34[3];
 
     mem = (u8*)actor_getAdditionalMem(arg0, 2);
     seq = _anseq_entrypoint_9(*(s16*)(mem + 0xC0));
@@ -935,15 +936,12 @@ void func_808034C4_chintrochar(Actor* arg0)
         *(s32*)(mem + 0xC8) = v;
         func_8080071C_chintrochar(arg0, v);
     }
-    ctrl = func_80104248(arg0);
-    _anseq_entrypoint_8(seq, ctrl);
-    v = *(s16*)(mem + 0xC2);
-    if (v != 0) {
-        _chblink_entrypoint_2(v);
+    _anseq_entrypoint_8(seq, func_80104248(arg0));
+    if (*(s16*)(mem + 0xC2) != 0) {
+        _chblink_entrypoint_2(*(s16*)(mem + 0xC2));
     }
-    v = *(s16*)(mem + 0xC4);
-    if (v != 0) {
-        _chblink_entrypoint_2(v);
+    if (*(s16*)(mem + 0xC4) != 0) {
+        _chblink_entrypoint_2(*(s16*)(mem + 0xC4));
     }
     _chanim_entrypoint_9(arg0);
     if (flags & 0x80000) {
@@ -951,8 +949,8 @@ void func_808034C4_chintrochar(Actor* arg0)
     }
     if (flags & 0x40) {
         if (flags & 0x40000) {
-            func_8010FFB0(func_8008FFE8(), (s32)sp40, (s32)sp34);
-            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, (u32)sp40);
+            func_8010FFB0(func_8008FFE8(), sp40, sp34);
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, sp40);
         } else {
             _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
         }
