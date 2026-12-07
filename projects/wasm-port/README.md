@@ -12,9 +12,24 @@ of git.
 
 | Folder | Contents |
 |---|---|
+| `config/` | The N64Recomp configs for the NM and matching variants. |
 | `harness/` | The C++ and JavaScript harness, the CMake file and the graphics adapter files. |
 | `web/` | The page files: `index.html`, `audio_worklet.js` and `serve.py`. |
 | `scripts/` | `build.sh` and the patch scripts for the third-party GLideN64 tree. |
+
+## Config
+
+`config/` holds the N64Recomp config files for the NM variant and for the
+matching variant. Each config has a hook on `func_800C2AB8`. The hook calls
+`yield_self_1ms` in the busy-wait loop of that function, so the audio thread
+and the scheduler thread can run (DEC-83).
+
+`tools/gen_variant.sh` and `tools/gen_bt_config.py` write `bt.us.toml` again
+and drop the hook. Copy the hook back from `config/` after each run of those
+tools.
+
+The NM variant comes from the `workers/webplay` ELF. The matching variant
+comes from the `workers/gate` ELF.
 
 ## Build
 

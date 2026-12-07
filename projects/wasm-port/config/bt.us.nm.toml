@@ -1,0 +1,36 @@
+[input]
+recomp_include = "#include \"recomp.h\"\n#include \"wasm_recomp_protos.h\"\nextern void yield_self_1ms(uint8_t* rdram);"
+entrypoint = 0x80012030
+output_func_path = "/home/ward/source/bt-bench/wasm/variants/nm/RecompiledFuncs"
+relocatable_sections_path = "/home/ward/source/bt-bench/wasm/variants/nm/overlays.us.txt"
+elf_path = "/home/ward/source/bt-bench/workers/webplay/projects/decomp/build/us-nm/banjotooie_decompressed.elf"
+
+[patches]
+stubs = ["func_800136D0","func_800138BC","func_8001395C","func_80013B70","boot___osDispatchThread","boot___osGetCause","boot___osProbeTLB","boot_osInvalICache","boot_osMapTLBRdb","boot_osUnmapTLBAll","boot_osWritebackDCache"]
+
+ignored = ["boot___osException","boot_handle_CpU","func_8001DDC0","ovl_entrypoint_alternate"]
+
+# DEC-83: the file-select main thread spins in func_800C2AB8 polling an audio
+# status register and never calls into the runtime, so ultramodern never
+# delivers external events and the audio and scheduler threads starve.  The
+# hook yields to the runtime for 1 ms at the loop's back edge (the bnel at
+# 0x800BF430), which services the external event queue and lets the other
+# threads run.  Yield is inside the outer loop, not the inner one, so it runs
+# once per full pass over the audio channels.
+[[patches.hook]]
+func = "func_800C2AB8"
+before_vram = 0x800BF430
+text = "yield_self_1ms(rdram);"
+
+[[input.function_sizes]]
+name = "func_800138BC"
+size = 0x14
+[[input.function_sizes]]
+name = "func_800138D0"
+size = 0x8C
+[[input.function_sizes]]
+name = "func_8001395C"
+size = 0x14
+[[input.function_sizes]]
+name = "func_80013970"
+size = 0x88
