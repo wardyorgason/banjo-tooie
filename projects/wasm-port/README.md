@@ -65,6 +65,36 @@ The Node build reads the ROM from `BT_ROM_HOST_DIR`. Run the 90 s capture
 with `wasm/tmp/measure.sh`. Read section 5 of
 `docs/notes/wasm-port-status.md` for the test details.
 
+## Pad script
+
+The Node build reads `BT_PAD_SCRIPT` when the run has the `--pad` argument.
+The value is a comma list of `ms:buttons` entries. `ms` is the time in
+milliseconds from the first input poll. `buttons` is the N64 button bits in
+decimal.
+
+Each entry presses its buttons from its time until the time of the next entry.
+For example, `Start` is bit 0x1000 and `A` is bit 0x8000. This script presses
+Start at 2 seconds, releases it at 2.5 seconds and presses A at 3 seconds:
+
+```sh
+BT_PAD_SCRIPT="2000:4096,2500:0,3000:32768" node bt.js --pad
+```
+
+The harness reports the number of entries when it reads the value:
+
+```
+bt-wasm: pad script with 3 steps
+```
+
+If you set `BT_PAD_FRAMES`, the step times are frames instead of milliseconds.
+A slow build then presses the same buttons at the same game frame.
+
+The harness skips an entry that is not of the form `ms:buttons`. It reports
+the byte offset of the entry and continues with the other entries. It does
+not stop the run.
+
+With no `BT_PAD_SCRIPT`, the pad reports no button pressed, as before.
+
 ## Renderer choice
 
 The page uses GLideN64 by default. Add `?render=bt` to select the bt renderer.

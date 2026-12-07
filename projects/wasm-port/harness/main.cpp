@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 #include <atomic>
+#include <chrono>
 #include <vector>
 #include <algorithm>
 #include <cmath>
@@ -382,9 +383,82 @@ static void set_frequency(uint32_t freq) {
 
 static void poll_input() {}
 
+// Node only: BT_PAD_SCRIPT="ms:buttons[,ms:buttons...]" (N64 button bits)
+// presses the pad from each time on, measured from the first input poll, for
+// --pad runs.  A malformed entry is skipped with a warning.
+namespace padscript {
+struct Step { uint64_t ms; uint16_t buttons; };
+static std::vector<Step> steps;
+static bool parsed = false;
+static bool started = false;
+static std::chrono::high_resolution_clock::time_point t0;
+
+static void parse() {
+    parsed = true;
+    const char* s = getenv("BT_PAD_SCRIPT");
+    if (s == nullptr) return;
+    const char* q = s;
+    while (*q) {
+        const char* comma = strchr(q, ',');
+        const size_t len = comma != nullptr ? (size_t)(comma - q) : strlen(q);
+        char entry[64];
+        bool ok = len < sizeof(entry);
+        if (ok) {
+            memcpy(entry, q, len);
+            entry[len] = '\0';
+            char* e = nullptr;
+            const unsigned long long ms = strtoull(entry, &e, 10);
+            ok = e != entry && *e == ':';
+            if (ok) {
+                const char* bs = e + 1;
+                const unsigned long long b = strtoull(bs, &e, 10);
+                ok = e != bs;
+                if (ok) {
+                    steps.push_back({ (uint64_t)ms, (uint16_t)b });
+                }
+            }
+        }
+        if (!ok) {
+            printf("bt-wasm: pad script: skipped malformed entry at byte %d\n", (int)(q - s));
+        }
+        q += len;
+        if (*q == ',') q++;
+    }
+    printf("bt-wasm: pad script with %d steps\n", (int)steps.size());
+    fflush(stdout);
+}
+
+// With BT_PAD_FRAMES set, the step times are screen updates instead of
+// milliseconds, so a slow build presses the same buttons at the same game
+// frames.
+static bool use_frames = false;
+static uint64_t frames_at_start = 0;
+
+static uint16_t buttons_now() {
+    if (!parsed) parse();
+    if (steps.empty()) return 0;
+    if (!started) {
+        started = true;
+        t0 = std::chrono::high_resolution_clock::now();
+        frames_at_start = screen_update_count.load();
+        use_frames = getenv("BT_PAD_FRAMES") != nullptr;
+    }
+    uint64_t ms;
+    if (use_frames) {
+        ms = (screen_update_count.load() - frames_at_start) * 1000 / 60;
+    } else {
+        ms = (uint64_t)std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::high_resolution_clock::now() - t0).count();
+    }
+    uint16_t b = 0;
+    for (const Step& st : steps) if (ms >= st.ms) b = st.buttons;
+    return b;
+}
+} // namespace padscript
+
 static bool get_input(int controller, uint16_t* buttons, float* x, float* y) {
     if (controller == 0 && node_pad_connected) {
-        *buttons = 0;
+        *buttons = padscript::buttons_now();
         *x = 0.0f;
         *y = 0.0f;
         return true;
