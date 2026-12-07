@@ -13,11 +13,14 @@
 #include <cstring>
 #include <functional>
 #include <string>
+#include <vector>
 
 #include <emscripten.h>
 #include <emscripten/console.h>
 #include <emscripten/proxying.h>
 #include <emscripten/threading.h>
+
+#include "bt_config.h"
 
 #include "gliden64_context.hpp"
 #include "btlog.h"
@@ -201,10 +204,47 @@ RenderMode render_mode() {
     return g_render_mode;
 }
 
+namespace {
+struct CaptureMessage { std::string cap, file; std::vector<uint8_t> bytes; bool complete; };
+extern "C" uint32_t bt_web_capture_status(void);
+void capture_message_main(void* raw) {
+    CaptureMessage* message = static_cast<CaptureMessage*>(raw);
+    if (message->complete) {
+        if (bt_web_capture_status() == 2) {
+            EM_ASM({ if (Module['btCaptureComplete']) Module['btCaptureComplete'](UTF8ToString($0)); }, message->cap.c_str());
+        }
+    } else {
+        EM_ASM({
+            if (Module['btCaptureFile']) Module['btCaptureFile'](UTF8ToString($0), UTF8ToString($1), $2, $3);
+        }, message->cap.c_str(), message->file.c_str(), message->bytes.data(), message->bytes.size());
+    }
+    delete message;
+}
+}
+
+void capture_file(const char* cap, const char* file, const uint8_t* data, size_t size) {
+    const bool complete = file[0] == '\0';
+    auto* message = new CaptureMessage{ cap, file, {}, complete };
+    if (!complete && size != 0) message->bytes.assign(data, data + size);
+    emscripten_proxy_async(emscripten_proxy_get_system_queue(),
+        emscripten_main_runtime_thread_id(), capture_message_main, message);
+}
+
+bool take_capture_request() {
+    return stats.capture_request.exchange(0, std::memory_order_acq_rel) != 0;
+}
+
+void finish_capture_file(const char* cap) {
+    auto* message = new CaptureMessage{ cap, "", {}, true };
+    emscripten_proxy_async(emscripten_proxy_get_system_queue(),
+        emscripten_main_runtime_thread_id(), capture_message_main, message);
+}
+
 void announce_to_page() {
     stats.magic.store(0x53575442u); // "BTWS" little endian
     stats.version.store(1);
     stats.main_started.store(1);
+    stats.capture_request.store(0);
     audio_ring.capacity_frames = audio_capacity_frames;
     // Port 1 is always plugged in: the keyboard (and the first gamepad) drive it.
     input_block.connected[0].store(1);

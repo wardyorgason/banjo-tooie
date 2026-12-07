@@ -44,13 +44,92 @@ static std::atomic<uint32_t> game_thread_count{ 0 };
 
 #ifdef BT_WEB
 #include "web_io.hpp"
+#include <emscripten/console.h>
 #endif
+
+extern "C" uint8_t* bt_get_rdram(void);
 
 // Node only: `node bt.js --pad` reports a controller in port 1 with nothing
 // pressed (the browser build always has one), to test that path headless.
 static bool node_pad_connected = false;
 
 // ---------------------------------------------------------------- renderer --
+
+#ifdef BT_WEB
+namespace web_capture {
+static bool active = false;
+static uint64_t start_vi = 0;
+static uint32_t snapshot_index = 0;
+static std::vector<uint8_t> events;
+static char cap_name[64];
+static std::atomic<uint32_t> capture_state{ 0 }; // 0 idle, 1 recording, 2 finalizing
+extern "C" uint32_t bt_web_capture_status(void) { return capture_state.load(std::memory_order_acquire); }
+static void append32(uint32_t value) {
+    for (unsigned i = 0; i < 4; ++i) events.push_back((uint8_t)(value >> (i * 8)));
+}
+static void start(uint64_t vi) {
+    active = true;
+    capture_state.store(1, std::memory_order_release);
+    btweb::stats.capture_request.store(0, std::memory_order_release);
+    start_vi = vi;
+    snapshot_index = 0;
+    events.clear();
+    emscripten_out("[capture] started at VI");
+}
+static void on_dl(const OSTask* task) {
+    if (capture_state.load(std::memory_order_acquire) != 1 || task == nullptr) return;
+    uint8_t* rdram = bt_get_rdram();
+    if (rdram == nullptr) return;
+    append32(1);
+    const uint32_t fields[16] = {
+        (uint32_t)task->t.type, (uint32_t)task->t.flags,
+        (uint32_t)task->t.ucode_boot, (uint32_t)task->t.ucode_boot_size,
+        (uint32_t)task->t.ucode, (uint32_t)task->t.ucode_size,
+        (uint32_t)task->t.ucode_data, (uint32_t)task->t.ucode_data_size,
+        (uint32_t)task->t.dram_stack, (uint32_t)task->t.dram_stack_size,
+        (uint32_t)task->t.output_buff, (uint32_t)task->t.output_buff_size,
+        (uint32_t)task->t.data_ptr, (uint32_t)task->t.data_size,
+        (uint32_t)task->t.yield_data_ptr, (uint32_t)task->t.yield_data_size };
+    for (uint32_t field : fields) append32(field);
+    const uint32_t index = snapshot_index++;
+    append32(index);
+    char name[64], cap[64];
+    snprintf(cap_name, sizeof(cap_name), "cap_%llu", (unsigned long long)start_vi);
+    snprintf(cap, sizeof(cap), "%s", cap_name);
+    snprintf(name, sizeof(name), "rdram_%u.bin", index);
+    btweb::capture_file(cap, name, rdram, 0x800000);
+    if (const char* phaseb = getenv("BT_PHASEB")) {
+        if (phaseb[0] != '\0') {
+            static std::vector<uint8_t> records(4u + (size_t)BT_REC_MAX * (sizeof(BtRecord) + sizeof(uint32_t)));
+            const size_t bytes = bt_record_export(records.data(), records.size());
+            snprintf(name, sizeof(name), "records_%u.bin", index);
+            if (bytes) btweb::capture_file(cap, name, records.data(), bytes);
+        }
+    }
+}
+static void on_vi(uint64_t vi) {
+    if (!active && btweb::take_capture_request()) {
+        start(vi);
+        snprintf(cap_name, sizeof(cap_name), "cap_%llu", (unsigned long long)start_vi);
+    }
+    if (!active) return;
+    if (vi >= start_vi + 30) {
+        btweb::capture_file(cap_name, "events.bin", events.data(), events.size());
+        btweb::finish_capture_file(cap_name);
+        active = false;
+        capture_state.store(2, std::memory_order_release);
+        return;
+    }
+    append32(2);
+    append32((uint32_t)vi);
+    const auto* regs = ultramodern::renderer::get_vi_regs();
+    const auto* words = reinterpret_cast<const uint32_t*>(regs);
+    for (unsigned i = 0; i < 14; ++i) append32(words[i]);
+}
+}
+extern "C" void bt_capture_dl(const OSTask* task) { web_capture::on_dl(task); }
+extern "C" void bt_capture_vi(uint64_t vi) { web_capture::on_vi(vi); }
+#endif
 
 #ifndef BT_WEB
 // Node probe: BT_CAPTURE="vi:count[,vi:count...]" records, for each window of

@@ -46,6 +46,7 @@ struct Stats {
     std::atomic<uint32_t> drawn_size;     // 25 its buffer width << 16 | height
     std::atomic<uint32_t> audio_peak;     // 26 game audio peak |sample| since the page last reset it
     std::atomic<uint32_t> origin_changes; // 27 VI origin changes seen at screen updates
+    std::atomic<uint32_t> capture_request; // 28 page requests a capture at the next VI
 };
 
 extern Stats stats;
@@ -61,6 +62,11 @@ RenderMode render_mode();
 // Tells the page where the shared blocks live (Module.btAttach on the main
 // browser thread).
 void announce_to_page();
+
+// Queue one capture file to the page for an asynchronous POST on its main thread.
+void capture_file(const char* cap, const char* file, const uint8_t* data, size_t size);
+bool take_capture_request();
+void finish_capture_file(const char* cap);
 
 // Audio callbacks (ultramodern::audio_callbacks_t).
 void queue_samples(int16_t* samples, size_t sample_count);

@@ -56,6 +56,7 @@
     </div>
     <div class="row" style="margin-top:2px;font-size:13px;color:var(--muted)">
       <span id="logsession"></span>
+      <span id="capturestatus"></span>
     </div>
   </div>
 
@@ -356,6 +357,40 @@ self.onmessage = function (e) {
     (scaleArg ? ' bt renderer scale: ' + scaleArg + ' (internal resolution; default 1).' : '') +
     (glArgs.length ? ' GLideN64: ' + glArgs.join(' ') + '.' : '');
 
+  var captureStatusEl = document.getElementById('capturestatus');
+  var captureInFlight = false;
+  var captureFailed = false;
+  var captureQueue = Promise.resolve();
+  function captureFile(cap, file, ptr, size) {
+    if (!session) throw new Error('capture session is not ready');
+    var bytes = new Uint8Array(Module.btMemory(), ptr, size).slice();
+    var url = location.origin + '/capture?s=' + encodeURIComponent(session) +
+      '&cap=' + encodeURIComponent(cap) + '&file=' + encodeURIComponent(file);
+    captureQueue = captureQueue.then(function () {
+      if (captureFailed) return;
+      return fetch(url, { method: 'POST', body: bytes }).then(function (response) {
+        if (!response.ok) return response.text().then(function (text) {
+          throw new Error('HTTP ' + response.status + (text ? ': ' + text : ''));
+        });
+      });
+    }).catch(function (error) {
+      captureFailed = true;
+      captureStatusEl.textContent = 'capture error: ' + (error && error.message ? error.message : error);
+      captureStatusEl.className = 'bad';
+      log('[capture] POST failed: ' + (error && error.message ? error.message : error));
+      captureInFlight = false;
+    });
+  }
+  function captureComplete(cap) {
+    captureQueue = captureQueue.then(function () {
+      if (captureFailed) return;
+      captureStatusEl.textContent = 'capture saved: ' + cap;
+      captureStatusEl.className = 'good';
+      captureInFlight = false;
+      log('[capture] saved: ' + session + '/' + cap);
+    });
+  }
+
   // ------------------------------------------------------------ log/errors --
   var lines = [];
   var logDirty = false;
@@ -421,8 +456,11 @@ self.onmessage = function (e) {
     if (serverQueue.length > 2000) serverQueue.splice(0, serverQueue.length - 2000);
   }
   function startServerLog() {
-    if (!serverLog) return;
     session = makeSession();
+    if (!serverLog) {
+      document.getElementById('logsession').textContent = 'Capture session: ' + session + '.';
+      return;
+    }
     document.getElementById('logsession').textContent =
       'Log session: ' + session + ' (the server keeps it at /home/ward/source/bt-bench/tmp/weblog/).';
     window.addEventListener('pagehide', function () {
@@ -703,7 +741,9 @@ self.onmessage = function (e) {
         setStatus('The game exited (code ' + code + ').');
         if (code !== 0) addError('Exit code ' + code);
       },
-      btAttach: attach
+      btAttach: attach,
+      btCaptureFile: captureFile,
+      btCaptureComplete: captureComplete
     };
     var script = document.createElement('script');
     script.src = 'bt_web.js';
@@ -722,7 +762,8 @@ self.onmessage = function (e) {
     try {
       st.shared = Module.btMemory();
       st.info = info;
-      st.statsView = new Uint32Array(st.shared, info.stats, 28);
+      st.statsView = new Uint32Array(st.shared, info.stats, 29);
+      if (!captureStatusEl.textContent) captureStatusEl.textContent = 'Press F9 to save the next 30 VIs (?render=bt).';
       st.ringView = new Int32Array(st.shared, info.audioRing, 8);
       st.inputU32 = new Uint32Array(st.shared, info.input, 17);
       st.inputF32 = new Float32Array(st.shared, info.input, 17);
@@ -849,6 +890,17 @@ self.onmessage = function (e) {
   function gameKey(code) { return keyMap[code] !== undefined || stickKeys[code] === 1; }
   window.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'file') return;
+    if (e.code === 'F9') {
+      if (renderMode === 'bt' && st.statsView && !captureInFlight) {
+        captureInFlight = true;
+        captureFailed = false;
+        captureStatusEl.textContent = 'capture starting at next VI...';
+        captureStatusEl.className = '';
+        Atomics.store(new Int32Array(st.shared, st.info.stats + 28 * 4, 1), 0, 1);
+      }
+      e.preventDefault();
+      return;
+    }
     if (!gameKey(e.code)) return;
     keys[e.code] = true;
     if (st.phase === 'running') e.preventDefault();
