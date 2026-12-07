@@ -1,4 +1,6 @@
 [input]
+# DEC-98: the decomp linker names overlay NOBITS sections X_bss; without this, relocs to overlay .bss are dropped.
+bss_section_suffix = "_bss"
 recomp_include = "#include \"recomp.h\"\n#include \"wasm_recomp_protos.h\"\nextern void yield_self_1ms(uint8_t* rdram);"
 entrypoint = 0x80012030
 output_func_path = "/home/ward/source/bt-bench/wasm/variants/matching/RecompiledFuncs"
