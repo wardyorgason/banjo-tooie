@@ -84,21 +84,35 @@ public:
     void send_dummy_workload(uint32_t) override {}
 
     void update_screen() override {
+        /* DEC-106: ultramodern sets ViRegs just before this call (events.cpp:413)
+         * and get_vi_regs returns those same regs (events.cpp:145). The value is
+         * the raw VI_ORIGIN; bt_frame treats 0 as "VI not set up" and presents
+         * the last screen buffer (frame_rdp.c:427), so the call is harmless
+         * before the first VI swap. */
+        const uint32_t vi_origin = ultramodern::renderer::get_vi_regs()->VI_ORIGIN_REG;
+        const uint64_t frame = frames_ + 1;
         if (backend_ready_ && gfx_frame_open_) {
 #ifdef BT_WEB
             on_main_thread([&] {
-                if (frame_ready_) bt_frame_end_frame();
+                if (frame_ready_) {
+                    note_vi_origin(vi_origin, frame);
+                    bt_frame_end_frame();
+                }
                 bt_frame_end();
                 bt_present(640, 480);
                 gfx_frame_open_ = false;
             });
 #else
-            if (frame_ready_) bt_frame_end_frame();
+            if (frame_ready_) {
+                note_vi_origin(vi_origin, frame);
+                bt_frame_end_frame();
+            }
             bt_frame_end();
             gfx_frame_open_ = false;
 #endif
         }
         else if (frame_ready_) {
+            note_vi_origin(vi_origin, frame);
             bt_frame_end_frame();
         }
         ++frames_;
@@ -132,6 +146,18 @@ public:
     float get_resolution_scale() const override { return 1.0f; }
 
 private:
+    /* DEC-106: tell bt_frame which buffer the VI shows, just before presenting.
+     * Called on the thread that runs bt_frame_end_frame so the origin and the
+     * present see the same state. */
+    static void note_vi_origin(uint32_t origin, uint64_t frame) {
+        bt_frame_set_vi_origin(origin);
+        if ((frame % 600) == 0) {
+            std::printf("[bt-render] frame=%llu vi_origin=0x%08X\n",
+                (unsigned long long)frame, (unsigned)origin);
+            std::fflush(stdout);
+        }
+    }
+
 #ifdef BT_WEB
     template <typename F>
     static void run_on_main(void* arg) { (*static_cast<F*>(arg))(); }
