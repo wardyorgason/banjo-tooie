@@ -24,8 +24,9 @@
 enum { RM_OPAQUE, RM_CUTOUT, RM_DECAL, RM_XLU, RM_CLASSES };
 
 /* How BtMatSource resolves a texture address (A5).
- *   BT_MAT_ADDR_SEG2: the viewer. addr is a segment-2 address; the offset is
- *     segBase + (addr & 0xFFFFFF), as the model asset stores it.
+ *   BT_MAT_ADDR_SEG2: the viewer. addr is a texture segment address (2, or 13
+ *     to 15, which the game also points at the model's texture base); the
+ *     offset is segBase + (addr & 0xFFFFFF), as the model asset stores it.
  *   BT_MAT_ADDR_ABSOLUTE: a frame. addr is the RDRAM address the decoder
  *     resolved (0x80xxxxxx KSEG0 or a bare 0x00xxxxxx physical address); the
  *     offset is addr - ramBase when addr >= ramBase, else addr.

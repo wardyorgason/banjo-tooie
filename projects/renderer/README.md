@@ -191,9 +191,10 @@ The table has one row for each id:
 - `mean` is the mean absolute RGB difference at 304x228, the best of the four
   flips.
 - `%>16` is the share of pixels more than 16 apart.
-- `A tiles` and `B tiles` give the texture counts. Side A reports none, so its
-  cell is `-`. The side-B cell is `created/view`, the material cache count and
-  `bt_view`'s own texture count.
+- `A tiles` and `B tex (replay/view)` give the texture counts. Side A reports
+  none, so its cell is `-`. The side-B cell is `replay/view`: the materials
+  `bt_replay` created whose texture decoded (`matCache ... textured=`, not
+  every material it created), and `bt_view`'s own texture count.
 - `status` is `ok`, `differs` or `no reference`. `differs` means `mean` is
   more than 20 or the two shares are more than 1.5x apart. `no reference`
   means side A drew nothing usable, and the cell gives the reason.

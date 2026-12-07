@@ -61,6 +61,7 @@ static struct {
     uint32_t buckets[FRAME_MAT_BUCKETS];  /* entry index + 1; 0 = empty */
     uint32_t tick;
     uint32_t hits, misses, created, evicted, overflow, errors, untextured;
+    uint32_t textured;              /* created materials whose texture decoded */
 } C;
 
 /* ------------------------------------------------------- DEC-92 census ---
@@ -163,7 +164,7 @@ static void cache_clear(FrameCtx *f)
     C.tick = 0;
     memset(C.buckets, 0, sizeof(C.buckets));
     C.hits = C.misses = C.created = C.evicted = 0;
-    C.overflow = C.errors = C.untextured = 0;
+    C.overflow = C.errors = C.untextured = C.textured = 0;
 }
 
 static void cache_ensure(FrameCtx *f)
@@ -606,6 +607,12 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
         return mat;
     }
     C.created++;
+    /* DEC-118: a created material only samples a texture when the decode
+     * actually produced one. key.texOn alone is not enough: a texture address
+     * outside RDRAM leaves texOn set (texFail above) and draws untextured. */
+    if (tex.id != 0) {
+        C.textured++;
+    }
     if (C.count < C.limit && C.count < FRAME_MAT_MAX) {
         int at = C.count;
 
@@ -666,6 +673,7 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out)
     out->hits = C.hits;
     out->misses = C.misses;
     out->created = C.created;
+    out->textured = C.textured;
     out->evicted = C.evicted;
     out->overflow = C.overflow;
     out->errors = C.errors;

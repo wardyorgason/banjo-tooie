@@ -119,6 +119,7 @@ typedef struct {
     uint32_t hits;    /* lookups that returned a cached material */
     uint32_t misses;  /* lookups that built a material */
     uint32_t created; /* BtMaterials created */
+    uint32_t textured;/* created materials whose texture decoded (DEC-118) */
     uint32_t evicted; /* entries destroyed to make room */
     uint32_t overflow;/* builds that could not be stored (backend full) */
     uint32_t errors;  /* bad texture addresses / failed creates */

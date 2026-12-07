@@ -877,17 +877,19 @@ static void on_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
  *                         + CLR_ON_CVG/CVG_DST_WRAP: translucent surface
  *       0x0C184240/50/70  FORCE_BL, cycle2 alpha blend, no coverage bits
  *       0x0C192048/58/78  ALPHA_CVG_SEL, cycle2 (CLR_IN, A_IN, CLR_MEM, A_MEM):
- *                         alpha as coverage = cut-out; no/with Z_CMP/Z_UPD
+ *                         alpha as coverage; no/with Z_CMP/Z_UPD
  *       0x0C184DD8/E50, 0x0C192D58/E10  ZMODE_DEC: decal
  *     A normal zbuffered model with env alpha 0xFF is the 0x0C192078 entry:
- *     Z_CMP|Z_UPD with ALPHA_CVG_SEL, i.e. a texel whose alpha is below 0.5 is
- *     cut out rather than written black. That is the mode to seed. GUESS:
+ *     Z_CMP|Z_UPD with ALPHA_CVG_SEL. DEC-118: ALPHA_CVG_SEL alone does not
+ *     discard (GLideN64 discards only with CVG_X_ALPHA, at 0.125), so the
+ *     texture is drawn whole rather than cut out at 0.5. That is the mode to
+ *     seed. GUESS:
  *     which of the table's entries a given model gets is chosen by the caller
  *     (func_800DF830, 1EB5E70.c:1664) from a runtime flag not stored in the
- *     asset, so this uses the normal opaque cut-out entry for every model.
+ *     asset, so this uses the normal opaque entry for every model.
  *
  * Preamble, run through the public decoder API. */
-#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL: cut-out at 0.5 */
+#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL (no CVG_X_ALPHA: opaque) */
 
 static void put_be32(uint8_t *p, uint32_t v)
 {
@@ -2011,6 +2013,7 @@ done:
 }
 #endif
 
+#ifndef __EMSCRIPTEN__ /* DEC-113: the capture writes files; native only */
 /* ------------------------------------------------- model oracle capture --- */
 /*
  * DEC-113: write one model's draw as a web-port-style capture, so GLideN64's
@@ -2344,15 +2347,22 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
         cap_word(&w, 0xDC000008u);
         cap_word(&w, CAP_VIEWPORT);
     }
-    /* G_MOVEWORD SEGMENT for 1,2,3,6,7 -> physical asset addresses. F3DEX2
-     * MOVEWORD: index in bits 16-23, offset (segment*4) in bits 0-15. */
+    /* G_MOVEWORD SEGMENT for 1,2,3,6,7,13,14,15 -> physical asset addresses.
+     * F3DEX2 MOVEWORD: index in bits 16-23, offset (segment*4) in bits 0-15.
+     *
+     * DEC-118: the game installs the model's texture table in segments 13, 14
+     * and 15 as well as 2 (func_800DE498 writes gSPSegment for 0xDB060034,
+     * 0xDB060038 and 0xDB06003C), all at the texture base. 2190 uses only
+     * 0xD/0xE/0xF; without them the replay resolves each texture to RDRAM 0
+     * and draws it untextured. */
     {
-        static const unsigned segs[5] = { 1, 2, 3, 6, 7 };
-        for (i = 0; i < 5; i++) {
+        static const unsigned segs[8] = { 1, 2, 3, 6, 7, 13, 14, 15 };
+        for (i = 0; i < 8; i++) {
             uint32_t base;
             switch (segs[i]) {
             case 1: base = CAP_ASSET_BASE + model->vtx + 0x18u; break;
-            case 2: base = CAP_ASSET_BASE + model->texBase; break;
+            case 2: case 13: case 14: case 15:
+                base = CAP_ASSET_BASE + model->texBase; break;
             default: base = CAP_ASSET_BASE + (uint32_t)model->size; break;
             }
             cap_word(&w, 0xDB000000u | (0x06u << 16) | (segs[i] * 4u));
@@ -2372,7 +2382,8 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     cap_word(&w, CAP_MTX_MV);
 
     /* The bt_view seeds (seed_defaults): prim/env white, blend 0x80, cycle 2,
-     * render mode 0x0C192078 (cut-out). */
+     * render mode 0x0C192078 (ALPHA_CVG_SEL, no CVG_X_ALPHA: not cut-out,
+     * DEC-118). */
     cap_word(&w, 0xFA000000u); cap_word(&w, 0xFFFFFFFFu);   /* prim */
     cap_word(&w, 0xFB000000u); cap_word(&w, 0xFFFFFFFFu);   /* env */
     cap_word(&w, 0xF9000000u); cap_word(&w, 0x00000080u);   /* blend */
@@ -2529,6 +2540,7 @@ static int capture_model(BtAssetRom *rom, int id, const char *capRoot,
     free(dls);
     return rc;
 }
+#endif /* !__EMSCRIPTEN__: model oracle capture */
 
 /* Render one model. Returns 0 when drawn, -1 when it failed (reason set). */
 static int view_one(BtAssetRom *rom, int id, const char *outdir,
@@ -2566,6 +2578,7 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
         snprintf(res->reason, sizeof(res->reason), "%s", err);
         goto done;
     }
+#ifndef __EMSCRIPTEN__
     if (g_captureDir != NULL) {
         if (capture_model(rom, id, g_captureDir, &model, tris, col.triCount,
                           err, sizeof(err)) != 0) {
@@ -2573,6 +2586,7 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
             goto done;
         }
     }
+#endif
     if (writePng) {
         snprintf(path, sizeof(path), "%s/%d.png", outdir, id);
     } else {

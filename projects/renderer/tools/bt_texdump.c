@@ -510,7 +510,9 @@ static void on_mip(void *user, int mode)
 
 /* The same seed bt_view runs before every display list: the game sets the
  * model's RDP state before it walks a model, so the model lists never set it.
- * Copied from tools/bt_view.c (see the comment there for the source lines). */
+ * Copied from tools/bt_view.c (see the comment there for the source lines).
+ * 0x0C192078 is Z_CMP|Z_UPD|ALPHA_CVG_SEL without CVG_X_ALPHA, which is not a
+ * cut-out mode (DEC-118). */
 #define SEED_OM_L 0x0C192078u
 
 static void put_be32(uint8_t *p, uint32_t v)

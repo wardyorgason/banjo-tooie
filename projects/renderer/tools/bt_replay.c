@@ -566,9 +566,9 @@ int main(int argc, char **argv)
         BtMatCacheStats cs;
 
         frame_material_cache_stats(frame_ctx(), &cs);
-        printf("matCache entries=%d limit=%d created=%u evicted=%u overflow=%u errors=%u untextured=%u\n",
-               cs.entries, cs.limit, cs.created, cs.evicted, cs.overflow, cs.errors,
-               cs.untextured);
+        printf("matCache entries=%d limit=%d created=%u textured=%u evicted=%u overflow=%u errors=%u untextured=%u\n",
+               cs.entries, cs.limit, cs.created, cs.textured, cs.evicted, cs.overflow,
+               cs.errors, cs.untextured);
     }
     /* DEC-107: the pack's hit ratio, only when one was loaded (with no pack
      * this line does not appear and A6's output is byte-identical to before). */

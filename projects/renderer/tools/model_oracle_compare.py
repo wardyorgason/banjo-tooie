@@ -24,7 +24,8 @@ side B's 320x240 resized with BOX, best of the four flips, as tools/a6/compare.p
 does.
 
 tiles are the texture counts the runs report: side A's are not available (the
-native replay prints none), side B's is bt_replay's matCache "created", and
+native replay prints none), side B's "replay" is bt_replay's matCache
+"textured" (materials whose texture decoded, not every material created), and
 bt_view's own "textures" is carried alongside for reference.
 
 status is
@@ -155,7 +156,7 @@ def read_log(root, id):
     if not os.path.exists(path):
         return out
     text = open(path, errors="replace").read()
-    m = re.search(r"matCache entries=\d+ limit=\d+ created=(\d+)", text)
+    m = re.search(r"matCache entries=\d+ limit=\d+ created=\d+ textured=(\d+)", text)
     if m:
         out["b"] = m.group(1)
     m = re.search(r"model %d: groups=\d+ textures=(\d+)" % id, text)
@@ -255,7 +256,7 @@ def main():
     rows = [one(ROOT, i) for i in ids]
 
     hdr = ("id | A model% | B model% | mean | %>16 | flip | "
-           "A tiles | B tiles (B/view) | status")
+           "A tiles | B tex (replay/view) | status")
     lines = [hdr, "-" * len(hdr)]
     for r in rows:
         lines.append("%d | %s | %s | %s | %s | %s | %s | %s | %s" % (
