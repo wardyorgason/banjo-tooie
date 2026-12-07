@@ -233,6 +233,12 @@ add_library(texdump STATIC "${BT_ROOT}/src/texdump.c")
 target_link_libraries(texdump PUBLIC texdec)
 target_include_directories(texdump PUBLIC "${BT_ROOT}/include")
 
+# DEC-103: the UI export's parsers (sprite ImageStruct, font glyph sheets) -
+# portable C99, so the test runs without the tool's PNG/ROM machinery.
+add_library(uidump STATIC "${BT_ROOT}/src/uidump.c")
+target_link_libraries(uidump PUBLIC texdec)
+target_include_directories(uidump PUBLIC "${BT_ROOT}/include")
+
 if(NOT EMSCRIPTEN)
     enable_testing()
 
@@ -297,6 +303,34 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_texdump PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+
+    # DEC-103: uidump is bt_texdump's UI sibling - the pure parsers of the
+    # type-7 sprite ImageStruct and the type-8 font glyph sheets, plus their
+    # census's reason names. No ROM, no GPU, no PNGs.
+    add_executable(test_uidump "${BT_ROOT}/tests/test_uidump.c")
+    target_link_libraries(test_uidump PRIVATE uidump texdec)
+    target_include_directories(test_uidump PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_uidump PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME uidump COMMAND test_uidump)
+
+    # bt_uidump: walks every type-7 sprite frame and every type-8 font glyph
+    # sheet and writes one PNG per unique key plus manifest.json ("class":"ui").
+    # Same recipe as bt_texdump: no GPU, no EGL of its own.
+    add_executable(bt_uidump "${BT_ROOT}/tools/bt_uidump.c")
+    target_link_libraries(bt_uidump PRIVATE
+        uidump texkey texdump gbidecode btasset material texdec)
+    target_include_directories(bt_uidump PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    target_link_libraries(bt_uidump PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(bt_uidump PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
 endif()
 
