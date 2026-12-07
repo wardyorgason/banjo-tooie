@@ -1,0 +1,207 @@
+/* test_material_reason: DEC-87, the material trace's two pure helpers.
+ *
+ *   material_combiner_uses_texel: the eight named model combiners in
+ *     material_combiner, and a few other pairs, must agree with whether the
+ *     F3DEX2 colour/alpha muxes select TEXEL0/TEXEL1.
+ *   material_get_texture_reason: every early return reports its
+ *     BT_TEXREASON_*, so the viewer's census can name why a texture is
+ *     missing. Uses an in-memory GbiMemory, so no GL is needed.
+ */
+#include "material.h"
+#include "texdec.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int g_failures;
+static int g_checks;
+
+static int check(int ok, const char *what)
+{
+    ++g_checks;
+    if (!ok) {
+        ++g_failures;
+        printf("FAIL %s\n", what);
+    }
+    return ok;
+}
+
+/* The eight pairs in material_combiner (src/material.c), with whether each
+ * reads a texel. SHADE_PRIM_ENV is pure vertex colour; the rest sample TEXEL0
+ * or TEXEL1. */
+static void test_combiner_uses_texel(void)
+{
+    static const struct {
+        uint32_t w0, w1;
+        const char *name;
+        int texel;
+    } t[] = {
+        { 0xFC129804u, 0x3F15FFFFu, "TEX_PRIM_ENV", 1 },
+        { 0xFC62FE04u, 0x3F15F9FFu, "SHADE_PRIM_ENV", 0 },
+        { 0xFC269804u, 0x1F14FFFFu, "MIP_LERP", 1 },
+        { 0xFC129604u, 0x3F15FFFFu, "TEX_PRIM_ENV_PRIM_A", 1 },
+        { 0xFC1299FFu, 0x3F15FE3Fu, "TEX_PRIM_ENV_ALT", 1 },
+        { 0xFC219804u, 0x1F14FFFFu, "TEX1_PRIM_LERP", 1 },
+        { 0xFC62FE04u, 0x3F15F7FFu, "SHADE_PRIM_ENV_PRIM_A", 0 },
+        { 0xFC269604u, 0x1F14FFFFu, "MIP_LERP_PRIM_A", 1 }
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof(t) / sizeof(t[0]); i++) {
+        uint32_t c[2];
+        char msg[96];
+        int got;
+
+        c[0] = t[i].w0;
+        c[1] = t[i].w1;
+        got = material_combiner_uses_texel(c);
+        snprintf(msg, sizeof(msg), "combiner %s (%08x/%08x) texel=%d want %d",
+                 t[i].name, (unsigned)t[i].w0, (unsigned)t[i].w1, got, t[i].texel);
+        check(got == t[i].texel, msg);
+        /* The table's name must be the one material_combiner gives. */
+        {
+            BtMatKey k;
+            memset(&k, 0, sizeof(k));
+            k.combine[0] = t[i].w0;
+            k.combine[1] = t[i].w1;
+            check(material_combiner(&k) != BT_CC_CUSTOM ||
+                  i >= 8, msg);   /* every pair above is in the table */
+        }
+    }
+
+    /* Two pairs outside the table: a plain 1-cycle texture combine, and a
+     * fill combine (G_CC_PRIMITIVE / G_AC_THRESHOLD) that reads no texel. */
+    {
+        uint32_t tex[2] = { 0xFC127E24u, 0xFFFFF3F9u }; /* TEXEL0 * SHADE */
+        uint32_t fill[2] = { 0xFCFFFFFFu, 0xFFFE793Cu }; /* PRIMITIVE, no texel */
+        check(material_combiner_uses_texel(tex), "1-cycle texel combine reads a texel");
+        check(!material_combiner_uses_texel(fill), "fill combine reads no texel");
+    }
+}
+
+/* A small big-endian RAM image: a 16-entry RGBA16 palette at 0x100 and the
+ * CI4 texel data at 0x20, both well inside the image. The palette is not at 0:
+ * material.c treats a zero offset as "no palette", the same as an absent one. */
+static uint8_t g_ram[0x400];
+
+static void setup_ram(void)
+{
+    int i;
+
+    memset(g_ram, 0, sizeof(g_ram));
+    /* 16 RGBA16 palette entries: 0xF801 = red opaque, others distinct. */
+    for (i = 0; i < 16; i++) {
+        g_ram[0x100 + i * 2 + 0] = (uint8_t)(0xF8u);
+        g_ram[0x100 + i * 2 + 1] = (uint8_t)(0x01u | (i << 1));
+    }
+    /* CI4 texels at 0x20: 8 bytes = 16 indices. */
+    for (i = 0; i < 16; i++) {
+        g_ram[0x20 + i / 2] = (uint8_t)((g_ram[0x20 + i / 2] & 0x0F) |
+                                        ((i & 0x0F) << 4));
+    }
+}
+
+static void make_source(BtMatSource *src, GbiMemory *mem)
+{
+    memset(mem, 0, sizeof(*mem));
+    mem->ram = g_ram;
+    mem->ramBase = 0;
+    mem->ramSize = sizeof(g_ram);
+    mem->wordSwapped = 0;
+    memset(src, 0, sizeof(*src));
+    src->mem = mem;
+    src->segBase = 0;
+    src->dataSize = sizeof(g_ram);
+    src->addrMode = BT_MAT_ADDR_SEG2;
+}
+
+static void test_reasons(void)
+{
+    BtMatSource src;
+    GbiMemory mem;
+    BtTexCache cache;
+    BtMatKey k;
+    BtTex pal;
+    int cut = 0, reason = -1;
+
+    setup_ram();
+    make_source(&src, &mem);
+
+    /* off: G_TEXTURE off, and an address of 0. */
+    memset(&cache, 0, sizeof(cache));
+    memset(&k, 0, sizeof(k));
+    k.texOn = 0;
+    k.texAddr = 0x02000020u;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_OFF, "G_TEXTURE off reports off");
+
+    k.texOn = 1;
+    k.texAddr = 0;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_OFF, "no image address reports off");
+
+    /* addr: not a segment-2 address in the viewer's mode. */
+    k.texAddr = 0x80000020u;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_ADDR, "non-segment-2 address reports addr");
+
+    /* addr: segment 2, but past the image. */
+    k.texAddr = 0x02000FF0u;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_ADDR, "address past the image reports addr");
+
+    /* format: fmt 1 (YUV) and siz 2 are not a pair texdec decodes. */
+    k.texAddr = 0x02000020u;
+    k.fmt = 1;
+    k.siz = 0;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_FORMAT, "fmt 1 reports format");
+    k.fmt = 0;
+    k.siz = 0;   /* RGBA siz 0 is not a texdec format */
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_FORMAT, "RGBA siz 0 reports format");
+
+    /* ci-no-tlut: a CI4 texture with no palette. */
+    k.fmt = 2;
+    k.siz = 0;
+    k.uls = 0; k.ult = 0;
+    k.lrs = (4 - 1) << 2;   /* 4x4 */
+    k.lrt = (4 - 1) << 2;
+    k.tlutAddr = 0;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_CI_TLUT, "CI4 without a palette reports ci-no-tlut");
+
+    /* tlut-addr: the palette is outside the image. */
+    k.tlutAddr = 0x02000FF0u;
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_TLUT_ADDR,
+          "palette outside the image reports tlut-addr");
+
+    /* A good CI4 key is not counted as a failure: the reason is ok. The
+     * decode needs GL (bt_tex_create), so only run this check when the test
+     * is built without a backend; the reason is still ok on the CPU path. */
+    k.tlutAddr = 0x02000100u;
+    k.tlutCount = 16;
+    k.tlutMode = 2;
+    reason = -1;
+    (void)material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(reason == BT_TEXREASON_OK || reason == BT_TEXREASON_GPU,
+          "a decodable CI4 key reports ok (or gpu without a backend)");
+}
+
+int main(void)
+{
+    test_combiner_uses_texel();
+    test_reasons();
+
+    printf("%s: %d check(s), %d failure(s)\n",
+           g_failures == 0 ? "PASS" : "FAIL", g_checks, g_failures);
+    return g_failures == 0 ? 0 : 1;
+}

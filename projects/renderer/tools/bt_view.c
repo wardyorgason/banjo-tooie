@@ -417,6 +417,16 @@ static void build_camera(const float bbMin[3], const float bbMax[3],
 
 /* --------------------------------------------------------------- materials --- */
 
+/* DEC-87: the decoder state a group was built from, kept for the material
+ * trace (the key keeps only what group_equal compares). */
+typedef struct {
+    int srcTile;               /* tile the format and image address came from */
+    int loadKind;              /* 1 G_LOADBLOCK, 2 G_LOADTILE, 0 none */
+    int imageWidth;            /* G_SETTIMG width in texels */
+    uint32_t texImagePhys;     /* the address resolved through the segment table */
+    int line, tmem, maskS, maskT;
+} GroupMat;
+
 /* The material model (BtMatGroup, BtTexEntry, BtTexCache) and the code that
  * builds materials live in include/material.h and src/material.c, shared with
  * the frame path (A2). The viewer keeps the groups and the texture cache in
@@ -426,6 +436,10 @@ typedef struct {
     int groupCount;
     BtTexCache textures;
     int droppedGroups;
+    GroupMat gmat[MAX_GROUPS];   /* DEC-87: trace state per group */
+    MbModel model;               /* DEC-87: the asset the keys were built from */
+    int blockHasSettimg;         /* DEC-87: the DL block holds a real G_SETTIMG */
+    int reachedSettimg;          /* DEC-87: a decoded DL ran a real G_SETTIMG */
 } Scene;
 
 /* ------------------------------------------------------------- decode pass --- */
@@ -441,6 +455,7 @@ typedef struct {
     int triCount;
     int decoderTriangles;
     int overflow;
+    int hasSt;                 /* DEC-87: some drawn triangle has a non-zero st */
     int firstVertexCount;      /* T7 diagnostics: up to 4 vertices, as decoded */
     GbiVtx firstVertex[4];
 } Collect;
@@ -466,9 +481,9 @@ static int group_equal(const BtMatGroup *g, const GbiState *st)
            g->key.texOn == st->texOn &&
            g->key.tile == tile &&
            g->key.fallbackTile == fb &&
-           g->key.fmt == st->tile[src].fmt &&
-           g->key.siz == st->tile[src].siz &&
-           g->key.palette == st->tile[src].palette &&
+           g->key.fmt == st->tile[tile].fmt &&
+           g->key.siz == st->tile[tile].siz &&
+           g->key.palette == st->tile[tile].palette &&
            g->key.texAddr == st->texImageAddr[src] &&
            g->key.tlutAddr == st->tlutAddr &&
            g->key.tlutCount == st->tlutCount &&
@@ -486,7 +501,7 @@ static int group_equal(const BtMatGroup *g, const GbiState *st)
            memcmp(g->key.blend, st->blend, 4) == 0;
 }
 
-static void fill_group(BtMatGroup *g, const GbiState *st)
+static void fill_group(BtMatGroup *g, const GbiState *st, GroupMat *gm)
 {
     int tile, src, fb;
     int ok = material_resolve_tile(st, &tile, &src, &fb);
@@ -502,10 +517,21 @@ static void fill_group(BtMatGroup *g, const GbiState *st)
     g->key.fallbackTile = fb;
     g->key.texScaleS = st->texScaleS;
     g->key.texScaleT = st->texScaleT;
+    if (gm != NULL) {
+        memset(gm, 0, sizeof(*gm));
+        gm->srcTile = src;
+        gm->loadKind = st->loadKind[src];
+        gm->imageWidth = st->imageWidth;
+        gm->texImagePhys = st->texImagePhys[src];
+        gm->line = st->tile[src].line;
+        gm->tmem = st->tile[src].tmem;
+        gm->maskS = st->tile[tile].maskS;
+        gm->maskT = st->tile[tile].maskT;
+    }
     if (ok) {
-        g->key.fmt = st->tile[src].fmt;
-        g->key.siz = st->tile[src].siz;
-        g->key.palette = st->tile[src].palette;
+        g->key.fmt = st->tile[tile].fmt;
+        g->key.siz = st->tile[tile].siz;
+        g->key.palette = st->tile[tile].palette;
         g->key.texAddr = st->texImageAddr[src];
         g->key.uls = st->tile[tile].uls;
         g->key.ult = st->tile[tile].ult;
@@ -545,8 +571,16 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
             c->scene->droppedGroups++;
             return;
         }
-        fill_group(&c->scene->groups[i], st);
+        fill_group(&c->scene->groups[i], st, &c->scene->gmat[i]);
         c->scene->groupCount++;
+    }
+    {
+        int k;
+        for (k = 0; k < 3; k++) {
+            if (v[k].st[0] != 0 || v[k].st[1] != 0) {
+                c->hasSt = 1;
+            }
+        }
     }
     {
         int k;
@@ -577,16 +611,109 @@ static void mat_source(const MbModel *m, BtMatSource *s, GbiMemory *mem)
     s->mem = mem;
     s->segBase = m->texBase;
     s->dataSize = (uint32_t)m->size;
+    /* DEC-87: was never set, so mat_offset read addrMode off the stack: the
+     * same key then resolved as segment-2 or absolute depending on the caller.
+     * 1949's tlut 0x02000000 resolved to 0 through one path and to 96
+     * (segBase + 0x38) through the other. The viewer is always segment-2. */
+    s->addrMode = BT_MAT_ADDR_SEG2;
 }
 
-static BtTex get_texture(Scene *s, const MbModel *m, const BtMatKey *k,
-                         BtTex *palOut, int *cutoutOut)
+static BtTex get_texture_reason(Scene *s, const MbModel *m, const BtMatKey *k,
+                                BtTex *palOut, int *cutoutOut, int *reasonOut)
 {
     BtMatSource src;
     GbiMemory mem;
 
     mat_source(m, &src, &mem);
-    return material_get_texture(&s->textures, &src, k, palOut, cutoutOut);
+    return material_get_texture_reason(&s->textures, &src, k, palOut, cutoutOut,
+                                       reasonOut);
+}
+
+/* DEC-87: the per-group material trace and census. BT_MAT_TRACE=1 prints one
+ * MAT line per group (the combiner, G_TEXTURE, SETTIMG, the tile, the load,
+ * the decode result and the final class); the census over "all" accumulates
+ * the groups that expect a texture but draw none, by reason. */
+static int mat_trace_enabled(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        on = getenv("BT_MAT_TRACE") != NULL;
+    }
+    return on;
+}
+
+/* DEC-87: a group expects a texture when its combiner reads a texel or
+ * G_TEXTURE is on. Counts it when no texture was decoded. */
+static int group_expects_texture(const BtMatKey *k)
+{
+    return k->texOn || material_combiner_uses_texel(k->combine);
+}
+
+/* One MAT line for a group: the decoder state the group was built from (the
+ * trace snapshot in Scene.gmat), the resolved key, and the decode result. */
+static void mat_trace_group(int id, int g, const Scene *scene,
+                            const BtTex *tex, int reason)
+{
+    const BtMatKey *k = &scene->groups[g].key;
+    const GroupMat *gm = &scene->gmat[g];
+    BtMatSource src;
+    GbiMemory mem;
+    uint32_t off, tlutOff;
+    int w, h;
+
+    mat_source(&scene->model, &src, &mem);
+    off = material_texture_offset(&src, k);
+    tlutOff = material_palette_offset(&src, k);
+    w = material_texel_dim(k->uls, k->lrs);
+    h = material_texel_dim(k->ult, k->lrt);
+    printf("MAT model=%d group=%d tris=%d cc=%08x/%08x texOn=%d tile=%d srcTile=%d fb=%d "
+           "load=%d imageW=%d "
+           "addr=0x%08x phys=0x%08x off=%u fmt=%d siz=%d line=%d tmem=%d pal=%d "
+           "maskS=%d maskT=%d tex=%dx%d uls=%d ult=%d lrs=%d lrt=%d "
+           "tlut=0x%08x tlutOff=%u tlutN=%d tlutMode=%d "
+           "texid=%u reason=%s\n",
+           id, g, scene->groups[g].triCount,
+           (unsigned)k->combine[0], (unsigned)k->combine[1],
+           k->texOn, k->tile, gm->srcTile, k->fallbackTile,
+           gm->loadKind, gm->imageWidth,
+           (unsigned)k->texAddr, (unsigned)gm->texImagePhys, (unsigned)off,
+           k->fmt, k->siz, gm->line, gm->tmem, k->palette,
+           gm->maskS, gm->maskT, w, h,
+           k->uls, k->ult, k->lrs, k->lrt,
+           (unsigned)k->tlutAddr, (unsigned)tlutOff, k->tlutCount, k->tlutMode,
+           (unsigned)tex->id, material_reason_name(reason));
+    (void)mem;
+}
+
+/* DEC-87: the material census over "all". A model and group with a texture
+ * expected (combiner reads a texel, or G_TEXTURE on) but none decoded is
+ * counted once per reason; the totals print at the end of the run. */
+typedef struct {
+    int models;                 /* models with at least one such group */
+    int groups;                 /* groups with a texture expected but none drawn */
+    int byReason[BT_TEXREASON_COUNT];
+    int expectGroups;           /* groups that expect a texture, drawn or not */
+    int missedModels;           /* DEC-87: block has SETTIMG, reached DLs ran none */
+    int stModels;               /* DEC-87: vertices have st, no combiner reads a texel */
+} MatCensus;
+static MatCensus g_mat_census;
+
+/* Returns 1 when this model has at least one group that expects a texture and
+ * draws none (the census counts the model once). */
+static int mat_census_group(const BtMatKey *k, const BtTex *tex, int reason)
+{
+    if (!group_expects_texture(k)) {
+        return 0;
+    }
+    g_mat_census.expectGroups++;
+    if (tex->id != 0 || reason == BT_TEXREASON_OK) {
+        return 0;
+    }
+    g_mat_census.groups++;
+    if (reason >= 0 && reason < BT_TEXREASON_COUNT) {
+        g_mat_census.byReason[reason]++;
+    }
+    return 1;
 }
 
 /* The class a group belongs to, cached on first use (build_material runs once
@@ -611,6 +738,13 @@ typedef struct {
     int topColourSharePct;     /* share of the most common non-clear colour, per cent */
     int distinctPositions;
     int fallbackGroups;        /* groups that sampled an unset tile and used tile 0 */
+    int expectTexGroups;       /* DEC-87: groups that expect a texture (combiner or G_TEXTURE) */
+    int noTexGroups;           /* DEC-87: of those, groups that drew no texture */
+    int noTexByReason[BT_TEXREASON_COUNT]; /* DEC-87: noTexGroups per reason */
+    int blockSettimg;          /* DEC-87: real SETTIMG in the whole DL block */
+    int reachedSettimg;        /* DEC-87: real SETTIMG the reached DLs ran */
+    int missedSettimg;         /* DEC-87: block had one, the reached DLs did not */
+    int stNoTexCombiner;       /* DEC-87: vertices have st but no group reads a texel */
     int classGroups[RM_CLASSES]; /* groups per render-mode class (triangles > 0) */
     int classTris[RM_CLASSES];   /* triangles per render-mode class */
     int blackPermille;         /* share of near-black drawn pixels */
@@ -654,6 +788,56 @@ static void on_mip(void *user, int mode)
     }
 }
 
+/* DEC-87: a real G_SETTIMG is 0xFD with a format texdec knows (RGBA, CI, IA or
+ * I). The opcode scan over a DL block counts these so a model whose reached
+ * display lists set no texture image can be told from one whose block never
+ * sets one at all. */
+static int is_real_settimg(uint32_t w0)
+{
+    int fmt = (int)((w0 >> 21) & 7);
+    return (w0 >> 24) == 0xFD && (fmt == 0 || fmt == 2 || fmt == 3 || fmt == 4);
+}
+
+static uint32_t asset_be32(const uint8_t *p)
+{
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+}
+
+/* DEC-87: count real G_SETTIMG in the model's whole DL block. The block is the
+ * command list at m->dl: a 4-byte count then that many 8-byte commands. */
+static int block_settimg_count(const MbModel *m)
+{
+    int i, n = 0;
+
+    if (m->dlCount <= 0) {
+        return 0;
+    }
+    for (i = 0; i < m->dlCount; i++) {
+        uint32_t off = mb_dl_offset(m, i);
+        if (off == 0) {
+            break;
+        }
+        if (is_real_settimg(asset_be32(m->asset + off))) {
+            n++;
+        }
+    }
+    return n;
+}
+
+/* DEC-87: the decoder's command callback, to see whether a decoded DL ran a
+ * real G_SETTIMG. */
+static void on_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
+                       const GbiState *st)
+{
+    Collect *c = (Collect *)user;
+
+    (void)w1;
+    (void)st;
+    if (opcode == 0xFD && is_real_settimg(w0)) {
+        c->scene->reachedSettimg++;
+    }
+}
 /* The game sets the model's RDP state before it walks a model, so the model
  * display lists never set it and the decoder's zero state would be wrong:
  *
@@ -787,6 +971,7 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
     int rc = -1;
 
     memset(scene, 0, sizeof(*scene));
+    scene->model = *m;
     memset(col, 0, sizeof(*col));
     dls = (DlList *)calloc(1, sizeof(DlList));
     ram = (uint8_t *)calloc(1, m->size + SYNTHETIC_RAM);
@@ -828,6 +1013,9 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
     memset(&cb, 0, sizeof(cb));
     cb.user = col;
     cb.tri = on_triangle;
+    cb.command = on_command;
+    scene->blockHasSettimg = block_settimg_count(m) > 0;
+    scene->reachedSettimg = 0;
     {
         size_t seedAt = m->size + SYNTHETIC_RAM - 64;
         size_t mipAt = seedAt - 0x400;
@@ -1057,7 +1245,7 @@ static void free_resident(Resident *r, Scene *scene)
 /* Decode is already done: turn the collected triangles into one mesh with one
  * submesh per material group. Fills r and res; returns 0 on success. */
 static int build_resident(const MbModel *m, Scene *scene, Collect *col,
-                          TriRec *tris, Resident *r, ModelResult *res)
+                          TriRec *tris, Resident *r, ModelResult *res, int id)
 {
     MeshBuild mb;
     uint16_t *idx = NULL;
@@ -1066,6 +1254,7 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
     BtTex *texs = NULL, *pals = NULL;
     int i, g, k;
     int totalTris = col->triCount;
+    int censusHit = 0;
 
     memset(&mb, 0, sizeof(mb));
     memset(r, 0, sizeof(*r));
@@ -1108,8 +1297,18 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
      * their size). */
     for (g = 0; g < scene->groupCount; g++) {
         int cutmask = 0;
-        texs[g] = get_texture(scene, m, &scene->groups[g].key, &pals[g], &cutmask);
+        int reason = BT_TEXREASON_OK;
+
+        texs[g] = get_texture_reason(scene, m, &scene->groups[g].key,
+                                     &pals[g], &cutmask, &reason);
         material_build(&r->mats[g], &scene->groups[g].key, texs[g], pals[g], cutmask);
+        if (mat_trace_enabled() && scene->groups[g].triCount > 0) {
+            mat_trace_group(id, g, scene, &texs[g], reason);
+        }
+        if (scene->groups[g].triCount > 0 &&
+            mat_census_group(&scene->groups[g].key, &texs[g], reason)) {
+            censusHit = 1;
+        }
         if (scene->groups[g].triCount > 0) {
             int cls = group_class(&scene->groups[g]);
             if (cls == RM_CUTOUT && !cutmask) {
@@ -1130,8 +1329,35 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
                      scene->groups[g].triCount);
         }
 #endif
+        if (scene->groups[g].triCount > 0 && group_expects_texture(&scene->groups[g].key)) {
+            res->expectTexGroups++;
+            if (texs[g].id == 0) {
+                res->noTexGroups++;
+                if (reason >= 0 && reason < BT_TEXREASON_COUNT) {
+                    res->noTexByReason[reason]++;
+                }
+            }
+        }
     }
     res->textures = scene->textures.texCount;   /* the count is only known after this */
+    /* DEC-87: the SETTIMG census. missedSettimg is the class the lead asked for:
+     * the model's DL block holds a real G_SETTIMG, but the display lists the
+     * geo walk reached ran none, so no texture state ever arrives. */
+    res->blockSettimg = block_settimg_count(m);
+    res->reachedSettimg = scene->reachedSettimg;
+    res->missedSettimg = (res->blockSettimg > 0 && res->reachedSettimg == 0) ? 1 : 0;
+    if (col->hasSt && res->expectTexGroups == 0) {
+        res->stNoTexCombiner = 1;
+    }
+    if (censusHit) {
+        g_mat_census.models++;
+    }
+    if (res->missedSettimg) {
+        g_mat_census.missedModels++;
+    }
+    if (res->stNoTexCombiner) {
+        g_mat_census.stModels++;
+    }
 
     /* Distinct positions: exact, in a 64K-slot set of the packed int16 xyz. */
     {
@@ -1480,7 +1706,7 @@ static int view_scene(const MbModel *m, Scene *scene, Collect *col, TriRec *tris
     Resident r;
     int built;
 
-    built = build_resident(m, scene, col, tris, &r, res);
+    built = build_resident(m, scene, col, tris, &r, res, id);
     if (built <= 0) {
         return built < 0 ? -1 : 0;
     }
@@ -1965,6 +2191,10 @@ int main(int argc, char **argv)
             printf("bt_view: model %d: black=%dpm magenta=%dpm white=%dpm fallback-groups=%d\n",
                    singleId, res.blackPermille, res.magentaPermille, res.whitePermille,
                    res.fallbackGroups);
+            printf("bt_view: model %d: settimg block=%d reached=%d missed=%d "
+                   "expect-tex-groups=%d no-tex-groups=%d st-no-texcombiner=%d\n",
+                   singleId, res.blockSettimg, res.reachedSettimg, res.missedSettimg,
+                   res.expectTexGroups, res.noTexGroups, res.stNoTexCombiner);
             printf("bt_view: model %d: classes opaque=%d cut-out=%d decal=%d translucent=%d "
                    "(groups; triangles %d/%d/%d/%d)\n",
                    singleId, res.classGroups[RM_OPAQUE], res.classGroups[RM_CUTOUT],
@@ -2056,6 +2286,10 @@ int main(int argc, char **argv)
                     res.textures, res.texturedGroups,
                     res.blackPermille, res.magentaPermille, res.whitePermille,
                     res.fallbackGroups);
+            fprintf(summary, "  settimg block=%d reached=%d missed=%d "
+                    "expect-tex-groups=%d no-tex-groups=%d st-no-texcombiner=%d\n",
+                    res.blockSettimg, res.reachedSettimg, res.missedSettimg,
+                    res.expectTexGroups, res.noTexGroups, res.stNoTexCombiner);
             if (res.axMax[0] == res.axMin[0] || res.axMax[1] == res.axMin[1] ||
                 res.axMax[2] == res.axMin[2]) {
                 fprintf(summary, "flat %d: an axis range is 0\n", id);
@@ -2093,6 +2327,22 @@ int main(int argc, char **argv)
                    g_acc.backFace, g_acc.clipped, g_acc.alphaFull, g_acc.deg05,
                    g_acc.deg06, g_acc.deg07, g_acc.v0off, g_acc.mtx,
                    g_acc.alphaBelow, g_acc.alphaTexels);
+        }
+        /* DEC-87: the material census. A group "expects" a texture when its
+         * combiner reads TEXEL0/1 or G_TEXTURE is on; the count is of those
+         * that drew none, by reason. */
+        {
+            int r;
+            printf("MATCENSUS models=%d groups=%d expect-groups=%d missed-settimg-models=%d st-no-texcombiner-models=%d",
+                   g_mat_census.models, g_mat_census.groups,
+                   g_mat_census.expectGroups, g_mat_census.missedModels,
+                   g_mat_census.stModels);
+            for (r = 0; r < BT_TEXREASON_COUNT; r++) {
+                if (g_mat_census.byReason[r] > 0) {
+                    printf(" %s=%d", material_reason_name(r), g_mat_census.byReason[r]);
+                }
+            }
+            printf("\n");
         }
         fprintf(summary, "models=%d drawn=%d failed=%d empty=%d non_empty=%d\n",
                 models, drawn, failed, empty, nonEmptyOk);
@@ -2227,7 +2477,7 @@ EMSCRIPTEN_KEEPALIVE int bt_viewer_load(int id)
         free(asset);
         return -1;
     }
-    if (build_resident(&model, &g_scene, &col, g_tris, &g_res, &res) <= 0) {
+    if (build_resident(&model, &g_scene, &col, g_tris, &g_res, &res, id) <= 0) {
         snprintf(g_status, sizeof(g_status), "%s", res.reason);
         free(asset);
         return -1;

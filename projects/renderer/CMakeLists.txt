@@ -311,6 +311,28 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_material COMMAND test_frame_material)
 
+    # DEC-87: the material trace's two pure helpers. material_combiner_uses_texel
+    # must agree with the eight named model combiners; material_get_texture_reason
+    # must report the right BT_TEXREASON_* for every early return. No GL needed
+    # (a missing backend only turns the last check's "ok" into "gpu").
+    add_executable(test_material_reason "${BT_ROOT}/tests/test_material_reason.c")
+    target_link_libraries(test_material_reason PRIVATE material)
+    target_include_directories(test_material_reason PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_material_reason PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME material_reason COMMAND test_material_reason)
+
+    # DEC-87: the tile rules. material_resolve_tile must refuse a load tile
+    # whose fmt or siz disagrees with the render tile's (the fmt-only variant
+    # made four models empty), and the decoder must turn G_LOADBLOCK's dxt into
+    # the tile's line field (the inverse of gbi.h's CALC_DXT).
+    add_executable(test_material_tile "${BT_ROOT}/tests/test_material_tile.c")
+    target_link_libraries(test_material_tile PRIVATE material gbidecode)
+    target_include_directories(test_material_tile PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_material_tile PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME material_tile COMMAND test_material_tile)
+
     # A3: triangles through bt_frame, drawn and read back. DEC-85 extends it
     # with the matrix-in-time lists (A/B swapped, none) and the out-of-range
     # vertex matrix driven directly through frame_geom_tri.

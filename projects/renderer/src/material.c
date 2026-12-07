@@ -29,8 +29,20 @@
  * run_mip_template) configures the render tiles 2..6 but not their image
  * addresses: those are recorded on the load tile (G_LOADBLOCK/G_LOADTILE),
  * which writes tmem at its own tmem address. So when the render tile has no
- * image address, use the load tile that shares its tmem address for the
- * format and image address, and keep the render tile for the sampled window.
+ * image address, use the load tile that shares its tmem address for the image
+ * address, and keep the render tile for the format, size and sampled window.
+ *
+ * DEC-87: the load tile's fmt AND siz must agree with the render tile's.
+ * Relaxing the siz was tried (a mip template sets the render tiles to the
+ * model's format while a load tile may declare another siz) and fixed the
+ * 538-group "format" bucket, but it also accepted loads whose data is not in
+ * the asset: models 1949, 7522, 7598 and 7516 then sampled bytes that decode
+ * to all-black or magenta, and four models crossed the empty threshold
+ * (empty 63 -> 67). Those textures are supplied at run time by the game, not
+ * stored in the asset, so falling back to untextured (what the strict rule
+ * does) is the honest result. The fmt-only rule is left to the follow-up
+ * that can tell an asset texture from a runtime one.
+ *
  * A tile with no such source falls back to tile 0 (the RDP keeps tile 0 as the
  * render tile), and the caller counts it. Returns 0 when even that is unset. */
 int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fallback)
@@ -45,10 +57,9 @@ int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fa
             if (st->texImageAddr[s] == 0 || st->tile[s].tmem != st->tile[tile].tmem) {
                 continue;
             }
-            /* The render tile's fmt/siz must agree with the data loaded at
-             * that tmem address; a tile whose format disagrees would decode
-             * the load's bytes as the wrong format. Only an agreeing tile is
-             * a source, so a mismatch keeps the old tile-0 fallback. */
+            /* The load tile's fmt and siz must agree with the render tile's:
+             * a load of a different format would decode the bytes as the
+             * wrong format (see the note above on why siz is compared). */
             if (st->tile[s].fmt == st->tile[tile].fmt &&
                 st->tile[s].siz == st->tile[tile].siz) {
                 *srcOut = s;
@@ -269,8 +280,61 @@ int material_texture_is_cutout_mask(const uint8_t *rgba, int w, int h)
     return 0;
 }
 
-BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
-                           const BtMatKey *k, BtTex *palOut, int *cutoutOut)
+/* DEC-87: the name of a BT_TEXREASON_* code, for the viewer's trace and census. */
+const char *material_reason_name(int reason)
+{
+    static const char *const names[BT_TEXREASON_COUNT] = {
+        "ok", "off", "addr", "format", "dim", "ci-no-tlut", "tlut-addr",
+        "read", "decode", "cache", "gpu"
+    };
+    if (reason < 0 || reason >= BT_TEXREASON_COUNT) {
+        return "?";
+    }
+    return names[reason];
+}
+
+/* DEC-87: the palette offset for a CI key (0 when absent or out of range). */
+uint32_t material_palette_offset(const BtMatSource *s, const BtMatKey *k)
+{
+    if (k->tlutAddr == 0) {
+        return 0;
+    }
+    return mat_offset(s, k->tlutAddr);
+}
+
+/* DEC-87: does a combiner word pair read a texel? F3DEX2 splits G_SETCOMBINE
+ * across both words: the colour muxes are A=w0[20:23], B=w1[28:31],
+ * C=w0[15:17], D=w1[15:17]; the alpha muxes Aa=w0[12:14], Ab=w1[12:14],
+ * Ac=w0[9:11], Ad=w1[9:11]; cycle 2 puts A1=w0[5:8], B1=w1[24:27],
+ * C1=w0[0:2], D1=w1[6:8] with its alpha muxes at w1[21:23], w1[18:20],
+ * w1[3:5]. A mux value of 1 (TEXEL0) or 2 (TEXEL1) samples the texel unit;
+ * in a colour field 9/10 (TEXEL0_ALPHA/TEXEL1_ALPHA) do too. This matches all
+ * eight named model combiners in material_combiner (tests/test_material_reason.c
+ * checks it). */
+int material_combiner_uses_texel(const uint32_t combine[2])
+{
+    static const struct { unsigned char word, shift, bits, alpha; } f[] = {
+        /* colour */
+        { 0, 20, 4, 0 }, { 1, 28, 4, 0 }, { 0, 15, 3, 0 }, { 1, 15, 3, 0 },
+        { 0,  5, 4, 0 }, { 1, 24, 4, 0 }, { 0,  0, 3, 0 }, { 1,  6, 3, 0 },
+        /* alpha */
+        { 0, 12, 3, 1 }, { 1, 12, 3, 1 }, { 0,  9, 3, 1 }, { 1,  9, 3, 1 },
+        { 1, 21, 3, 1 }, { 1, 18, 3, 1 }, { 1,  3, 3, 1 }
+    };
+    size_t i;
+
+    for (i = 0; i < sizeof(f) / sizeof(f[0]); i++) {
+        unsigned v = (combine[f[i].word] >> f[i].shift) & ((1u << f[i].bits) - 1u);
+        if (v == 1u || v == 2u || (!f[i].alpha && (v == 9u || v == 10u))) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
+                                  const BtMatKey *k, BtTex *palOut,
+                                  int *cutoutOut, int *reasonOut)
 {
     TdFormat fmt;
     int ok, w, h;
@@ -282,33 +346,50 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     BtTex out = { 0 };
     BtTex palTex = { 0 };
     int i;
+    int reason = BT_TEXREASON_OK;
 
     *palOut = (BtTex){ 0 };
     *cutoutOut = 0;
+    if (reasonOut) *reasonOut = BT_TEXREASON_OK;
     if (!k->texOn || k->texAddr == 0) {
-        return out;
+        reason = BT_TEXREASON_OFF;
+        goto done;
     }
     off = mat_offset(src, k->texAddr);
     if (off == 0) {
-        return out;
+        reason = BT_TEXREASON_ADDR;
+        goto done;
     }
     fmt = map_format(k->fmt, k->siz, &ok);
     if (!ok) {
-        return out;
+        reason = BT_TEXREASON_FORMAT;
+        goto done;
     }
     w = material_texel_dim(k->uls, k->lrs);
     h = material_texel_dim(k->ult, k->lrt);
     if (w < 1 || h < 1 || (size_t)w * (size_t)h > 1024u * 1024u) {
-        return out;
+        reason = BT_TEXREASON_DIM;
+        goto done;
     }
     if (fmt == TD_CI4 || fmt == TD_CI8) {
         int n = (fmt == TD_CI4) ? 16 : 256;
         if (k->tlutAddr == 0) {
-            return out;
+            reason = BT_TEXREASON_CI_TLUT;
+            goto done;
         }
         tlutOff = mat_offset(src, k->tlutAddr);
         if (tlutOff == 0) {
-            return out;
+            reason = BT_TEXREASON_TLUT_ADDR;
+            goto done;
+        }
+        /* DEC-87: a palette cannot live in the model header. The first 0x40
+         * bytes of a model asset are the ModelBin header (0x50 bytes in the
+         * decomp's AssetStructs.h), so an address that resolves there is not
+         * a palette: the game supplies it at run time. Decoding header bytes
+         * as colours turns a model black. */
+        if (tlutOff < 0x50u) {
+            reason = BT_TEXREASON_TLUT_ADDR;
+            goto done;
         }
         tlutBytes = (size_t)(k->tlutCount > 0 ? k->tlutCount : n) * 2u;
     }
@@ -330,12 +411,14 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     }
     if (cache->texCount >= BT_MAT_MAX_TEXTURES) {
         cache->droppedTextures++;
-        return out;
+        reason = BT_TEXREASON_CACHE;
+        goto done;
     }
 
     rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
     if (!rgba) {
-        return out;
+        reason = BT_TEXREASON_CACHE;
+        goto done;
     }
     if (fmt == TD_CI4 || fmt == TD_CI8) {
         int n = (fmt == TD_CI4) ? 16 : 256;
@@ -350,8 +433,9 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
             tlutBytes = (int)(src->dataSize - tlutOff);
         }
         if (tlutBytes <= 0) {
+            reason = BT_TEXREASON_TLUT_ADDR;
             free(rgba);
-            return out;
+            goto done;
         }
         tlut = (uint8_t *)malloc((size_t)tlutBytes);
         index = (uint8_t *)malloc((size_t)w * (size_t)h);
@@ -362,7 +446,8 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
             free(index);
             free(srcBytes);
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_CACHE;
+            goto done;
         }
         if (read_at(src, tlutOff, tlut, (size_t)tlutBytes) != 0 ||
             read_at(src, off, srcBytes, srcBytesLen) != 0) {
@@ -370,7 +455,8 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
             free(index);
             free(srcBytes);
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_READ;
+            goto done;
         }
         /* T7 fix: the CI texture is the index stream, one byte per texel. It
          * used to upload the decoded RGBA buffer as R8, so the shader read the
@@ -380,7 +466,8 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
             free(index);
             free(srcBytes);
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_DECODE;
+            goto done;
         }
         free(srcBytes);
         memset(palRGBA, 0, sizeof(palRGBA));
@@ -424,7 +511,9 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
             if (out.id != 0) bt_tex_destroy(out);
             if (palTex.id != 0) bt_tex_destroy(palTex);
             free(rgba);
-            return (BtTex){ 0 };
+            out = (BtTex){ 0 };
+            reason = BT_TEXREASON_GPU;
+            goto done;
         }
     } else {
         size_t need = td_size_bytes(fmt, w, h);
@@ -432,26 +521,32 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
 
         if (!srcBytes) {
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_CACHE;
+            goto done;
         }
         if (read_at(src, off, srcBytes, need) != 0) {
             free(srcBytes);
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_READ;
+            goto done;
         }
         if (td_decode(fmt, w, h, srcBytes, need, NULL, 0, rgba) != 0) {
             free(srcBytes);
             free(rgba);
-            return out;
+            reason = BT_TEXREASON_DECODE;
+            goto done;
         }
         free(srcBytes);
         cutout = material_texture_is_cutout_mask(rgba, w, h);
         out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
     }
     free(rgba);
+    rgba = NULL;
     if (out.id == 0) {
         if (palTex.id != 0) bt_tex_destroy(palTex);
-        return (BtTex){ 0 };
+        out = (BtTex){ 0 };
+        reason = BT_TEXREASON_GPU;
+        goto done;
     }
 
     cache->tex[cache->texCount].addr = off;
@@ -470,7 +565,16 @@ BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
     cache->texCount++;
     *palOut = palTex;
     *cutoutOut = cutout;
+
+done:
+    if (reasonOut) *reasonOut = reason;
     return out;
+}
+
+BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
+                           const BtMatKey *k, BtTex *palOut, int *cutoutOut)
+{
+    return material_get_texture_reason(cache, src, k, palOut, cutoutOut, NULL);
 }
 
 /* DEC-70 accounting: decode a key's texture to CPU RGBA and report how many of

@@ -91,11 +91,13 @@ typedef struct {
  * their image addresses: those are recorded on the load tile
  * (G_LOADBLOCK/G_LOADTILE), which writes tmem at its own tmem address. So when
  * the render tile has no image address, use the load tile that shares its tmem
- * address for the format and image address, and keep the render tile for the
- * sampled window. A tile with no such source falls back to tile 0 (the RDP
- * keeps tile 0 as the render tile), and the caller counts it. Returns 0 when
- * even that is unset. *srcOut is the tile the format and image address come
- * from (the render tile itself when it has an address, or the fallback). */
+ * address for the image address (its fmt and siz must agree with the render
+ * tile's, DEC-87: a load of another format decodes the bytes wrongly), and
+ * keep the render tile for the sampled window. A tile with no such source
+ * falls back to tile 0 (the RDP keeps tile 0 as the render tile), and the
+ * caller counts it. Returns 0 when even that is unset. *srcOut is the tile the
+ * image address comes from (the render tile itself when it has an address, or
+ * the fallback). */
 int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fallback);
 
 /* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
@@ -104,10 +106,43 @@ int material_texel_dim(int lo, int hi);
 /* Does the decoded texture use alpha as a cut-out mask? */
 int material_texture_is_cutout_mask(const uint8_t *rgba, int w, int h);
 
+/* Why material_get_texture produced no texture (DEC-87). One per early return,
+ * in the order the function tests them. */
+enum {
+    BT_TEXREASON_OK = 0,     /* a texture was decoded */
+    BT_TEXREASON_OFF,        /* G_TEXTURE off, or no image address on the tile */
+    BT_TEXREASON_ADDR,       /* texture address outside the image, or not segment 2 */
+    BT_TEXREASON_FORMAT,     /* fmt/siz is not a pair texdec can decode */
+    BT_TEXREASON_DIM,        /* tile bounds give no texels */
+    BT_TEXREASON_CI_TLUT,    /* CI texture with no palette (G_TLUTLOAD not run) */
+    BT_TEXREASON_TLUT_ADDR,  /* palette address outside the image */
+    BT_TEXREASON_READ,       /* the texel or palette bytes are outside the image */
+    BT_TEXREASON_DECODE,     /* texdec rejected the texels or the palette */
+    BT_TEXREASON_CACHE,      /* texture cache full */
+    BT_TEXREASON_GPU,        /* bt_tex_create failed */
+    BT_TEXREASON_COUNT
+};
+const char *material_reason_name(int reason);
+
 /* Decode (or find cached) the texture for a key.  Returns the BtTex (id 0 when
  * there is none) and sets *palOut and *cutoutOut. */
 BtTex material_get_texture(BtTexCache *cache, const BtMatSource *src,
                            const BtMatKey *k, BtTex *palOut, int *cutoutOut);
+
+/* DEC-87: the same, also reporting the reason the texture is missing in
+ * *reasonOut (BT_TEXREASON_*). material_get_texture is this with a NULL. */
+BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
+                                  const BtMatKey *k, BtTex *palOut,
+                                  int *cutoutOut, int *reasonOut);
+
+/* DEC-87: resolve a key's palette address to an image offset (0 when the key
+ * has no palette or it is outside the image). The trace prints it. */
+uint32_t material_palette_offset(const BtMatSource *s, const BtMatKey *k);
+
+/* DEC-87: does the combiner read a texel (TEXEL0/TEXEL1 in any colour or
+ * alpha field)? A group with this set expects a texture even when G_TEXTURE
+ * is off, which is the class the viewer census counts. */
+int material_combiner_uses_texel(const uint32_t combine[2]);
 
 /* A5: a cheap content hash of the source bytes a texture will read (first and
  * last 64 bytes, the length, and the palette head for CI). Returns 0 on a bad

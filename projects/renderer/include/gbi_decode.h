@@ -55,6 +55,11 @@ typedef struct {               /* material state at the time of a draw */
      * were, because the model viewer's segment-2 mode uses them. */
     uint32_t texImagePhys[8];
     uint32_t tlutPhys;
+    /* DEC-87: what the last G_SETTIMG said (width in texels) and, per tile,
+     * which load wrote its tmem (0 none, 1 G_LOADBLOCK, 2 G_LOADTILE). The
+     * material trace prints them; nothing else reads them. */
+    uint16_t imageWidth;
+    uint8_t loadKind[8];
     uint8_t texOn, texTile, texLevels; uint16_t texScaleS, texScaleT;
     /* F3DEX2 MOVEWORD state captured for consumers that need these RSP values. */
     uint32_t clipRatio[4], numLights;
