@@ -147,6 +147,7 @@ function post(body) {
 function drain() {
   var w = Atomics.load(writeV, 0);
   var first = lastSeq;
+  if (w < first) first = w;    // a reset ring: start again from its first slot
   if (w - first > SLOTS) {
     first = w - SLOTS;   // the reader fell behind: the oldest lines are gone
     lastSeq = first;
@@ -219,7 +220,10 @@ self.onmessage = function (e) {
   ringU8 = new Uint8Array(d.buffer, d.ring, d.ringSize);
   phaseV = new Int32Array(d.buffer, d.phase, d.phaseSize >>> 2);
   beatV = new Int32Array(d.heartbeat);
-  lastSeq = Atomics.load(writeV, 0);   // post only lines written from now on
+  // Post what the ring already holds (the lines written before this point),
+  // then only new lines. A ring that is more than one page old loses its oldest.
+  var w0 = Atomics.load(writeV, 0);
+  lastSeq = w0 > SLOTS ? w0 - SLOTS : 0;
   lastBeat = Atomics.load(beatV, 0);
   lastBeatAt = performance.now();
   phaseSeq = Atomics.load(phaseV, 0);

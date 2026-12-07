@@ -21,7 +21,6 @@ extern "C" {
 #include "bt_frame.h"
 #include "bt_gfx.h"
 #include "bt_record.h"
-#include "material.h"
 #include "texpack.h"
 }
 
@@ -80,11 +79,6 @@ static void log_first_present() {
     }
 }
 
-/* DEC-120: the first decoded texture; material.c calls this once. */
-static void log_first_texture(int w, int h, int fmt, int siz) {
-    btlog("[bt-render] first texture decode: %dx%d fmt=%d siz=%d\n", w, h, fmt, siz);
-}
-
 static void add_sample(std::atomic<uint64_t>& n, std::atomic<uint64_t>& sum,
                        std::atomic<uint64_t>& maxv, double ms) {
     const uint64_t us = ms > 0.0 ? (uint64_t)(ms * 1000.0) : 0;
@@ -107,7 +101,6 @@ public:
     explicit BtRendererContext(uint8_t* rdram) : rdram_(rdram) {
         chosen_api = ultramodern::renderer::GraphicsApi::OpenGLES;
         setup_result = ultramodern::renderer::SetupResult::Success;
-        material_set_first_texture_hook(log_first_texture);
 #ifdef BT_WEB
         on_main_thread([&] { initialize_backend(); });
 #else
