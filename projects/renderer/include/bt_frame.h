@@ -25,6 +25,10 @@ typedef struct {
      * is drawn). */
     uint32_t mixedMtxTris, badMtxTris;
     uint32_t fbReads;
+    uint32_t litTris, fogTris, movememLights;
+    uint32_t numLights;
+    int16_t fogMul, fogOff;
+    uint8_t fogColor[4];
 } BtFrameStats;
 
 int  bt_frame_init(const BtFrameDesc *d);  /* after bt_init */

@@ -133,7 +133,7 @@ static void put_matrix(unsigned at, float s)
  *     out of range (0 while matrixCount is 0), so the live matrix is used and
  *     an error is counted.
  */
-enum { BUILD_LEGACY = 0, BUILD_SWAP, BUILD_REV, BUILD_NONE };
+enum { BUILD_LEGACY = 0, BUILD_SWAP, BUILD_REV, BUILD_NONE, BUILD_LIGHTING };
 
 static void build(int two, int mode)
 {
@@ -147,6 +147,21 @@ static void build(int two, int mode)
     put_vertex(VERT1_AT + 0, 32, 32, 0);
     put_vertex(VERT1_AT + 16, 160, 32, 0);
     put_vertex(VERT1_AT + 32, 32, 160, 0);
+    if (mode == BUILD_LIGHTING) {
+        unsigned light = 512;
+        /* F3DEX2 Light: RGBA, second RGBA, pad, signed direction xyz. */
+        ram[light + 0] = 0; ram[light + 1] = 0; ram[light + 2] = 0; ram[light + 3] = 127;
+        ram[light + 8] = 0; ram[light + 9] = 0; ram[light + 10] = 0; ram[light + 11] = 127;
+        ram[light + 24 + 2] = 64; /* ambient green */
+        ram[light + 12] = ram[light + 13] = ram[light + 14] = ram[light + 15] = 0;
+        ram[light + 16] = ram[light + 17] = ram[light + 18] = ram[light + 19] = 0;
+        ram[light + 20] = ram[light + 21] = ram[light + 22] = ram[light + 23] = 0;
+        for (i = 0; i < 3; i++) {
+            ram[VERT0_AT + i * 16 + 12] = 127;
+            ram[VERT0_AT + i * 16 + 13] = 0;
+            ram[VERT0_AT + i * 16 + 14] = 0;
+        }
+    }
     /* 1/256: object +-128 maps to NDC +-0.5. */
     put_matrix(MTX_AT, 1.0f / 256.0f);
     put_matrix(MTXB_AT, 1.0f / 64.0f);
@@ -158,7 +173,16 @@ static void build(int two, int mode)
     cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8;   /* SETCOMBINE TEX_PRIM_ENV */
     cmd(at, 0xFA000000u, 0xFFFFFFFFu); at += 8;   /* PRIMCOLOR white */
     cmd(at, 0xFB000000u, 0xFFFFFFFFu); at += 8;   /* ENVCOLOR white */
-    if (mode == BUILD_LEGACY) {
+    if (mode == BUILD_LIGHTING) {
+        cmd(at, 0xDC10060Au, 0x80000000u + 512u); at += 8; /* light 1: byte offset 48 */
+        cmd(at, 0xDC10090Au, 0x80000000u + 536u); at += 8; /* ambient: byte offset 72 */
+        cmd(at, 0xDB020000u, 24u); at += 8;                 /* MOVEWORD NUMLIGHT=1 */
+        cmd(at, 0xD9000000u, 0x00020000u); at += 8;        /* set G_LIGHTING */
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;
+        cmd(at, 0xDA000007u, 0x80000000u + MTX_AT); at += 8;
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT); at += 8;
+        cmd(at, 0x05000204u, 0u); at += 8;
+    } else if (mode == BUILD_LEGACY) {
         cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
         cmd(at, 0xDA000007u, 0x80000000u + MTX_AT);   at += 8;  /* MTX proj load */
         cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
@@ -364,6 +388,29 @@ int main(void)
     check(px[((size_t)80 * SCENE_W + 170) * 4 + 0] < 128 &&
           px[((size_t)80 * SCENE_W + 300) * 4 + 0] < 128,
           "the viewport confines coverage to the 160x120 region");
+
+    /* Integrated F3DEX2 MOVEMEM light state: directional red 128/255 and
+     * ambient green 64/255, with a +X normal. The expected fragment colour is
+     * exactly (128,64,0) over the black clear. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, BUILD_LIGHTING, &st, px);
+    check(rc == 0, "lighting display list runs through bt_frame");
+    check(st.litTris == 1 && st.movememLights == 2 && st.numLights == 1,
+          "lighting list decodes geometry mode, both lights and NUMLIGHT");
+    {
+        int p = ((int)(130 * SCENE_W + 175)) * 4;
+        int q, exact = 0, maxr = 0, maxg = 0;
+        for (q = 0; q < SCENE_W * SCENE_H; q++) {
+            const uint8_t *sample = px + (size_t)q * 4;
+            if (sample[0] == 126 && sample[1] == 64 && sample[2] == 0) exact++;
+            if (sample[0] > maxr) maxr = sample[0];
+            if (sample[1] > maxg) maxg = sample[1];
+        }
+        printf("  lit pixel=(%u,%u,%u), max=(%d,%d), exactPixels=%d\n",
+               px[p], px[p + 1], px[p + 2], maxr, maxg, exact);
+        check(exact > 0, "integrated pixel equals hand-computed ambient plus directional light");
+    }
 
     /* Two triangles, same batch. */
     bt_frame_begin(SCENE_W, SCENE_H, 0);

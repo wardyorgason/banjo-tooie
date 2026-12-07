@@ -216,6 +216,9 @@ static int count_nonblack(const uint8_t *px)
 
 int main(void)
 {
+    uint8_t rgb[3];
+    GbiState lightState;
+    GbiVtx lightVertex;
     EglCtx egl;
     BtInitDesc init;
     BtFrameStats ref, edge;
@@ -240,6 +243,22 @@ int main(void)
         free(edgepx);
         return 1;
     }
+    memset(&lightState, 0, sizeof(lightState));
+    memset(&lightVertex, 0, sizeof(lightVertex));
+    lightState.numLights = 1;
+    lightState.lights[0].valid = 1;
+    lightState.lights[0].dir[2] = 1.0f;
+    lightState.lights[0].color[0] = 128.0f / 255.0f;
+    lightState.lights[1].valid = 1;
+    lightState.lights[1].color[1] = 64.0f / 255.0f;
+    lightVertex.rgba[2] = 127;
+    frame_geom_light_rgb(&lightState, &lightVertex, 0, NULL, rgb);
+    check(rgb[0] == 128 && rgb[1] == 64 && rgb[2] == 0,
+          "one directional light plus ambient matches hand-computed RGB");
+    check(frame_geom_fog_alpha(0.5f, 1.0f, 128, 64) == 0.5f &&
+          frame_geom_fog_alpha(1.0f, 1.0f, 128, 64) == 0.75f,
+          "fog alpha at two depths matches hand-computed 8.8 values");
+
     memset(&init, 0, sizeof init);
     init.width = SCENE_W;
     init.height = SCENE_H;

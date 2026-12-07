@@ -121,6 +121,9 @@ typedef struct {
     float bones[BT_MAX_BONES][16];
     uint32_t prim, env;          /* packed RGBA8, byte 0 = R */
     uint32_t shade;              /* vertex colour of quad geometry */
+    int frameFog;
+    float frameFogMul, frameFogOff;
+    uint8_t frameFogColor[4];
     uint32_t mat;                /* material slot id; 0 = inline or default */
     BtMaterialDesc mdesc;        /* inline material (quads, overrides) */
     float quadX, quadY, quadW, quadH;
@@ -326,6 +329,7 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
     float *fsc = &fs[16];
     float *fog = &fs[20];
     float *fnf = &fs[24];
+    float *f3fog = &fs[28];
 
     prim[0] = (float)((c->prim >> 0) & 0xFF) * (1.0f / 255.0f);
     prim[1] = (float)((c->prim >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -398,6 +402,10 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
     fog[3] = G.fogOn ? 1.0f : 0.0f;
     fnf[0] = G.fogNear;
     fnf[1] = G.fogFar;
+    f3fog[0] = (float)c->frameFogColor[0] * (1.0f / 255.0f);
+    f3fog[1] = (float)c->frameFogColor[1] * (1.0f / 255.0f);
+    f3fog[2] = (float)c->frameFogColor[2] * (1.0f / 255.0f);
+    f3fog[3] = c->frameFog ? 1.0f : 0.0f;
     for (i = 26; i < 28; i++) {
         fs[i] = 0.0f;
     }
@@ -966,6 +974,18 @@ void bt_draw_mesh(BtMesh m, int submesh, const float model[16],
     drawMeshCommon(m, submesh, model, bonePalette, nBones, prim, env, NULL);
 }
 
+void bt_draw_mesh_fog(BtMesh m, int submesh, const float model[16],
+                      const uint8_t prim[4], const uint8_t env[4],
+                      int enabled, float mul, float off, const uint8_t fog[4]) {
+    if (drawMeshCommon(m, submesh, model, NULL, 0, prim, env, NULL) == 0) {
+        DrawCmd *c = &G.cmds[G.nCmds - 1];
+        c->frameFog = enabled != 0;
+        c->frameFogMul = mul;
+        c->frameFogOff = off;
+        if (fog) memcpy(c->frameFogColor, fog, 4);
+    }
+}
+
 void bt_draw_mesh_override(BtMesh m, int submesh, const float model[16],
                            const BtMaterialDesc *ovr,
                            const uint8_t prim[4], const uint8_t env[4]) {
@@ -1388,6 +1408,9 @@ static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m) {
      * index to nBones-1, so the rest of the 4 KiB palette can stay zero. */
     vs.vs_a[0] = (float)c->nBones;
     vs.vs_a[3] = m->lodFrac;
+    vs.vs_c[0] = c->frameFogMul;
+    vs.vs_c[1] = c->frameFogOff;
+    vs.vs_c[2] = c->frameFog ? 1.0f : 0.0f;
 
     memset(&fs, 0, sizeof(fs));
     buildFsParams(c, m, &fs.prim[0]);

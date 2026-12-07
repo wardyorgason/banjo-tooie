@@ -31,15 +31,17 @@
  * Y sign flip because N64 screen coordinates grow down while GL NDC grows up.
  * If no viewport was received, preserve the previous full-target mapping.
  *
- * Lighting is out of scope: with G_LIGHTING the vertex bytes hold a normal,
- * so the vertices are white.
+ * F3DEX2 shade/fog is resolved per vertex at draw assembly; fog uses the
+ * transformed z/w and the stored MOVEWORD multiplier/offset.
  */
 #include "frame_internal.h"
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define G_LIGHTING    0x00020000u
+#define G_FOG         0x00010000u
 
 #define FG_MAX_VERTS  65532    /* 16-bit indices */
 #define FG_MAX_MESHES 256      /* == BT_MAX_MESH in src/gfx_sokol.c */
@@ -48,6 +50,9 @@ typedef struct {
     BtMaterial mat;
     float model[16];
     uint8_t prim[4], env[4];
+    int frameFog;
+    float fogMul, fogOff;
+    uint8_t fogColor[4];
     int first;                 /* first index of this batch */
     int count;                 /* indices in this batch */
 } Batch;
@@ -223,6 +228,64 @@ static void build_model(FrameCtx *f, int mtxIndex, float out[16])
     }
 }
 
+float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off)
+{
+    float a;
+    if (fabsf(w) < 0.000001f) return 0.0f;
+    a = (z / w) * ((float)mul / 256.0f) + (float)off / 256.0f;
+    if (a < 0.0f) a = 0.0f;
+    if (a > 1.0f) a = 1.0f;
+    return a;
+}
+
+void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
+                          const float modelview[16], uint8_t rgb[3])
+{
+    unsigned i, n;
+    float normal[3], sum[3] = { 0.0f, 0.0f, 0.0f };
+    if (!st || !v || !rgb) return;
+    normal[0] = (int8_t)v->rgba[0] / 127.0f;
+    normal[1] = (int8_t)v->rgba[1] / 127.0f;
+    normal[2] = (int8_t)v->rgba[2] / 127.0f;
+    n = st->numLights < 12u ? st->numLights : 12u;
+    if (n < 12u && st->lights[n].valid) {
+        const float *ambient = (vertexIndex & 1) ? st->lights[n].color2 : st->lights[n].color;
+        sum[0] = ambient[0]; sum[1] = ambient[1]; sum[2] = ambient[2];
+    }
+    for (i = 0; i < n; i++) {
+        float d;
+        const float *col;
+        if (!st->lights[i].valid) continue;
+        {
+            const float *src = st->lights[i].dir;
+            float dir[3], len;
+            /* GLideN64 InverseTransformVectorNormalize: transform a direction
+             * by the modelview's upper-left 3x3, then normalize it. The array
+             * layout is N64 column-major: element [row][col] is [col*4+row]. */
+            if (modelview) {
+                dir[0] = modelview[0] * src[0] + modelview[4] * src[1] + modelview[8] * src[2];
+                dir[1] = modelview[1] * src[0] + modelview[5] * src[1] + modelview[9] * src[2];
+                dir[2] = modelview[2] * src[0] + modelview[6] * src[1] + modelview[10] * src[2];
+            } else {
+                dir[0] = src[0]; dir[1] = src[1]; dir[2] = src[2];
+            }
+            len = sqrtf(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+            if (len > 0.000001f) {
+                dir[0] /= len; dir[1] /= len; dir[2] /= len;
+            }
+            d = normal[0] * dir[0] + normal[1] * dir[1] + normal[2] * dir[2];
+        }
+        if (d <= 0.0f) continue;
+        col = (vertexIndex & 1) ? st->lights[i].color2 : st->lights[i].color;
+        sum[0] += col[0] * d; sum[1] += col[1] * d; sum[2] += col[2] * d;
+    }
+    for (i = 0; i < 3; i++) {
+        if (sum[i] > 1.0f) sum[i] = 1.0f;
+        if (sum[i] < 0.0f) sum[i] = 0.0f;
+        rgb[i] = (uint8_t)(sum[i] * 255.0f + 0.5f);
+    }
+}
+
 /* Build the task's mesh from the batches and draw every submesh. */
 static void flush_task(void)
 {
@@ -271,18 +334,21 @@ static void flush_task(void)
     for (i = 0; i < G.nb; i++) {
         const Batch *b = &G.batches[i];
 
-        bt_draw_mesh(mesh, i, b->model, NULL, 0, b->prim, b->env);
+        bt_draw_mesh_fog(mesh, i, b->model, b->prim, b->env,
+                         b->frameFog, b->fogMul, b->fogOff, b->fogColor);
     }
     reset_task();
 }
 
 static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
-                         const uint8_t prim[4], const uint8_t env[4])
+                         const uint8_t prim[4], const uint8_t env[4],
+                         int frameFog, float mul, float off, const uint8_t fog[4])
 {
     return b->mat.id == m.id &&
            memcmp(b->model, model, sizeof(b->model)) == 0 &&
            memcmp(b->prim, prim, 4) == 0 &&
-           memcmp(b->env, env, 4) == 0;
+           memcmp(b->env, env, 4) == 0 && b->frameFog == frameFog &&
+           b->fogMul == mul && b->fogOff == off && memcmp(b->fogColor, fog, 4) == 0;
 }
 
 /* ---------------------------------------------------------------------- API --- */
@@ -316,7 +382,11 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
 {
     float model[16];
     uint8_t prim[4], env[4];
+    uint8_t fogColor[4];
+    int frameFog;
+    float fogMul, fogOff;
     Batch *b;
+    const float *lightModelview;
     int i;
 
     (void)texSize;
@@ -330,10 +400,18 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         f->stats.mixedMtxTris++;
     }
     build_model(f, (int)v[0].mtx, model);
+    lightModelview = f->decoder ? gbi_matrix_modelview(f->decoder, (int)v[0].mtx) : NULL;
     memcpy(prim, st->prim, 4);
     memcpy(env, st->env, 4);
-
-    if (G.nb == 0 || !batch_matches(&G.batches[G.nb - 1], m, model, prim, env) ||
+    frameFog = (st->geometryMode & G_FOG) != 0 ||
+               ((st->othermodeL >> 30) & 3u) == 3u;
+    fogMul = (float)st->fogMul / 256.0f;
+    fogOff = (float)st->fogOff / 256.0f;
+    memcpy(fogColor, st->fog, 4);
+    if (st->geometryMode & G_LIGHTING) f->stats.litTris++;
+    if (frameFog) f->stats.fogTris++;
+    if (G.nb == 0 || !batch_matches(&G.batches[G.nb - 1], m, model, prim, env,
+                                     frameFog, fogMul, fogOff, fogColor) ||
         G.nv + 3 > FG_MAX_VERTS) {
         if (reserve_batch() != 0) {
             G.dropped++;
@@ -344,6 +422,10 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         memcpy(b->model, model, sizeof(model));
         memcpy(b->prim, prim, 4);
         memcpy(b->env, env, 4);
+        b->frameFog = frameFog;
+        b->fogMul = fogMul;
+        b->fogOff = fogOff;
+        memcpy(b->fogColor, fogColor, 4);
         b->first = G.ni;
         b->count = 0;
     }
@@ -362,9 +444,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         o->uv[0] = v[i].st[0];
         o->uv[1] = v[i].st[1];
         if (st->geometryMode & G_LIGHTING) {
-            o->rgbaOrNormal[0] = 255;
-            o->rgbaOrNormal[1] = 255;
-            o->rgbaOrNormal[2] = 255;
+            frame_geom_light_rgb(st, &v[i], i, lightModelview, o->rgbaOrNormal);
         } else {
             o->rgbaOrNormal[0] = v[i].rgba[0];
             o->rgbaOrNormal[1] = v[i].rgba[1];

@@ -18,6 +18,7 @@ layout(binding=0) uniform vs_params {
     mat4 bones[64];   // skinning palette; unused when nBones == 0
     vec4 vs_a;        // nBones, -, -, lodFrac
     vec4 vs_b;        // uvScale.xy, uvOffset.xy
+    vec4 vs_c;        // F3DEX2 fog multiplier, offset, enable, reserved
 };
 
 // BtVertex: pos int16[3] + bone u8 + pad u8 read as one short4 (w = bone,
@@ -42,6 +43,9 @@ void main() {
     gl_Position = clip;
     v_clipW = clip.w;
     v_rgba = a_rgba;
+    if (vs_c.z > 0.5) {
+        v_rgba.a = clamp(clip.z / clip.w * vs_c.x + vs_c.y, 0.0, 1.0);
+    }
     v_uv = vec2(a_uv) * vs_b.xy + vs_b.zw;   /* vs_b normalises S10.5 raw */
     v_lodFrac = vs_a.w;
 }
@@ -56,8 +60,9 @@ layout(binding=1) uniform fs_params {
     vec4 fs_a;    // mode, alphaRef, flags, pack0
     vec4 fs_b;    // pack1..pack4
     vec4 fs_c;    // pack5..pack7, unused
-    vec4 fog;     // fog.rgb, fog enable (a)
-    vec4 fogNF;   // fog near, far (view depth)
+    vec4 fog;     // legacy fog.rgb, fog enable (a)
+    vec4 fogNF;   // legacy fog near, far
+    vec4 f3FogColor; // F3DEX2 fog RGB, enabled in .a
 };
 
 // flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2
@@ -229,7 +234,13 @@ void main() {
         discard;
     }
 
-    // Fog: blend toward fog colour by view depth (clip.w for perspective).
+    // F3DEX2 feeds clamped z/w fog factor through shade alpha; its legacy
+    // blender mixes fog RGB with the combiner input (GLideN64 shader builder).
+    if (f3FogColor.a > 0.5) {
+        c = mix(c, f3FogColor.rgb, x.shade.a);
+    }
+
+    // Legacy bt_fog near/far path remains available for other callers.
     if ((flags & 2) != 0 && fog.a > 0.5) {
         float f = clamp((v_clipW - fogNF.x) / max(fogNF.y - fogNF.x, 0.0001), 0.0, 1.0);
         c = mix(c, fog.rgb, f);

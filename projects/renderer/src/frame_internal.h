@@ -58,6 +58,9 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
                     const int texSize[2]);
 void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtrans[4]);
 void frame_geom_end(FrameCtx *f);
+float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
+void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
+                          const float modelview[16], uint8_t rgb[3]);
 
 /* --- frame_rdp.c (A4) ----------------------------------------------------- */
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,

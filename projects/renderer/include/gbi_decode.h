@@ -59,6 +59,9 @@ typedef struct {               /* material state at the time of a draw */
     /* F3DEX2 MOVEWORD state captured for consumers that need these RSP values. */
     uint32_t clipRatio[4], numLights;
     uint16_t perspNorm;
+    int16_t fogMul, fogOff;   /* F3DEX2 MOVEWORD G_MW_FOG, signed 8.8 */
+    uint32_t lightMoveCount;  /* MOVEMEM light records accepted */
+    struct { float color[3], color2[3], dir[3]; uint8_t valid; } lights[12];
 } GbiState;
 
 typedef struct {
@@ -95,6 +98,8 @@ int          gbi_matrix_count(const GbiDecoder *d);
  * time. NULL when the index is out of range; the caller then falls back to the
  * live matrix and counts an error. */
 const float *gbi_matrix_mvp(const GbiDecoder *d, int index);
+/* Modelview snapshot at the matching G_MTX, stored N64 element order. */
+const float *gbi_matrix_modelview(const GbiDecoder *d, int index);
 /* Number of G_POPMTX underflows since reset; an invalid pop leaves depth unchanged. */
 uint32_t     gbi_matrix_underflows(const GbiDecoder *d);
 /* Number of G_MTX pushes skipped because the modelview stack was full. */

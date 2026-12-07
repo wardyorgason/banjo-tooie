@@ -47,6 +47,8 @@ typedef struct {
     float uvScale[2], uvOffset[2];
     uint32_t combineWords[2];  /* G_SETCOMBINE words, used when combiner == BT_CC_CUSTOM */
     float lodFrac;             /* added by T6: LOD_FRAC input of the mip combiners (0 = level 0) */
+    float fogMul, fogOff;       /* F3DEX2 depth/w fog alpha: z/w * mul + off */
+    uint8_t fogColor[4];       /* F3DEX2 SETFOGCOLOR */
 } BtMaterialDesc;
 
 typedef struct {               /* one vertex, host order */
@@ -97,6 +99,10 @@ void bt_light(const float dir[3], const uint8_t col[4], const uint8_t amb[4]);
 void bt_draw_mesh(BtMesh m, int submesh, const float model[16],
                   const float *bonePalette, int nBones,
                   const uint8_t prim[4], const uint8_t env[4]);
+/* Per-draw F3DEX2 fog override; captures fog state with deferred draws. */
+void bt_draw_mesh_fog(BtMesh m, int submesh, const float model[16],
+                      const uint8_t prim[4], const uint8_t env[4],
+                      int enabled, float mul, float off, const uint8_t fog[4]);
 /* Added by T6: same as bt_draw_mesh but returns an error code, so callers can
  * check limits (nBones > 64 fails; invalid handles are ignored and logged). */
 int  bt_draw_mesh_checked(BtMesh m, int submesh, const float model[16],

@@ -381,6 +381,13 @@ int main(int argc, char **argv)
         total.mixedMtxTris += st.mixedMtxTris;
         total.badMtxTris += st.badMtxTris;
         total.fbReads += st.fbReads;
+        total.litTris += st.litTris;
+        total.fogTris += st.fogTris;
+        total.movememLights += st.movememLights;
+        total.numLights = st.numLights;
+        total.fogMul = st.fogMul;
+        total.fogOff = st.fogOff;
+        memcpy(total.fogColor, st.fogColor, sizeof(total.fogColor));
         tasks[i].colorImage = st.lastColorImage;
         tasks[i].fbReads = st.fbReads;
 
@@ -419,6 +426,10 @@ int main(int argc, char **argv)
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
            total.errors, count_nonblack(pixels, g_w, g_h), total.fbReads);
     printf("mixedMtxTris=%u badMtxTris=%u\n", total.mixedMtxTris, total.badMtxTris);
+    printf("litTris=%u fogTris=%u movememLights=%u numLight=%u fogMulOff=%d,%d fogColor=%u,%u,%u,%u\n",
+           total.litTris, total.fogTris, total.movememLights, total.numLights,
+           total.fogMul, total.fogOff, total.fogColor[0], total.fogColor[1],
+           total.fogColor[2], total.fogColor[3]);
 
     bt_frame_shutdown();
     bt_shutdown();

@@ -105,6 +105,13 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
 {
     FrameCtx *f = (FrameCtx *)user;
     int i;
+    if (opcode == 0xDC && (w0 & 0xffu) == 0x0au) f->stats.movememLights++;
+    if (opcode == 0xDB && ((w0 >> 16) & 0xffu) == 0x02u)
+        f->stats.numLights = st->numLights;
+    if (opcode == 0xDB && ((w0 >> 16) & 0xffu) == 0x08u) {
+        f->stats.fogMul = st->fogMul; f->stats.fogOff = st->fogOff;
+    }
+    if (opcode == 0xF8) memcpy(f->stats.fogColor, st->fog, 4);
     if (!f->traceEnabled) return;
     if (opcode == 0xFF) {
         unsigned fmt = (w0 >> 21) & 7u, siz = (w0 >> 19) & 3u;

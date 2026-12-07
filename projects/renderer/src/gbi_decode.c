@@ -17,6 +17,7 @@ struct GbiDecoder {
     uint8_t vtxV0[CACHE];      /* 1 when that load had v0 != 0 */
     float model[MSTACK][16], projection[16];
     float matrixTable[MATRIX_TABLE][16];
+    float modelviewTable[MATRIX_TABLE][16];
     /* DEC-85: the combined modelview*projection in force after the same G_MTX,
      * so a vertex can carry the matrix it was loaded under. */
     float mvpTable[MATRIX_TABLE][16];
@@ -90,6 +91,9 @@ const float *gbi_matrix(const GbiDecoder *d, int i) {
 const float *gbi_matrix_mvp(const GbiDecoder *d, int i) {
     return d && i >= 0 && i < d->matrixCount ? d->mvpTable[i] : NULL;
 }
+const float *gbi_matrix_modelview(const GbiDecoder *d, int i) {
+    return d && i >= 0 && i < d->matrixCount ? d->modelviewTable[i] : NULL;
+}
 const float *gbi_projection(const GbiDecoder *d) { return d ? d->projection : NULL; }
 static int load_matrix(const GbiMemory *m,uint32_t a,float *out) {
     size_t off; int i;
@@ -150,7 +154,7 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xDA: { float m[16],*dst; unsigned flags=(w0&0xff)^1u; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
             if(load_matrix(&work,w1,m))return -1;
             if(proj)dst=d->projection; else { if(push){if(d->mdepth<MSTACK){memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}else d->matrixOverflows++;}dst=d->model[d->mdepth-1]; }
-            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){int c2,r2,k2;const float *mvtop=d->model[d->mdepth-1];memcpy(d->matrixTable[d->matrixCount],dst,64);/* combined MV*P for the per-vertex load-time matrix (DEC-85): (MV*P)[r][c] = sum_k MV[r][k]*P[k][c], snapshot for BOTH matrix kinds (a projection load updates P first) */for(c2=0;c2<4;c2++)for(r2=0;r2<4;r2++){float s2=0;for(k2=0;k2<4;k2++)s2+=mvtop[k2*4+r2]*d->projection[c2*4+k2];d->mvpTable[d->matrixCount][c2*4+r2]=s2;}d->matrixCount++;} break; }
+            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){int c2,r2,k2;const float *mvtop=d->model[d->mdepth-1];memcpy(d->matrixTable[d->matrixCount],dst,64);memcpy(d->modelviewTable[d->matrixCount],mvtop,64);/* combined MV*P for per-vertex clip transform; retain MV separately for GLideN64-style light transform */for(c2=0;c2<4;c2++)for(r2=0;r2<4;r2++){float s2=0;for(k2=0;k2<4;k2++)s2+=mvtop[k2*4+r2]*d->projection[c2*4+k2];d->mvpTable[d->matrixCount][c2*4+r2]=s2;}d->matrixCount++;} break; }
         case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n<d->mdepth)d->mdepth-=n;else d->matrixUnderflows++;break; }
         case 0xD9: d->st.geometryMode=(d->st.geometryMode&(w0&0xffffffu))|w1;break;
         case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;
@@ -158,10 +162,29 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
             if(idx==0x06 && offset<64 && (offset&3)==0)work.segment[offset>>2]=w1&0x00ffffffu;
             else if(idx==0x0e)d->st.perspNorm=(uint16_t)w1;
             else if(idx==0x02)d->st.numLights=w1/24;
+            else if(idx==0x08){ d->st.fogMul=(int16_t)(w1>>16); d->st.fogOff=(int16_t)w1; }
             else if(idx==0x04){ unsigned slot=offset==0x00?0:offset==0x04?1:offset==0x14?2:offset==0x1c?3:4; if(slot<4)d->st.clipRatio[slot]=w1; }
             break; }
-        case 0xDC: { unsigned idx=w0&0xff; size_t off;
-            if(idx==0x08 && cb&&cb->viewport){ int16_t scale[4],trans[4]; unsigned i;
+        case 0xDC: { unsigned idx=w0&0xff; unsigned moveOff=((w0>>8)&0xffu)*8u; size_t off;
+            if(idx==0x0a && moveOff>=48u && moveOff<48u+12u*24u &&
+               moveOff%24u==0 &&
+               image_offset(&work,w1,12,&off)==0) {
+                unsigned light=moveOff/24u-2u;
+                uint8_t raw[12];
+                if(gbi_read_bytes(&work,w1,raw,sizeof(raw))==0 && light<12u) {
+                    d->st.lights[light].color[0]=raw[3]*(1.0f/255.0f);
+                    d->st.lights[light].color[1]=raw[2]*(1.0f/255.0f);
+                    d->st.lights[light].color[2]=raw[1]*(1.0f/255.0f);
+                    d->st.lights[light].color2[0]=raw[7]*(1.0f/255.0f);
+                    d->st.lights[light].color2[1]=raw[6]*(1.0f/255.0f);
+                    d->st.lights[light].color2[2]=raw[5]*(1.0f/255.0f);
+                    d->st.lights[light].dir[0]=(int8_t)raw[11]*(1.0f/127.0f);
+                    d->st.lights[light].dir[1]=(int8_t)raw[10]*(1.0f/127.0f);
+                    d->st.lights[light].dir[2]=(int8_t)raw[9]*(1.0f/127.0f);
+                    d->st.lights[light].valid=1;
+                    d->st.lightMoveCount++;
+                }
+            } else if(idx==0x08 && cb&&cb->viewport){ int16_t scale[4],trans[4]; unsigned i;
                 if(image_offset(&work,w1,16,&off))return -1;
                 for(i=0;i<4;i++){scale[i]=(int16_t)gbi_read16(&work,w1+i*2);trans[i]=(int16_t)gbi_read16(&work,w1+8+i*2);}
                 cb->viewport(cb->user,scale,trans);
