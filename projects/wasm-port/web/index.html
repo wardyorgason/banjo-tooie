@@ -190,20 +190,22 @@ function drain() {
   if (out.length) post(out.join('\n'));
 }
 
-function phaseNow(now) {
-  var s1 = Atomics.load(phaseV, 0);
-  var code = phaseV[1] | 0;
-  var arg = phaseV[2] >>> 0;
-  var s2 = Atomics.load(phaseV, 0);
+function readPhase(offset) {
+  var s1 = Atomics.load(phaseV, offset);
+  var code = phaseV[offset + 1] | 0;
+  var arg = phaseV[offset + 2] >>> 0;
+  var ms = phaseV[offset + 3] >>> 0;
+  var s2 = Atomics.load(phaseV, offset);
   if (s1 !== s2) {          // a newer phase was set while reading: use that one
     s1 = s2;
-    code = phaseV[1] | 0;
-    arg = phaseV[2] >>> 0;
+    code = phaseV[offset + 1] | 0;
+    arg = phaseV[offset + 2] >>> 0;
+    ms = phaseV[offset + 3] >>> 0;
   }
-  if (s1 !== phaseSeq) {
-    phaseSeq = s1;
-    phaseSeenAt = now;
-  }
+  return { seq: s1, code: code, arg: arg, ms: ms };
+}
+
+function phaseName(code, arg, thread) {
   var name;
   if (code >= 0 && code < PHASES.length) {
     name = PHASES[code];
@@ -217,7 +219,29 @@ function phaseNow(now) {
   } else {
     name = 'UNKNOWN(' + code + ')';
   }
-  return { name: name, arg: arg, age: now - phaseSeenAt };
+  return name + ' thread=' + thread;
+}
+
+function phaseNow(now) {
+  var phase = readPhase(0);
+  var thread = (phase.code & 0x10000) !== 0 ? 'other' : 'main';
+  var code = phase.code & 0xffff;
+  if (phase.seq !== phaseSeq) {
+    phaseSeq = phase.seq;
+    phaseSeenAt = now;
+  }
+  var mainPhase = readPhase(4);
+  var mainName = mainPhase.seq === 0 ? 'none' :
+    phaseName(mainPhase.code & 0xffff, mainPhase.arg, 'main');
+  var mainAge = mainPhase.seq === 0 ? 0 : (now - mainPhase.ms) >>> 0;
+  return {
+    name: phaseName(code, phase.arg, thread),
+    arg: phase.arg,
+    age: now - phaseSeenAt,
+    mainName: mainName,
+    mainArg: mainPhase.arg,
+    mainAge: mainAge
+  };
 }
 
 function checkStall() {
@@ -237,8 +261,11 @@ function checkStall() {
   stalled = true;
   stalledAt = now;
   var p = phaseNow(now);
+  var mainPhase = p.mainName === 'none'
+    ? 'main-phase=none'
+    : 'main-phase=' + p.mainName + ' arg=' + p.mainArg + ' set ' + p.mainAge.toFixed(0) + ' ms ago';
   post('[worker] MAIN STALLED phase=' + p.name + ' arg=' + p.arg +
-       ' set ' + p.age.toFixed(0) + ' ms ago, no heartbeat for ' +
+       ' set ' + p.age.toFixed(0) + ' ms ago ' + mainPhase + ', no heartbeat for ' +
        (now - lastBeatAt).toFixed(0) + ' ms');
 }
 

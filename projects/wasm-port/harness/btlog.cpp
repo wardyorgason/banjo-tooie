@@ -15,12 +15,13 @@
  * the oldest lines.
  *
  *   phase: +0 uint32 seq    increments on every set (atomic)
- *          +4 int32  code   BTPH_* (atomic)
+ *          +4 int32  code   BTPH_*; bit 16 marks non-main thread (atomic)
  *          +8 uint32 arg
  *          +12 uint32 ms    time in ms (emscripten_get_now under BT_WEB)
+ *   main phase: the next 16 bytes, updated only by the main thread
  *
- * The page reads seq before and after the three fields; a mismatch means a
- * newer phase was set in between.
+ * The page reads seq before and after the fields; a mismatch means a newer
+ * phase was set in between.
  */
 #include "btlog.h"
 
@@ -33,6 +34,9 @@
 
 #ifdef BT_WEB
 #include <emscripten/emscripten.h>
+#endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten/threading.h>
 #endif
 
 namespace {
@@ -64,9 +68,10 @@ struct Phase {
 
 static_assert(sizeof(Phase) == 16, "the phase block is four 32-bit words");
 
-alignas(16) char g_mem[sizeof(LogRing) + sizeof(Phase) + 64];
+alignas(16) char g_mem[sizeof(LogRing) + 2 * sizeof(Phase) + 64];
 LogRing* const g_ring = reinterpret_cast<LogRing*>(g_mem);
 Phase* const g_phase = reinterpret_cast<Phase*>(g_mem + sizeof(LogRing));
+Phase* const g_main_phase = reinterpret_cast<Phase*>(g_mem + sizeof(LogRing) + sizeof(Phase));
 
 uint32_t now_ms() {
 #ifdef BT_WEB
@@ -112,10 +117,25 @@ void btlog(const char* fmt, ...) {
 }
 
 void btlog_set_phase(int phase, uint32_t arg) {
-    g_phase->code.store(phase, std::memory_order_relaxed);
+    bool main_thread = true;
+#ifdef __EMSCRIPTEN__
+    main_thread = emscripten_is_main_browser_thread();
+#endif
+    int recorded_phase = phase;
+#ifdef __EMSCRIPTEN__
+    if (!main_thread) recorded_phase |= 0x10000;
+#endif
+    const uint32_t timestamp = now_ms();
+    g_phase->code.store(recorded_phase, std::memory_order_relaxed);
     g_phase->arg.store(arg, std::memory_order_relaxed);
-    g_phase->ms.store(now_ms(), std::memory_order_relaxed);
+    g_phase->ms.store(timestamp, std::memory_order_relaxed);
     g_phase->seq.fetch_add(1, std::memory_order_release);
+    if (main_thread) {
+        g_main_phase->code.store(phase, std::memory_order_relaxed);
+        g_main_phase->arg.store(arg, std::memory_order_relaxed);
+        g_main_phase->ms.store(timestamp, std::memory_order_relaxed);
+        g_main_phase->seq.fetch_add(1, std::memory_order_release);
+    }
 }
 
 void* btlog_ring(void) {
@@ -131,5 +151,5 @@ void* btlog_phase(void) {
 }
 
 uint32_t btlog_phase_size(void) {
-    return static_cast<uint32_t>(sizeof(Phase));
+    return static_cast<uint32_t>(2 * sizeof(Phase));
 }

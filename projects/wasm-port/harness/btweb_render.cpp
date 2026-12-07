@@ -223,9 +223,17 @@ public:
 #endif
         }
         else if (frame_ready_) {
+#ifdef BT_WEB
+            on_main_thread([&] {
+                btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
+                note_vi_origin(vi_origin, frame);
+                bt_frame_end_frame();
+            });
+#else
             btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
             note_vi_origin(vi_origin, frame);
             bt_frame_end_frame();
+#endif
         }
 #ifndef BT_WEB
         bt_capture_vi(frame);          /* DEC-112: same count as the stub's */

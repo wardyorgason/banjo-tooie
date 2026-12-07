@@ -4,9 +4,9 @@
  * the server when the browser main thread is busy or frozen. The ring has no
  * lock and never waits: any thread can append a line from inside a draw call.
  *
- * The page also gets the main-thread phase block: btlog_set_phase records what
- * the browser main thread is doing and when it started, so a stall can name
- * the task it is stuck in.
+ * The page also gets the last phase set by any thread and a second block for
+ * the last phase set by the browser main thread. Bit 16 of the any-thread code
+ * marks a non-main thread.
  */
 #ifndef BTWEB_BTLOG_H
 #define BTWEB_BTLOG_H
@@ -38,7 +38,8 @@ extern "C" {
  * stderr. */
 void btlog(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 
-/* Record the main-thread phase and its argument, with the time it was set. */
+/* Record the phase and argument. In Emscripten bit 16 marks a non-main
+ * thread in the any-thread phase block; a main-thread-only block is also kept. */
 void btlog_set_phase(int phase, uint32_t arg);
 
 /* Byte offsets in wasm linear memory, for the page. */
