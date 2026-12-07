@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -12,6 +13,7 @@
 #include "btlog.h"
 
 #ifdef BT_WEB
+#include <emscripten/console.h>
 #include <emscripten/html5.h>
 #include <emscripten/proxying.h>
 #include <emscripten/threading.h>
@@ -34,6 +36,24 @@ extern "C" void bt_capture_vi(uint64_t vi);
 
 namespace btweb {
 namespace {
+
+static void renderer_print(const char* fmt, ...) {
+    char line[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    std::vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    size_t length = std::strlen(line);
+    while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r')) {
+        line[--length] = '\0';
+    }
+#ifdef BT_WEB
+    emscripten_out(line);
+#else
+    std::printf("%s\n", line);
+    std::fflush(stdout);
+#endif
+}
 
 constexpr int kFrameWidth = 304;
 constexpr int kFrameHeight = 228;
@@ -111,18 +131,17 @@ public:
 #ifdef BT_WEB
         on_main_thread([&] { initialize_backend(); });
 #else
-        std::printf("[bt-render] no WebGL backend in Node; decoding tasks only\n");
+        renderer_print("[bt-render] no WebGL backend in Node; decoding tasks only");
 #endif
         // DEC-114: the internal resolution scale (1..4) comes from ?scale=N on
         // the page or BT_SCALE under Node (read and clamped in main.cpp).
         const int scale = btweb::render_scale();
-        std::printf("[bt-render] internal resolution scale: %d (N64 frame %dx%d)\n",
+        renderer_print("[bt-render] internal resolution scale: %d (N64 frame %dx%d)",
             scale, kFrameWidth, kFrameHeight);
         const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight, scale };
         frame_ready_ = bt_frame_init(&frame) == 0;
-        if (!frame_ready_) std::printf("[bt-render] bt_frame_init failed\n");
+        if (!frame_ready_) renderer_print("[bt-render] bt_frame_init failed");
         load_texpack();
-        std::fflush(stdout);
     }
 
     ~BtRendererContext() override { shutdown(); }
@@ -164,9 +183,8 @@ public:
                 g_fillrects.fetch_add(stats.fillrects, std::memory_order_relaxed);
                 g_hostFills.fetch_add(stats.hostFills, std::memory_order_relaxed);
                 if ((tasks % 300) == 0) {
-                    std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                    renderer_print("[bt-render] tasks=%llu tris=%llu errors=%llu",
                         (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
-                    std::fflush(stdout);
                     btlog("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
                         (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
                 }
@@ -290,10 +308,8 @@ public:
                     " texpack-hits=%ld texpack-misses=%ld texpack-decoded=%ld",
                     ts.hits, ts.misses, ts.decoded);
             }
-            snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0), "\n");
-            std::printf("%s", line);
-            std::fflush(stdout);
-            btlog("%s", line);
+            renderer_print("%s", line);
+            btlog("%s\n", line);
         }
     }
 
@@ -306,9 +322,8 @@ public:
          * pack was loaded (bt_view/bt_replay print the same line). */
         if (bt_texpack_active()) {
             const BtTexpackStats ts = bt_texpack_stats();
-            std::printf("[bt-render] texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld\n",
+            renderer_print("[bt-render] texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld",
                 ts.entries, ts.hits, ts.misses, ts.decoded, ts.badPng);
-            std::fflush(stdout);
         }
         if (backend_ready_) {
 #ifdef BT_WEB
@@ -331,9 +346,8 @@ private:
     static void note_vi_origin(uint32_t origin, uint64_t frame) {
         bt_frame_set_vi_origin(origin);
         if ((frame % 600) == 0) {
-            std::printf("[bt-render] frame=%llu vi_origin=0x%08X\n",
+            renderer_print("[bt-render] frame=%llu vi_origin=0x%08X",
                 (unsigned long long)frame, (unsigned)origin);
-            std::fflush(stdout);
         }
     }
 
@@ -359,16 +373,15 @@ private:
         btlog_set_phase(BTPH_TEXPACK_LOAD, 0);
         if (bt_texpack_load(dir) == 0) {
             const BtTexpackStats ts = bt_texpack_stats();
-            std::printf("[bt-render] texpack loaded entries=%d from %s\n", ts.entries, dir);
+            renderer_print("[bt-render] texpack loaded entries=%d from %s", ts.entries, dir);
             btlog("[bt-render] texpack loaded entries=%d from %s\n", ts.entries, dir);
         } else {
-            std::printf("[bt-render] warning: texpack %s: %s (using the original textures)\n",
+            renderer_print("[bt-render] warning: texpack %s: %s (using the original textures)",
                 dir, bt_texpack_error());
             btlog("[bt-render] warning: texpack %s: %s (using the original textures)\n",
                 dir, bt_texpack_error());
         }
         btlog_set_phase(BTPH_IDLE, 0);
-        std::fflush(stdout);
     }
 
 #ifdef BT_WEB
@@ -384,7 +397,7 @@ private:
         auto fn = std::forward<F>(f);
         if (!emscripten_proxy_sync(emscripten_proxy_get_system_queue(),
                 emscripten_main_runtime_thread_id(), run_on_main<decltype(fn)>, &fn)) {
-            std::printf("[bt-render] could not run a call on the browser main thread\n");
+            renderer_print("[bt-render] could not run a call on the browser main thread");
         }
     }
 
@@ -402,17 +415,17 @@ private:
         attributes.renderViaOffscreenBackBuffer = 0;
         const EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = emscripten_webgl_create_context("#canvas", &attributes);
         if (context <= 0) {
-            std::printf("[bt-render] WebGL2 context creation failed: %d; decoding tasks without drawing\n", (int)context);
+            renderer_print("[bt-render] WebGL2 context creation failed: %d; decoding tasks without drawing", (int)context);
             return;
         }
         if (emscripten_webgl_make_context_current(context) != EMSCRIPTEN_RESULT_SUCCESS) {
-            std::printf("[bt-render] could not make WebGL2 context current; decoding tasks without drawing\n");
+            renderer_print("[bt-render] could not make WebGL2 context current; decoding tasks without drawing");
             return;
         }
         const BtInitDesc init = { kFrameWidth, kFrameHeight, btweb::render_scale(), nullptr };
         backend_ready_ = bt_init(&init) == 0;
         g_backend_ready.store(backend_ready_);
-        if (!backend_ready_) std::printf("[bt-render] bt_init failed; decoding tasks without drawing\n");
+        if (!backend_ready_) renderer_print("[bt-render] bt_init failed; decoding tasks without drawing");
     }
 #endif
 

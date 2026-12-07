@@ -15,6 +15,7 @@
 #include <string>
 
 #include <emscripten.h>
+#include <emscripten/console.h>
 #include <emscripten/proxying.h>
 #include <emscripten/threading.h>
 
@@ -222,6 +223,10 @@ void announce_to_page() {
 
 namespace {
 
+void renderer_error(const char* message) {
+    emscripten_err(message);
+}
+
 void run_function(void* arg) {
     (*static_cast<std::function<void()>*>(arg))();
 }
@@ -234,7 +239,7 @@ void on_main_thread(std::function<void()> f) {
     }
     if (!emscripten_proxy_sync(emscripten_proxy_get_system_queue(), emscripten_main_runtime_thread_id(),
             run_function, &f)) {
-        printf("[renderer] could not run a call on the browser main thread\n");
+        renderer_error("[renderer] could not run a call on the browser main thread");
     }
 }
 
