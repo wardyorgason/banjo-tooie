@@ -57,6 +57,10 @@
 #include "texpack.h"
 
 #ifndef __EMSCRIPTEN__
+#include "cap_matrix.h"
+#endif
+
+#ifndef __EMSCRIPTEN__
 static int g_fromBtm;
 static const char *g_btmDir;
 static int g_dumpMats;   /* BT_DUMP_MATS=1: per-material numeric trace */
@@ -2091,37 +2095,18 @@ static void cap_bytes(CapWriter *w, uint32_t addr, const uint8_t *src, size_t n)
     }
 }
 
-/* Write a 4x4 matrix so BOTH readers (GLideN64's RSP_LoadMatrix and bt's
- * src/gbi_decode.c load_matrix) recover element [i][j].
- *
- * Both readers agree once the bytes are laid out as the N64 stores them: a
- * big-endian 32-bit word per element, high 16 bits (the integer half) at byte
- * offset (i*4+j)*2 of the first 32 bytes, low 16 bits (the fraction) at
- * (i*4+j)*2 of the next 32 bytes. GLideN64 reads its words as native LE s16
- * after the port's word-swap and indexes [j^1]; bt reads big-endian through
- * gbi_read16 and transposes. Verified in Python against both readers for a
- * random matrix: only (no column swap, both halves big-endian) recovers M.
- * `m` is row-major: m[r*4+c] is M[r][c]; cap_bytes word-swaps into RDRAM. */
-static void cap_matrix_at(CapWriter *w, uint32_t addr, const float *m)
+/* DEC-121: the matrix writer and camera moved to src/cap_matrix.c so a ctest
+ * can round-trip them without a ROM. cap_matrix_encode is the same 64-byte
+ * big-endian N64 Mtx layout described above (both readers recover M), but it
+ * clamps a 16.16 overflow instead of letting the cast wrap: a translation past
+ * +-32768 used to become -32768 and push the model past the far plane. */
+static int cap_matrix_at(CapWriter *w, uint32_t addr, const float *m)
 {
     uint8_t buf[64];
-    int i, j;
+    int clamped = cap_matrix_encode(buf, m);
 
-    memset(buf, 0, sizeof(buf));
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 4; j++) {
-            float v = m[i * 4 + j];          /* M[i][j] */
-            int32_t f = (int32_t)(v * 65536.0f);
-            uint32_t u = (uint32_t)f;
-            size_t hi = (size_t)(i * 4 + j) * 2u;
-            size_t lo = 32u + (size_t)(i * 4 + j) * 2u;
-            buf[hi] = (uint8_t)(u >> 24);          /* integer half, big-endian */
-            buf[hi + 1] = (uint8_t)(u >> 16);
-            buf[lo] = (uint8_t)(u >> 8);           /* fraction, big-endian */
-            buf[lo + 1] = (uint8_t)u;
-        }
-    }
     cap_bytes(w, addr, buf, sizeof(buf));
+    return clamped;
 }
 
 /* Camera: reproduce bt_view's framing exactly, as separate N64 P and MV.
@@ -2134,96 +2119,12 @@ static void cap_matrix_at(CapWriter *w, uint32_t addr, const float *m)
  * the hardware maps NDC to (ndc*160+160, ndc*120+120) over the 320x240 image,
  * which is exactly bt_view's (ndc+1)/2 * size. So P = the ortho (translate
  * included, w = 1) and MV = the look-at view reproduce bt_view's picture on
- * both replays. */
-static void cap_camera(const float bbMin[3], const float bbMax[3],
-                       float P[16], float MV[16])
+ * both replays. cap_camera_build (src/cap_matrix.c) also scales both by a
+ * power of two so no 16.16 entry overflows (DEC-121). */
+static float cap_camera(const float bbMin[3], const float bbMax[3],
+                        float P[16], float MV[16])
 {
-    const float up[3] = { 0.0f, 1.0f, 0.0f };
-    float dir[3], az, el, centre[3], eye[3], radius;
-    float v[16];
-    float l, r, b, t, zn, zf;
-    int i, j, k;
-
-    az = 45.0f * 3.14159265f / 180.0f;
-    el = 30.0f * 3.14159265f / 180.0f;
-    dir[0] = cosf(el) * cosf(az);
-    dir[1] = sinf(el);
-    dir[2] = cosf(el) * sinf(az);
-    centre[0] = (bbMin[0] + bbMax[0]) * 0.5f;
-    centre[1] = (bbMin[1] + bbMax[1]) * 0.5f;
-    centre[2] = (bbMin[2] + bbMax[2]) * 0.5f;
-    radius = 0.5f * sqrtf((bbMax[0] - bbMin[0]) * (bbMax[0] - bbMin[0]) +
-                          (bbMax[1] - bbMin[1]) * (bbMax[1] - bbMin[1]) +
-                          (bbMax[2] - bbMin[2]) * (bbMax[2] - bbMin[2]));
-    if (radius < 0.001f) {
-        radius = 1.0f;
-    }
-    eye[0] = centre[0] + dir[0] * radius * 4.0f;
-    eye[1] = centre[1] + dir[1] * radius * 4.0f;
-    eye[2] = centre[2] + dir[2] * radius * 4.0f;
-    view_look_at(v, eye, centre, up);
-
-    l = 1e30f; r = -1e30f; b = 1e30f; t = -1e30f;
-    zn = 1e30f; zf = -1e30f;
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 2; j++) {
-            for (k = 0; k < 2; k++) {
-                float q[3], w[3];
-                q[0] = (i ? bbMax[0] : bbMin[0]);
-                q[1] = (j ? bbMax[1] : bbMin[1]);
-                q[2] = (k ? bbMax[2] : bbMin[2]);
-                w[0] = v[0] * q[0] + v[4] * q[1] + v[8] * q[2] + v[12];
-                w[1] = v[1] * q[0] + v[5] * q[1] + v[9] * q[2] + v[13];
-                w[2] = v[2] * q[0] + v[6] * q[1] + v[10] * q[2] + v[14];
-                if (w[0] < l) l = w[0];
-                if (w[0] > r) r = w[0];
-                if (w[1] < b) b = w[1];
-                if (w[1] > t) t = w[1];
-                if (-w[2] < zn) zn = -w[2];
-                if (-w[2] > zf) zf = -w[2];
-            }
-        }
-    }
-    if (r - l < 1e-4f) { l -= 0.5f; r += 0.5f; }
-    if (t - b < 1e-4f) { b -= 0.5f; t += 0.5f; }
-    {
-        float mx = (r - l) * 0.08f, my = (t - b) * 0.08f;
-        l -= mx; r += mx; b -= my; t += my;
-    }
-    {
-        float w = r - l, h = t - b;
-        float want = (float)VIEW_W / (float)VIEW_H;
-        if (w / h < want) {
-            float mid = (l + r) * 0.5f, half = h * want * 0.5f;
-            l = mid - half;
-            r = mid + half;
-        } else {
-            float mid = (b + t) * 0.5f, half = w / want * 0.5f;
-            b = mid - half;
-            t = mid + half;
-        }
-    }
-    zn -= 1.0f;
-    zf += 1.0f;
-
-    /* guOrthoF (ultralib gu/ortho.c:15-32): w = 1, translate in row 3. */
-    memset(P, 0, 16 * sizeof(float));
-    P[0] = 2.0f / (r - l);                 /* [0][0] */
-    P[5] = 2.0f / (t - b);                 /* [1][1] */
-    P[10] = -2.0f / (zf - zn);             /* [2][2] */
-    P[12] = -(r + l) / (r - l);            /* [3][0] */
-    P[13] = -(t + b) / (t - b);            /* [3][1] */
-    P[14] = -(zf + zn) / (zf - zn);        /* [3][2] */
-    P[15] = 1.0f;                          /* [3][3] */
-
-    /* MV row-major (m[r*4+c] = M[r][c] = row r, col c). The N64 uses ROW
-     * vectors: view = (x,y,z,1) . MV, so the translation must sit in the last
-     * ROW, MV[3][*]. view_look_at stores the column-vector form v[col*4+row],
-     * i.e. v[0*4+0], v[1*4+0], v[2*4+0], v[3*4+0] are row 0 of MV. That is
-     * exactly MV[i*4+j] = v[i*4+j]: a straight copy. (Transposing, as an
-     * earlier version did, leaves the translation in the last column, which
-     * both readers ignore, and the model lands off-screen.) */
-    memcpy(MV, v, 16 * sizeof(float));
+    return cap_camera_build(bbMin, bbMax, VIEW_W, VIEW_H, P, MV);
 }
 
 /* Write the capture for one model. Returns 0, or -1 with a message. */
@@ -2239,6 +2140,8 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     char dir[400], path[600];
     FILE *f;
     float P[16], MV[16];
+    float camScale;
+    int clamped = 0;
     int i;
 
     romBytes = bta_rom_bytes(rom, &romSize);
@@ -2372,9 +2275,15 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     /* Projection, load. F3DEX2 MTX: param = (w0 & 0xff) ^ G_MTX_PUSH (1), so
      * the low byte is param ^ 1. param PROJECTION|LOAD = 0x06 -> 0x07. w1 is
      * the ADDRESS of the 64-byte Mtx. */
-    cap_camera(bbMin, bbMax, P, MV);
-    cap_matrix_at(&w, CAP_MTX_P, P);
-    cap_matrix_at(&w, CAP_MTX_MV, MV);
+    camScale = cap_camera(bbMin, bbMax, P, MV);
+    clamped += cap_matrix_at(&w, CAP_MTX_P, P);
+    clamped += cap_matrix_at(&w, CAP_MTX_MV, MV);
+    if (clamped > 0) {
+        printf("capture: %d matrix entries clamped\n", clamped);
+    }
+    if (camScale != 1.0f) {
+        printf("capture: camera scaled by %g to fit 16.16\n", (double)camScale);
+    }
     cap_word(&w, 0xDA000000u | 0x07u);
     cap_word(&w, CAP_MTX_P);
     /* Modelview, load. param MODELVIEW|LOAD = 0x02 -> low byte 0x03. */

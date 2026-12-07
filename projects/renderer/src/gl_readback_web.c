@@ -13,6 +13,7 @@
 #include "sokol_gl_backend.h"
 
 #include "sokol_gfx.h"
+#include "bt_frame.h"
 #include "gl_readback.h"
 
 int bt_gl_target_create(BtGlTarget *t, int w, int h) {
@@ -93,8 +94,14 @@ void bt_gl_target_begin(const BtGlTarget *t, const uint8_t rgba[4]) {
 }
 
 int bt_gl_target_read(const BtGlTarget *t, void *rgba8_out) {
+    int rc;
     (void)t;
     (void)rgba8_out;
+    /* DEC-117: named like every other readback call, so a stall inside the
+     * (native) readback path shows up as GL_READ_BEGIN with no GL_READ_END. */
+    bt_phase(BT_PHASE_GL_READ_BEGIN, 0);
     /* The browser shows the frame through bt_present(); there is no readback. */
-    return -1;
+    rc = -1;
+    bt_phase(BT_PHASE_GL_READ_END, 0);
+    return rc;
 }

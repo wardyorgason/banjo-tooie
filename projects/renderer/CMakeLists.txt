@@ -503,10 +503,28 @@ if(NOT EMSCRIPTEN)
     add_test(NAME frame_geom_edge COMMAND test_frame_geom_edge)
 endif()
 
+# --- cap_matrix (DEC-121): the model-oracle capture's matrix writer ---------
+# The 64-byte N64 Mtx encoder and the capture camera, split out of bt_view so a
+# ctest can round-trip them without a ROM. Pure math, no GPU.
+add_library(cap_matrix STATIC "${BT_ROOT}/src/cap_matrix.c")
+target_include_directories(cap_matrix PUBLIC "${BT_ROOT}/include")
+target_link_libraries(cap_matrix PUBLIC m)
+
+if(NOT EMSCRIPTEN)
+    # DEC-121: a capture-style matrix (eye 111518 away) must fit 16.16 and
+    # round-trip through both readers; the old writer wrapped to -32768.
+    add_executable(test_cap_matrix "${BT_ROOT}/tests/test_cap_matrix.c")
+    target_link_libraries(test_cap_matrix PRIVATE cap_matrix)
+    target_include_directories(test_cap_matrix PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_cap_matrix PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME cap_matrix COMMAND test_cap_matrix)
+endif()
+
 # --- bt_view (T7): the model viewer -----------------------------------------
 if(NOT EMSCRIPTEN)
     add_executable(bt_view "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec btmesh)
+    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec btmesh cap_matrix)
     target_include_directories(bt_view PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"

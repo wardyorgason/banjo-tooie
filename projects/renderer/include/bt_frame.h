@@ -52,4 +52,64 @@ void bt_frame_set_vi_origin(uint32_t addr);
 void bt_frame_end_frame(void);             /* at VI: finish and present the selected buffer */
 void bt_frame_shutdown(void);
 
+/* DEC-117: fine-grained end-frame phase hook (codes from 100, so they cannot
+ * collide with the harness's btlog phases 0..9). bt_frame_end_frame, the
+ * frame_rdp/frame_geom steps behind it, the bt_gfx flush/replay/present and
+ * every sg_* call on that path report before and after each step through the
+ * hook, so a stall names the exact call the main thread is inside instead of
+ * the whole FRAME_END_FRAME window.
+ *
+ *   - set once (the harness sets it to btlog_set_phase's thunk; NULL, the
+ *     default, does nothing);
+ *   - arg is 0 except at BT_PHASE_REPLAY_CMD, where it is
+ *     (command index << 8) | command type (DrawCmd.kind: 0 draw, 1 clear,
+ *     2 fill, 3 texrect), so the worker prints the stuck command;
+ *   - called only on the thread that runs bt_frame_end_frame (the main
+ *     thread on the web), never from another one. */
+typedef void (*BtPhaseHook)(int code, uint32_t arg);
+
+enum BtPhaseCode {
+    BT_PHASE_END_FRAME_BEGIN   = 100,   /* bt_frame_end_frame: entered */
+    BT_PHASE_GEOM_END_BEGIN    = 101,
+    BT_PHASE_GEOM_END_END      = 102,   /* frame_geom_end returned */
+    BT_PHASE_FLUSH_TASK_BEGIN  = 103,
+    BT_PHASE_FLUSH_TASK_END    = 104,
+    BT_PHASE_RDP_PRESENT_BEGIN = 105,
+    BT_PHASE_TARGET_PRESENT    = 106,   /* frame_rdp_present picked a target */
+    BT_PHASE_FRAME_FLUSH_BEGIN = 107,
+    BT_PHASE_FRAME_FLUSH_END   = 108,   /* bt_frame_flush returned */
+    BT_PHASE_FLUSHQ_BEGIN      = 109,
+    BT_PHASE_FLUSHQ_WRITE_V    = 110,   /* before the dynamic vertex upload */
+    BT_PHASE_FLUSHQ_WRITE_I    = 111,   /* before the dynamic index upload */
+    BT_PHASE_FLUSHQ_REPLAY     = 112,   /* before replay() */
+    BT_PHASE_FLUSHQ_END        = 113,   /* flush_queued returned */
+    BT_PHASE_FRAME_END_END     = 114,   /* bt_frame_end returned */
+    BT_PHASE_END_FRAME_END     = 115,   /* bt_frame_end_frame returned */
+    BT_PHASE_REPLAY_CMD        = 116,   /* about to replay a command */
+    BT_PHASE_SG_BEGIN_PASS     = 117,   /* about to call sg_begin_pass */
+    BT_PHASE_SG_BEGIN_PASS_OK  = 118,   /* sg_begin_pass returned */
+    BT_PHASE_SG_APPLY          = 119,   /* about to call sg_apply_* */
+    BT_PHASE_SG_APPLY_OK       = 120,   /* sg_apply_* returned */
+    BT_PHASE_SG_DRAW           = 121,   /* about to call sg_draw */
+    BT_PHASE_SG_DRAW_OK        = 122,   /* sg_draw returned */
+    BT_PHASE_SG_END_PASS       = 123,   /* about to call sg_end_pass */
+    BT_PHASE_SG_END_PASS_OK    = 124,   /* sg_end_pass returned */
+    BT_PHASE_SG_COMMIT         = 125,   /* about to call sg_commit */
+    BT_PHASE_SG_COMMIT_OK      = 126,   /* sg_commit returned */
+    BT_PHASE_SG_UPDATE         = 127,   /* about to call sg_update_* */
+    BT_PHASE_SG_UPDATE_OK      = 128,   /* sg_update_* returned */
+    BT_PHASE_GL_READ_BEGIN     = 129,   /* about to call a GL readback */
+    BT_PHASE_GL_READ_END       = 130    /* GL readback returned */
+};
+
+void bt_frame_set_phase_hook(BtPhaseHook h);
+
+/* Emit one phase code through the hook (a no-op while no hook is set). This
+ * is what the end-frame steps call; it lives in gfx_sokol.c so every consumer
+ * of bt_frame.h gets it without an extra library. */
+void bt_phase(int code, uint32_t arg);
+
+/* The code's name, for logs; "BT_PHASE_?" for an unknown code. */
+const char *bt_phase_name(int code);
+
 #endif /* BTREND_BT_FRAME_H */
