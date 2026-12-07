@@ -142,36 +142,70 @@ int bt_record_import(const void *buf, size_t len)
     return 0;
 }
 
-void bt_record_draw(uint32_t w1)
+/* DEC-112: the slot/sequence check, shared by bt_record_peek and
+ * bt_record_draw. Returns the record, or NULL; the caller counts the error. */
+static const BtRecord *lookup(uint32_t w1)
 {
     uint32_t slot = w1 & 0xffffu;
     uint32_t markerSequence = (w1 >> 16) & BT_REC_SEQ_MASK;
     uint32_t position = BT_LOAD_ACQUIRE(&g_writePosition);
     uint32_t sequence;
-    const BtRecord *r;
 
     if (slot == 0u || slot > BT_REC_MAX || position == 0u) {
-        BT_FETCH_ADD(&g_errorCount, 1u);
-        return;
+        return NULL;
     }
     sequence = __atomic_load_n(&g_slots[slot - 1u].sequence, __ATOMIC_ACQUIRE);
     if (sequence == 0u || sequence > position ||
         position - sequence >= BT_REC_MAX ||
         (sequence & BT_REC_SEQ_MASK) != markerSequence) {
+        return NULL;
+    }
+    return &g_slots[slot - 1u].record;
+}
+
+int bt_record_peek(uint32_t w1, BtRecord *out)
+{
+    const BtRecord *r;
+
+    /* While a draw hook is set (tests), the hook owns the drawing: return 0
+     * so a frame.c caller falls through to bt_record_draw, exactly as before
+     * DEC-112. */
+    if (g_drawHook) {
+        return 0;
+    }
+    r = lookup(w1);
+    if (!r || !out) {
+        return 0;
+    }
+    memcpy(out, r, sizeof(*out));
+    return 1;
+}
+
+void bt_record_draw(uint32_t w1)
+{
+    const BtRecord *r = lookup(w1);
+
+    if (!r) {
         BT_FETCH_ADD(&g_errorCount, 1u);
         return;
     }
-
-    r = &g_slots[slot - 1u].record;
     if (g_drawHook) {
         g_drawHook(r);
         return;
     }
     switch ((BtRecKind)r->kind) {
     case BT_REC_FILL: {
+        /* a[] holds the GBI rectangle (ulx, uly, lrx, lry), DEC-112; the
+         * backend draws x, y, w, h. frame.c routes fill markers itself (the
+         * frame path, with the flush), so this branch only serves callers that
+         * draw a fill record directly. */
         uint8_t rgba[4] = { (uint8_t)(r->rgba >> 24), (uint8_t)(r->rgba >> 16),
                             (uint8_t)(r->rgba >> 8), (uint8_t)r->rgba };
-        bt_draw_fill(r->a[0], r->a[1], r->a[2], r->a[3], rgba);
+        int w = r->a[2] - r->a[0] + 1;
+        int h = r->a[3] - r->a[1] + 1;
+        if (w < 0) w = 0;
+        if (h < 0) h = 0;
+        bt_draw_fill(r->a[0], r->a[1], w, h, rgba);
         break;
     }
     case BT_REC_QUAD: {

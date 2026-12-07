@@ -297,6 +297,41 @@ int main(void)
         check(s1.untextured == s0.untextured + 1, "5 counted as an untextured draw");
     }
 
+    /* TEXRECT samples its tile independently of the RSP G_TEXTURE enable bit.
+     * This state mirrors cap_15800: SETTIMG/LOADTILE populated tile 0, while
+     * G_TEXTURE is clear when the TEXRECT callback reaches frame_material. */
+    base_state(&st, 0x80000100u);
+    st.texOn = 0;
+    b = frame_material_get(f, &st, texSize);
+    check(b.id != 0 && texSize[0] == 0 && texSize[1] == 0,
+          "ordinary draw remains untextured when G_TEXTURE is disabled");
+    b = frame_material_get_texrect(f, &st, 0, texSize);
+    check(b.id != 0, "TEXRECT creates a material when G_TEXTURE is disabled");
+    check(texSize[0] == 4 && texSize[1] == 4,
+          "TEXRECT gets sampled tile dimensions when G_TEXTURE is disabled");
+
+    /* DEC-116: a TEXRECT never culls, whatever the RSP geometry mode says.
+     * GLideN64 disables CULL_FACE for every textured rect
+     * (GraphicsDrawer.cpp:1326, :1342); cap_15800's TEXRECT task inherits
+     * G_CULL_BACK from the geometry task and drew nothing while bt honoured it. */
+    {
+        BtMaterial ordinary, rect;
+
+        base_state(&st, 0x80000100u);
+        st.geometryMode |= 0x00000400u;         /* G_CULL_BACK */
+        st.texOn = 0;
+        ordinary = frame_material_get(f, &st, texSize);
+        check(frame_material_cull(ordinary) == 2,
+              "an ordinary draw keeps G_CULL_BACK");
+        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        check(frame_material_cull(rect) == 0,
+              "a TEXRECT material never culls (DEC-116)");
+        st.geometryMode = (st.geometryMode & ~0x00000400u) | 0x00000200u;
+        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        check(frame_material_cull(rect) == 0,
+              "a TEXRECT material never culls with G_CULL_FRONT either");
+    }
+
     /* --- 3: CI4 decodes the same from big-endian and word-swapped RAM ------ */
     {
         static uint8_t swapped[RAM_SIZE];

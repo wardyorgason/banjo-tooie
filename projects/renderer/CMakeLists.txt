@@ -408,6 +408,25 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_scale COMMAND test_frame_scale)
 
+    # DEC-112: a BT_REC_FILL marker queues the same fill as the GBI
+    # SETFILLCOLOR + FILLRECT pair: same stats (fillrects 0 + hostFills 1 vs
+    # fillrects 1 + hostFills 0) and a byte-identical readback of the target.
+    # Needs EGL (bt_gfx) like test_frame_scale.
+    add_executable(test_frame_fill "${BT_ROOT}/tests/test_frame_fill.c")
+    target_link_libraries(test_frame_fill PRIVATE btframe gbidecode)
+    target_include_directories(test_frame_fill PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_fill PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_fill PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_fill COMMAND test_frame_fill)
+
     # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
     # recipe as test_gfx_render) because bt_material_create needs the backend.
     add_executable(test_frame_material "${BT_ROOT}/tests/test_frame_material.c")

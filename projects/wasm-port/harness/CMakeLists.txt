@@ -137,6 +137,7 @@ add_executable(bt
     main.cpp
     btlog.cpp
     btweb_render.cpp
+    phaseb.cpp
     stubs.cpp
     register_overlays.cpp
     ${RSP_DIR}/n_aspMain.cpp
@@ -206,6 +207,7 @@ add_executable(bt_web
     main.cpp
     btlog.cpp
     btweb_render.cpp
+    phaseb.cpp
     stubs.cpp
     register_overlays.cpp
     gliden64_glue.cpp

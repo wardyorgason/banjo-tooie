@@ -22,6 +22,10 @@ typedef struct {
 
 typedef struct {
     uint32_t tasks, commands, tris, texrects, fillrects;
+    /* DEC-112: fills drawn from a BT_REC_FILL marker (the host replacement of
+     * func_800BC474/func_800BC5B0). With phase B fills on, these replace the
+     * GBI FILLRECTs counted in fillrects. */
+    uint32_t hostFills;
     uint32_t targetBinds, unknownOps, errors;
     uint32_t lastColorImage; /* last SETCIMG address in this task */
     /* DEC-85: per-vertex load-time matrices. mixedMtxTris = a triangle whose

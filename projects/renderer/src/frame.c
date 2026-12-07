@@ -69,7 +69,14 @@ static void cb_texrect(void *user, int ulx, int uly, int lrx, int lry, int tile,
 
     frame_rdp_mark_draw(f);
     f->stats.texrects++;
-    m = frame_material_get(f, st, texSize);
+    m = frame_material_get_texrect(f, st, tile, texSize);
+    if (getenv("BT_FB_TRACE"))
+        fprintf(stderr, "FBTRACE task=%d TEXRECT raw=(%d,%d)-(%d,%d) tile=%d material=%u tex=%dx%d "
+                "img=0x%08X s=%d t=%d dsdx=%d dtdy=%d comb=%08X/%08X omH=%08X omL=%08X\n",
+                f->traceTask, ulx, uly, lrx, lry, tile, m.id, texSize[0], texSize[1],
+                (unsigned)f->colorImageAddr, s, t, dsdx, dtdy,
+                (unsigned)st->combine[0], (unsigned)st->combine[1],
+                (unsigned)st->othermodeH, (unsigned)st->othermodeL);
     frame_rdp_texrect(f, ulx, uly, lrx, lry, tile, s, t, dsdx, dtdy, flip, st,
                       m, texSize);
 }
@@ -108,6 +115,21 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
     FrameCtx *f = (FrameCtx *)user;
     int i;
     if (opcode == 0x00 && (w0 & 0xffu) == 0x42u) {
+        BtRecord rec;
+        /* DEC-112: a fill marker is drawn through the frame path, so the fill
+         * keeps the draw order with the triangles around it: flush the
+         * triangles batched so far first (frame_geom_flush), then queue the
+         * fill exactly as a GBI FILLRECT with the same words would. */
+        if (bt_record_peek(w1, &rec) && (BtRecKind)rec.kind == BT_REC_FILL) {
+            frame_geom_flush();
+            frame_rdp_mark_draw(f);
+            f->stats.hostFills++;
+            frame_rdp_fill_raw(f, rec.a[0], rec.a[1], rec.a[2], rec.a[3],
+                               rec.rgba);
+            return;
+        }
+        /* Any other record (and an invalid marker: bt_record_draw counts its
+         * own error) is drawn the way B0 defined it. */
         bt_record_draw(w1);
         return;
     }
@@ -269,7 +291,10 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
     memset(f->rdpTargetDirty, 0, sizeof(f->rdpTargetDirty));
     f->screenDirty = 0;
     f->stats.tasks = 1;
-    gbi_reset(f->decoder);
+    /* DEC-116: a new task resets the RSP state only. The RDP state (combiner,
+     * other mode, colours, tiles, texture image) survives, as gDPInfo does in
+     * GLideN64 (RSP.cpp:124-155, RSP_SetDefaultState is RSP_Init's only). */
+    gbi_reset_task(f->decoder);
     frame_geom_begin(f);
     rc = gbi_run(f->decoder, &f->mem, dlAddr, &cb);
     if (rc < 0) {

@@ -77,4 +77,50 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
     reset();cmd(128,0xE4789ABC,0x07012345); /* gsDPTextureRectangle(0x123,0x456,0x789,0xabc,7,...): coords in upper w0, lower w1 */ cmd(136,0xE1000000,0xFEDCBA98); /* gsDPHalf1: texture S/T */ cmd(144,0xF1000000,0x89ABCDEF); /* gsDPHalf2: derivatives */ cmd(152,0xE5789ABC,0x07012345); /* gsDPTextureRectangleFlip(... same bounds ...) */ cmd(160,0xE1000000,0x12345678);cmd(168,0xF1000000,0x9ABCDEF0);cmd(176,0xDF000000,0);m=memory();gbi_reset(d);rectCalls=0;r=gbi_run(d,&m,128,&cb);check(r==0&&rectCalls==2,"TEXRECT and TEXRECTFLIP execute");check(rectValue[0][0]==0x012&&rectValue[0][1]==0x345&&rectValue[0][2]==0x789&&rectValue[0][3]==0xabc&&rectValue[0][4]==7&&rectValue[0][5]==-292&&rectValue[0][6]==-17768&&rectValue[0][7]==-30293&&rectValue[0][8]==-12817&&rectValue[0][9]==0,"TEXRECT coordinates, tile and signed S/T derivatives decode");check(rectValue[1][9]==1&&rectValue[1][5]==0x1234&&rectValue[1][6]==0x5678&&rectValue[1][7]==(int16_t)0x9abc&&rectValue[1][8]==(int16_t)0xdef0,"TEXRECTFLIP carries its own signed coordinates and flip flag");
     reset();m=memory();gbi_reset(d);r=gbi_run(d,&m,5000,NULL);check(r<0,"bad address is error");
     reset();{unsigned a;for(a=128;a<128+40*8;a+=8)cmd(a,0xDE000000,a+8);cmd(128+40*8,0xDF000000,0);}m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r<0,"DL stack overflow is error");
+    /* DEC-116: a new task keeps the RDP's state and clears the RSP's.
+     *
+     * cap_15800's TEXRECT task (0x80159600) issues no G_SETCOMBINE at all and
+     * relies on the previous task's FC129804/3F15FFFF. GLideN64's
+     * RSP_ProcessDList resets gSP only; gDP.combine survives until
+     * RSP_SetDefaultState (RSP.cpp:206-224, called only from RSP_Init). bt used
+     * to memset the whole GbiState per task, so the TEXRECTs drew with 0/0,
+     * which the uber-shader's BT_CC_CUSTOM path evaluates as black.
+     *
+     * List 1 (128) sets the combiner, blend colour and geometry mode and draws;
+     * list 2 (256) draws without setting any of them. gbi_reset_task between the
+     * runs must keep the RDP three and clear the RSP one. */
+    {
+        reset();
+        vtx(1024,1,2,3);vtx(1040,4,5,6);vtx(1056,7,8,9);
+        cmd(128,0xFC129804,0x3F15FFFF);         /* gsDPSetCombine */
+        cmd(136,0xF9000000,0x00000080);         /* gsDPSetBlendColor */
+        cmd(144,0xD9000000,0x00000400);         /* gsSPLoadGeometryMode(G_CULL_BACK) */
+        cmd(152,0x01003006,1024);               /* gsSPVertex(v,3,0) */
+        cmd(160,0x05000204,0);                  /* gsSP1Triangle */
+        cmd(168,0xDF000000,0);
+        cmd(256,0x01003006,1024);               /* list 2: vertex load only */
+        cmd(264,0x05000204,0);                  /* gsSP1Triangle */
+        cmd(272,0xDF000000,0);
+        m=memory();
+        gbi_reset(d);
+        r=gbi_run(d,&m,128,&cb);
+        check(r==0&&tris==1,"DEC-116 list 1 draws");
+        check(receivedState.combine[0]==0xFC129804&&
+              receivedState.combine[1]==0x3F15FFFF&&
+              receivedState.blend[3]==0x80&&
+              receivedState.geometryMode==0x00000400,
+              "DEC-116 list 1 sees its own state");
+
+        tris=0;memset(&receivedState,0,sizeof receivedState);
+        gbi_reset_task(d);
+        r=gbi_run(d,&m,256,&cb);
+        check(r==0&&tris==1,"DEC-116 list 2 draws");
+        check(receivedState.combine[0]==0xFC129804&&
+              receivedState.combine[1]==0x3F15FFFF,
+              "DEC-116 list 2 still sees list 1's combiner (gDP survives)");
+        check(receivedState.blend[3]==0x80,
+              "DEC-116 list 2 still sees list 1's blend colour");
+        check(receivedState.geometryMode==0,
+              "DEC-116 list 2 does not see list 1's geometry mode (gSP resets)");
+    }
     gbi_destroy(d);if(failures){fprintf(stderr,"%d tests failed\n",failures);return 1;}puts("test_gbi: all checks passed");return 0;}

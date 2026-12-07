@@ -82,6 +82,49 @@ void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); iden
      * gbi_texgen_st normalizes the inverse-transformed result anyway, and a
      * uniform scale drops out of that. */
     d->st.lookat[0][1]=1.0f; d->st.lookat[1][0]=1.0f; d->st.lookatEnable=1; }
+/* DEC-116: a new graphics task resets the RSP's state but NOT the RDP's.
+ *
+ * GLideN64's RSP_ProcessDList (RSP.cpp:124-155) resets only the gSP half:
+ * geometry mode, the matrix stack, the vertex cache and tri_num. The RDP
+ * registers live in gDPInfo (gDP.h:133-215) and survive until
+ * RSP_SetDefaultState, which only RSP_Init calls (RSP.cpp:206-224, :359). The
+ * combine words, other mode, env/prim/blend colours, tile descriptors and the
+ * texture image address are therefore still in force when a task draws without
+ * setting them.
+ *
+ * cap_15800 needs this: its 34 TEXRECTs (task 9, display list 0x80159600) never
+ * issue G_SETCOMBINE, so the previous task's FC129804/3F15FFFF must still be
+ * active. bt used to memset it to 0/0, and the uber-shader's BT_CC_CUSTOM path
+ * then evaluated (0-0)*0+0 for every channel: the present was black.
+ *
+ * gSP half: cleared here, including the RSP texture-enable block (texOn,
+ * texTile, texLevels, texScale*), which gSPTexture sets (RSP.cpp:209). GLideN64
+ * leaves texturePersp on across tasks (RSP.cpp:155); bt keeps it here so a task
+ * that draws before setting it samples the same way GLideN64 does.
+ *
+ * The matrix stack, the vertex cache and the per-run counters are rebuilt by
+ * gbi_reset, exactly as they are at the start of a task in the ucode. */
+void gbi_reset_task(GbiDecoder *d) {
+    GbiState gdp;
+    int i;
+    if(!d)return;
+    gdp=d->st;          /* keep the RDP half */
+    gbi_reset(d);       /* matrices, vertex cache, counters, defaults */
+    d->st=gdp;          /* put the RDP half back */
+    d->st.geometryMode=0;
+    d->st.numLights=0;
+    for(i=0;i<4;i++)d->st.clipRatio[i]=0;
+    d->st.perspNorm=0;
+    d->st.fogMul=d->st.fogOff=0;
+    d->st.lightMoveCount=0;
+    memset(d->st.lights,0,sizeof d->st.lights);
+    d->st.lookat[0][0]=d->st.lookat[0][2]=0.0f;
+    d->st.lookat[1][1]=d->st.lookat[1][2]=0.0f;
+    d->st.lookat[0][1]=1.0f; d->st.lookat[1][0]=1.0f;
+    d->st.lookatEnable=1;
+    d->st.texOn=0; d->st.texTile=0; d->st.texLevels=0;
+    d->st.texScaleS=d->st.texScaleT=0;
+}
 int gbi_matrix_count(const GbiDecoder *d) { return d?d->matrixCount:0; }
 uint32_t gbi_matrix_underflows(const GbiDecoder *d) { return d?d->matrixUnderflows:0; }
 uint32_t gbi_matrix_overflows(const GbiDecoder *d) { return d?d->matrixOverflows:0; }
@@ -227,21 +270,33 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xF8: d->st.fog[0]=w1>>24;d->st.fog[1]=w1>>16;d->st.fog[2]=w1>>8;d->st.fog[3]=w1;break;
         case 0xF9: d->st.blend[0]=w1>>24;d->st.blend[1]=w1>>16;d->st.blend[2]=w1>>8;d->st.blend[3]=w1;break;
         case 0xF7: d->st.fill[0]=w1>>24;d->st.fill[1]=w1>>16;d->st.fill[2]=w1>>8;d->st.fill[3]=w1;break;
-        case 0xFD: d->imageAddr=w1;d->imagePhys=resolve_segment(&work,w1);d->imageFmt=(uint8_t)((w0>>21)&7);d->imageSiz=(uint8_t)((w0>>19)&3);d->st.imageWidth=(uint16_t)((w0&0xfffu)+1u);d->st.texImageAddr[0]=w1; d->st.texImagePhys[0]=d->imagePhys; break;
+        case 0xFD: d->imageAddr=w1;d->imagePhys=resolve_segment(&work,w1);d->imageFmt=(uint8_t)((w0>>21)&7);d->imageSiz=(uint8_t)((w0>>19)&3);d->st.imageWidth=(uint16_t)((w0&0xfffu)+1u);d->st.imageSize=d->imageSiz;d->st.texImageAddr[0]=w1; d->st.texImagePhys[0]=d->imagePhys; break;
         case 0xF5: { unsigned t=(w1>>24)&7; d->st.tile[t].fmt=(w0>>21)&7;d->st.tile[t].siz=(w0>>19)&3;d->st.tile[t].line=(w0>>9)&0x1ff;d->st.tile[t].tmem=w0&0x1ff;d->st.tile[t].palette=(w1>>20)&15;d->st.tile[t].cmt=(w1>>18)&3;d->st.tile[t].maskT=(w1>>14)&15;d->st.tile[t].shiftT=(w1>>10)&15;d->st.tile[t].cms=(w1>>8)&3;d->st.tile[t].maskS=(w1>>4)&15;d->st.tile[t].shiftS=w1&15; break; }
-        case 0xF3: case 0xF4: case 0xF0: { unsigned t=(w1>>24)&7; if(op==0xF0){d->st.tlutAddr=d->imageAddr;d->st.tlutPhys=d->imagePhys;d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);}else if(t<8){d->st.texImageAddr[t]=d->imageAddr;d->st.texImagePhys[t]=d->imagePhys;d->st.loadKind[t]=(uint8_t)(op==0xF3?1:2);
-            /* DEC-87: G_LOADBLOCK carries the row stride as dxt (w1 bits 0-11),
-             * in 1/2048 of a 64-bit word per scanline. gbi.h defines the
-             * inverse, CALC_DXT(width, b_txl) = 2^11 / TXL2WORDS(width, b_txl)
-             * (bk-decomp include/2.0L/PR/gbi.h:3267), so the tile's line field
-             * (bytes per row / 8, i.e. 64-bit words per row) is 2048 / dxt.
-             * Without this a LOADBLOCK tile kept whatever line its G_SETTILE
-             * left, which is 0 in the models that load with G_LOADBLOCK.
-             * Checked against the SETTILE line the same models emit for the
-             * same texture: dxt 1024 -> 2 (32-wide CI4), 512 -> 4 (64-wide
-             * CI4), 128 -> 16 (32-wide RGBA32). dxt 0 means "no block". */
-            if(op==0xF3 && (w1&0xfffu)!=0)d->st.tile[t].line=(uint8_t)((2048u/(w1&0xfffu))&0x1ffu);
-        } break; }
+        case 0xF3: case 0xF4: case 0xF0: {
+            unsigned t=(w1>>24)&7;
+            if(op==0xF0) {
+                d->st.tlutAddr=d->imageAddr;
+                d->st.tlutPhys=d->imagePhys;
+                d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);
+            } else if(t<8) {
+                d->st.texImageAddr[t]=d->imageAddr;
+                d->st.texImagePhys[t]=d->imagePhys;
+                d->st.loadKind[t]=(uint8_t)(op==0xF3?1:2);
+                /* GLideN64 gDPLoadTile/gDPLoadBlock both call
+                 * gDPSetTileSize(tile, uls, ult, lrs, ...). These load bounds
+                 * are distinct from the render tile's later sampled window. */
+                d->st.tile[t].uls=(uint16_t)((w0>>12)&0xfffu);
+                d->st.tile[t].ult=(uint16_t)(w0&0xfffu);
+                d->st.tile[t].lrs=(uint16_t)((w1>>12)&0xfffu);
+                if(op==0xF4)
+                    d->st.tile[t].lrt=(uint16_t)(w1&0xfffu);
+                /* DEC-87: G_LOADBLOCK carries row stride as dxt (w1 bits
+                 * 0-11), inverse CALC_DXT: line = 2048 / dxt 64-bit words. */
+                if(op==0xF3 && (w1&0xfffu)!=0)
+                    d->st.tile[t].line=(uint8_t)((2048u/(w1&0xfffu))&0x1ffu);
+            }
+            break;
+        }
         case 0xF2: { unsigned t=(w1>>24)&7;d->st.tile[t].uls=(w0>>12)&0xfff;d->st.tile[t].ult=w0&0xfff;d->st.tile[t].lrs=(w1>>12)&0xfff;d->st.tile[t].lrt=w1&0xfff;break; }
         case 0xFF: if(cb&&cb->setcimg)cb->setcimg(cb->user,w1,(w0>>21)&7,(w0>>19)&3,(w0&0xfff)+1);break;
         case 0xFE: if(cb&&cb->setzimg)cb->setzimg(cb->user,w1);break;

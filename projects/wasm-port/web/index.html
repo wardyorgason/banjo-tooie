@@ -253,6 +253,8 @@ self.onmessage = function (e) {
   //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
   //   every VI / VI origin change (default) / color image change; depth to RDRAM off/VRAM/software)
   //   ?scale=1..4   bt renderer internal resolution scale (DEC-114; default 1)
+  //   ?phaseb=fills,text,...   phase B group list with ?render=bt (DEC-112);
+  //   empty (?phaseb=) means no group, so the phase A code path runs
   var glArgs = [];
   var scaleArg = null;
   params.forEach(function (value, key) {
@@ -262,6 +264,10 @@ self.onmessage = function (e) {
     // ?scale=N: only the digits reach the wasm as --scale=N (main.cpp clamps
     // 1..4); anything else stays at the default of 1.
     if (key === 'scale') { if (/^[0-9]+$/.test(value)) { scaleArg = value; glArgs.push('--scale=' + value); } }
+    // ?phaseb=fills,text,...: letters, digits, commas and underscores only
+    // (anything else is ignored); reaches the wasm as --phaseb=, which
+    // main.cpp stores before the game starts.
+    if (key === 'phaseb' && /^[A-Za-z0-9_,]*$/.test(value)) glArgs.push('--phaseb=' + value);
   });
 
   // DEC-117: the bt renderer draws the frame at N times the N64 size and

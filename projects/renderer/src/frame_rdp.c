@@ -130,22 +130,28 @@ void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4])
     }
 }
 
-void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
-                        const GbiState *st)
+/* DEC-112: the draw half of frame_rdp_fillrect, split out so the phase B fill
+ * marker (BT_REC_FILL, frame.c cb_command) can queue exactly the fill the GBI
+ * FILLRECT queues for the same rectangle and fill word. ulx..lry are the GBI
+ * FILLRECT fields in pixels (inclusive lower-right), and cycle is the GBI
+ * cycle type: a FILL cycle draws the lower-right edge, so both callers pass 3
+ * (G_CYC_FILL) for these rectangles, exactly as the game's fill list sets it
+ * (D_8011A730: SETOTHERMODE cycle type FILL) before the original FILLRECT ran.
+ * The colour word is the G_SETFILLCOLOR word the fill colour state holds. */
+static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                           int cycle, uint32_t fillWord)
 {
     int x, y, w, h;
     uint8_t color[4];
-    if (!f || !st || lrx < ulx || lry < uly) return;
+
+    if (!f || lrx < ulx || lry < uly) return;
     if (f->depthImageAddr != 0 && f->colorImageAddr == f->depthImageAddr) {
         bt_clear((const uint8_t[4]){0,0,0,255}, 0, 1);
         return;
     }
-    /* GLideN64 gDP.cpp:797-800: a FILL cycle draws the lower-right edge
-     * (++lrx/++lry); otherwise only a zero-height rect is widened (lry == uly
-     * -> ++lry). COPY does not add the edge. */
     {
-        int includeLast = cycle_type(st) == (int)G_CYC_FILL;
-        int zeroHeight = cycle_type(st) != (int)G_CYC_FILL && lry == uly;
+        int includeLast = cycle == (int)G_CYC_FILL;
+        int zeroHeight = cycle != (int)G_CYC_FILL && lry == uly;
 
         frame_rdp_rect_bounds(f, ulx, uly, lrx, zeroHeight ? lry + 1 : lry,
                               includeLast, &x, &y, &w, &h);
@@ -157,15 +163,32 @@ void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                       f->width, f->height);
     if (w <= 0 || h <= 0) return;
     frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
-    frame_rdp_fill_color(((uint32_t)st->fill[0] << 24) | ((uint32_t)st->fill[1] << 16) |
-                         ((uint32_t)st->fill[2] << 8) | (uint32_t)st->fill[3],
-                         f->colorImageSize, color);
+    frame_rdp_fill_color(fillWord, f->colorImageSize, color);
     if (f->traceEnabled) {
         fprintf(stderr, "FBTRACE task=%d FILLRECT img=0x%08X rect=(%d,%d %dx%d) color=%u,%u,%u,%u\n",
                 f->traceTask, (unsigned)f->colorImageAddr, x, y, w, h,
                 color[0], color[1], color[2], color[3]);
     }
     bt_draw_fill(x, y, w, h, color);
+}
+
+void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                        const GbiState *st)
+{
+    if (!f || !st) return;
+    fill_rect_draw(f, ulx, uly, lrx, lry, cycle_type(st),
+                   ((uint32_t)st->fill[0] << 24) | ((uint32_t)st->fill[1] << 16) |
+                   ((uint32_t)st->fill[2] << 8) | (uint32_t)st->fill[3]);
+}
+
+/* DEC-112: the phase B fill marker: the rectangle and the raw fill word the
+ * game's func_800BC474/func_800BC5B0 would have sent as SETFILLCOLOR +
+ * FILLRECT. G_CYC_FILL because D_8011A730 sets the FILL cycle type before the
+ * original FILLRECT ran, so the lower-right edge is drawn either way. */
+void frame_rdp_fill_raw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                        uint32_t fillWord)
+{
+    fill_rect_draw(f, ulx, uly, lrx, lry, (int)G_CYC_FILL, fillWord);
 }
 
 void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile,

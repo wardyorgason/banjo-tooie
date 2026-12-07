@@ -75,6 +75,10 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
 void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtrans[4]);
 void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h);
 void frame_geom_end(FrameCtx *f);
+/* DEC-112: turn the triangles batched so far into queued draws immediately;
+ * frame.c's marker branch calls it before a fill record so the draw order in
+ * the queue matches the display list. */
+void frame_geom_flush(void);
 float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
 void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
                           const float modelview[16], uint8_t rgb[3]);
@@ -82,6 +86,10 @@ void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
 /* --- frame_rdp.c (A4) ----------------------------------------------------- */
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                         const GbiState *st);
+/* DEC-112: the phase B fill marker's draw: the GBI rectangle (ulx..lry,
+ * inclusive lower-right edge, in pixels) and the raw G_SETFILLCOLOR word. */
+void frame_rdp_fill_raw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                        uint32_t fillWord);
 /* DEC-95: expand a G_SETFILLCOLOR word to RGBA8 the way GLideN64
  * gDPGetFillColor does (5551 when colorImageSize < 3, RGBA8 otherwise). */
 void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4]);
@@ -110,6 +118,9 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
  * when the backend cannot create one. texSize gets the tile size in texels
  * (0,0 if untextured), for UV scaling. */
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2]);
+/* G_TEXRECT is textured even when the RSP G_TEXTURE enable bit is clear. */
+BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
+                                      int texSize[2]);
 
 /* A5: cache bookkeeping. The table is bounded; a miss past the limit evicts
  * the least recently used entry. */
@@ -136,5 +147,9 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
 void frame_material_census_reset(void);
 int  frame_material_census_enabled(void);
 void frame_material_census_dump(FILE *fp);
+
+/* DEC-116: the cached entry's cull mode (0 none, 1 front, 2 back), so a test
+ * can see that a TEXRECT material never culls. -1 for an unknown handle. */
+int frame_material_cull(BtMaterial m);
 
 #endif /* BTREND_FRAME_INTERNAL_H */
