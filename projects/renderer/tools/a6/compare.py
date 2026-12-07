@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A6 A/B oracle (DEC-85, rev2): compare GLideN64 native replay (side A) with
-bt_replay (side B) for the 17 matching captures.
+bt_replay (side B) for a capture set (default: the 17 matching captures;
+DEC-99 adds the gameplay set selected by CAPSET/CAPROOT in a6_run.sh).
 
 Frame matching: events.bin is a uint32 stream; type 1 = OSTask (draw),
 type 2 = VI update (side A writes vi_<n>.png per event). Side B draws every
@@ -47,10 +48,11 @@ import glob
 import numpy as np
 from PIL import Image
 
-CAPROOT = "/home/ward/source/bt-bench/tmp/webnm/frames/cull/matching"
-ADIR = "/home/ward/source/bt-bench/tmp/webnm/frames/a6gl"
-BDIR = "/home/ward/source/bt-bench/tmp/render/t7/a3/a6"
-TABLE = os.path.join(BDIR, "table.txt")
+CAPROOT = os.environ.get(
+    "CAPROOT", "/home/ward/source/bt-bench/tmp/webnm/frames/cull/matching")
+ADIR = os.environ.get("ADIR", "/home/ward/source/bt-bench/tmp/webnm/frames/a6gl")
+BDIR = os.environ.get("BDIR", "/home/ward/source/bt-bench/tmp/render/t7/a3/a6")
+TABLE = os.environ.get("TABLE", os.path.join(BDIR, "table.txt"))
 
 DST_W, DST_H = 304, 228             # both sides compared at 304x228
 BLACK = 8                           # "near black" threshold per channel
