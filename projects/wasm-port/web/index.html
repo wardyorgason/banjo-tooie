@@ -137,7 +137,9 @@ var stalledAt = 0;
 
 function post(body) {
   try {
-    fetch('/log?s=' + cfg.session, { method: 'POST', body: body }).then(function () {},
+    // A blob worker cannot resolve '/log' against its blob: URL, so the page
+    // sends its origin in the init message.
+    fetch(cfg.origin + '/log?s=' + cfg.session, { method: 'POST', body: body }).then(function () {},
       function () { /* dropped: the worker keeps going */ });
   } catch (e) {
     /* dropped */
@@ -407,9 +409,12 @@ self.onmessage = function (e) {
       var src = document.getElementById('bt-log-worker').textContent;
       var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
       serverWorker = new Worker(url);
-      serverWorker.onerror = function () { /* the page keeps going */ };
+      serverWorker.onerror = function (e) {
+        serverLine('[page]', 'log worker error: ' + (e && e.message ? e.message : e));
+      };
       serverWorker.postMessage({
         type: 'init',
+        origin: location.origin,
         buffer: Module.btMemory(),
         ring: info.logRing,
         ringSize: info.logRingSize,
