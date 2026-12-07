@@ -1,9 +1,12 @@
 #include "gbi_decode.h"
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define CACHE 32
 #define MSTACK 33 /* GLideN64 stackSize defaults to 32 plus base matrix */
+#define G_TEXTURE_GEN        0x00040000u  /* GLideN64 GBI.h:83 */
+#define G_TEXTURE_GEN_LINEAR 0x00080000u  /* GLideN64 GBI.h:84 */
 #define MATRIX_TABLE 8192
 #define STEP_LIMIT 4000000
 #define CALL_LIMIT 32
@@ -72,7 +75,13 @@ uint16_t gbi_read16(const GbiMemory *m,uint32_t a) { uint8_t b[2]; if(gbi_read_b
 uint32_t gbi_read32(const GbiMemory *m,uint32_t a) { uint8_t b[4]; if(gbi_read_bytes(m,a,b,4))return 0; return ((uint32_t)b[0]<<24)|((uint32_t)b[1]<<16)|((uint32_t)b[2]<<8)|b[3]; }
 GbiDecoder *gbi_create(void) { GbiDecoder *d=(GbiDecoder*)calloc(1,sizeof *d); if(d)gbi_reset(d); return d; }
 void gbi_destroy(GbiDecoder *d) { free(d); }
-void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0; }
+void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0;
+    /* DEC-96: GLideN64's default LookAt (RSP_SetDefaultState, RSP.cpp:214-215):
+     * xyz[0] = (0,1,0), xyz[1] = (1,0,0), enabled. gSPLookAt normalizes the
+     * records; the stored directions are kept un-normalized here because
+     * gbi_texgen_st normalizes the inverse-transformed result anyway, and a
+     * uniform scale drops out of that. */
+    d->st.lookat[0][1]=1.0f; d->st.lookat[1][0]=1.0f; d->st.lookatEnable=1; }
 int gbi_matrix_count(const GbiDecoder *d) { return d?d->matrixCount:0; }
 uint32_t gbi_matrix_underflows(const GbiDecoder *d) { return d?d->matrixUnderflows:0; }
 uint32_t gbi_matrix_overflows(const GbiDecoder *d) { return d?d->matrixOverflows:0; }
@@ -166,7 +175,26 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
             else if(idx==0x04){ unsigned slot=offset==0x00?0:offset==0x04?1:offset==0x14?2:offset==0x1c?3:4; if(slot<4)d->st.clipRatio[slot]=w1; }
             break; }
         case 0xDC: { unsigned idx=w0&0xff; unsigned moveOff=((w0>>8)&0xffu)*8u; size_t off;
-            if(idx==0x0a && moveOff>=48u && moveOff<48u+12u*24u &&
+            if(idx==0x0a && moveOff<48u && moveOff%24u==0 &&
+               image_offset(&work,w1,12,&off)==0) {
+                /* DEC-96: F3DEX2 MoveMem G_MV_LIGHT with offset < 48 is a
+                 * LookAt record (GLideN64 uCodes/F3DEX2.cpp:35-43: n =
+                 * offset/24, n < 2 -> gSPLookAt). Same 12-byte Light layout as
+                 * the light records below: bytes 9,10,11 hold z,y,x as s8
+                 * (GBI.h:472-477). gSPLookAt (gSP.cpp:440-446) stores the raw
+                 * direction, then normalizes and sets
+                 * lookatEnable = (n==0) || (n==1 && (x||y)); the raw value is
+                 * stored here because gbi_texgen_st normalizes the transformed
+                 * result anyway (a uniform scale drops out). */
+                unsigned n=moveOff/24u;
+                uint8_t raw[12];
+                if(gbi_read_bytes(&work,w1,raw,sizeof(raw))==0) {
+                    d->st.lookat[n][0]=(int8_t)raw[11]*(1.0f/127.0f);
+                    d->st.lookat[n][1]=(int8_t)raw[10]*(1.0f/127.0f);
+                    d->st.lookat[n][2]=(int8_t)raw[9]*(1.0f/127.0f);
+                    d->st.lookatEnable=(uint8_t)((n==0)||(n==1&&(raw[11]!=0||raw[10]!=0)));
+                }
+            } else if(idx==0x0a && moveOff>=48u && moveOff<48u+12u*24u &&
                moveOff%24u==0 &&
                image_offset(&work,w1,12,&off)==0) {
                 unsigned light=moveOff/24u-2u;
@@ -249,3 +277,116 @@ int gbi_run(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks 
 }
 int gbi_last_error(const GbiDecoder *d) { return d?d->lastError:0; }
 uint32_t gbi_error_count(const GbiDecoder *d) { return d?d->errorCount:0; }
+
+/* DEC-96: G_TEXTURE_GEN, GLideN64 gSPProcessVertex (gSP.cpp:888-916).
+ *
+ * Modelview convention, derived from frame_geom_light_rgb (src/frame_geom.c),
+ * which already matches GLideN64's light handling: GLideN64 stores the
+ * modelview as mtx[row][col] and InverseTransformVectorNormalize
+ * (3DMath.cpp:36-44) computes dst[0] = mtx[0][0]*s0 + mtx[0][1]*s1 +
+ * mtx[0][2]*s2, i.e. dst.x = ROW 0 of mtx dotted with s. In the decoder's
+ * layout, M[r][c] = arr[c*4+r], so row 0 of M is arr[0], arr[4], arr[8] --
+ * exactly the indices the light loop uses (dir[0] = mv[0]*s0 + mv[4]*s1 +
+ * mv[8]*s2). Therefore a LookAt axis is transformed with the SAME three
+ * indices as a light direction, row by row over arr indices
+ * (0,4,8), (1,5,9), (2,6,10), then normalized (GLideN64
+ * gSPUpdateLookatVectors, gSP.cpp:461-467, does this once per
+ * CHANGED_LOOKAT; here it is per vertex).
+ *
+ * GLideN64 then dots the normal with the view-space axes (gSP.cpp:894-896):
+ *   x = dot(i_xyz[0], normal), y = dot(i_xyz[1], normal)
+ * and maps (gSP.cpp:905-916; G_TEXTURE_GEN_LINEAR at 905-912):
+ *   LINEAR: v = acosf(-d) * 325.94931f   (d clamped to [-1,1] first)
+ *   else:   v = (d + 1) * 512
+ * Those values are in texels for GLideN64 (its regular vertex st is also
+ * texels: _FIXED2FLOAT(st,5) = st/32, gSP.cpp:951). bt's vertex uv holds the
+ * raw S11.5 value and bt converts regular st to texels by /32, so the matching
+ * raw is 32 * texels:
+ *   raw = (d + 1) * 16384                     (non-linear)
+ *   raw = acosf(-d) * 325.94931f * 32         (linear)
+ * Both then flow through bt's own uvScale/tw normalisation
+ * (src/gfx_sokol.c:1663, src/material.c:817), identical to the regular path,
+ * so the G_TEXTURE scale needs no handling here. GLideN64's shader halves
+ * texCoord when uTexturePersp == 0 (glsl_CombinerProgramBuilderFast.cpp:67);
+ * that bit (G_MDSFT_TEXTPERSP, GBI.h:290) is bit 19 of otherModeH, which these
+ * models never write (their SETOTHERMODE_H touches only the cycle-type field at
+ * sft 20) and RSP.cpp:144 leaves at G_TP_PERSP (1), so no factor of 0.5 is
+ * applied. Checked empirically as well (DEC-96): both constants were run
+ * through the full gate and the A6 oracle; x32 scored empty=64 (x16: 67 =
+ * the baseline, i.e. x16 undoes three fixes), x16 undid the three newly-textured
+ * models (1989/1990/1991), and 1702's white=812pm and the A6 median 17.52 were
+ * identical for both, so x32 (no persp halving) is kept.
+ *
+ * With LookAt off, GLideN64 forward-transforms the normal instead
+ * (gSP.cpp:897-903, TransformVectorNormalize 3DMath.cpp:23-34: vres[0] =
+ * mtx[0][0]*v0 + mtx[1][0]*v1 + mtx[2][0]*v2, i.e. column 0 of M = arr[0..2])
+ * and takes x,y as the first two components; the pre-scale by 128 drops out of
+ * the normalization. Callers gate on G_TEXTURE_GEN AND G_LIGHTING: GLideN64
+ * nests texgen inside its lighting block (gSP.cpp:872, 888) and the normal
+ * only exists when lighting is on. */
+void gbi_texgen_st(const GbiState *st, const float *modelview,
+                   const GbiVtx *v, int16_t out[2])
+{
+    float normal[3], d[2];
+    int k;
+
+    if (!st || !v || !out) return;
+    normal[0] = (int8_t)v->rgba[0] / 127.0f;
+    normal[1] = (int8_t)v->rgba[1] / 127.0f;
+    normal[2] = (int8_t)v->rgba[2] / 127.0f;
+    if (st->lookatEnable) {
+        for (k = 0; k < 2; k++) {
+            const float *src = st->lookat[k];
+            float axis[3], len;
+
+            if (modelview) {
+                axis[0] = modelview[0] * src[0] + modelview[4] * src[1] +
+                          modelview[8] * src[2];
+                axis[1] = modelview[1] * src[0] + modelview[5] * src[1] +
+                          modelview[9] * src[2];
+                axis[2] = modelview[2] * src[0] + modelview[6] * src[1] +
+                          modelview[10] * src[2];
+            } else {
+                axis[0] = src[0]; axis[1] = src[1]; axis[2] = src[2];
+            }
+            len = sqrtf(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
+            if (len > 0.000001f) {
+                axis[0] /= len; axis[1] /= len; axis[2] /= len;
+            }
+            d[k] = normal[0] * axis[0] + normal[1] * axis[1] + normal[2] * axis[2];
+        }
+    } else {
+        float t[3], len;
+
+        if (modelview) {
+            t[0] = modelview[0] * normal[0] + modelview[1] * normal[1] +
+                   modelview[2] * normal[2];
+            t[1] = modelview[4] * normal[0] + modelview[5] * normal[1] +
+                   modelview[6] * normal[2];
+            t[2] = modelview[8] * normal[0] + modelview[9] * normal[1] +
+                   modelview[10] * normal[2];
+        } else {
+            t[0] = normal[0]; t[1] = normal[1]; t[2] = normal[2];
+        }
+        len = sqrtf(t[0] * t[0] + t[1] * t[1] + t[2] * t[2]);
+        if (len > 0.000001f) {
+            t[0] /= len; t[1] /= len; t[2] /= len;
+        }
+        d[0] = t[0];
+        d[1] = t[1];
+    }
+    for (k = 0; k < 2; k++) {
+        float val;
+
+        if (st->geometryMode & G_TEXTURE_GEN_LINEAR) {
+            if (d[k] < -1.0f) d[k] = -1.0f;
+            if (d[k] > 1.0f) d[k] = 1.0f;
+            val = acosf(-d[k]) * 325.94931f * 32.0f;   /* gSP.cpp:910, x32 */
+        } else {
+            val = (d[k] + 1.0f) * 512.0f * 32.0f;      /* gSP.cpp:913, x32 */
+        }
+        if (val > 32767.0f) val = 32767.0f;
+        if (val < -32768.0f) val = -32768.0f;
+        out[k] = (int16_t)lrintf(val);
+    }
+}

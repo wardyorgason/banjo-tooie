@@ -67,7 +67,32 @@ typedef struct {               /* material state at the time of a draw */
     int16_t fogMul, fogOff;   /* F3DEX2 MOVEWORD G_MW_FOG, signed 8.8 */
     uint32_t lightMoveCount;  /* MOVEMEM light records accepted */
     struct { float color[3], color2[3], dir[3]; uint8_t valid; } lights[12];
+    /* DEC-96: the two LookAt records (F3DEX2 MoveMem G_MV_LIGHT with
+     * G_MVO_LOOKATX = 0 and G_MVO_LOOKATY = 24; GLideN64
+     * uCodes/F3DEX2.cpp:35-43 dispatches n = offset/24 with n < 2 to
+     * gSPLookAt), stored normalized as gSPLookAt does (gSP.cpp:446).
+     * lookat[0] is the S axis, lookat[1] the T axis of the look-at frame;
+     * lookatEnable follows gSP.cpp:444. Defaults match GLideN64's
+     * RSP_SetDefaultState (RSP.cpp:214-215: xyz[0] = (0,1,0),
+     * xyz[1] = (1,0,0), enabled). */
+    float lookat[2][3];
+    uint8_t lookatEnable;
 } GbiState;
+
+/* DEC-96: N64 texture-coordinate generation (G_TEXTURE_GEN), following
+ * GLideN64 gSPProcessVertex (src/gSP.cpp:888-916): the normal dotted with
+ * the (modelview-inverse-transformed) LookAt axes, then
+ *   G_TEXTURE_GEN_LINEAR: st = acosf(-d) * 325.94931f   (gSP.cpp:910)
+ *   otherwise:             st = (d + 1) * 512            (gSP.cpp:913)
+ * The result is converted to the raw S11.5 units a vertex's st field holds
+ * (x32; gSP.cpp's values are in texels, and bt's shader normalises raw/32 by
+ * the texture size, so raw = 32 * texels matches before the texture scale).
+ * modelview may be NULL (identity). Implemented in src/gbi_decode.c; the
+ * callers (frame_geom.c and the viewer) gate on G_TEXTURE_GEN | G_LIGHTING,
+ * because GLideN64 nests texgen inside its lighting block (gSP.cpp:872, 888)
+ * and the normal only exists with lighting on. */
+void gbi_texgen_st(const GbiState *st, const float *modelview,
+                   const GbiVtx *v, int16_t out[2]);
 
 typedef struct {
     void *user;

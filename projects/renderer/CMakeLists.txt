@@ -153,6 +153,8 @@ endif()
 # --- gbi decoder ------------------------------------------------------------
 add_library(gbidecode STATIC "${BT_ROOT}/src/gbi_decode.c")
 target_include_directories(gbidecode PUBLIC "${BT_ROOT}/include")
+# DEC-96: gbi_texgen_st uses sqrtf/acosf/lrintf.
+target_link_libraries(gbidecode PUBLIC m)
 
 if(NOT EMSCRIPTEN)
     enable_testing()
@@ -169,6 +171,13 @@ if(NOT EMSCRIPTEN)
     target_include_directories(test_gbi_swap PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_gbi_swap PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME gbi_swap COMMAND test_gbi_swap)
+
+    # DEC-96: G_TEXTURE_GEN matches GLideN64's gSPProcessVertex formula.
+    add_executable(test_texgen "${BT_ROOT}/tests/test_texgen.c")
+    target_link_libraries(test_texgen PRIVATE gbidecode)
+    target_include_directories(test_texgen PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_texgen PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME texgen COMMAND test_texgen)
 
     add_executable(bt_census "${BT_ROOT}/tools/bt_census.c")
     target_link_libraries(bt_census PRIVATE gbidecode btasset)

@@ -109,6 +109,8 @@ static void dump_key(const char *path, int id, int g, const BtMatKey *k, int tri
 #define G_LIGHTING  0x00020000u
 #define G_CULL_BACK 0x00000400u
 #define G_CULL_FRONT 0x00000200u
+#define G_TEXTURE_GEN 0x00040000u          /* GLideN64 GBI.h:83 */
+#define G_TEXTURE_GEN_LINEAR 0x00080000u   /* GLideN64 GBI.h:84 */
 
 /* othermode_L bits (gbi.h: G_MDSFT_RENDERMODE = 3, so these are absolute). */
 #define OM_AA_EN         0x00000008u
@@ -458,6 +460,7 @@ typedef struct {
     int hasSt;                 /* DEC-87: some drawn triangle has a non-zero st */
     int firstVertexCount;      /* T7 diagnostics: up to 4 vertices, as decoded */
     GbiVtx firstVertex[4];
+    GbiDecoder *decoder;       /* DEC-96: for the per-vertex modelview (texgen) */
 } Collect;
 
 /* group_equal/fill_group compare and fill a BtMatGroup's key against the
@@ -593,6 +596,25 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
     c->tris[c->triCount].v[1] = v[1];
     c->tris[c->triCount].v[2] = v[2];
     c->tris[c->triCount].group = i;
+    /* DEC-96: G_TEXTURE_GEN (frame path: src/frame_geom.c) replaces the loaded
+     * st with coordinates generated from the normal and the LookAt. This must
+     * run here, not in build_resident: the LookAt state only exists on the
+     * decoder state at triangle time. The modelview is the one the vertex was
+     * loaded under (GbiVtx.mtx, same rule as the frame path), falling back to
+     * the live modelview when the index is out of range. firstVertex and hasSt
+     * above already captured the raw values as decoded. */
+    if ((st->geometryMode & (G_TEXTURE_GEN | G_LIGHTING)) ==
+        (G_TEXTURE_GEN | G_LIGHTING)) {
+        int k;
+
+        for (k = 0; k < 3; k++) {
+            const float *mv = c->decoder ?
+                gbi_matrix_modelview(c->decoder, (int)v[k].mtx) : NULL;
+
+            if (!mv && c->decoder) mv = gbi_modelview(c->decoder);
+            gbi_texgen_st(st, mv, &v[k], c->tris[c->triCount].v[k].st);
+        }
+    }
     c->triCount++;
 }
 
@@ -1010,6 +1032,7 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
 
     col->scene = scene;
     col->tris = tris;
+    col->decoder = dec;    /* DEC-96: per-vertex modelview for texgen */
     memset(&cb, 0, sizeof(cb));
     cb.user = col;
     cb.tri = on_triangle;

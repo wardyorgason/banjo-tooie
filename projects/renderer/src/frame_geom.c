@@ -42,6 +42,8 @@
 
 #define G_LIGHTING    0x00020000u
 #define G_FOG         0x00010000u
+#define G_TEXTURE_GEN 0x00040000u           /* GLideN64 GBI.h:83 */
+#define G_TEXTURE_GEN_LINEAR 0x00080000u    /* GLideN64 GBI.h:84 */
 
 #define FG_MAX_VERTS  65532    /* 16-bit indices */
 #define FG_MAX_MESHES 256      /* == BT_MAX_MESH in src/gfx_sokol.c */
@@ -463,6 +465,19 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         o->pos[2] = v[i].pos[2];
         o->uv[0] = v[i].st[0];
         o->uv[1] = v[i].st[1];
+        /* DEC-96: G_TEXTURE_GEN replaces the loaded st with coordinates
+         * generated from the normal and the LookAt, as GLideN64 does
+         * (gSP.cpp:888-916). It nests inside G_LIGHTING there, because the
+         * normal only exists with lighting on. The modelview is the one the
+         * vertex was loaded under, like the light transform above. */
+        if ((st->geometryMode & (G_TEXTURE_GEN | G_LIGHTING)) ==
+            (G_TEXTURE_GEN | G_LIGHTING)) {
+            const float *mv = f->decoder ?
+                gbi_matrix_modelview(f->decoder, (int)v[i].mtx) : NULL;
+
+            if (!mv) mv = lightModelview;
+            gbi_texgen_st(st, mv, &v[i], o->uv);
+        }
         if (st->geometryMode & G_LIGHTING) {
             frame_geom_light_rgb(st, &v[i], i, lightModelview, o->rgbaOrNormal);
         } else {
