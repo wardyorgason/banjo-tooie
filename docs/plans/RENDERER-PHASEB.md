@@ -43,12 +43,12 @@ The other options are worse:
 
 | Word | Contents |
 |---|---|
-| `w0` | opcode `0x00` (`G_NOOP`) with the low 8 bits of the record index |
-| `w1` | the high bits of the record index |
+| `w0` | opcode `0x00` (`G_NOOP`), with `0x42` in the low 8 bits to mark a record |
+| `w1` | the low 16 bits of the sequence number (high half), and the slot (low half) |
 
-- The record index is `(w1 << 8) | (w0 & 0xFF)`.
-- Index 0 is a bare no-op, and `bt_record_push` also returns 0 on overflow.
-- Indexes 1 to `BT_REC_MAX` select one record. A push that fails leaves the marker out, so the frame is short one draw and `bt_record_errors()` grows.
+- A `G_NOOP` without `0x42` in `w0` is a bare no-op.
+- The slot selects one record. The handler draws it only if the sequence number in the slot and in the marker agree. Otherwise `bt_record_errors()` grows and nothing is drawn.
+- If a push fails, the replacement writes the original GBI words for that call.
 
 `G_NOOP` is `0x00` (`bk-decomp/include/2.0L/PR/gbi.h:94`). The decoder already skips it (`gbi_decode.c:239`). Every command reaches `cb->command` (`gbi_decode.c:242`, `frame.c:104-116`). B0 adds only the handler. The F3DEX2 `G_NOOP` ignores `w1`, so a GLideN64 build tolerates a stray marker. Label: guess, from the microcode list and not from a test.
 
@@ -77,7 +77,7 @@ typedef struct {
     float uv[4];
 } BtRecord;              /* 64 bytes */
 
-void bt_record_reset(void);                    /* once for each task, before the decode */
+void bt_record_reset(void);                    /* at boot and in tests only */
 int  bt_record_push(const BtRecord *r);        /* the index (1 or more), or 0 on overflow */
 int  bt_record_count(void);                    /* records in the buffer */
 uint32_t bt_record_errors(void);               /* overflow and bad-index count */
@@ -85,7 +85,7 @@ uint32_t bt_record_skipped(void);              /* records kept on the GBI path *
 void bt_record_draw(uint32_t index);           /* the handler's one call */
 ```
 
-`BT_REC_MAX` is 4096 records. Label: guess. The largest screen that the text path draws is under 2000 quads, and the test checks the overflow error at record 4097.
+`BT_REC_MAX` is 8192 slots. Label: guess. The largest screen that the text path draws is under 2000 quads, so the ring holds more than two frames. The test writes the ring past one full turn and checks that an old marker gives an error.
 
 ### GLideN64
 
@@ -110,7 +110,16 @@ B0 adds one module. It is C99 and uses no C++.
 - `include/bt_record.h`: the record, the calls above and the group flags.
 - `src/bt_record.c`: the buffer, the bounds check, `bt_record_draw` and the group flags.
 - `src/frame.c`: one case in `cb_command` for opcode `0x00` with a nonzero index.
-- `btweb_render.cpp`: `bt_record_reset()` at the top of the task lambda, before `bt_frame_draw_task`.
+- `btweb_render.cpp`: no reset for each task. See "The record lifetime".
+
+### The record lifetime
+
+The game writes the records while it builds a display list. The renderer reads them later, when it decodes that list. The game can build the next list before the renderer decodes the current one. Thus a reset at the start of a decode removes records that a later list needs.
+
+- The buffer is a ring of `BT_REC_MAX` slots. `bt_record_push` writes at the next slot and returns its index. It never clears the ring.
+- Each slot holds a sequence number. The marker holds the low 16 bits of that number, so a slot that the ring wrote again gives an error, not a wrong draw.
+- Make `BT_REC_MAX` larger than the records of two frames. The game builds at most two lists before a decode.
+- The ring has one writer, the game thread, and one reader, the decode. Use a release store for the write position and an acquire load in the reader.
 
 ## Tasks
 
@@ -142,10 +151,10 @@ Do these steps:
 1. Add `include/bt_record.h` with the record and the calls above.
 2. Add `src/bt_record.c` with the buffer and the overflow count.
 3. Add the opcode `0x00` case in `cb_command`.
-4. Add `bt_record_reset()` at the top of the task lambda in `send_dl`.
+4. Do not reset the ring for each task.
 5. Add `tests/test_marker.c` and register it in `projects/renderer/CMakeLists.txt`.
 
-The handler checks each index against `bt_record_count()`. A bad index increments `bt_record_errors()` and draws nothing. An index of 0 draws nothing and counts nothing.
+The handler checks the slot against `BT_REC_MAX` and the sequence number. A bad marker increments `bt_record_errors()` and draws nothing. A bare `G_NOOP` draws nothing and counts nothing.
 
 Each record occupies a fixed 64-byte slot. A copy is one `memcpy`, and a host call needs no allocation. `bt_record_push` copies the values and returns the slot number. `bt_record_draw` reads the slot, switches on `kind`, and calls `bt_draw_fill`, `bt_draw_material_quad`, `bt_scissor`, `bt_target_bind` or `bt_camera` (`bt_gfx.h:87-126`).
 
@@ -153,7 +162,8 @@ Done when:
 
 - `build/native/test_marker` passes and prints `0 errors`.
 - Three markers reach three handler calls, in the same order.
-- A marker with an index of 100000 gives 1 error and no call.
+- A marker with a slot of 100000 gives 1 error and no call.
+- A marker whose slot the ring wrote again gives 1 error and no call.
 - A list with markers gives `st.unknownOps == 0`.
 - The word-swapped image gives the same order.
 - `ctest --test-dir build/native` shows 0 failures.
@@ -345,7 +355,7 @@ These stay on the GBI path until phase C converts the assets:
 ## Risks
 
 1. **The weak-symbol override.** The mechanism needs clang (`notes/recomp-host-calls.md`, section 2). The web build uses Emscripten. A native GCC port must change the config.
-2. **The record buffer and a re-sent task.** The port can send a yielded task again (`src/core1/1E2B840.c:331,374`). Label: guess that the port decodes each send before the next build, so one reset for each send is correct. If a task can arrive twice without a rebuild, the second decode sees the first task's records. Add a task stamp to catch it in B0.
+2. **The record buffer and a re-sent task.** The port can send a yielded task again (`src/core1/1E2B840.c:331,374`). A second decode of the same list reads the same slots again. That is correct while the ring has not written them again, and the sequence check catches the other case. Label: guess, not yet measured.
 3. **The marker size.** One byte of the opcode carries the low index bits. A record past 4096 is lost with one error. Label: guess that 4096 is enough.
 4. **The text pattern frame.** It falls back to the GBI path. The A6 number must count those frames as a skipped group.
 5. **The A6 threshold.** A 1.0 rise allows small rounding changes in the 5551 fills. The lead sets the final number.
