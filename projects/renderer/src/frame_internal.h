@@ -38,8 +38,10 @@ typedef struct {
     uint32_t rdpTargetAddrs[8];
     int rdpTargetWidths[8];
     int rdpTargetDirty[8];
+    int rdpTargetDrawn[8];      /* DEC-95: drew at least once (survives readback) */
     int screenDirty;
     int rdpTargetCount;
+    uint32_t viOrigin, lastScreenAddr;   /* DEC-95: raw VI origin, not a buffer base */
     struct { uint32_t addr; uint32_t bytes; int width, fmt, siz; int written; } traceImages[32];
     int traceImageCount, traceTask, traceOp, traceEnabled;
     /* DEC-86: the last readback's raw RGBA, kept while BT_FB_TRACE is set so a
@@ -75,6 +77,7 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2]);
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width);
+void frame_rdp_present(FrameCtx *f);
 int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
 /* DEC-86: pack readback RGBA into the RDRAM copy as the colour image's format
  * (siz = G_IM_SIZ_*: 1 = 8b one byte/pixel R channel, 2 = RGBA16, 3 = RGBA32);

@@ -500,8 +500,8 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
     }
 
     /* DEC-86 trace: when the texture sits inside a colour image read back this
-     * frame, print the texels the decode produces against the colour the
-     * readback stored at the same pixels (first row, up to 8 texels). */
+     * frame, print cache status and full-content hashes, then compare up to 8
+     * decoded first-row texels with the RGBA readback. */
     if (f->traceEnabled && f->traceReadRgba && key.texOn && key.texAddr != 0 &&
         f->traceMatPrints < 8) {
         int i;
@@ -525,13 +525,17 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
                 uint8_t *dec = NULL;
 
                 f->traceMatPrints++;
-                fprintf(stderr, "FBTRACE task=%d TEXEL fmt=%d(%d,%d) tex=%dx%d addr=0x%08X image=0x%08X off=(%d,%d) tile=%u line=%u tmem=%u cache=%s\n",
-                        f->traceTask, (int)fmt, key.fmt, key.siz, tw, th,
-                        (unsigned)key.texAddr, (unsigned)img, ox, oy,
-                        (unsigned)(st->texTile & 7u),
-                        (unsigned)st->tile[st->texTile & 7u].line,
-                        (unsigned)st->tile[st->texTile & 7u].tmem,
-                        cache_find(&key, texHash) >= 0 ? "hit" : "miss");
+                {
+                    int cached = cache_find(&key, texHash);
+                    fprintf(stderr, "FBTRACE task=%d TEXEL fmt=%d(%d,%d) tex=%dx%d addr=0x%08X image=0x%08X off=(%d,%d) tile=%u line=%u tmem=%u cache=%s fullHash=%08X cachedHash=%08X\n",
+                            f->traceTask, (int)fmt, key.fmt, key.siz, tw, th,
+                            (unsigned)key.texAddr, (unsigned)img, ox, oy,
+                            (unsigned)(st->texTile & 7u),
+                            (unsigned)st->tile[st->texTile & 7u].line,
+                            (unsigned)st->tile[st->texTile & 7u].tmem,
+                            cached >= 0 ? "hit" : "miss", texHash,
+                            cached >= 0 ? C.entries[cached].texHash : 0u);
+                }
                 if (srcB && need <= (size_t)8u * 1024u * 1024u &&
                     gbi_read_bytes(&f->mem, key.texAddr, srcB, need) == 0) {
                     dec = malloc((size_t)tw * (size_t)th * 4u);

@@ -80,7 +80,7 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
 static void bind_target(FrameCtx *f, uint32_t addr, int width)
 {
     int i;
-    if (!f || addr == 0 || addr == 0x003de240u || addr == 0x003bc480u) {
+    if (!f || addr == 0) {
         bt_target_bind((BtTarget){ 0 });
         return;
     }
@@ -287,16 +287,6 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
             target = f->rdpTargets[i]; break;
         }
     }
-    if (index < 0) {
-        uint32_t candidates[2] = { 0x003de240u, 0x003bc480u };
-        for (i = 0; i < 2; i++) {
-            imageBytes = (uint64_t)f->width * (uint64_t)f->height * 2u;
-            if (addr >= candidates[i] && (uint64_t)addr < (uint64_t)candidates[i] + imageBytes) {
-                base = candidates[i]; width = f->width; sourceWidth = f->width;
-                index = 0; break;
-            }
-        }
-    }
     if (index < 0) return 0;
     height = f->height;
     if (width <= 0 || height <= 0) return 0;
@@ -308,15 +298,11 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
      * rdpTargetDirty[] the ones on each offscreen colour image. A target that
      * was never drawn into holds nothing worth reading back. */
     {
-        int dirty = f->colorImageDirty;
-        if (base == 0x003de240u || base == 0x003bc480u) {
-            dirty = f->screenDirty;
-        } else {
-            for (i = 0; i < f->rdpTargetCount; i++) {
-                if (f->rdpTargetAddrs[i] == base) {
-                    dirty = f->rdpTargetDirty[i];
-                    break;
-                }
+        int dirty = 0;
+        for (i = 0; i < f->rdpTargetCount; i++) {
+            if (f->rdpTargetAddrs[i] == base) {
+                dirty = f->rdpTargetDirty[i];
+                break;
             }
         }
         if (!dirty) {
@@ -369,17 +355,13 @@ void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
     (void)fmt;
     (void)siz;
     if (!f) return;
-    if (addr != f->colorImageAddr &&
-        (f->screenDirty || f->colorImageDirty))
+    if (addr != f->colorImageAddr)
         frame_rdp_read_image(f, f->colorImageAddr);
     f->colorImageWidth = width;
     f->colorImageSize = siz;
     f->stats.lastColorImage = addr;
-    if (addr == f->depthImageAddr && addr != 0) {
-        f->colorImageAddr = addr;
-        bt_target_bind((BtTarget){ 0 });
-        return;
-    }
+    if (addr == 0x003de240u || addr == 0x003bc480u)
+        f->lastScreenAddr = addr;
     f->colorImageAddr = addr;
     f->colorImageDirty = 0;
     bind_target(f, addr, width);
@@ -393,7 +375,100 @@ void frame_rdp_mark_draw(FrameCtx *f)
     if (f->colorImageAddr == 0x003de240u || f->colorImageAddr == 0x003bc480u)
         f->screenDirty = 1;
     for (i = 0; i < f->rdpTargetCount; i++)
-        if (f->rdpTargetAddrs[i] == f->colorImageAddr) f->rdpTargetDirty[i] = 1;
+        if (f->rdpTargetAddrs[i] == f->colorImageAddr) {
+            f->rdpTargetDirty[i] = 1;
+            f->rdpTargetDrawn[i] = 1;
+        }
+}
+
+/* DEC-95: read the RGBA16 colour image at addr out of the frame's RDRAM copy
+ * into an RGBA8 buffer, top row first, for the present below. This is the
+ * equivalent of GLideN64's RDRAMtoColorBuffer: _copyFromRDRAM converts the
+ * buffer's RGBA16 pixels with RGBA16ToABGR32 (BufferCopy/RDRAMtoColorBuffer.cpp
+ * :179-219), which is a plain 5551 -> 8888 expand, and FrameBuffer.cpp:904-912
+ * runs it when a new frame buffer appears so the VI has something to show.
+ *
+ * The RDRAM copy is word-swapped in the recomp layout (GbiMemory.wordSwapped),
+ * exactly as frame_rdp_write_rgba writes it: byte a of a 32-bit word sits at
+ * at ^ 3. */
+static int rdram_rgba16_to_rgba8(FrameCtx *f, uint32_t addr, int w, int h,
+                                 uint8_t *out)
+{
+    int x, y;
+    if (!f || !f->rdramCopy || !out || w <= 0 || h <= 0) return -1;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        uint32_t logical = addr + (uint32_t)(((size_t)y * (size_t)w + (size_t)x) * 2u);
+        uint32_t off = logical >= f->mem.ramBase ? logical - f->mem.ramBase : logical;
+        size_t at = off, phys, phys2;
+        uint16_t v;
+        uint8_t *p = out + ((size_t)y * (size_t)w + (size_t)x) * 4u;
+        if (at + 1u >= f->mem.ramSize) return -1;
+        /* Word-swapped: logical byte a of a 32-bit word lives at a ^ 3, so the
+         * two bytes of the texel are at at^3 and (at+1)^3 - not adjacent. */
+        phys = f->mem.wordSwapped ? (at ^ 3u) : at;
+        phys2 = f->mem.wordSwapped ? ((at + 1u) ^ 3u) : at + 1u;
+        if (phys + 1u >= f->mem.ramSize || phys2 + 1u >= f->mem.ramSize) return -1;
+        /* Big-endian 16-bit texel: high byte first. */
+        v = (uint16_t)(((uint16_t)f->rdramCopy[phys] << 8) |
+                       (uint16_t)f->rdramCopy[phys2]);
+        p[0] = (uint8_t)(((v >> 11) & 0x1Fu) << 3 | ((v >> 13) & 0x7u));
+        p[1] = (uint8_t)(((v >> 6) & 0x1Fu) << 3 | ((v >> 8) & 0x7u));
+        p[2] = (uint8_t)(((v >> 1) & 0x1Fu) << 3 | ((v >> 3) & 0x7u));
+        p[3] = (v & 1u) ? 255 : 0;
+    }
+    return 0;
+}
+
+void frame_rdp_present(FrameCtx *f)
+{
+    uint32_t addr;
+    int i, width = 0;
+    if (!f) return;
+    if (!f->viOrigin) {
+        /* No VI address: show the last screen buffer the RDP drew into. */
+        addr = f->lastScreenAddr;
+        for (i = 0; i < f->rdpTargetCount; i++)
+            if (f->rdpTargetAddrs[i] == addr) {
+                bt_target_present(f->rdpTargets[i]);
+                return;
+            }
+        return;
+    }
+    /* DEC-95: the VI shows the frame buffer whose RANGE contains its origin,
+     * not the buffer that starts at it. GLideN64's findBuffer
+     * (FrameBuffer.cpp:700-707) walks m_list and returns the first buffer with
+     * m_startAddress <= origin <= m_endAddress; m_list is newest-first
+     * (emplace_front, FrameBuffer.cpp:906), so the most recently created match
+     * wins. FrameBufferList::renderBuffer then draws that buffer's FBO
+     * (FrameBuffer.cpp:1499 findBuffer(rdpRes.vi_origin), :1600-1645).
+     *
+     * On cap_4500 that is the difference: VI origin 0x003DE4A0 is inside
+     * 0x003BC480's range (0x003BC480 + 304*240*2 = 0x003DFE80), which is the
+     * target the RDP actually drew, while 0x003DE240 - whose RDRAM is black -
+     * only matches by start address. Targets are created in first-bind order,
+     * so walk them newest-first to match GLideN64's newest-first list. */
+    for (i = f->rdpTargetCount - 1; i >= 0; i--) {
+        uint32_t base = f->rdpTargetAddrs[i];
+        uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] * (uint64_t)f->height * 2u;
+        if (f->rdpTargetDrawn[i] && f->viOrigin >= base &&
+            (uint64_t)f->viOrigin < (uint64_t)base + bytes) {
+            bt_target_present(f->rdpTargets[i]);
+            return;
+        }
+    }
+    /* Nothing the RDP drew covers the origin: the image is in RDRAM (filled
+     * by the CPU or DMA), so show it from there the way RDRAMtoColorBuffer
+     * does (BufferCopy/RDRAMtoColorBuffer.cpp:179-219, FrameBuffer.cpp:904-912). */
+    width = f->width;
+    if (width > 0 && f->height > 0) {
+        size_t bytes = (size_t)width * (size_t)f->height * 4u;
+        uint8_t *rgba = (uint8_t *)malloc(bytes);
+        if (rgba) {
+            if (rdram_rgba16_to_rgba8(f, f->viOrigin, width, f->height, rgba) == 0)
+                bt_present_rgba8(rgba, width, f->height);
+            free(rgba);
+        }
+    }
 }
 
 void frame_rdp_setzimg(FrameCtx *f, uint32_t addr)

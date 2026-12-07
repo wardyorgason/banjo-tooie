@@ -146,44 +146,42 @@ static int read_at(const BtMatSource *s, uint32_t off, void *out, size_t n)
     return gbi_read_bytes(s->mem, s->mem->ramBase + off, out, n);
 }
 
-/* A5: a cheap content hash of the source bytes a texture will read (the texel
- * stream, and the palette for CI). RDRAM can change at a fixed address between
- * frames (animated and streamed textures), so the cache also keys on this.
- * The hash covers the first and last 64 bytes and the byte count, which is
- * enough to notice a change without reading a whole large texture. */
+/* Hash every source byte the decoder will consume (texels and, for CI, the
+ * palette). Edge-only sampling is unsafe for framebuffer textures: interior
+ * pixels can change while the first and last 64 bytes remain identical. */
 uint32_t material_source_hash(const BtMatSource *s, uint32_t off, size_t n,
                               uint32_t tlutOff, size_t tlutBytes)
 {
-    uint8_t head[64], tail[64];
+    uint8_t bytes[1024];
     uint32_t h = 2166136261u;   /* FNV-1a 32 */
-    size_t i, headN, tailN;
+    size_t pos = 0, i;
 
     if (n == 0) {
         return 0;
     }
-    headN = n < sizeof(head) ? n : sizeof(head);
-    tailN = n < sizeof(tail) ? n : sizeof(tail);
-    if (read_at(s, off, head, headN) != 0) {
-        return 0;
-    }
-    if (read_at(s, off + (uint32_t)(n - tailN), tail, tailN) != 0) {
-        return 0;
-    }
     h = (h ^ (uint32_t)n) * 16777619u;
-    for (i = 0; i < headN; i++) {
-        h = (h ^ head[i]) * 16777619u;
-    }
-    for (i = 0; i < tailN; i++) {
-        h = (h ^ tail[i]) * 16777619u;
+    while (pos < n) {
+        size_t chunk = n - pos < sizeof(bytes) ? n - pos : sizeof(bytes);
+        if (read_at(s, off + (uint32_t)pos, bytes, chunk) != 0) {
+            return 0;
+        }
+        for (i = 0; i < chunk; i++) {
+            h = (h ^ bytes[i]) * 16777619u;
+        }
+        pos += chunk;
     }
     if (tlutBytes > 0) {
-        uint8_t t[32];
-        size_t tn = tlutBytes < sizeof(t) ? tlutBytes : sizeof(t);
-        if (read_at(s, tlutOff, t, tn) == 0) {
-            h = (h ^ (uint32_t)tlutBytes) * 16777619u;
-            for (i = 0; i < tn; i++) {
-                h = (h ^ t[i]) * 16777619u;
+        pos = 0;
+        h = (h ^ (uint32_t)tlutBytes) * 16777619u;
+        while (pos < tlutBytes) {
+            size_t chunk = tlutBytes - pos < sizeof(bytes) ? tlutBytes - pos : sizeof(bytes);
+            if (read_at(s, tlutOff + (uint32_t)pos, bytes, chunk) != 0) {
+                return 0;
             }
+            for (i = 0; i < chunk; i++) {
+                h = (h ^ bytes[i]) * 16777619u;
+            }
+            pos += chunk;
         }
     }
     return h ? h : 1u;

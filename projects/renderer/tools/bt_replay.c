@@ -198,6 +198,8 @@ int main(int argc, char **argv)
     uint32_t viOrigin = 0;
     uint32_t matFallbacks = 0;
     int viFound = 0, showTask = -1, viEvent = 0;
+    int replayFrom = 0;
+    int replayTask = -1;
 
     if (argc != 3 && argc != 4) {
         fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH]\n");
@@ -348,9 +350,38 @@ int main(int argc, char **argv)
     bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
 
     memset(&total, 0, sizeof(total));
+    if (getenv("BT_REPLAY_FROM")) {
+        char *end = NULL;
+        long requested = strtol(getenv("BT_REPLAY_FROM"), &end, 10);
+        if (end && *end == '\0' && requested >= 0 && requested < nTasks) {
+            replayFrom = (int)requested;
+        } else {
+            fprintf(stderr, "bt_replay: BT_REPLAY_FROM must be a zero-based task index in [0,%d)\n", nTasks);
+            bt_frame_shutdown();
+            bt_shutdown();
+            egl_close(&egl);
+            rc = 2;
+            goto cleanup;
+        }
+    }
+    if (getenv("BT_REPLAY_TASK")) {
+        char *end = NULL;
+        long requested = strtol(getenv("BT_REPLAY_TASK"), &end, 10);
+        if (end && *end == '\0' && requested >= 0 && requested < nTasks) {
+            replayTask = (int)requested;
+        } else {
+            fprintf(stderr, "bt_replay: BT_REPLAY_TASK must be a zero-based task index in [0,%d)\n", nTasks);
+            bt_frame_shutdown();
+            bt_shutdown();
+            egl_close(&egl);
+            rc = 2;
+            goto cleanup;
+        }
+    }
     for (i = 0; i < nTasks; i++) {
         BtFrameStats st;
 
+        if (i < replayFrom || (replayTask >= 0 && i != replayTask)) continue;
         snprintf(path, sizeof(path), "%s/rdram_%u.bin", argv[1], (unsigned)tasks[i].snap);
         if (read_file(path, rdram, RDRAM_SIZE) != 0) {
             fprintf(stderr, "bt_replay: cannot read %s\n", path);
@@ -395,18 +426,30 @@ int main(int argc, char **argv)
         tasks[i].fbReads = st.fbReads;
 
         if (getenv("BT_FB_TRACE"))
-            fprintf(stderr, "FBSTAT capture_task=%d reads=%u\n", i, st.fbReads);
+            fprintf(stderr, "FBSTAT capture_task=%d reads=%u tris=%u texrects=%u "
+                    "fillrects=%u cmds=%u lastimg=0x%08X\n",
+                    i, st.fbReads, st.tris, st.texrects, st.fillrects,
+                    st.commands, (unsigned)st.lastColorImage);
         if (viFound && viOrigin >= 0x260u &&
             tasks[i].colorImage == viOrigin - 0x260u) {
             showTask = i; /* last matching SETCIMG task wins */
         }
     }
+    /* DEC-95: present the way GLideN64 does - the drawn target whose range
+     * contains VI_ORIGIN, else RDRAM at that address (FrameBuffer.cpp:700-707,
+     * :1499). BT_REPLAY_PRESENT=last presents the last drawn screen target
+     * instead, kept only for the A6 comparison. */
+    if (viFound &&
+        !(getenv("BT_REPLAY_PRESENT") &&
+          strcmp(getenv("BT_REPLAY_PRESENT"), "last") == 0))
+        bt_frame_set_vi_origin(viOrigin);
     bt_frame_end_frame();
     bt_target_bind((BtTarget){ 0 });
     bt_frame_end();
     if (showTask < 0) {
-        fprintf(stderr, "bt_replay: warning: no task color image matches VI origin 0x%08X; showing last task\n",
-                (unsigned)viOrigin);
+        if (getenv("BT_FB_TRACE"))
+            fprintf(stderr, "bt_replay: no task colour image is the VI buffer 0x%08X; presenting from RDRAM\n",
+                    (unsigned)(viOrigin >= 0x260u ? viOrigin - 0x260u : 0));
         showTask = nTasks - 1;
     }
     if (bt_read_screen_rgba8(pixels, g_w, g_h) != 0) {
@@ -422,9 +465,9 @@ int main(int argc, char **argv)
         rc = 6;
     }
 
-    printf("shown_task=%d colorImage=0x%08X VI=%u VI_origin=0x%08X VI_buffer=0x%08X\n",
+    printf("shown_task=%d colorImage=0x%08X VI=%u VI_origin=0x%08X\n",
            showTask, (unsigned)tasks[showTask].colorImage, (unsigned)viEvent,
-           (unsigned)viOrigin, (unsigned)(viOrigin >= 0x260u ? viOrigin - 0x260u : 0));
+           (unsigned)viOrigin);
     printf("tasks=%u commands=%u tris=%u texrects=%u fillrects=%u errors=%u nonblack=%d fbReads=%u\n",
            total.tasks, total.commands, total.tris, total.texrects, total.fillrects,
            total.errors, count_nonblack(pixels, g_w, g_h), total.fbReads);

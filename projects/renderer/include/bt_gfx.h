@@ -88,6 +88,11 @@ void bt_frame_begin(int width, int height, int widescreen);
 void bt_frame_end(void);
 void bt_frame_flush(void);  /* replay queued draws, then continue recording */
 void bt_target_bind(BtTarget t);                 /* 0 = screen */
+void bt_target_present(BtTarget target);
+/* DEC-95: present a caller-filled RGBA8 image (top row first) at the top-left
+ * of the screen target. Used for a VI buffer the RDP did not draw this frame:
+ * GLideN64 shows such a buffer from RDRAM (RDRAMtoColorBuffer). */
+void bt_present_rgba8(const uint8_t *rgba8, int w, int h);
 void bt_clear(const uint8_t rgba[4], int color, int depth);
 void bt_scissor(int x, int y, int w, int h);
 void bt_scissor_scaled(int x, int y, int w, int h, int refW, int refH);

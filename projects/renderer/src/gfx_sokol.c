@@ -558,6 +558,177 @@ void bt_target_bind(BtTarget t) {
     G.boundTarget = &G.tgt[t.id - 1].t;
 }
 
+/* DEC-95: draw one colour image into the implicit screen target as a quad.
+ *
+ * This replaced a raw glBlitFramebuffer outside sokol (bt_gl_target_blit).
+ * That blit silently wrote nothing: both FBOs reported COMPLETE and glGetError
+ * stayed clean, but a glReadPixels of the draw FBO after it returned the old
+ * pixels. The cause was the GL scissor sokol's last replay pass left enabled
+ * (the source target's size), which clips a blit; disabling it made the blit
+ * write. Drawing through sokol's own pass setup has no such ambient state to
+ * get wrong, and it is the same quad bt_present() already draws to the web
+ * canvas.
+ *
+ * w x h is the source image's size in pixels; it is placed 1:1 at the
+ * top-left of the screen target (see the placement note below). */
+static void presentView(sg_view tex, int w, int h) {
+    static BtVertex v[4];
+    static uint16_t idx[6] = { 0, 1, 2, 0, 2, 3 };
+    DrawCmd c;
+    BtMaterialDesc m;
+    PipKey key;
+    sg_pipeline pip;
+    int i;
+
+    if (G.presentVb.id == 0) {
+        G.presentVb = sg_make_buffer(&(sg_buffer_desc){
+            .size = sizeof(v),
+            .usage = { .vertex_buffer = true, .write_transient = true },
+            .label = "bt_present_vb" });
+        G.presentIb = sg_make_buffer(&(sg_buffer_desc){
+            .size = sizeof(idx),
+            .usage = { .index_buffer = true, .write_transient = true },
+            .label = "bt_present_ib" });
+        if (G.presentVb.id == 0 || G.presentIb.id == 0) {
+            btlog("bt_gfx: present buffer creation failed");
+            return;
+        }
+    }
+
+    /* Place the source 1:1 at the top-left of the screen target, not stretched
+     * over it. The N64 colour image is a rectangle inside the VI frame
+     * (304x228 of a 320x240 frame on the title captures; the tests use narrower
+     * buffers), and GLideN64 shows it at its own size (FrameBuffer.cpp
+     * renderBuffer: srcCoord from srcWidth/srcHeight, dstCoord from the VI
+     * window). Stretching a 64-wide test target over 320 moved every pixel.
+     * v is flipped: GL texture row 0 is the bottom of the source, and NDC -1 is
+     * the bottom of the screen target, so the rows keep their order (the same
+     * convention bt_present uses for the canvas). */
+    {
+        float sx = (float)w / (float)G.screen.w;
+        float sy = (float)h / (float)G.screen.h;
+        float x1, y0;
+        if (sx > 1.0f) sx = 1.0f;
+        if (sy > 1.0f) sy = 1.0f;
+        /* Left edge is NDC -1 (top-left of the screen target); the right edge
+         * is -1 + 2*sx. Bottom edge is 1 - 2*sy. */
+        x1 = 32767.0f * (2.0f * sx - 1.0f);
+        y0 = 32767.0f * (1.0f - 2.0f * sy);
+        memset(v, 0, sizeof(v));
+        v[0].pos[0] = -32767;                   v[0].pos[1] =  32767;
+        v[1].pos[0] = (int16_t)lrintf(x1);      v[1].pos[1] =  32767;
+        v[2].pos[0] = (int16_t)lrintf(x1);      v[2].pos[1] = (int16_t)lrintf(y0);
+        v[3].pos[0] = -32767;                   v[3].pos[1] = (int16_t)lrintf(y0);
+    }
+    v[0].uv[0] = 0;  v[0].uv[1] = 32;
+    v[1].uv[0] = 32; v[1].uv[1] = 32;
+    v[2].uv[0] = 32; v[2].uv[1] = 0;
+    v[3].uv[0] = 0;  v[3].uv[1] = 0;
+    for (i = 0; i < 4; i++) {
+        v[i].rgbaOrNormal[0] = 255;
+        v[i].rgbaOrNormal[1] = 255;
+        v[i].rgbaOrNormal[2] = 255;
+        v[i].rgbaOrNormal[3] = 255;
+    }
+    sg_write_buffer_transient(&(sg_write_buffer_desc){
+        .src.data = { v, sizeof(v) }, .dst.buffer = G.presentVb });
+    sg_write_buffer_transient(&(sg_write_buffer_desc){
+        .src.data = { idx, sizeof(idx) }, .dst.buffer = G.presentIb });
+
+    memset(&key, 0, sizeof(key));
+    key.blend = BT_BLEND_OPAQUE;
+    key.zTest = 0; key.zWrite = 0; key.cull = 0; key.decal = 0;
+    pip = pipelineFor(&key);
+    if (!pip.id) return;
+
+    memset(&m, 0, sizeof(m));
+    m.combiner = BT_CC_TEX_PRIM_ENV_ALT;   /* TEXEL0 * SHADE, white prim/env */
+    m.blend = BT_BLEND_OPAQUE;
+    m.zTest = 0;
+    m.zWrite = 0;
+    m.uvScale[0] = 1.0f;
+    m.uvScale[1] = 1.0f;
+    memset(&c, 0, sizeof(c));
+    identity(c.model);
+    c.isQuad = 1;              /* identity viewProj, 1/32767 model, uv/32 */
+    c.prim = 0xFFFFFFFFu;
+    c.env = 0xFFFFFFFFu;
+    c.shade = 0xFFFFFFFFu;
+
+    sg_begin_pass(&(sg_pass){
+        .action = { .colors[0] = { .load_action = SG_LOADACTION_CLEAR,
+                                   .clear_value = { 0.0f, 0.0f, 0.0f, 1.0f } },
+                    .depth = { .load_action = SG_LOADACTION_CLEAR,
+                               .clear_value = 1.0f } },
+        .attachments = {
+            .colors[0] = G.screen.color_att,
+            .depth_stencil = G.screen.depth_att,
+        },
+    });
+    sg_apply_viewport(0, 0, G.screen.w, G.screen.h, true);
+    sg_apply_scissor_rect(0, 0, G.screen.w, G.screen.h, true);
+    sg_apply_pipeline(pip);
+    sg_apply_bindings(&(sg_bindings){
+        .vertex_buffers[0] = G.presentVb,
+        .index_buffer = G.presentIb,
+        .views[VIEW_tex0] = tex,
+        .views[VIEW_tex1] = tex,
+        .views[VIEW_pal] = G.whiteView,
+        .samplers[SMP_smp_linear] = G.smpClamp,
+        .samplers[SMP_smp_point] = G.smpPoint,
+    });
+    applyUniforms(&c, &m);
+    sg_draw(0, 6, 1);
+    sg_end_pass();
+    sg_commit();
+}
+
+void bt_target_present(BtTarget target) {
+    BtGlTarget *src;
+
+    if (!G.inited || target.id == 0 || target.id > (uint32_t)G.nTgt ||
+        !G.tgt[target.id - 1].alive) return;
+    bt_frame_flush();
+    src = &G.tgt[target.id - 1].t;
+    presentView(src->color_tex, src->w, src->h);
+}
+
+/* DEC-95: present an RGBA8 image the caller filled (the RDRAM copy of a VI
+ * buffer the RDP never drew into). Same quad, same placement. */
+void bt_present_rgba8(const uint8_t *rgba8, int w, int h) {
+    static sg_image img;
+    static sg_view view;
+    static int curW, curH;
+
+    if (!G.inited || !rgba8 || w <= 0 || h <= 0) return;
+    if (w > G.screen.w) w = G.screen.w;
+    if (h > G.screen.h) h = G.screen.h;
+    /* Images are immutable in this sokol version, so a size change recreates
+     * it. The VI buffer's size is stable for a capture, so this happens once. */
+    if (img.id != 0 && (curW != w || curH != h)) {
+        sg_destroy_view(view);
+        sg_destroy_image(img);
+        img = (sg_image){ 0 };
+        view = (sg_view){ 0 };
+    }
+    if (img.id == 0) {
+        img = sg_make_image(&(sg_image_desc){
+            .width = w, .height = h, .num_mipmaps = 1,
+            .pixel_format = SG_PIXELFORMAT_RGBA8, .sample_count = 1,
+            .data = { rgba8, (size_t)w * (size_t)h * 4u },
+            .label = "bt_present_rdram",
+        });
+        if (sg_query_image_state(img) != SG_RESOURCESTATE_VALID) {
+            btlog("bt_gfx: RDRAM present image creation failed");
+            img = (sg_image){ 0 };
+            return;
+        }
+        view = sg_make_view(&(sg_view_desc){ .texture.image = img });
+        curW = w; curH = h;
+    }
+    presentView(view, w, h);
+}
+
 static uint32_t targetId(void) {
     int i;
     if (!G.boundTarget) return 0;

@@ -144,10 +144,9 @@ uint32_t material_palette_offset(const BtMatSource *s, const BtMatKey *k);
  * is off, which is the class the viewer census counts. */
 int material_combiner_uses_texel(const uint32_t combine[2]);
 
-/* A5: a cheap content hash of the source bytes a texture will read (first and
- * last 64 bytes, the length, and the palette head for CI). Returns 0 on a bad
- * read. The frame cache keys on it so a changed texture at a fixed address is
- * not reused. */
+/* Hash every source texel and palette byte consumed by a texture. Returns 0 on
+ * a bad read. The frame cache keys on it so changed pixels at a fixed address
+ * cannot reuse stale decoded texture data. */
 uint32_t material_source_hash(const BtMatSource *s, uint32_t off, size_t n,
                               uint32_t tlutOff, size_t tlutBytes);
 

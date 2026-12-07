@@ -513,6 +513,15 @@ int main(void)
         check(st.fbReads == 1,
               "the SETCIMG switch reads the colour image back to RDRAM");
         printf("  fbReads=%u\n", st.fbReads);
+
+        /* Run a second task that writes a different pixel value to the same
+         * framebuffer address and samples it again with the identical texture
+         * key. The cached material must not retain task one's red pixels. */
+        cmd(DL_AT + 16, 0xF7000000u, 0x000007C1u); /* green RGBA16 */
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "second framebuffer-writing task runs");
+        check(st.fbReads == 1,
+              "second task reads back its newly written framebuffer");
         bt_frame_end_frame();
         bt_target_bind((BtTarget){ 0 });
         bt_frame_end();
@@ -521,13 +530,147 @@ int main(void)
         r = px[((size_t)14 * SCENE_W + 14) * 4 + 0];
         g = px[((size_t)14 * SCENE_W + 14) * 4 + 1];
         b = px[((size_t)14 * SCENE_W + 14) * 4 + 2];
-        if (!(r > 240 && g < 8 && b < 8)) {
-            printf("  screen (14,14) r=%d g=%d b=%d, want ~248,0,0 "
-                   "(test vs code: the fill went to the offscreen target and the "
-                   "TEXRECT must sample the readback)\n", r, g, b);
+        if (!(r < 8 && g > 240 && b < 8)) {
+            printf("  screen (14,14) r=%d g=%d b=%d, want ~0,248,0 "
+                   "(second task's fill must replace the cached first-task pixels)\n",
+                   r, g, b);
         }
-        check(r > 240 && g < 8 && b < 8,
-              "the screen pixel equals the fill colour (RGBA16 rounded)");
+        check(r < 8 && g > 240 && b < 8,
+              "the second task's framebuffer sample is the new green pixels");
+        bt_frame_shutdown();
+    }
+
+    /* Distinct VI screen-buffer addresses must retain independent colour
+     * targets. Draw red to buffer A (0x003DE240) and green to buffer B
+     * (0x003BC480), then point the VI at A's start: A contains it, B does
+     * not, so A is presented. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned a = DL_AT, b = DL_AT + 64;
+        int r, g, bl;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        cmd(a, 0xFF10003Fu, 0x003DE240u); a += 8;
+        cmd(a, 0xEF300000u, 0); a += 8;
+        cmd(a, 0xF7000000u, 0x0000F801u); a += 8;
+        cmd(a, 0xF61F01F0u, 0); a += 8;
+        cmd(a, 0xDF000000u, 0);
+        cmd(b, 0xFF10003Fu, 0x003BC480u); b += 8;
+        cmd(b, 0xEF300000u, 0); b += 8;
+        cmd(b, 0xF7000000u, 0x000007C1u); b += 8;
+        cmd(b, 0xF61F01F0u, 0); b += 8;
+        cmd(b, 0xDF000000u, 0);
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "separate VI buffers test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "buffer A draw task runs");
+        check(bt_frame_draw_task(0x80000000u + DL_AT + 64, &st) == 0,
+              "buffer B draw task runs");
+        bt_frame_set_vi_origin(0x003DE240u);
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "selected VI buffer presentation readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        check(r > 240 && g < 8 && bl < 8,
+              "presenting buffer A shows red only, not buffer B green");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-95: the VI origin is matched by RANGE, not by start address. Buffer
+     * B (0x003BC480, 64x240 RGBA16 = 0x7800 bytes) ends at 0x003C3C80, so an
+     * origin inside B presents B (green) even though A (red) was drawn too.
+     * This is GLideN64's findBuffer (FrameBuffer.cpp:700-707): the first
+     * buffer whose [start, end] contains the address. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned a = DL_AT, b = DL_AT + 64;
+        int r, g, bl;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        cmd(a, 0xFF10003Fu, 0x003DE240u); a += 8;
+        cmd(a, 0xEF300000u, 0); a += 8;
+        cmd(a, 0xF7000000u, 0x0000F801u); a += 8;
+        cmd(a, 0xF61F01F0u, 0); a += 8;
+        cmd(a, 0xDF000000u, 0);
+        cmd(b, 0xFF10003Fu, 0x003BC480u); b += 8;
+        cmd(b, 0xEF300000u, 0); b += 8;
+        cmd(b, 0xF7000000u, 0x000007C1u); b += 8;
+        cmd(b, 0xF61F01F0u, 0); b += 8;
+        cmd(b, 0xDF000000u, 0);
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "VI origin in range test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "range test buffer A draw task runs");
+        check(bt_frame_draw_task(0x80000000u + DL_AT + 64, &st) == 0,
+              "range test buffer B draw task runs");
+        /* 0x003BC480 + 0x2000 (half of B) is inside B and outside A. */
+        bt_frame_set_vi_origin(0x003BE480u);
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "VI origin in range readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        printf("  VI origin 0x003BE480 in B's range -> (%d,%d,%d)\n", r, g, bl);
+        check(r < 8 && g > 240 && bl < 8,
+              "VI origin inside buffer B's range presents B (green), not A (red)");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-95: when no drawn target contains the VI origin, the image is in
+     * RDRAM (filled outside the RDP), and the present decodes it from there:
+     * GLideN64's RDRAMtoColorBuffer (BufferCopy/RDRAMtoColorBuffer.cpp:179-219)
+     * with FrameBuffer.cpp:904-912. Buffer A is drawn red; the VI origin is in
+     * an unrelated address whose RDRAM holds a green 5551 pattern, so the
+     * screen must show green from RDRAM, not A's red. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned a = DL_AT;
+        uint32_t viAddr = 0x80000400u;   /* nowhere near A; RDRAM is 4 KiB */
+        unsigned at = viAddr - 0x80000000u;
+        int r, g, bl, x, y;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        /* A 32x32 frame so the RDRAM image fits the 4 KiB test RAM. */
+        frameDesc.width = 32; frameDesc.height = 32;
+        /* Green 5551 (r5=0,g5=31,b5=0,a=1) at every pixel of the VI image.
+         * wordSwapped is 0 here (the display list is written big-endian), so
+         * the texel's two bytes sit at p and p+1, high byte first. */
+        for (y = 0; y < 32; y++) for (x = 0; x < 32; x++) {
+            unsigned p = at + (unsigned)((y * 32 + x) * 2);
+            ram[p + 0] = 0x07u;   /* high byte of 0x07C1 */
+            ram[p + 1] = 0xC1u;   /* low byte */
+        }
+        cmd(a, 0xFF10003Fu, 0x003DE240u); a += 8;
+        cmd(a, 0xEF300000u, 0); a += 8;
+        cmd(a, 0xF7000000u, 0x0000F801u); a += 8;
+        cmd(a, 0xF61F01F0u, 0); a += 8;
+        cmd(a, 0xDF000000u, 0);
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "RDRAM present test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "RDRAM present test draw task runs");
+        bt_frame_set_vi_origin(viAddr);
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "RDRAM present readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        printf("  VI origin 0x%08X outside every target -> (%d,%d,%d), want 0,255,0\n",
+               viAddr, r, g, bl);
+        check(r < 8 && g > 240 && bl < 8,
+              "no target contains the VI origin: the RDRAM pattern is presented");
         bt_frame_shutdown();
     }
 

@@ -273,6 +273,11 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
     return rc < 0 ? rc : 0;
 }
 
+void bt_frame_set_vi_origin(uint32_t addr)
+{
+    g_frame.viOrigin = addr;
+}
+
 void bt_frame_end_frame(void)
 {
     FrameCtx *f = &g_frame;
@@ -281,6 +286,7 @@ void bt_frame_end_frame(void)
         return;
     }
     frame_geom_end(f);
+    frame_rdp_present(f);
 }
 
 void bt_frame_shutdown(void)
