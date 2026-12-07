@@ -57,8 +57,10 @@ typedef struct {               /* material state at the time of a draw */
     uint32_t tlutPhys;
     /* DEC-87: what the last G_SETTIMG said (width in texels) and, per tile,
      * which load wrote its tmem (0 none, 1 G_LOADBLOCK, 2 G_LOADTILE). The
-     * material trace prints them; nothing else reads them. */
+     * material trace prints them; the TEXRECT path reads imageWidth/imageSize
+     * to derive a LOADTILE source address (GLideN64 gDPLoadTile:552). */
     uint16_t imageWidth;
+    uint8_t imageSize;         /* DEC-116: G_SETTIMG G_IM_SIZ_* of the image */
     uint8_t loadKind[8];
     uint8_t texOn, texTile, texLevels; uint16_t texScaleS, texScaleT;
     /* F3DEX2 MOVEWORD state captured for consumers that need these RSP values. */
@@ -113,6 +115,9 @@ typedef struct GbiDecoder GbiDecoder;
 GbiDecoder *gbi_create(void);
 void        gbi_destroy(GbiDecoder *d);
 void        gbi_reset(GbiDecoder *d);            /* matrices, vertex cache, state */
+/* DEC-116: reset the RSP half of the state for a new graphics task, keeping the
+ * RDP's (gDP) half, as GLideN64's RSP_ProcessDList does. See the definition. */
+void        gbi_reset_task(GbiDecoder *d);
 /* Run one display list. Returns 0, or a negative error (bad address, stack overflow, step limit). */
 int         gbi_run(GbiDecoder *d, const GbiMemory *mem, uint32_t dlAddr, const GbiCallbacks *cb);
 /* The last gbi_run result (0 when the last run succeeded) and the number of

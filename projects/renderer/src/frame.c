@@ -69,7 +69,14 @@ static void cb_texrect(void *user, int ulx, int uly, int lrx, int lry, int tile,
 
     frame_rdp_mark_draw(f);
     f->stats.texrects++;
-    m = frame_material_get(f, st, texSize);
+    m = frame_material_get_texrect(f, st, tile, texSize);
+    if (getenv("BT_FB_TRACE"))
+        fprintf(stderr, "FBTRACE task=%d TEXRECT raw=(%d,%d)-(%d,%d) tile=%d material=%u tex=%dx%d "
+                "img=0x%08X s=%d t=%d dsdx=%d dtdy=%d comb=%08X/%08X omH=%08X omL=%08X\n",
+                f->traceTask, ulx, uly, lrx, lry, tile, m.id, texSize[0], texSize[1],
+                (unsigned)f->colorImageAddr, s, t, dsdx, dtdy,
+                (unsigned)st->combine[0], (unsigned)st->combine[1],
+                (unsigned)st->othermodeH, (unsigned)st->othermodeL);
     frame_rdp_texrect(f, ulx, uly, lrx, lry, tile, s, t, dsdx, dtdy, flip, st,
                       m, texSize);
 }
@@ -269,7 +276,10 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
     memset(f->rdpTargetDirty, 0, sizeof(f->rdpTargetDirty));
     f->screenDirty = 0;
     f->stats.tasks = 1;
-    gbi_reset(f->decoder);
+    /* DEC-116: a new task resets the RSP state only. The RDP state (combiner,
+     * other mode, colours, tiles, texture image) survives, as gDPInfo does in
+     * GLideN64 (RSP.cpp:124-155, RSP_SetDefaultState is RSP_Init's only). */
+    gbi_reset_task(f->decoder);
     frame_geom_begin(f);
     rc = gbi_run(f->decoder, &f->mem, dlAddr, &cb);
     if (rc < 0) {

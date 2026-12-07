@@ -110,6 +110,9 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
  * when the backend cannot create one. texSize gets the tile size in texels
  * (0,0 if untextured), for UV scaling. */
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2]);
+/* G_TEXRECT is textured even when the RSP G_TEXTURE enable bit is clear. */
+BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
+                                      int texSize[2]);
 
 /* A5: cache bookkeeping. The table is bounded; a miss past the limit evicts
  * the least recently used entry. */
@@ -136,5 +139,9 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
 void frame_material_census_reset(void);
 int  frame_material_census_enabled(void);
 void frame_material_census_dump(FILE *fp);
+
+/* DEC-116: the cached entry's cull mode (0 none, 1 front, 2 back), so a test
+ * can see that a TEXRECT material never culls. -1 for an unknown handle. */
+int frame_material_cull(BtMaterial m);
 
 #endif /* BTREND_FRAME_INTERNAL_H */
