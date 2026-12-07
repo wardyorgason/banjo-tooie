@@ -1,12 +1,16 @@
 /*
  * bt_replay: run a web-port RDRAM capture through bt_frame, natively. C99.
  *
- *   bt_replay <capture_dir> <out.png> [WxH]
+ *   bt_replay <capture_dir> <out.png> [WxH] [--scale N]
  *
  * capture_dir holds events.bin and rdram_<n>.bin. events.bin is a
  * little-endian uint32 stream: type 1 is followed by 16 OSTask words and a
  * snapshot index (word 12 is the display-list address); type 2 is followed by
  * the VI count and 14 ViRegs words.
+ *
+ * DEC-100: --scale N (or BT_SCALE=N, 1..3) renders at N times the N64
+ * resolution internally. The PNG is still WxH: the screen readback box-filters
+ * the scaled target back to N64 pixels, so the A6 compare needs no change.
  *
  * Every type-1 task is replayed in order. The screen is captured after each
  * task writing the colour image selected by the last VI origin; the last such
@@ -45,6 +49,7 @@
 
 static int g_w = 320;
 static int g_h = 240;
+static int g_scale = 1;          /* DEC-100: internal resolution scale */
 
 /* ------------------------------------------------------------- EGL setup --- */
 
@@ -241,20 +246,40 @@ int main(int argc, char **argv)
     int replayFrom = 0;
     int replayTask = -1;
 
-    if (argc != 3 && argc != 4) {
-        fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH]\n");
+    if (argc < 3 || argc > 5) {
+        fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH] [--scale N]\n");
         return 2;
     }
-    if (argc == 4) {
-        int w = 0, h = 0;
+    {
+        int argi;
+        for (argi = 3; argi < argc; argi++) {
+            if (strcmp(argv[argi], "--scale") == 0 && argi + 1 < argc) {
+                g_scale = atoi(argv[++argi]);
+                if (g_scale < 1 || g_scale > 3) {
+                    fprintf(stderr, "bt_replay: --scale must be 1..3\n");
+                    return 2;
+                }
+            } else {
+                int w = 0, h = 0;
 
-        if (sscanf(argv[3], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
-            w > 4096 || h > 4096) {
-            fprintf(stderr, "bt_replay: '%s' is not a WxH size (16..4096)\n", argv[3]);
+                if (sscanf(argv[argi], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
+                    w > 4096 || h > 4096) {
+                    fprintf(stderr, "bt_replay: '%s' is not a WxH size (16..4096)\n",
+                            argv[argi]);
+                    return 2;
+                }
+                g_w = w;
+                g_h = h;
+            }
+        }
+    }
+    /* BT_SCALE=N overrides/sets the scale when --scale is absent (A6 harness). */
+    if (getenv("BT_SCALE")) {
+        g_scale = atoi(getenv("BT_SCALE"));
+        if (g_scale < 1 || g_scale > 3) {
+            fprintf(stderr, "bt_replay: BT_SCALE must be 1..3\n");
             return 2;
         }
-        g_w = w;
-        g_h = h;
     }
     if (strncmp(argv[2], OUT_BASE, strlen(OUT_BASE)) != 0) {
         fprintf(stderr, "bt_replay: out.png must be under %s\n", OUT_BASE);
@@ -365,6 +390,7 @@ int main(int argc, char **argv)
     memset(&init, 0, sizeof(init));
     init.width = g_w;
     init.height = g_h;
+    init.scale = g_scale;             /* DEC-100 */
     if (bt_init(&init) != 0) {
         fprintf(stderr, "bt_replay: bt_init failed\n");
         egl_close(&egl);
@@ -378,6 +404,7 @@ int main(int argc, char **argv)
     desc.wordSwapped = 1;
     desc.width = g_w;
     desc.height = g_h;
+    desc.scale = g_scale;             /* DEC-100 */
     if (bt_frame_init(&desc) != 0) {
         fprintf(stderr, "bt_replay: bt_frame_init failed\n");
         bt_shutdown();

@@ -28,6 +28,8 @@ typedef struct {
     const uint8_t *sourceRdram;
     BtFrameStats stats;
     int width, height;
+    int scale;                  /* DEC-100: internal resolution scale 1..3
+                                 * (BtFrameDesc.scale, <= 0 clamped to 1) */
     int initialised;
     uint32_t colorImageAddr, depthImageAddr;
     int colorImageWidth, colorImageDirty, colorImageSize;

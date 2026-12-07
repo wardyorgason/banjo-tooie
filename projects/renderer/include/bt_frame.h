@@ -13,6 +13,11 @@ typedef struct {
     uint32_t rdramSize;
     int wordSwapped;       /* 1 = recomp layout: each 32-bit word is little-endian */
     int width, height;     /* N64 frame size, for example 320x240 */
+    int scale;             /* DEC-100: internal resolution scale 1..3; <= 0 = 1.
+                            * width/height stay N64-sized: targets, viewport,
+                            * scissor, FILLRECT and TEXRECT are drawn s times
+                            * larger, and readbacks are downsampled by s (box
+                            * filter) back to N64 pixels before they reach RDRAM. */
 } BtFrameDesc;
 
 typedef struct {

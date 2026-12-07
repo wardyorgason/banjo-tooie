@@ -228,6 +228,10 @@ int bt_frame_init(const BtFrameDesc *d)
     f->mem.wordSwapped = d->wordSwapped ? 1 : 0;
     f->width = d->width;
     f->height = d->height;
+    /* DEC-100: the scale reaches bt_gfx, which draws the frame s times larger
+     * than the N64 frame f->width x f->height. */
+    f->scale = (d->scale > 0) ? d->scale : 1;
+    bt_gfx_set_scale(f->scale);
     f->initialised = 1;
     frame_material_reset(f);
     return 0;

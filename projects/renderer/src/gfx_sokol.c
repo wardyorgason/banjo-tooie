@@ -183,6 +183,12 @@ typedef struct {
 
     int loggedBadMesh, loggedBadTex, loggedBadMat, loggedBadTgt;
     int loggedZeroMesh, loggedDeadMesh;   /* draw: count each kind of bad handle once */
+
+    /* DEC-100: internal resolution scale (1..3). The frame path works in N64
+     * pixels; every target, the viewport and the scissor are s times larger, so
+     * NDC geometry computed from N64 coordinates lands on the physical target
+     * through the scaled viewport. */
+    int ndcScale;
 } BtState;
 
 static BtState G;
@@ -200,6 +206,23 @@ static uint32_t packRGBA(const uint8_t *c) {
 static void identity(float m[16]) {
     memset(m, 0, 16 * sizeof(float));
     m[0] = m[5] = m[10] = m[15] = 1.0f;
+}
+
+/* DEC-100: internal resolution scale, 1..3. */
+#define BT_MAX_SCALE 3
+
+static int clamp_scale(int s) {
+    if (s < 1) return 1;
+    return s > BT_MAX_SCALE ? BT_MAX_SCALE : s;
+}
+
+int bt_gfx_set_scale(int s) {
+    G.ndcScale = clamp_scale(s);
+    return G.ndcScale;
+}
+
+int bt_gfx_scale(void) {
+    return G.ndcScale > 0 ? G.ndcScale : 1;
 }
 
 /* ---------------------------------------------------------- combiner pack --- */
@@ -526,12 +549,27 @@ void bt_frame_begin(int width, int height, int widescreen) {
     G.dynIOff = 0;
     G.frameW = width > 0 ? width : 1;
     G.frameH = height > 0 ? height : 1;
+    /* DEC-100: bt_frame_init may set the scale after bt_init created the screen
+     * at N64 size; recreate it once at the physical size. */
+    {
+        int s = bt_gfx_scale();
+        int wantW = G.frameW * s, wantH = G.frameH * s;
+
+        if (G.screen.ready && (G.screen.w != wantW || G.screen.h != wantH)) {
+            bt_gl_target_destroy(&G.screen);
+            if (bt_gl_target_create(&G.screen, wantW, wantH) != 0) {
+                btlog("bt_gfx: scaled screen target failed");
+            }
+        }
+    }
     G.passOpen = 0;
     G.boundTarget = NULL;
     G.viewportX = 0;
     G.viewportY = 0;
-    G.viewportW = G.frameW;
-    G.viewportH = G.frameH;
+    /* DEC-100: the frame is in N64 pixels; the viewport covers the whole
+     * physical (scaled) target, which scales NDC geometry drawn in N64 units. */
+    G.viewportW = G.frameW * bt_gfx_scale();
+    G.viewportH = G.frameH * bt_gfx_scale();
     G.scissorOn = 0;
     identity(G.viewProj);
     G.perspNorm = 1.0f;
@@ -569,9 +607,9 @@ void bt_target_bind(BtTarget t) {
  * get wrong, and it is the same quad bt_present() already draws to the web
  * canvas.
  *
- * w x h is the source image's size in pixels; it is placed 1:1 at the
- * top-left of the screen target (see the placement note below). */
-static void presentView(sg_view tex, int w, int h) {
+ * w x h is the source image's size in pixels; dstW/dstH is where it is drawn
+ * (see the placement note below). */
+static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
     static BtVertex v[4];
     static uint16_t idx[6] = { 0, 1, 2, 0, 2, 3 };
     DrawCmd c;
@@ -595,18 +633,20 @@ static void presentView(sg_view tex, int w, int h) {
         }
     }
 
-    /* Place the source 1:1 at the top-left of the screen target, not stretched
-     * over it. The N64 colour image is a rectangle inside the VI frame
-     * (304x228 of a 320x240 frame on the title captures; the tests use narrower
-     * buffers), and GLideN64 shows it at its own size (FrameBuffer.cpp
+    /* Place the source at the top-left of the screen target at dstW x dstH,
+     * not stretched over it. The N64 colour image is a rectangle inside the VI
+     * frame (304x228 of a 320x240 frame on the title captures; the tests use
+     * narrower buffers), and GLideN64 shows it at its own size (FrameBuffer.cpp
      * renderBuffer: srcCoord from srcWidth/srcHeight, dstCoord from the VI
      * window). Stretching a 64-wide test target over 320 moved every pixel.
-     * v is flipped: GL texture row 0 is the bottom of the source, and NDC -1 is
-     * the bottom of the screen target, so the rows keep their order (the same
-     * convention bt_present uses for the canvas). */
+     * DEC-100: dst is the source scaled by the internal resolution scale (the
+     * caller computes it), so an N64-sized RDRAM image fills the same screen
+     * area it would at scale 1. v is flipped: GL texture row 0 is the bottom of
+     * the source, and NDC -1 is the bottom of the screen target, so the rows
+     * keep their order (the same convention bt_present uses for the canvas). */
     {
-        float sx = (float)w / (float)G.screen.w;
-        float sy = (float)h / (float)G.screen.h;
+        float sx = (float)dstW / (float)G.screen.w;
+        float sy = (float)dstH / (float)G.screen.h;
         float x1, y0;
         if (sx > 1.0f) sx = 1.0f;
         if (sy > 1.0f) sy = 1.0f;
@@ -690,19 +730,24 @@ void bt_target_present(BtTarget target) {
         !G.tgt[target.id - 1].alive) return;
     bt_frame_flush();
     src = &G.tgt[target.id - 1].t;
-    presentView(src->color_tex, src->w, src->h);
+    /* DEC-100: an offscreen target is already physical-sized. */
+    presentView(src->color_tex, src->w, src->h, src->w, src->h);
 }
 
 /* DEC-95: present an RGBA8 image the caller filled (the RDRAM copy of a VI
- * buffer the RDP never drew into). Same quad, same placement. */
+ * buffer the RDP never drew into). Same quad, same placement; w/h are N64
+ * pixels, scaled up by DEC-100 to fill the same screen area as at scale 1. */
 void bt_present_rgba8(const uint8_t *rgba8, int w, int h) {
     static sg_image img;
     static sg_view view;
     static int curW, curH;
+    int s;
 
     if (!G.inited || !rgba8 || w <= 0 || h <= 0) return;
-    if (w > G.screen.w) w = G.screen.w;
-    if (h > G.screen.h) h = G.screen.h;
+    s = bt_gfx_scale();
+    if (w * s > G.screen.w) w = G.screen.w / s;
+    if (h * s > G.screen.h) h = G.screen.h / s;
+    if (w <= 0 || h <= 0) return;
     /* Images are immutable in this sokol version, so a size change recreates
      * it. The VI buffer's size is stable for a capture, so this happens once. */
     if (img.id != 0 && (curW != w || curH != h)) {
@@ -726,7 +771,7 @@ void bt_present_rgba8(const uint8_t *rgba8, int w, int h) {
         view = sg_make_view(&(sg_view_desc){ .texture.image = img });
         curW = w; curH = h;
     }
-    presentView(view, w, h);
+    presentView(view, w, h, w * s, h * s);
 }
 
 static uint32_t targetId(void) {
@@ -753,6 +798,9 @@ void bt_scissor(int x, int y, int w, int h) {
 }
 
 void bt_scissor_scaled(int x, int y, int w, int h, int refW, int refH) {
+    /* DEC-100: x/y/w/h and the reference stay in N64 pixels. replay maps them
+     * with x * t->w / refW, and t->w is physical, so the same N64 rectangle
+     * lands at s times its size on a scaled target automatically. */
     G.scissorOn = 1;
     G.scissorX = x;
     G.scissorY = y;
@@ -763,10 +811,11 @@ void bt_scissor_scaled(int x, int y, int w, int h, int refW, int refH) {
 }
 
 void bt_viewport(int x, int y, int w, int h) {
-    G.viewportX = x;
-    G.viewportY = y;
-    G.viewportW = w;
-    G.viewportH = h;
+    int s = bt_gfx_scale();
+    G.viewportX = x * s;
+    G.viewportY = y * s;
+    G.viewportW = w * s;
+    G.viewportH = h * s;
 }
 
 void bt_camera(const float viewProj[16], float perspNorm) {
@@ -1045,10 +1094,17 @@ void bt_mesh_destroy(BtMesh m) {
 BtTarget bt_target_create(int w, int h, int withDepth) {
     BtTarget t = { 0 };
     TgtSlot *s;
+    int sc;
     if (!G.inited || w <= 0 || h <= 0 || G.nTgt >= BT_MAX_TGT) {
         btlog("bt_gfx: bt_target_create rejected");
         return t;
     }
+    /* DEC-100: the only caller is the frame path, which passes N64 pixels; the
+     * backing images are physical (w*s x h*s). Depth matches colour inside
+     * bt_gl_target_create. */
+    sc = bt_gfx_scale();
+    w *= sc;
+    h *= sc;
     s = &G.tgt[G.nTgt];
     if (bt_gl_target_create(&s->t, w, h) != 0) {
         btlog("bt_gfx: bt_target_create failed");
@@ -1386,14 +1442,66 @@ void bt_read_color(BtTarget t, void *rgba5551) {
     btlog("bt_gfx: bt_read_color not implemented in T6 (ignored)");
 }
 
+/* DEC-100: read a scaled target back at N64 size. The target must be exactly
+ * w*s x h*s for an integer s >= 1; the pixel is the box-filtered (area) average
+ * of its s x s block, so a uniform block reproduces its colour exactly. */
+static int bt_target_read_downsampled(const BtGlTarget *t, void *rgba8, int w, int h) {
+    int s, y, x, k, j;
+    uint8_t *full;
+    uint8_t *out = (uint8_t *)rgba8;
+    size_t fullBytes;
+
+    if (!t || w <= 0 || h <= 0) return -1;
+    s = (t->w % w == 0 && t->h % h == 0) ? t->w / w : 0;
+    if (s < 1 || t->h != h * s) return -2;
+    fullBytes = (size_t)t->w * (size_t)t->h * 4u;
+    full = (uint8_t *)malloc(fullBytes);
+    if (!full) return -3;
+    if (bt_gl_target_read(t, full) != 0) {
+        free(full);
+        return -4;
+    }
+    for (y = 0; y < h; y++) {
+        for (x = 0; x < w; x++) {
+            unsigned sum[4] = { 0, 0, 0, 0 };
+            for (j = 0; j < s; j++) {
+                const uint8_t *row = full +
+                    ((size_t)(y * s + j) * (size_t)t->w + (size_t)(x * s)) * 4u;
+                for (k = 0; k < s; k++) {
+                    sum[0] += row[k * 4 + 0];
+                    sum[1] += row[k * 4 + 1];
+                    sum[2] += row[k * 4 + 2];
+                    sum[3] += row[k * 4 + 3];
+                }
+            }
+            {
+                uint8_t *d = out + ((size_t)y * (size_t)w + (size_t)x) * 4u;
+                unsigned div = (unsigned)(s * s);
+                d[0] = (uint8_t)((sum[0] + div / 2u) / div);
+                d[1] = (uint8_t)((sum[1] + div / 2u) / div);
+                d[2] = (uint8_t)((sum[2] + div / 2u) / div);
+                d[3] = (uint8_t)((sum[3] + div / 2u) / div);
+            }
+        }
+    }
+    free(full);
+    return 0;
+}
+
 int bt_target_read_rgba8(BtTarget target, void *rgba8, int w, int h) {
     BtGlTarget *t;
     if (!G.inited || !rgba8 || w <= 0 || h <= 0) return -1;
     t = target.id == 0 ? &G.screen :
         (target.id <= (uint32_t)G.nTgt && G.tgt[target.id - 1].alive ?
          &G.tgt[target.id - 1].t : NULL);
-    if (!t || t->w != w || t->h != h) return -2;
-    return bt_gl_target_read(t, rgba8);
+    if (!t) return -1;
+    if (t->w == w && t->h == h) return bt_gl_target_read(t, rgba8);
+    /* DEC-100: the caller asked for the N64-sized image of a scaled target:
+     * read it full size, then box-filter by the scale. */
+    if (bt_gfx_scale() > 1 && t->w == w * bt_gfx_scale() &&
+        t->h == h * bt_gfx_scale())
+        return bt_target_read_downsampled(t, rgba8, w, h);
+    return -2;
 }
 
 int bt_read_screen_rgba8(void *out, int w, int h) {
@@ -1405,12 +1513,17 @@ int bt_read_screen_rgba8(void *out, int w, int h) {
         bt_frame_end();
     }
     t = curTarget();
-    if (t->w != w || t->h != h) {
-        btlog("bt_gfx: bt_read_screen_rgba8 size mismatch (%dx%d wanted, %dx%d bound)",
-              w, h, t->w, t->h);
-        return -2;
+    if (t->w == w && t->h == h) {
+        return bt_gl_target_read(t, out);
     }
-    return bt_gl_target_read(t, out);
+    /* DEC-100: an N64-sized read of a scaled screen: downsample by the scale. */
+    if (bt_gfx_scale() > 1 && t->w == w * bt_gfx_scale() &&
+        t->h == h * bt_gfx_scale()) {
+        return bt_target_read_downsampled(t, out, w, h);
+    }
+    btlog("bt_gfx: bt_read_screen_rgba8 size mismatch (%dx%d wanted, %dx%d bound)",
+          w, h, t->w, t->h);
+    return -2;
 }
 
 /*
@@ -1885,6 +1998,8 @@ void bt_frame_end(void) {
 int bt_init(const BtInitDesc *d) {
     static const uint8_t whitePixel[4] = { 255, 255, 255, 255 };
     sg_image wimg;
+    /* DEC-100: bt_frame_init can precede bt_init; keep the scale it chose. */
+    int pendingScale = (!G.inited && G.ndcScale > 0) ? G.ndcScale : 1;
 
     if (G.inited) {
         btlog("bt_gfx: bt_init called twice");
@@ -1961,9 +2076,12 @@ int bt_init(const BtInitDesc *d) {
     }
 
     {
+        int s = (d && d->scale > 0) ? clamp_scale(d->scale) : pendingScale;
         int w = (d && d->width > 0) ? d->width : 320;
         int h = (d && d->height > 0) ? d->height : 240;
-        if (bt_gl_target_create(&G.screen, w, h) != 0) {
+        G.ndcScale = s;
+        /* DEC-100: the implicit screen target holds the whole scaled frame. */
+        if (bt_gl_target_create(&G.screen, w * s, h * s) != 0) {
             btlog("bt_gfx: implicit screen target failed");
             bt_shutdown();
             return -6;

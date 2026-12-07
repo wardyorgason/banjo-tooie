@@ -59,12 +59,21 @@ typedef struct {               /* one vertex, host order */
 
 typedef struct {               /* backend setup */
     int width, height;
+    int scale;                 /* DEC-100: internal resolution scale 1..3 for the
+                                * implicit screen target; <= 0 means 1. */
     void *context;             /* backend-specific (EGL context on native, none on web) */
 } BtInitDesc;
 
 /* setup */
 int  bt_init(const BtInitDesc *d);
 void bt_shutdown(void);
+
+/* DEC-100: internal resolution scale, in force from the next bt_frame_begin.
+ * The caller then works in N64-sized coordinates (the frame width/height) while
+ * every target, the viewport and the scissor are s times larger. Returns the
+ * clamped scale (1..3); 0 or a negative value selects the default of 1. */
+int  bt_gfx_set_scale(int s);
+int  bt_gfx_scale(void);
 
 /* tests (added by T6): where "logged" messages go. NULL restores stderr. */
 typedef void (*BtLogFn)(const char *msg);
@@ -80,6 +89,8 @@ BtMesh     bt_mesh_create(const BtVertex *v, int nv, const uint16_t *idx, int ni
                           const uint16_t *submeshFirst, const BtMaterial *submeshMat, int nsub);
 void       bt_mesh_update_vertices(BtMesh m, int first, int count, const BtVertex *v); /* CPU vertex mods */
 void       bt_mesh_destroy(BtMesh m);
+/* DEC-100: w,h are N64-frame pixels; the backing images are created at w*s x
+ * h*s (the internal resolution scale), depth included. */
 BtTarget   bt_target_create(int w, int h, int withDepth);
 void       bt_target_destroy(BtTarget t);
 

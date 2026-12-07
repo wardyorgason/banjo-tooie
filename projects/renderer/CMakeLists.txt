@@ -310,6 +310,25 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_marker PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME marker COMMAND test_marker)
+    # DEC-100: the internal resolution scale. Same synthetic list at scale 2 and
+    # scale 1: a FILLRECT (10,10)-(20,20) covers physical (20,20)-(40,40) at
+    # scale 2, the target is physically 640x480, the frame-buffer readback still
+    # writes N64-size pixels (box filter), and scale 1 is unchanged. Needs EGL
+    # (bt_gfx) like test_frame_geom.
+    add_executable(test_frame_scale "${BT_ROOT}/tests/test_frame_scale.c")
+    target_link_libraries(test_frame_scale PRIVATE btframe gbidecode)
+    target_include_directories(test_frame_scale PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_scale PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_scale PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_scale COMMAND test_frame_scale)
 
     # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
     # recipe as test_gfx_render) because bt_material_create needs the backend.
