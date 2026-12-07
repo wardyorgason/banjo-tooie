@@ -41,6 +41,16 @@ typedef struct {
     int rdpTargetWidths[8];
     int rdpTargetDirty[8];
     int rdpTargetDrawn[8];      /* DEC-95: drew at least once (survives readback) */
+    /* DEC-109: rows written, GLideN64-style (m_height): starts at 1 when the
+     * target is created and grows to the highest row a triangle, fill or
+     * texrect wrote plus one. The present range is start..start+width*height*2
+     * instead of the whole colour image. rdpTargetLastDraw is a serial of the
+     * most recent draw into the target (0 = never drawn), for the DEC-109
+     * fallback: no range contains the VI origin -> show the most recently
+     * drawn target, the way GLideN64 keeps showing its previous buffer. */
+    int rdpTargetHeights[8];
+    int rdpTargetLastDraw[8];
+    int drawSerial;
     int screenDirty;
     int rdpTargetCount;
     uint32_t viOrigin, lastScreenAddr;   /* DEC-95: raw VI origin, not a buffer base */
@@ -95,6 +105,9 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
 void frame_rdp_write_rgba(FrameCtx *f, uint32_t addr, int width, int h,
                           const uint8_t *rgba, int siz);
 void frame_rdp_mark_draw(FrameCtx *f);
+/* DEC-109: record that a draw wrote through pixel row `row` of the current
+ * colour image (0 = top), growing the target's m_height-style row count. */
+void frame_rdp_draw_rows(FrameCtx *f, int row);
 void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
 int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
@@ -105,6 +118,9 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
  * when the backend cannot create one. texSize gets the tile size in texels
  * (0,0 if untextured), for UV scaling. */
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2]);
+/* G_TEXRECT is textured even when the RSP G_TEXTURE enable bit is clear. */
+BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
+                                      int texSize[2]);
 
 /* A5: cache bookkeeping. The table is bounded; a miss past the limit evicts
  * the least recently used entry. */
@@ -114,6 +130,7 @@ typedef struct {
     uint32_t hits;    /* lookups that returned a cached material */
     uint32_t misses;  /* lookups that built a material */
     uint32_t created; /* BtMaterials created */
+    uint32_t textured;/* created materials whose texture decoded (DEC-118) */
     uint32_t evicted; /* entries destroyed to make room */
     uint32_t overflow;/* builds that could not be stored (backend full) */
     uint32_t errors;  /* bad texture addresses / failed creates */
@@ -130,5 +147,9 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
 void frame_material_census_reset(void);
 int  frame_material_census_enabled(void);
 void frame_material_census_dump(FILE *fp);
+
+/* DEC-116: the cached entry's cull mode (0 none, 1 front, 2 back), so a test
+ * can see that a TEXRECT material never culls. -1 for an unknown handle. */
+int frame_material_cull(BtMaterial m);
 
 #endif /* BTREND_FRAME_INTERNAL_H */

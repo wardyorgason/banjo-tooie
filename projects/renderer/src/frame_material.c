@@ -41,6 +41,8 @@
 #define FRAME_MAT_BUCKETS  1024     /* power of two, twice the entry limit */
 
 #define G_FOG 0x00010000u
+#define G_CULL_BACK  0x00000400u    /* DEC-116: TEXRECT clears these, see below */
+#define G_CULL_FRONT 0x00000200u
 
 typedef struct {
     BtMatKey key;
@@ -61,6 +63,7 @@ static struct {
     uint32_t buckets[FRAME_MAT_BUCKETS];  /* entry index + 1; 0 = empty */
     uint32_t tick;
     uint32_t hits, misses, created, evicted, overflow, errors, untextured;
+    uint32_t textured;              /* created materials whose texture decoded */
 } C;
 
 /* ------------------------------------------------------- DEC-92 census ---
@@ -163,7 +166,7 @@ static void cache_clear(FrameCtx *f)
     C.tick = 0;
     memset(C.buckets, 0, sizeof(C.buckets));
     C.hits = C.misses = C.created = C.evicted = 0;
-    C.overflow = C.errors = C.untextured = 0;
+    C.overflow = C.errors = C.untextured = C.textured = 0;
 }
 
 static void cache_ensure(FrameCtx *f)
@@ -452,7 +455,9 @@ static TdFormat trace_map_format(int fmt, int siz, int *ok)
     return TD_RGBA16;
 }
 
-BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
+static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
+                                          int texSize[2], int forceTexture,
+                                          int texrectTile)
 {
     BtMatSource src;
     BtMatKey key;
@@ -479,6 +484,56 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
 
     build_key(st, &key, &usable);
     (void)usable;
+    if (forceTexture) {
+        int sourceTile = -1;
+        int fallback = 0;
+        key.texOn = 1;
+        key.tile = texrectTile & 7;
+        key.fallbackTile = 0;
+        key.texAddr = 0;
+        /* DEC-116: a textured rectangle is a screen-space sprite and GLideN64
+         * clears culling for every one of them (GraphicsDrawer::drawTexturedRect,
+         * GraphicsDrawer.cpp:1326 "Don't update cull mode" and :1342
+         * gfxContext.enable(enable::CULL_FACE, false)). A leftover G_CULL_BACK
+         * from the geometry task would clip the rect's strip and leave the
+         * frame black. Clearing it in the key keeps the material cache honest:
+         * material_build derives desc.cull from the key. */
+        key.geomode &= ~(G_CULL_BACK | G_CULL_FRONT);
+        if (st->texImagePhys[key.tile] != 0) {
+            sourceTile = key.tile;
+        } else {
+            int i;
+            for (i = 0; i < 8; i++) {
+                if (st->texImagePhys[i] != 0 &&
+                    st->tile[i].tmem == st->tile[key.tile].tmem &&
+                    st->tile[i].fmt == st->tile[key.tile].fmt) {
+                    sourceTile = i;
+                    break;
+                }
+            }
+        }
+        if (sourceTile < 0 && key.tile != 0 && st->texImagePhys[0] != 0) {
+            sourceTile = 0;
+            fallback = 1;
+        }
+        if (sourceTile >= 0) {
+            key.texAddr = st->texImagePhys[sourceTile];
+            key.fallbackTile = fallback;
+        }
+        /* The decoder tracks G_SETTIMG image width in texels. For a load tile
+         * with nonzero TMEM stride, derive its source row from the loaded tile
+         * origin, as GLideN64's gDPLoadTile does. */
+        if (sourceTile >= 0 && st->loadKind[sourceTile] == 2 &&
+            st->tile[sourceTile].line != 0 && st->imageWidth != 0) {
+            const int shift = st->imageSize;
+            const uint32_t stride = (uint32_t)st->imageWidth << shift >> 1;
+            key.texAddr += (uint32_t)(st->tile[sourceTile].ult >> 2) * stride +
+                           ((uint32_t)(st->tile[sourceTile].uls >> 2) << shift >> 1);
+        }
+        /* TEXRECT addresses the requested tile's texture directly. A load tile
+         * may carry the SETTIMG address while the render tile carries its
+         * sampled bounds and format, matching GLideN64's gDPTextureRectangle. */
+    }
     if (key.texOn && key.texAddr != 0) {
         uint32_t off = material_texture_offset(&src, &key);
 
@@ -606,6 +661,12 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
         return mat;
     }
     C.created++;
+    /* DEC-118: a created material only samples a texture when the decode
+     * actually produced one. key.texOn alone is not enough: a texture address
+     * outside RDRAM leaves texOn set (texFail above) and draws untextured. */
+    if (tex.id != 0) {
+        C.textured++;
+    }
     if (C.count < C.limit && C.count < FRAME_MAT_MAX) {
         int at = C.count;
 
@@ -631,10 +692,37 @@ BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
     return mat;
 }
 
+BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
+{
+    return frame_material_get_impl(f, st, texSize, 0, 0);
+}
+
+BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
+                                      int texSize[2])
+{
+    return frame_material_get_impl(f, st, texSize, 1, tile);
+}
+
 void frame_material_reset(FrameCtx *f)
 {
     cache_clear(f);
     frame_material_census_reset();
+}
+
+/* DEC-116: the cull mode of a cached material, for the ctests. */
+int frame_material_cull(BtMaterial m)
+{
+    int i;
+
+    if (m.id == 0) {
+        return -1;
+    }
+    for (i = 0; i < C.count; i++) {
+        if (C.entries[i].mat.id == m.id) {
+            return C.entries[i].cull;
+        }
+    }
+    return -1;
 }
 
 void frame_material_set_limit(FrameCtx *f, int limit)
@@ -666,6 +754,7 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out)
     out->hits = C.hits;
     out->misses = C.misses;
     out->created = C.created;
+    out->textured = C.textured;
     out->evicted = C.evicted;
     out->overflow = C.overflow;
     out->errors = C.errors;

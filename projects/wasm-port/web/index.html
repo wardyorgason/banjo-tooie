@@ -143,6 +143,18 @@
     if (key === 'phaseb' && /^[A-Za-z0-9_,]*$/.test(value)) glArgs.push('--phaseb=' + value);
   });
 
+  // DEC-117: the bt renderer draws the frame at N times the N64 size and
+  // bt_present() stretches it over the canvas, so the canvas backing store has
+  // to be that large or the extra pixels are thrown away. CSS keeps the display
+  // size (#canvas is width:100%; max-width:960px; aspect-ratio 4/3). Only the
+  // bt path changes: GLideN64 always renders 640x480 and must keep that.
+  if (renderMode === 'bt' && scaleArg) {
+    var n = Math.min(4, Math.max(1, parseInt(scaleArg, 10) || 1));
+    var btCanvas = document.getElementById('canvas');
+    btCanvas.width = 640 * n;
+    btCanvas.height = 480 * n;
+  }
+
   var statusEl = document.getElementById('status');
   var logEl = document.getElementById('log');
   var gridEl = document.getElementById('grid');

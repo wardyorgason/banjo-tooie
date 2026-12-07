@@ -13,6 +13,10 @@
  *   6  DEC-92: more than 600 distinct materials through the frame cache do not
  *      exhaust the backend's 512-material table: eviction destroys the slot
  *      and bt_material_create reuses it, so no draw falls back.
+ *   7  DEC-118: the cut-out rule. ALPHA_CVG_SEL without CVG_X_ALPHA (the
+ *      0x0C192078 this test's state uses) is not a cut-out mode, and the
+ *      material built from it is an opaque one; both bits (0x0C193078) cut
+ *      out at alphaRef 0x20, as GLideN64 does.
  *
  * The texture data is synthetic. Nothing here reads a ROM.
  */
@@ -185,7 +189,7 @@ static void base_state(GbiState *st, uint32_t texAddr)
     st->tlutPhys = 0;
     st->combine[0] = 0xFC129804u;   /* BT_CC_TEX_PRIM_ENV */
     st->combine[1] = 0x3F15FFFFu;
-    st->othermodeL = 0x0C192078u;   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL */
+    st->othermodeL = 0x0C192078u;   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL, no CVG_X_ALPHA */
     st->othermodeH = 0x00982C00u;
     st->blend[0] = 0; st->blend[1] = 0; st->blend[2] = 0; st->blend[3] = 0x80;
 }
@@ -291,6 +295,41 @@ int main(void)
         check(s1.errors == s0.errors + 1, "5 one cache error counted");
         check(f->stats.errors == errsBefore + 1, "5 one frame error counted");
         check(s1.untextured == s0.untextured + 1, "5 counted as an untextured draw");
+    }
+
+    /* TEXRECT samples its tile independently of the RSP G_TEXTURE enable bit.
+     * This state mirrors cap_15800: SETTIMG/LOADTILE populated tile 0, while
+     * G_TEXTURE is clear when the TEXRECT callback reaches frame_material. */
+    base_state(&st, 0x80000100u);
+    st.texOn = 0;
+    b = frame_material_get(f, &st, texSize);
+    check(b.id != 0 && texSize[0] == 0 && texSize[1] == 0,
+          "ordinary draw remains untextured when G_TEXTURE is disabled");
+    b = frame_material_get_texrect(f, &st, 0, texSize);
+    check(b.id != 0, "TEXRECT creates a material when G_TEXTURE is disabled");
+    check(texSize[0] == 4 && texSize[1] == 4,
+          "TEXRECT gets sampled tile dimensions when G_TEXTURE is disabled");
+
+    /* DEC-116: a TEXRECT never culls, whatever the RSP geometry mode says.
+     * GLideN64 disables CULL_FACE for every textured rect
+     * (GraphicsDrawer.cpp:1326, :1342); cap_15800's TEXRECT task inherits
+     * G_CULL_BACK from the geometry task and drew nothing while bt honoured it. */
+    {
+        BtMaterial ordinary, rect;
+
+        base_state(&st, 0x80000100u);
+        st.geometryMode |= 0x00000400u;         /* G_CULL_BACK */
+        st.texOn = 0;
+        ordinary = frame_material_get(f, &st, texSize);
+        check(frame_material_cull(ordinary) == 2,
+              "an ordinary draw keeps G_CULL_BACK");
+        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        check(frame_material_cull(rect) == 0,
+              "a TEXRECT material never culls (DEC-116)");
+        st.geometryMode = (st.geometryMode & ~0x00000400u) | 0x00000200u;
+        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        check(frame_material_cull(rect) == 0,
+              "a TEXRECT material never culls with G_CULL_FRONT either");
     }
 
     /* --- 3: CI4 decodes the same from big-endian and word-swapped RAM ------ */
@@ -458,6 +497,47 @@ int main(void)
         check(f->stats.matFallbacks == fallbacks0,
               "6 no draw fell back to the default material");
         check(s1.overflow == s0.overflow, "6 no material-create overflow");
+    }
+
+    /* --- 7: DEC-118, the cut-out rule --------------------------------------
+     * base_state's 0x0C192078 has ALPHA_CVG_SEL but not CVG_X_ALPHA. GLideN64
+     * discards only when CVG_X_ALPHA is set (glsl_CombinerProgramBuilder.cpp:
+     * 290, "if (uCvgXAlpha != 0 && alpha2 < 0.125) discard"), at 0.125, so this
+     * mode must not be a cut-out. The frame path runs base_state through the
+     * material_build the cache builds its entries with, so this checks what
+     * 2170/2190's own render mode produces. */
+    {
+        BtMatKey key;
+        BtMaterialDesc d;
+        BtTex tex = { 0 }, pal = { 0 };
+        int ref = -1, bl = -1;
+
+        base_state(&st, 0x80000100u);
+        memset(&key, 0, sizeof(key));
+        key.combine[0] = st.combine[0];
+        key.combine[1] = st.combine[1];
+        key.omH = st.othermodeH;
+        key.omL = st.othermodeL;
+        key.geomode = st.geometryMode;
+        memcpy(key.blend, st.blend, sizeof(key.blend));
+
+        check(material_render_class(&key, &ref, &bl) != RM_CUTOUT,
+              "7 0x0C192078 (ALPHA_CVG_SEL, no CVG_X_ALPHA) is not cut-out");
+        check(ref == 0, "7 the 0x0C192078 class carries no alpha reference");
+        material_build(&d, &key, tex, pal, 0);
+        check(d.blend == BT_BLEND_OPAQUE && d.alphaRef == 0,
+              "7 0x0C192078 builds an opaque material (whole texture drawn)");
+
+        key.omL = 0x0C193078u;      /* the same mode with CVG_X_ALPHA set */
+        ref = -1; bl = -1;
+        check(material_render_class(&key, &ref, &bl) == RM_CUTOUT,
+              "7 0x0C193078 (CVG_X_ALPHA|ALPHA_CVG_SEL) is cut-out");
+        check(ref == 0, "7 the 0x0C193078 class cuts at the 0.125 default");
+        /* material_class_for demotes a cut-out class whose texture has no holes
+         * (cutoutMask 0) to opaque; a surface that needs the cut-out has one. */
+        material_build(&d, &key, tex, pal, 1);
+        check(d.blend == BT_BLEND_ALPHATEST && d.alphaRef == 0x20,
+              "7 0x0C193078 builds an alpha test at 0x20 (0.125)");
     }
 
     bt_frame_shutdown();

@@ -98,6 +98,10 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width)
         f->rdpTargetAddrs[index] = addr;
         f->rdpTargetWidths[index] = w;
         f->rdpTargetDirty[index] = 0;
+        /* DEC-109: GLideN64's FrameBuffer::init sets m_height to 1 for a new
+         * colour buffer (FrameBuffer.cpp:163); it grows only with draws. */
+        f->rdpTargetHeights[index] = 1;
+        f->rdpTargetLastDraw[index] = 0;
         bt_target_bind(f->rdpTargets[index]);
     }
 }
@@ -158,6 +162,7 @@ static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
                       f->scissorSet ? f->scissorN64H : f->height,
                       f->width, f->height);
     if (w <= 0 || h <= 0) return;
+    frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
     frame_rdp_fill_color(fillWord, f->colorImageSize, color);
     if (f->traceEnabled) {
         fprintf(stderr, "FBTRACE task=%d FILLRECT img=0x%08X rect=(%d,%d %dx%d) color=%u,%u,%u,%u\n",
@@ -206,6 +211,7 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
                       f->scissorSet ? f->scissorN64H : f->height,
                       f->width, f->height);
     if (w <= 0 || h <= 0) return;
+    frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
     /* S/T are S10.5, derivatives are S5.10 per screen pixel. */
     s0 = (float)s / 32.0f;
     t0 = (float)t / 32.0f;
@@ -373,6 +379,14 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
     return 1;
 }
 
+/* DEC-95/DEC-109: the game's two screen colour images (the buffers the VI
+ * flips between); everything else (the readback copy at 0x00137840 and other
+ * offscreen images) is not a screen buffer. */
+static int frame_rdp_is_screen(uint32_t addr)
+{
+    return addr == 0x003de240u || addr == 0x003bc480u;
+}
+
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
 {
     (void)fmt;
@@ -383,7 +397,7 @@ void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
     f->colorImageWidth = width;
     f->colorImageSize = siz;
     f->stats.lastColorImage = addr;
-    if (addr == 0x003de240u || addr == 0x003bc480u)
+    if (frame_rdp_is_screen(addr))
         f->lastScreenAddr = addr;
     f->colorImageAddr = addr;
     f->colorImageDirty = 0;
@@ -395,13 +409,35 @@ void frame_rdp_mark_draw(FrameCtx *f)
     int i;
     if (!f) return;
     f->colorImageDirty = 1;
-    if (f->colorImageAddr == 0x003de240u || f->colorImageAddr == 0x003bc480u)
+    f->drawSerial++;
+    if (frame_rdp_is_screen(f->colorImageAddr))
         f->screenDirty = 1;
     for (i = 0; i < f->rdpTargetCount; i++)
         if (f->rdpTargetAddrs[i] == f->colorImageAddr) {
             f->rdpTargetDirty[i] = 1;
             f->rdpTargetDrawn[i] = 1;
+            f->rdpTargetLastDraw[i] = f->drawSerial;
         }
+}
+
+/* DEC-109: a draw reached pixel row `row` (0 = top). Grow the target's
+ * GLideN64-style m_height: FrameBufferList::setBufferChanged
+ * (FrameBuffer.cpp:668-680) does m_height = max(m_height,
+ * min(gDP.colorImage.height, VI.height)) with colorImage.height clamped to
+ * the scissor's lry, and updateEndAddress (:199-203) then sizes the buffer's
+ * range as start + width*height*2. */
+void frame_rdp_draw_rows(FrameCtx *f, int row)
+{
+    int i, limit;
+    if (!f || row < 0) return;
+    limit = f->height > 0 ? f->height : 0;
+    if (f->scissorSet && f->scissorY + f->scissorH < limit)
+        limit = f->scissorY + f->scissorH;
+    if (row >= limit) row = limit > 0 ? limit - 1 : 0;
+    for (i = 0; i < f->rdpTargetCount; i++)
+        if (f->rdpTargetAddrs[i] == f->colorImageAddr &&
+            f->rdpTargetHeights[i] < row + 1)
+            f->rdpTargetHeights[i] = row + 1;
 }
 
 /* DEC-95: read the RGBA16 colour image at addr out of the frame's RDRAM copy
@@ -465,23 +501,82 @@ void frame_rdp_present(FrameCtx *f)
      * wins. FrameBufferList::renderBuffer then draws that buffer's FBO
      * (FrameBuffer.cpp:1499 findBuffer(rdpRes.vi_origin), :1600-1645).
      *
-     * On cap_4500 that is the difference: VI origin 0x003DE4A0 is inside
-     * 0x003BC480's range (0x003BC480 + 304*240*2 = 0x003DFE80), which is the
-     * target the RDP actually drew, while 0x003DE240 - whose RDRAM is black -
-     * only matches by start address. Targets are created in first-bind order,
-     * so walk them newest-first to match GLideN64's newest-first list. */
-    for (i = f->rdpTargetCount - 1; i >= 0; i--) {
-        uint32_t base = f->rdpTargetAddrs[i];
-        uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] * (uint64_t)f->height * 2u;
-        if (f->rdpTargetDrawn[i] && f->viOrigin >= base &&
-            (uint64_t)f->viOrigin < (uint64_t)base + bytes) {
-            bt_target_present(f->rdpTargets[i]);
+     * DEC-109: the range ends at start + width*trackedHeight*2, not the whole
+     * colour image. GLideN64's m_height starts at 1 (FrameBuffer.cpp:163) and
+     * grows only with draws (setBufferChanged, FrameBuffer.cpp:668-680), and
+     * updateEndAddress (:199-203) derives m_endAddress from it, so a colour
+     * image that was only ever bound (SETCIMG) covers one row and cannot
+     * swallow the VI origin. On cap_14600 the origin 0x003BC6E0 sits one row
+     * past 0x003BC480 (start + 608), a target no task ever drew into: the old
+     * full-height range claimed it, no drawn target matched, and the RDRAM
+     * fallback showed black where GLideN64 shows the lit scene.
+     *
+     * When no drawn range contains the origin, GLideN64's renderBuffer finds
+     * no buffer (FrameBuffer.cpp:1499-1502), returns without touching the
+     * window and the previous buffer stays on screen (side A's frames confirm:
+     * each VI keeps the last presented image). So show the most recently drawn
+     * screen target instead. The RDRAM decode is the last resort, only when
+     * the RDP drew nothing at all (no buffer exists to keep). */
+    {   /* BT_FB_TRACE: one line per target, then which one is presented. */
+        const char *tr = getenv("BT_FB_TRACE");
+        int best = -1;
+        if (tr) {
+            fprintf(stderr, "FBTRACE PRESENT vi_origin=0x%08X targets=%d\n",
+                    (unsigned)f->viOrigin, f->rdpTargetCount);
+            for (i = 0; i < f->rdpTargetCount; i++) {
+                uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] *
+                                 (uint64_t)f->rdpTargetHeights[i] * 2u;
+                fprintf(stderr, "FBTRACE PRESENT target=%d addr=0x%08X w=%d rows=%d "
+                        "drawn=%d lastDraw=%d range=[0x%08X,0x%08llX) contains=%d\n",
+                        i, (unsigned)f->rdpTargetAddrs[i], f->rdpTargetWidths[i],
+                        f->rdpTargetHeights[i], f->rdpTargetDrawn[i],
+                        f->rdpTargetLastDraw[i], (unsigned)f->rdpTargetAddrs[i],
+                        (unsigned long long)(f->rdpTargetAddrs[i] + bytes),
+                        f->viOrigin >= f->rdpTargetAddrs[i] &&
+                        (uint64_t)f->viOrigin < (uint64_t)f->rdpTargetAddrs[i] + bytes);
+            }
+        }
+        /* Containment, newest-created first (DEC-95, GLideN64 m_list order). */
+        for (i = f->rdpTargetCount - 1; i >= 0; i--) {
+            uint32_t base = f->rdpTargetAddrs[i];
+            uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] *
+                             (uint64_t)f->rdpTargetHeights[i] * 2u;
+            if (f->rdpTargetDrawn[i] && f->viOrigin >= base &&
+                (uint64_t)f->viOrigin < (uint64_t)base + bytes) {
+                if (tr)
+                    fprintf(stderr, "FBTRACE PRESENT picked target=%d addr=0x%08X\n",
+                            i, (unsigned)base);
+                bt_target_present(f->rdpTargets[i]);
+                return;
+            }
+        }
+        /* DEC-109: nothing contains it -> keep showing what was drawn last,
+         * preferring a screen buffer over the readback colour image. */
+        for (i = 0; i < f->rdpTargetCount; i++) {
+            if (!f->rdpTargetDrawn[i]) continue;
+            if (!frame_rdp_is_screen(f->rdpTargetAddrs[i])) continue;
+            if (best < 0 || f->rdpTargetLastDraw[i] > f->rdpTargetLastDraw[best])
+                best = i;
+        }
+        if (best < 0)
+            for (i = 0; i < f->rdpTargetCount; i++)
+                if (f->rdpTargetDrawn[i] &&
+                    (best < 0 || f->rdpTargetLastDraw[i] > f->rdpTargetLastDraw[best]))
+                    best = i;
+        if (best >= 0) {
+            if (tr)
+                fprintf(stderr, "FBTRACE PRESENT kept most recent drawn target=%d "
+                        "addr=0x%08X\n", best, (unsigned)f->rdpTargetAddrs[best]);
+            bt_target_present(f->rdpTargets[best]);
             return;
         }
+        if (tr)
+            fprintf(stderr, "FBTRACE PRESENT no target was drawn: RDRAM path\n");
     }
-    /* Nothing the RDP drew covers the origin: the image is in RDRAM (filled
-     * by the CPU or DMA), so show it from there the way RDRAMtoColorBuffer
-     * does (BufferCopy/RDRAMtoColorBuffer.cpp:179-219, FrameBuffer.cpp:904-912). */
+    /* Nothing was ever drawn: there is no buffer to keep showing, so the image
+     * is in RDRAM (filled by the CPU or DMA) and is shown from there the way
+     * RDRAMtoColorBuffer does (BufferCopy/RDRAMtoColorBuffer.cpp:179-219,
+     * FrameBuffer.cpp:904-912). */
     width = f->width;
     if (width > 0 && f->height > 0) {
         size_t bytes = (size_t)width * (size_t)f->height * 4u;

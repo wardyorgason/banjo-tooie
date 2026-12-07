@@ -25,6 +25,7 @@
 #define OM_ZMODE_MASK    0x00000C00u
 #define OM_ZMODE_XLU     0x00000800u
 #define OM_ZMODE_DEC     0x00000C00u
+#define OM_CVG_X_ALPHA   0x00001000u
 #define OM_ALPHA_CVG_SEL 0x00002000u
 #define OM_FORCE_BL      0x00004000u
 
@@ -119,9 +120,23 @@ int material_texel_dim(int lo, int hi)
 
 /* Resolve a texture address to an absolute byte offset in the image, or 0 when
  * out of range. The offset is what the cache keys on: the viewer keyed on the
- * asset offset (segBase + low 24 bits of a segment-2 address); a frame keys on
- * the RDRAM address the decoder resolved, as the model viewer's segment-2 rule
- * does not apply to a frame. A5 added addrMode. */
+ * asset offset (segBase + low 24 bits of a texture address); a frame keys on
+ * the RDRAM address the decoder resolved, as the model viewer's segment rule
+ * does not apply to a frame. A5 added addrMode.
+ *
+ * DEC-118: the game installs the model's texture table in segments 13, 14 and
+ * 15 as well as 2 (func_800DE498 writes gSPSegment for 0xDB060034/38/3C), all
+ * at the same base, texBase. 2190 uses only 0xD/0xE/0xF, so accepting segment
+ * 2 alone reported every one of its textures as "addr". Any other segment is
+ * still rejected: it names something else in the asset (vertices in 1,
+ * display lists in 3/6/7), not texels. */
+static int is_texture_segment(uint32_t addr)
+{
+    unsigned seg = (addr >> 24) & 0xFu;
+
+    return seg == 0x2u || seg == 0xDu || seg == 0xEu || seg == 0xFu;
+}
+
 static uint32_t mat_offset(const BtMatSource *s, uint32_t addr)
 {
     uint32_t off;
@@ -132,7 +147,7 @@ static uint32_t mat_offset(const BtMatSource *s, uint32_t addr)
     if (s->addrMode == BT_MAT_ADDR_ABSOLUTE) {
         off = (addr >= s->mem->ramBase) ? (addr - s->mem->ramBase) : addr;
     } else {
-        if ((addr >> 24) != 0x02) {
+        if (!is_texture_segment(addr)) {
             return 0;
         }
         off = s->segBase + (addr & 0xFFFFFFu);
@@ -750,7 +765,7 @@ static BtWrap map_wrap(int cm)
  *   ZMODE_XLU or FORCE_BL with a real blender -> translucent (alpha blend,
  *     depth test, no depth write, drawn last);
  *   ZMODE_DEC -> decal (depth test, no depth write);
- *   CVG_X_ALPHA + ALPHA_CVG_SEL -> cut-out (alpha test at 0.5);
+ *   CVG_X_ALPHA + ALPHA_CVG_SEL -> cut-out (alpha test at 0.125, as GLideN64);
  *   otherwise opaque.
  * The blend-colour alpha is the alpha-compare threshold when G_AC_THRESHOLD
  * is set (othermode_L bits 0-1). */
@@ -782,9 +797,11 @@ int material_render_class(const BtMatKey *k, int *alphaRef, int *blender)
     if ((L & OM_ZMODE_MASK) == OM_ZMODE_DEC) {
         return RM_DECAL;
     }
-    if (L & OM_ALPHA_CVG_SEL) {
-        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so alpha below 0.5
-         * is cut out (with or without CVG_X_ALPHA, which only scales it). */
+    if ((L & OM_ALPHA_CVG_SEL) && (L & OM_CVG_X_ALPHA)) {
+        /* CVG_X_ALPHA + ALPHA_CVG_SEL: the texel alpha drives coverage, so a
+         * texel below 0.125 is cut out. ALPHA_CVG_SEL alone only blends the
+         * coverage into the framebuffer's coverage (GLideN64's cvgXAlpha test),
+         * it does not discard. */
         return RM_CUTOUT;
     }
     return RM_OPAQUE;
@@ -848,11 +865,11 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
         d->blend = BT_BLEND_DECAL;
         break;
     case RM_CUTOUT:
-        /* ALPHA_CVG_SEL: the texel alpha drives coverage, so a texel below 0.5
-         * is cut out. G_AC_THRESHOLD (ac == 1) uses the blend colour's alpha;
-         * with G_AC_NONE the hardware cuts at the 0.5 coverage threshold. */
+        /* CVG_X_ALPHA + ALPHA_CVG_SEL: the texel alpha drives coverage, so a
+         * texel below 0.125 is cut out. G_AC_THRESHOLD (ac == 1) uses the blend
+         * colour's alpha; with G_AC_NONE GLideN64 discards below 0.125. */
         d->blend = BT_BLEND_ALPHATEST;
-        d->alphaRef = ref ? ref : 0x80;
+        d->alphaRef = ref ? ref : 0x20;
         break;
     default:
         d->blend = BT_BLEND_OPAQUE;

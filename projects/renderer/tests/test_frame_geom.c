@@ -625,12 +625,12 @@ int main(void)
         bt_frame_shutdown();
     }
 
-    /* DEC-95: when no drawn target contains the VI origin, the image is in
-     * RDRAM (filled outside the RDP), and the present decodes it from there:
-     * GLideN64's RDRAMtoColorBuffer (BufferCopy/RDRAMtoColorBuffer.cpp:179-219)
-     * with FrameBuffer.cpp:904-912. Buffer A is drawn red; the VI origin is in
-     * an unrelated address whose RDRAM holds a green 5551 pattern, so the
-     * screen must show green from RDRAM, not A's red. */
+    /* DEC-95 + DEC-109: when the VI origin is outside every drawn target's
+     * range, GLideN64's renderBuffer finds no buffer and returns without
+     * drawing (FrameBuffer.cpp:1499-1502), so the window keeps the previous
+     * image. Buffer A is drawn red; the VI origin is in an unrelated address
+     * whose RDRAM holds a green 5551 pattern, so the screen must keep A's red
+     * instead of decoding black-or-green from RDRAM. */
     {
         BtFrameDesc frameDesc;
         unsigned a = DL_AT;
@@ -640,11 +640,14 @@ int main(void)
         memset(ram, 0, sizeof ram);
         memset(&frameDesc, 0, sizeof frameDesc);
         frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
-        /* A 32x32 frame so the RDRAM image fits the 4 KiB test RAM. */
-        frameDesc.width = 32; frameDesc.height = 32;
-        /* Green 5551 (r5=0,g5=31,b5=0,a=1) at every pixel of the VI image.
-         * wordSwapped is 0 here (the display list is written big-endian), so
-         * the texel's two bytes sit at p and p+1, high byte first. */
+        /* A full 320x240 frame so the kept target maps onto the screen. */
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        /* Green 5551 (r5=0,g5=31,b5=0,a=1) over the first 32x32 texels of the
+         * VI image (the only part that fits the 4 KiB test RAM). wordSwapped is
+         * 0 here (the display list is written big-endian), so the texel's two
+         * bytes sit at p and p+1, high byte first. Decoding the full 320x240
+         * image from RDRAM runs past ramSize and presents nothing, so only the
+         * keep-the-drawn-target path can show red here. */
         for (y = 0; y < 32; y++) for (x = 0; x < 32; x++) {
             unsigned p = at + (unsigned)((y * 32 + x) * 2);
             ram[p + 0] = 0x07u;   /* high byte of 0x07C1 */
@@ -667,10 +670,118 @@ int main(void)
         r = px[((size_t)20 * SCENE_W + 20) * 4];
         g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
         bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
-        printf("  VI origin 0x%08X outside every target -> (%d,%d,%d), want 0,255,0\n",
+        printf("  VI origin 0x%08X outside every target -> (%d,%d,%d), want red\n",
+               viAddr, r, g, bl);
+        check(r > 240 && g < 8 && bl < 8,
+              "no range contains the VI origin: the last drawn target is kept");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-95: with no drawn target at all there is no buffer to keep showing,
+     * so the present decodes the image from RDRAM (RDRAMtoColorBuffer,
+     * BufferCopy/RDRAMtoColorBuffer.cpp:179-219, FrameBuffer.cpp:904-912).
+     * The same origin as above, but no task runs: the green 5551 pattern that
+     * RDRAM holds is what shows. */
+    {
+        BtFrameDesc frameDesc;
+        uint32_t viAddr = 0x80000400u;
+        unsigned at = viAddr - 0x80000000u;
+        int r, g, bl, x, y;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = 32; frameDesc.height = 32;
+        for (y = 0; y < 32; y++) for (x = 0; x < 32; x++) {
+            unsigned p = at + (unsigned)((y * 32 + x) * 2);
+            ram[p + 0] = 0x07u;
+            ram[p + 1] = 0xC1u;
+        }
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "no-draw RDRAM present test init");
+        bt_frame_set_vi_origin(viAddr);
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "no-draw RDRAM present readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        printf("  no target drawn, VI origin 0x%08X -> (%d,%d,%d), want 0,255,0\n",
                viAddr, r, g, bl);
         check(r < 8 && g > 240 && bl < 8,
-              "no target contains the VI origin: the RDRAM pattern is presented");
+              "nothing drawn: the RDRAM pattern is presented");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-109: a colour image's present range ends at the rows actually
+     * drawn (GLideN64's m_height: FrameBuffer.cpp:163 starts it at 1,
+     * setBufferChanged :668-680 grows it with draws, updateEndAddress
+     * :199-203 derives the range), not at the frame height. Buffer B
+     * (0x003BC480, 64 wide, stride 128) is filled only down to row 124, so
+     * its range ends at start + 125*128 = 0x003C0300. A VI origin at row 200
+     * (0x003C2880) sits inside B's old full-height range (0x003C3C80) but
+     * past the drawn range. Buffer A is filled afterwards, so when no range
+     * contains the origin the present keeps the most recently drawn screen
+     * target: A's red, not B's green. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned a = DL_AT, b = DL_AT + 64;
+        int r, g, bl;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        cmd(a, 0xFF10003Fu, 0x003DE240u); a += 8;
+        cmd(a, 0xEF300000u, 0); a += 8;
+        cmd(a, 0xF7000000u, 0x0000F801u); a += 8;   /* A: red 5551 */
+        cmd(a, 0xF61F01F0u, 0); a += 8;              /* rows 0..124 */
+        cmd(a, 0xDF000000u, 0);
+        cmd(b, 0xFF10003Fu, 0x003BC480u); b += 8;
+        cmd(b, 0xEF300000u, 0); b += 8;
+        cmd(b, 0xF7000000u, 0x000007C1u); b += 8;   /* B: green 5551 */
+        cmd(b, 0xF61F01F0u, 0); b += 8;              /* rows 0..124 */
+        cmd(b, 0xDF000000u, 0);
+
+        /* Positive half: B alone, the origin inside B's drawn range presents
+         * B (green), so the fill and the tracked rows are real. */
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "DEC-109 drawn-range test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT + 64, &st) == 0,
+              "DEC-109 buffer B fill runs");
+        bt_frame_set_vi_origin(0x003BC480u + 64u * 2u * 64u);   /* row 64 */
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "DEC-109 drawn-range readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        printf("  origin at B row 64 -> (%d,%d,%d), want green\n", r, g, bl);
+        check(r < 8 && g > 240 && bl < 8,
+              "origin inside B's drawn rows presents B (green)");
+        bt_frame_shutdown();
+
+        /* The rule: origin at B row 200 is past B's drawn rows (which end at
+         * row 124) but inside B's old full-height range, and outside A too.
+         * The present must keep A, the most recently drawn screen target. */
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "DEC-109 fallback test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT + 64, &st) == 0,
+              "DEC-109 buffer B fill (fallback) runs");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "DEC-109 buffer A fill runs after B");
+        bt_frame_set_vi_origin(0x003BC480u + 200u * 2u * 64u);  /* row 200 */
+        bt_frame_end_frame(); bt_target_bind((BtTarget){0}); bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "DEC-109 fallback readback");
+        r = px[((size_t)20 * SCENE_W + 20) * 4];
+        g = px[((size_t)20 * SCENE_W + 20) * 4 + 1];
+        bl = px[((size_t)20 * SCENE_W + 20) * 4 + 2];
+        printf("  origin at B row 200 (past B's drawn rows) -> (%d,%d,%d), "
+               "want red (A kept)\n", r, g, bl);
+        check(r > 240 && g < 8 && bl < 8,
+              "origin past B's drawn rows keeps the last drawn target (A red)");
         bt_frame_shutdown();
     }
 

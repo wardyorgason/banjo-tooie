@@ -163,11 +163,16 @@ static void test_loadblock_line(void)
     line = run_loadblock(0, NULL, &st);
     check(line == 0, "G_LOADBLOCK dxt 0 leaves the tile's line alone");
 
-    /* The load also records the image address and the load kind. */
+    /* The load also records its image address, kind, bounds, and the most recent
+     * SETTIMG width used to calculate a source texel address. */
     line = run_loadblock(1024, NULL, &st);
     (void)line;
     check(st.texImageAddr[7] == 0x02000020u, "G_LOADBLOCK records the image address");
     check(st.loadKind[7] == 1, "G_LOADBLOCK is recorded as load kind 1");
+    check(st.imageWidth == 32, "SETTIMG records texture image width");
+    check(st.tile[7].uls == 0 && st.tile[7].ult == 0 &&
+          st.tile[7].lrs == 383 && st.tile[7].lrt == 0,
+          "G_LOADBLOCK records its load bounds on the tile");
 }
 
 /* ------------------------------------------------- segment-2 offsets (DEC-87) ---

@@ -141,7 +141,7 @@ def load_mapping(path: str | None) -> dict[str, str]:
 
 def process(input_dir: Path, output_dir: Path, config_path: Path | None,
             key_classes: dict[str, str], device: torch.device,
-            limit: int | None = None) -> tuple[int, float]:
+            limit: int | None = None) -> tuple[int, list[dict[str, str]], float]:
     with (input_dir / "manifest.json").open(encoding="utf-8") as source:
         manifest = json.load(source)
     rows = manifest.get("textures")
@@ -159,45 +159,53 @@ def process(input_dir: Path, output_dir: Path, config_path: Path | None,
     selected = rows[:limit] if limit is not None else rows
     model_cache: dict[str, Any] = {}
     out_rows: list[dict[str, Any]] = []
+    failures: list[dict[str, str]] = []
     total_start = time.perf_counter()
     output_dir.mkdir(parents=True, exist_ok=True)
-    for row in selected:
-        key = str(row["key"])
-        texture_class = key_classes.get(key, row.get("class", "world"))
-        model_name = class_models.get(texture_class)
-        if not model_name:
-            raise ValueError(f"no model configured for texture class {texture_class!r}")
-        model_path = Path(model_name)
-        if not model_path.is_absolute():
-            model_path = model_dir / model_path
-        if model_name not in model_cache:
-            if not model_path.is_file():
-                raise FileNotFoundError(f"model weights missing: {model_path}; see tools/upscale/README.md")
-            model_cache[model_name] = load_spandrel(model_path, device)
-        model = model_cache[model_name]
-        source_path = input_dir / row["file"]
-        with Image.open(source_path) as im:
-            rgba = np.asarray(im.convert("RGBA"), dtype=np.uint8)
-        rgb = bleed_transparent(rgba[:, :, :3], rgba[:, :, 3])
-        started = time.perf_counter()
-        high_rgb = upscale_rgb(rgb, model, device, row.get("wrapS", "clamp"), row.get("wrapT", "clamp"))
-        height, width = high_rgb.shape[:2]
-        destination = output_dir / row["file"]
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        compose_output(high_rgb, rgba[:, :, 3], row.get("alpha", "full")).save(destination)
-        out_row = dict(row)
-        out_row["w"], out_row["h"] = width, height
-        out_row["class"] = texture_class
-        out_row["model"] = model_name
-        out_rows.append(out_row)
-        LOG.info("%s: %dx%d -> %dx%d, class=%s model=%s %.3fs", key, rgba.shape[1], rgba.shape[0], width, height,
-                 texture_class, model_name, time.perf_counter() - started)
+    for index, row in enumerate(selected):
+        key = str(row.get("key", f"row{index}")) if isinstance(row, dict) else f"row{index}"
+        try:
+            texture_class = key_classes.get(key, row.get("class", "world"))
+            model_name = class_models.get(texture_class)
+            if not model_name:
+                raise ValueError(f"no model configured for texture class {texture_class!r}")
+            model_path = Path(model_name)
+            if not model_path.is_absolute():
+                model_path = model_dir / model_path
+            if model_name not in model_cache:
+                if not model_path.is_file():
+                    raise FileNotFoundError(f"model weights missing: {model_path}; see tools/upscale/README.md")
+                model_cache[model_name] = load_spandrel(model_path, device)
+            model = model_cache[model_name]
+            source_path = input_dir / row["file"]
+            with Image.open(source_path) as im:
+                rgba = np.asarray(im.convert("RGBA"), dtype=np.uint8)
+            rgb = bleed_transparent(rgba[:, :, :3], rgba[:, :, 3])
+            started = time.perf_counter()
+            high_rgb = upscale_rgb(rgb, model, device, row.get("wrapS", "clamp"), row.get("wrapT", "clamp"))
+            height, width = high_rgb.shape[:2]
+            destination = output_dir / row["file"]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            compose_output(high_rgb, rgba[:, :, 3], row.get("alpha", "full")).save(destination)
+            out_row = dict(row)
+            out_row["w"], out_row["h"] = width, height
+            out_row["class"] = texture_class
+            out_row["model"] = model_name
+            out_rows.append(out_row)
+            LOG.info("%s: %dx%d -> %dx%d, class=%s model=%s %.3fs", key, rgba.shape[1], rgba.shape[0], width, height,
+                     texture_class, model_name, time.perf_counter() - started)
+        except Exception as exc:  # noqa: BLE001 - one bad texture must not end the run
+            LOG.error("%s -> %s: %s", key, type(exc).__name__, exc)
+            failures.append({"key": key, "error": f"{type(exc).__name__}: {exc}"})
     output_manifest = dict(manifest)
     output_manifest["textures"] = out_rows
     with (output_dir / "manifest.json").open("w", encoding="utf-8") as target:
         json.dump(output_manifest, target, indent=2)
         target.write("\n")
-    return len(out_rows), time.perf_counter() - total_start
+    with (output_dir / "failures.json").open("w", encoding="utf-8") as target:
+        json.dump(failures, target, indent=2)
+        target.write("\n")
+    return len(out_rows), failures, time.perf_counter() - total_start
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -213,12 +221,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         device = choose_device(args.device)
         LOG.info("device=%s", device)
-        count, elapsed = process(args.input, args.output, args.config, load_mapping(args.classes), device, args.limit)
+        count, failures, elapsed = process(args.input, args.output, args.config, load_mapping(args.classes), device,
+                                           args.limit)
     except (OSError, ValueError, RuntimeError, KeyError) as exc:
         LOG.error("%s", exc)
         return 1
     LOG.info("wrote %d textures in %.3fs (%.3f s/texture)", count, elapsed, elapsed / count if count else 0.0)
-    return 0
+    print(f"ok={count} failures={len(failures)}")
+    return 2 if failures else 0
 
 
 if __name__ == "__main__":

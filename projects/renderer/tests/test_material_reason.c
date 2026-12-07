@@ -196,10 +196,120 @@ static void test_reasons(void)
           "a decodable CI4 key reports ok (or gpu without a backend)");
 }
 
+/* DEC-118: the game installs the model's texture table in segments 13, 14 and
+ * 15 as well as 2 (func_800DE498 writes gSPSegment for 0xDB060034/38/3C), all
+ * at texBase. 2190 uses only 0xD/0xE/0xF; before DEC-118 every one of its
+ * textures was reported "addr". Segment 0x5 (and any other non-texture
+ * segment) must still be rejected. */
+static void test_texture_segments(void)
+{
+    BtMatSource src;
+    GbiMemory mem;
+    BtTexCache cache;
+    BtMatKey k;
+    BtTex pal;
+    int cut = 0, reason = -1;
+
+    setup_ram();
+    make_source(&src, &mem);
+
+    memset(&k, 0, sizeof(k));
+    k.texOn = 1;
+    k.fmt = 2;              /* CI4 texels at 0x20 */
+    k.siz = 0;
+    k.uls = 0; k.ult = 0;
+    k.lrs = (4 - 1) << 2;   /* 4x4 */
+    k.lrt = (4 - 1) << 2;
+    k.tlutAddr = 0x02000100u;
+    k.tlutCount = 16;
+    k.tlutMode = 2;
+
+    /* Segment 0xF resolves like segment 2: same low 24 bits, same offset. */
+    k.texAddr = 0x0F000020u;
+    check(material_texture_offset(&src, &k) == 0x20u,
+          "segment 0xF resolves to texBase + low 24 bits");
+    memset(&cache, 0, sizeof(cache));
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(reason == BT_TEXREASON_OK || reason == BT_TEXREASON_GPU,
+          "segment 0xF texture reports ok (or gpu without a backend)");
+
+    /* Segment 0xD, the same. */
+    k.texAddr = 0x0D000020u;
+    check(material_texture_offset(&src, &k) == 0x20u,
+          "segment 0xD resolves to texBase + low 24 bits");
+    memset(&cache, 0, sizeof(cache));
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(reason == BT_TEXREASON_OK || reason == BT_TEXREASON_GPU,
+          "segment 0xD texture reports ok (or gpu without a backend)");
+
+    /* Segment 0x5 is not a texture segment: rejected. */
+    k.texAddr = 0x05000020u;
+    check(material_texture_offset(&src, &k) == 0u,
+          "segment 0x5 is not a texture segment");
+    memset(&cache, 0, sizeof(cache));
+    reason = -1;
+    pal = material_get_texture_reason(&cache, &src, &k, &pal, &cut, &reason);
+    check(pal.id == 0 && reason == BT_TEXREASON_ADDR,
+          "segment 0x5 texture reports addr");
+}
+
+/* DEC-118: the cut-out rule. GLideN64 discards a texel only when CVG_X_ALPHA
+ * is set (glsl_CombinerProgramBuilder.cpp:290: "if (uCvgXAlpha != 0 && alpha2 <
+ * 0.125) discard"), so ALPHA_CVG_SEL alone must not cut out. 0x0C192078 (the
+ * game's zbuffered ALPHA_CVG_SEL mode, bits 0x1000 clear) is opaque; setting
+ * CVG_X_ALPHA (0x0C193078) cuts out at 0.125 (alphaRef 0x20). */
+static void test_cvg_alpha_cutout(void)
+{
+    BtMatKey k;
+    int ref = -1, bl = -1;
+
+    memset(&k, 0, sizeof(k));
+    k.omL = 0x0C192078u;      /* Z_CMP|Z_UPD|ALPHA_CVG_SEL, no CVG_X_ALPHA */
+    check(material_render_class(&k, &ref, &bl) != RM_CUTOUT,
+          "cvg-alpha 0x0C192078 (ALPHA_CVG_SEL only) is not cut-out");
+    check(ref == 0, "cvg-alpha 0x0C192078 has no alpha reference");
+
+    k.omL = 0x0C193078u;      /* the same with CVG_X_ALPHA set */
+    ref = -1; bl = -1;
+    check(material_render_class(&k, &ref, &bl) == RM_CUTOUT,
+          "cvg-alpha 0x0C193078 (CVG_X_ALPHA|ALPHA_CVG_SEL) is cut-out");
+    check(ref == 0, "cvg-alpha 0x0C193078 cuts at the 0.125 default, not the blend alpha");
+
+    /* material_build turns the class into a blend and a reference: the cut-out
+     * case is an alpha test at 0x20 (0.125), the ALPHA_CVG_SEL-only case an
+     * opaque write. material_class_for demotes a cut-out class whose texture
+     * has no holes (cutoutMask 0) to opaque, so the cut-out build is checked
+     * with a cut-out mask, as a textured surface that needs it has. */
+    {
+        BtMaterialDesc d;
+        BtTex noTex = { 0 };
+
+        memset(&k, 0, sizeof(k));
+        k.omL = 0x0C192078u;
+        memset(&d, 0, sizeof(d));
+        material_build(&d, &k, noTex, noTex, 0);
+        check(d.blend == BT_BLEND_OPAQUE && d.alphaRef == 0,
+              "cvg-alpha 0x0C192078 builds an opaque material");
+
+        k.omL = 0x0C193078u;
+        memset(&d, 0, sizeof(d));
+        material_build(&d, &k, noTex, noTex, 0);
+        check(d.blend == BT_BLEND_OPAQUE && d.alphaRef == 0,
+              "cvg-alpha 0x0C193078 with a hole-free texture is demoted to opaque");
+        memset(&d, 0, sizeof(d));
+        material_build(&d, &k, noTex, noTex, 1);
+        check(d.blend == BT_BLEND_ALPHATEST && d.alphaRef == 0x20,
+              "cvg-alpha 0x0C193078 builds an alpha test at 0x20 (0.125)");
+    }
+}
+
 int main(void)
 {
     test_combiner_uses_texel();
     test_reasons();
+    test_texture_segments();
+    test_cvg_alpha_cutout();
 
     printf("%s: %d check(s), %d failure(s)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_checks, g_failures);

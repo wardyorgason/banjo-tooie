@@ -18,6 +18,12 @@ Use Python 3.9–3.13. PyTorch 2.7.1 has no Python 3.14 wheels. Select a matchin
 python -c "from huggingface_hub import hf_hub_download; from pathlib import Path; d=Path('tools/upscale/models'); d.mkdir(exist_ok=True); hf_hub_download('ximso/RealESRGAN_x4plus_anime_6B', 'RealESRGAN_x4plus_anime_6B.pth', local_dir=d); hf_hub_download('Phips/2xHFA2kCompact', '2xHFA2kCompact.safetensors', local_dir=d)"
 ```
 
+The UI model, `RealESRGAN_x4plus.pth`, comes from the Real-ESRGAN v0.1.0 release. Download it into the same folder:
+
+```sh
+curl -L -o tools/upscale/models/RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+```
+
 Git does not store model weights. `spandrel` reads the `.pth` and `.safetensors` weights and places models on the selected device.
 
 ## Run
@@ -26,9 +32,13 @@ Git does not store model weights. `spandrel` reads the `.pth` and `.safetensors`
 python tools/upscale/upscale.py /path/to/texdump /path/to/upscaled --config tools/upscale/config.json
 ```
 
-The script selects CUDA, then Apple MPS, then CPU. It logs the selected device. Set `--device cuda`, `--device mps`, or `--device cpu` to choose a device. The config assigns a model to each texture class (`world` and `ui`). By default, world textures use `RealESRGAN_x4plus_anime_6B`. UI textures use `2xHFA2kCompact` twice.
+The script selects CUDA, then Apple MPS, then CPU. It logs the selected device. Set `--device cuda`, `--device mps`, or `--device cpu` to choose a device. The config assigns a model to each texture class (`world` and `ui`). 
+
+By default, world textures use `RealESRGAN_x4plus_anime_6B`. UI textures (HUD sprites and font glyphs) use `RealESRGAN_x4plus`. Ward chose it on 2026-12-07 from a comparison of six methods (DEC-89).
 
 Use `--classes path/to/key-classes.json` to assign keys to classes, for example `{"0123456789abcdef":"ui"}`. The script assigns `world` to keys without a class override. Use `--limit 50` to run a smoke test on at most 50 textures.
+
+A failed texture no longer stops the run: the script logs `key -> ErrorType: message` and continues to the next one. The output manifest omits the bad row, and `failures.json` in the output folder lists `{key, error}` for each. The script prints `ok=N failures=M` and exits 0 when nothing failed, or 2 when anything did.
 
 The script processes each texture in these steps:
 

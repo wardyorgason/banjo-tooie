@@ -33,6 +33,18 @@ void set_render_scale(int scale);
 // bt_phaseb_enabled in phaseb.cpp.
 void phaseb_set(const char* list);
 
+// DEC-117: the timing fields of the "[bt-render] frame=" line. record_* takes
+// one sample; the counts and the average/max are printed as senddl-ms=avg/max
+// and update-ms=avg/max. update samples are recorded by web_io.cpp's
+// MainThreadRenderer; send_dl times itself, so they also work under Node.
+void record_send_dl_ms(double ms);
+void record_update_ms(double ms);
+
+// DEC-117: a VI was dropped because the previous present was still queued
+// (web_io.cpp's asynchronous update_screen). The frame line prints and resets
+// the count. Kept here because the Node target does not compile web_io.cpp.
+void record_present_dropped();
+
 } // namespace btweb
 
 // DEC-112: is phase B group `group` on for this run (in the list AND the bt

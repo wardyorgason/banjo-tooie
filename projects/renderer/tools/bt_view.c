@@ -62,6 +62,7 @@ static const char *g_btmDir;
 static int g_dumpMats;   /* BT_DUMP_MATS=1: per-material numeric trace */
 static int g_dumpId;     /* the model id the trace is for */
 static int g_dumpVerts;  /* BT_DUMP_VERTS=1: per-vertex trace in draw order */
+static const char *g_captureDir;   /* DEC-113: --capture <dir> writes a capture */
 
 static void dump_vert(const char *path, int id, int g, int k, const BtVertex *v)
 {
@@ -876,17 +877,19 @@ static void on_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
  *                         + CLR_ON_CVG/CVG_DST_WRAP: translucent surface
  *       0x0C184240/50/70  FORCE_BL, cycle2 alpha blend, no coverage bits
  *       0x0C192048/58/78  ALPHA_CVG_SEL, cycle2 (CLR_IN, A_IN, CLR_MEM, A_MEM):
- *                         alpha as coverage = cut-out; no/with Z_CMP/Z_UPD
+ *                         alpha as coverage; no/with Z_CMP/Z_UPD
  *       0x0C184DD8/E50, 0x0C192D58/E10  ZMODE_DEC: decal
  *     A normal zbuffered model with env alpha 0xFF is the 0x0C192078 entry:
- *     Z_CMP|Z_UPD with ALPHA_CVG_SEL, i.e. a texel whose alpha is below 0.5 is
- *     cut out rather than written black. That is the mode to seed. GUESS:
+ *     Z_CMP|Z_UPD with ALPHA_CVG_SEL. DEC-118: ALPHA_CVG_SEL alone does not
+ *     discard (GLideN64 discards only with CVG_X_ALPHA, at 0.125), so the
+ *     texture is drawn whole rather than cut out at 0.5. That is the mode to
+ *     seed. GUESS:
  *     which of the table's entries a given model gets is chosen by the caller
  *     (func_800DF830, 1EB5E70.c:1664) from a runtime flag not stored in the
- *     asset, so this uses the normal opaque cut-out entry for every model.
+ *     asset, so this uses the normal opaque entry for every model.
  *
  * Preamble, run through the public decoder API. */
-#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL: cut-out at 0.5 */
+#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL (no CVG_X_ALPHA: opaque) */
 
 static void put_be32(uint8_t *p, uint32_t v)
 {
@@ -2010,6 +2013,535 @@ done:
 }
 #endif
 
+#ifndef __EMSCRIPTEN__ /* DEC-113: the capture writes files; native only */
+/* ------------------------------------------------- model oracle capture --- */
+/*
+ * DEC-113: write one model's draw as a web-port-style capture, so GLideN64's
+ * native replay (side A) and bt_replay (side B) can render the same thing and
+ * be diffed.
+ *
+ *   <dir>/cap_<id>/events.bin   LE uint32: type 1 + 16 OSTask words + snapshot
+ *                               index; then type 2 + VI count + 14 ViRegs.
+ *   <dir>/cap_<id>/rdram_0.bin  8 MB RDRAM, word-swapped (byte a at a^3), the
+ *                               layout both replays read (bt_replay's
+ *                               wordSwapped=1, GLideN64's RDRAM as the port
+ *                               stores it).
+ *
+ * The asset is copied to RDRAM at 0x00200000. The ucode the game runs is
+ * F3DEX.NoN (the string at ucode_data+0x138 in the ROM), so GLideN64 identifies
+ * it by text, not CRC; the code block only has to sit in range. Both blocks are
+ * copied out of the ROM image at the ROM offsets found from that string.
+ *
+ * The frame display list is written in the same word-swapped RDRAM and is
+ * F3DEX-encoded (opcode 0x01 G_MTX is F3DEX's; the model's own DLs are F3DEX
+ * too). Segment table: GLideN64 resolves a segment address to a PHYSICAL RDRAM
+ * address (RSP_SegmentToPhysical), so 1/2/3/6/7 hold assetBase + the same
+ * offsets bt_view's decoder uses (src/gbi_decode.c image_offset), and every
+ * address operand is a physical RDRAM address.
+ *
+ * Camera: bt_view frames an orthographic 3/4 view (build_camera). The split
+ * below reproduces it as P (clip = P*eye) and MV (eye = MV*obj) so that the
+ * N64 viewport mapping (GLideN64 uVScale/uVTrans, frame_geom.c) maps the model
+ * onto the 320x240 colour image exactly as bt_view's own draw does.
+ */
+
+#define CAP_ASSET_BASE   0x00200000u
+#define CAP_UCODE_CODE   0x00039120u
+#define CAP_UCODE_DATA   0x00042750u
+#define CAP_COLOR_IMAGE  0x00380000u
+#define CAP_DEPTH_IMAGE  0x003C0000u
+#define CAP_FRAME_DL     0x003F0000u
+#define CAP_VIEWPORT     0x003F2000u
+#define CAP_MTX_P        0x003F2100u
+#define CAP_MTX_MV       0x003F2140u
+#define CAP_VI_OFFSET    0x260u     /* bt_replay: colorImage == viOrigin - 0x260 */
+#define CAP_RDRAM_SIZE   (8u * 1024u * 1024u)
+#define CAP_FILL_5551    0x18C9u    /* bt_view BG (24,24,32) as 5551 */
+
+/* The real capture's ViRegs (cap_1200: NTSC, 304-wide VI, identical for every
+ * event in that capture). Only VI_ORIGIN is changed, to our colour image. */
+static const uint32_t CAP_VI_REGS[14] = {
+    0x00013006u, 0x003bc6e0u, 0x00000130u, 0x00000002u, 0x00000000u,
+    0x03e52239u, 0x0000020du, 0x00000c15u, 0x0c150c15u, 0x008002e0u,
+    0x003001f4u, 0x000e0204u, 0x00000200u, 0x00000400u
+};
+
+typedef struct {
+    uint8_t *ram;       /* 8 MB RDRAM image, word-swapped */
+    uint32_t at;        /* where the frame DL is being written (physical) */
+} CapWriter;
+
+static void cap_word(CapWriter *w, uint32_t v)
+{
+    w->ram[w->at ^ 3u] = (uint8_t)(v >> 24);
+    w->ram[(w->at + 1u) ^ 3u] = (uint8_t)(v >> 16);
+    w->ram[(w->at + 2u) ^ 3u] = (uint8_t)(v >> 8);
+    w->ram[(w->at + 3u) ^ 3u] = (uint8_t)v;
+    w->at += 4;
+}
+
+/* Copy n big-endian bytes from src into RDRAM at a physical address, honouring
+ * the word-swap so the reader sees the same bytes it would read big-endian. */
+static void cap_bytes(CapWriter *w, uint32_t addr, const uint8_t *src, size_t n)
+{
+    size_t i;
+
+    for (i = 0; i < n; i++) {
+        w->ram[(addr + (uint32_t)i) ^ 3u] = src[i];
+    }
+}
+
+/* Write a 4x4 matrix so BOTH readers (GLideN64's RSP_LoadMatrix and bt's
+ * src/gbi_decode.c load_matrix) recover element [i][j].
+ *
+ * Both readers agree once the bytes are laid out as the N64 stores them: a
+ * big-endian 32-bit word per element, high 16 bits (the integer half) at byte
+ * offset (i*4+j)*2 of the first 32 bytes, low 16 bits (the fraction) at
+ * (i*4+j)*2 of the next 32 bytes. GLideN64 reads its words as native LE s16
+ * after the port's word-swap and indexes [j^1]; bt reads big-endian through
+ * gbi_read16 and transposes. Verified in Python against both readers for a
+ * random matrix: only (no column swap, both halves big-endian) recovers M.
+ * `m` is row-major: m[r*4+c] is M[r][c]; cap_bytes word-swaps into RDRAM. */
+static void cap_matrix_at(CapWriter *w, uint32_t addr, const float *m)
+{
+    uint8_t buf[64];
+    int i, j;
+
+    memset(buf, 0, sizeof(buf));
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            float v = m[i * 4 + j];          /* M[i][j] */
+            int32_t f = (int32_t)(v * 65536.0f);
+            uint32_t u = (uint32_t)f;
+            size_t hi = (size_t)(i * 4 + j) * 2u;
+            size_t lo = 32u + (size_t)(i * 4 + j) * 2u;
+            buf[hi] = (uint8_t)(u >> 24);          /* integer half, big-endian */
+            buf[hi + 1] = (uint8_t)(u >> 16);
+            buf[lo] = (uint8_t)(u >> 8);           /* fraction, big-endian */
+            buf[lo + 1] = (uint8_t)u;
+        }
+    }
+    cap_bytes(w, addr, buf, sizeof(buf));
+}
+
+/* Camera: reproduce bt_view's framing exactly, as separate N64 P and MV.
+ *
+ * build_camera (above) gives vp = ortho * view in bt_gfx's column-vector
+ * convention. The N64 keeps P and MV separately and applies the viewport to
+ * clip/w afterwards, but a guOrthoF-style ortho has w = 1 and its x/y
+ * translate in row 3, so clip.xy/w is already the -1..1 NDC bt_view's shader
+ * produces. With the viewport vscale = (160,120), vtrans = (160,120) in 10.2,
+ * the hardware maps NDC to (ndc*160+160, ndc*120+120) over the 320x240 image,
+ * which is exactly bt_view's (ndc+1)/2 * size. So P = the ortho (translate
+ * included, w = 1) and MV = the look-at view reproduce bt_view's picture on
+ * both replays. */
+static void cap_camera(const float bbMin[3], const float bbMax[3],
+                       float P[16], float MV[16])
+{
+    const float up[3] = { 0.0f, 1.0f, 0.0f };
+    float dir[3], az, el, centre[3], eye[3], radius;
+    float v[16];
+    float l, r, b, t, zn, zf;
+    int i, j, k;
+
+    az = 45.0f * 3.14159265f / 180.0f;
+    el = 30.0f * 3.14159265f / 180.0f;
+    dir[0] = cosf(el) * cosf(az);
+    dir[1] = sinf(el);
+    dir[2] = cosf(el) * sinf(az);
+    centre[0] = (bbMin[0] + bbMax[0]) * 0.5f;
+    centre[1] = (bbMin[1] + bbMax[1]) * 0.5f;
+    centre[2] = (bbMin[2] + bbMax[2]) * 0.5f;
+    radius = 0.5f * sqrtf((bbMax[0] - bbMin[0]) * (bbMax[0] - bbMin[0]) +
+                          (bbMax[1] - bbMin[1]) * (bbMax[1] - bbMin[1]) +
+                          (bbMax[2] - bbMin[2]) * (bbMax[2] - bbMin[2]));
+    if (radius < 0.001f) {
+        radius = 1.0f;
+    }
+    eye[0] = centre[0] + dir[0] * radius * 4.0f;
+    eye[1] = centre[1] + dir[1] * radius * 4.0f;
+    eye[2] = centre[2] + dir[2] * radius * 4.0f;
+    view_look_at(v, eye, centre, up);
+
+    l = 1e30f; r = -1e30f; b = 1e30f; t = -1e30f;
+    zn = 1e30f; zf = -1e30f;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            for (k = 0; k < 2; k++) {
+                float q[3], w[3];
+                q[0] = (i ? bbMax[0] : bbMin[0]);
+                q[1] = (j ? bbMax[1] : bbMin[1]);
+                q[2] = (k ? bbMax[2] : bbMin[2]);
+                w[0] = v[0] * q[0] + v[4] * q[1] + v[8] * q[2] + v[12];
+                w[1] = v[1] * q[0] + v[5] * q[1] + v[9] * q[2] + v[13];
+                w[2] = v[2] * q[0] + v[6] * q[1] + v[10] * q[2] + v[14];
+                if (w[0] < l) l = w[0];
+                if (w[0] > r) r = w[0];
+                if (w[1] < b) b = w[1];
+                if (w[1] > t) t = w[1];
+                if (-w[2] < zn) zn = -w[2];
+                if (-w[2] > zf) zf = -w[2];
+            }
+        }
+    }
+    if (r - l < 1e-4f) { l -= 0.5f; r += 0.5f; }
+    if (t - b < 1e-4f) { b -= 0.5f; t += 0.5f; }
+    {
+        float mx = (r - l) * 0.08f, my = (t - b) * 0.08f;
+        l -= mx; r += mx; b -= my; t += my;
+    }
+    {
+        float w = r - l, h = t - b;
+        float want = (float)VIEW_W / (float)VIEW_H;
+        if (w / h < want) {
+            float mid = (l + r) * 0.5f, half = h * want * 0.5f;
+            l = mid - half;
+            r = mid + half;
+        } else {
+            float mid = (b + t) * 0.5f, half = w / want * 0.5f;
+            b = mid - half;
+            t = mid + half;
+        }
+    }
+    zn -= 1.0f;
+    zf += 1.0f;
+
+    /* guOrthoF (ultralib gu/ortho.c:15-32): w = 1, translate in row 3. */
+    memset(P, 0, 16 * sizeof(float));
+    P[0] = 2.0f / (r - l);                 /* [0][0] */
+    P[5] = 2.0f / (t - b);                 /* [1][1] */
+    P[10] = -2.0f / (zf - zn);             /* [2][2] */
+    P[12] = -(r + l) / (r - l);            /* [3][0] */
+    P[13] = -(t + b) / (t - b);            /* [3][1] */
+    P[14] = -(zf + zn) / (zf - zn);        /* [3][2] */
+    P[15] = 1.0f;                          /* [3][3] */
+
+    /* MV row-major (m[r*4+c] = M[r][c] = row r, col c). The N64 uses ROW
+     * vectors: view = (x,y,z,1) . MV, so the translation must sit in the last
+     * ROW, MV[3][*]. view_look_at stores the column-vector form v[col*4+row],
+     * i.e. v[0*4+0], v[1*4+0], v[2*4+0], v[3*4+0] are row 0 of MV. That is
+     * exactly MV[i*4+j] = v[i*4+j]: a straight copy. (Transposing, as an
+     * earlier version did, leaves the translation in the last column, which
+     * both readers ignore, and the model lands off-screen.) */
+    memcpy(MV, v, 16 * sizeof(float));
+}
+
+/* Write the capture for one model. Returns 0, or -1 with a message. */
+static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
+                       const float bbMin[3], const float bbMax[3],
+                       const DlList *dls, const MbModel *model,
+                       char *err, size_t errlen)
+{
+    uint8_t *ram = NULL;
+    CapWriter w;
+    const uint8_t *romBytes;
+    size_t romSize = 0;
+    char dir[400], path[600];
+    FILE *f;
+    float P[16], MV[16];
+    int i;
+
+    romBytes = bta_rom_bytes(rom, &romSize);
+    ram = (uint8_t *)calloc(1, CAP_RDRAM_SIZE);
+    if (!ram) {
+        snprintf(err, errlen, "out of memory for RDRAM");
+        return -1;
+    }
+    w.ram = ram;
+
+    /* Asset image at CAP_ASSET_BASE. */
+    if ((uint64_t)CAP_ASSET_BASE + model->size > CAP_RDRAM_SIZE) {
+        snprintf(err, errlen, "asset too large for RDRAM");
+        free(ram);
+        return -1;
+    }
+    cap_bytes(&w, CAP_ASSET_BASE, model->asset, model->size);
+
+    /* bt_view fills the region past the asset with G_ENDDL pairs
+     * (decode_model's SYNTHETIC_RAM) and points segments 3/6/7 at m->size, so
+     * a display list that branches there terminates. Do the same, or a DL that
+     * jumps to segment 3 walks zeros until it runs off the end of RDRAM. */
+    {
+        uint32_t at = CAP_ASSET_BASE + (uint32_t)model->size;
+        uint32_t end = at + (1024u * 1024u);
+        if (end > CAP_RDRAM_SIZE) {
+            end = CAP_RDRAM_SIZE;
+        }
+        for (; at + 8u <= end; at += 8u) {
+            w.at = at;
+            cap_word(&w, 0xDF000000u);
+            cap_word(&w, 0x00000000u);
+        }
+    }
+
+    /* Ucode. GLideN64 identifies the game's microcode by the text at
+     * ucode_data + 0x138 ("RSP Gfx ucode F3DEX.NoN   fifo 2.08"); uc_str[31]
+     * is '2', so it is treated as F3DEX2, and the frame DL below uses F3DEX2
+     * encodings. The CRC path never matches, so the code block only has to sit
+     * in range; it is left zeroed. GUESS: the code block need not be real. */
+    {
+        const char *tag = "RSP Gfx ucode";
+        size_t tagLen = strlen(tag);
+        size_t pos = 0, dataOff = 0;
+        int found = 0;
+
+        for (pos = 0; pos + tagLen <= romSize; pos++) {
+            if (memcmp(romBytes + pos, tag, tagLen) == 0) {
+                dataOff = pos - 0x138u;
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            snprintf(err, errlen, "ucode text not found in ROM");
+            free(ram);
+            return -1;
+        }
+        if (dataOff + 0x1000u <= romSize) {
+            cap_bytes(&w, CAP_UCODE_DATA, romBytes + dataOff, 0x1000u);
+        } else {
+            snprintf(err, errlen, "ucode data block outside the ROM");
+            free(ram);
+            return -1;
+        }
+    }
+
+    /* The frame DL, F3DEX2-encoded. */
+    w.at = CAP_FRAME_DL;
+
+    /* G_SETCIMG: colour image RGBA16 320x240 (fmt 0, siz 2). */
+    cap_word(&w, 0xFF100000u | (320u - 1u));
+    cap_word(&w, CAP_COLOR_IMAGE);
+    /* G_SETZIMG. */
+    cap_word(&w, 0xFE000000u);
+    cap_word(&w, CAP_DEPTH_IMAGE);
+    /* G_SETSCISSOR (10.2): full 320x240. */
+    cap_word(&w, 0xED000000u);
+    cap_word(&w, ((320u * 4u) << 12) | (240u * 4u));
+    /* Fill the colour image: cycle type FILL (3), G_SETFILLCOLOR, G_FILLRECT
+     * over the whole image, then cycle type back to 2. */
+    cap_word(&w, 0xE300010Au); cap_word(&w, 0x00300000u);
+    cap_word(&w, 0xF7000000u);
+    cap_word(&w, (CAP_FILL_5551 << 16) | CAP_FILL_5551);
+    cap_word(&w, 0xF6000000u | ((320u - 1u) << 14) | ((240u - 1u) << 2));
+    cap_word(&w, 0x00000000u);
+    cap_word(&w, 0xE300010Au); cap_word(&w, 0x00200000u);
+
+    /* G_MOVEMEM viewport (F3DEX2 MV_VIEWPORT = 8), written the way the N64
+     * SDK's standard Vp is: vscale = {SCREEN_WD*2, SCREEN_HT*2, G_MAXZ/2, 0},
+     * vtrans = {SCREEN_WD*2, SCREEN_HT*2, G_MAXZ/2, 0}, in s16 units of 1/4
+     * pixel. For 320x240 that is {640,480,511,0} for both. 8 s16 per vector,
+     * big-endian, word-swapped like the rest of RDRAM (both gSPViewport and
+     * bt's gbi_read16 read it big-endian; verified in Python). The command's
+     * w1 is the ADDRESS of the Vp, as gDma1p(G_MOVEMEM,...,G_MV_VIEWPORT)
+     * encodes it. */
+    {
+        uint8_t buf[16];
+        int16_t vp[8] = { 640, 480, 511, 0, 640, 480, 511, 0 };
+        int k;
+        for (k = 0; k < 8; k++) {
+            buf[k * 2] = (uint8_t)((uint16_t)vp[k] >> 8);
+            buf[k * 2 + 1] = (uint8_t)(uint16_t)vp[k];
+        }
+        cap_bytes(&w, CAP_VIEWPORT, buf, sizeof(buf));
+        cap_word(&w, 0xDC000008u);
+        cap_word(&w, CAP_VIEWPORT);
+    }
+    /* G_MOVEWORD SEGMENT for 1,2,3,6,7,13,14,15 -> physical asset addresses.
+     * F3DEX2 MOVEWORD: index in bits 16-23, offset (segment*4) in bits 0-15.
+     *
+     * DEC-118: the game installs the model's texture table in segments 13, 14
+     * and 15 as well as 2 (func_800DE498 writes gSPSegment for 0xDB060034,
+     * 0xDB060038 and 0xDB06003C), all at the texture base. 2190 uses only
+     * 0xD/0xE/0xF; without them the replay resolves each texture to RDRAM 0
+     * and draws it untextured. */
+    {
+        static const unsigned segs[8] = { 1, 2, 3, 6, 7, 13, 14, 15 };
+        for (i = 0; i < 8; i++) {
+            uint32_t base;
+            switch (segs[i]) {
+            case 1: base = CAP_ASSET_BASE + model->vtx + 0x18u; break;
+            case 2: case 13: case 14: case 15:
+                base = CAP_ASSET_BASE + model->texBase; break;
+            default: base = CAP_ASSET_BASE + (uint32_t)model->size; break;
+            }
+            cap_word(&w, 0xDB000000u | (0x06u << 16) | (segs[i] * 4u));
+            cap_word(&w, base);
+        }
+    }
+    /* Projection, load. F3DEX2 MTX: param = (w0 & 0xff) ^ G_MTX_PUSH (1), so
+     * the low byte is param ^ 1. param PROJECTION|LOAD = 0x06 -> 0x07. w1 is
+     * the ADDRESS of the 64-byte Mtx. */
+    cap_camera(bbMin, bbMax, P, MV);
+    cap_matrix_at(&w, CAP_MTX_P, P);
+    cap_matrix_at(&w, CAP_MTX_MV, MV);
+    cap_word(&w, 0xDA000000u | 0x07u);
+    cap_word(&w, CAP_MTX_P);
+    /* Modelview, load. param MODELVIEW|LOAD = 0x02 -> low byte 0x03. */
+    cap_word(&w, 0xDA000000u | 0x03u);
+    cap_word(&w, CAP_MTX_MV);
+
+    /* The bt_view seeds (seed_defaults): prim/env white, blend 0x80, cycle 2,
+     * render mode 0x0C192078 (ALPHA_CVG_SEL, no CVG_X_ALPHA: not cut-out,
+     * DEC-118). */
+    cap_word(&w, 0xFA000000u); cap_word(&w, 0xFFFFFFFFu);   /* prim */
+    cap_word(&w, 0xFB000000u); cap_word(&w, 0xFFFFFFFFu);   /* env */
+    cap_word(&w, 0xF9000000u); cap_word(&w, 0x00000080u);   /* blend */
+    cap_word(&w, 0xE300010Au); cap_word(&w, 0x00100000u);   /* cycle 2 */
+    cap_word(&w, 0xE200001Cu); cap_word(&w, 0x0C192078u);   /* render mode */
+
+    /* Call each display list the geo walk reached. F3DEX2 G_DL (0xDE), no
+     * push. */
+    for (i = 0; i < dls->count; i++) {
+        uint32_t start = mb_dl_offset(model, dls->indices[i]);
+        if (start == 0) {
+            continue;
+        }
+        cap_word(&w, 0xDE000000u);
+        cap_word(&w, CAP_ASSET_BASE + start);
+    }
+    /* G_ENDDL. */
+    cap_word(&w, 0xDF000000u);
+    cap_word(&w, 0x00000000u);
+
+    /* Clear the colour image in RDRAM to the same grey, so the VI present path
+     * (which reads RDRAM when no drawn target covers the origin) matches the
+     * FILLRECT. */
+    {
+        uint32_t a;
+        for (a = 0; a < (uint32_t)VIEW_W * (uint32_t)VIEW_H * 2u; a += 2u) {
+            uint32_t at = CAP_COLOR_IMAGE + a;
+            ram[at ^ 3u] = (uint8_t)(CAP_FILL_5551 >> 8);
+            ram[(at + 1u) ^ 3u] = (uint8_t)CAP_FILL_5551;
+        }
+    }
+
+    /* Write the capture directory. */
+    snprintf(dir, sizeof(dir), "%s/cap_%d", capRoot, id);
+    ensure_dir(capRoot);
+    ensure_dir(dir);
+
+    snprintf(path, sizeof(path), "%s/rdram_0.bin", dir);
+    f = fopen(path, "wb");
+    if (!f) {
+        snprintf(err, errlen, "cannot write %s", path);
+        free(ram);
+        return -1;
+    }
+    if (fwrite(ram, 1, CAP_RDRAM_SIZE, f) != CAP_RDRAM_SIZE) {
+        fclose(f);
+        snprintf(err, errlen, "short write to %s", path);
+        free(ram);
+        return -1;
+    }
+    fclose(f);
+
+    snprintf(path, sizeof(path), "%s/events.bin", dir);
+    f = fopen(path, "wb");
+    if (!f) {
+        snprintf(err, errlen, "cannot write %s", path);
+        free(ram);
+        return -1;
+    }
+    {
+        uint32_t words[16];
+        uint32_t vi[15];
+        int k;
+        memset(words, 0, sizeof(words));
+        words[0] = 1;                              /* graphics task */
+        words[2] = CAP_UCODE_CODE;
+        words[3] = 0x1000u;
+        words[4] = CAP_UCODE_CODE;
+        words[5] = 0x1000u;
+        words[6] = CAP_UCODE_DATA;
+        words[7] = 0x800u;
+        words[8] = 0x80000400u;
+        words[9] = 0x400u;
+        words[10] = 0x80000800u;
+        words[11] = 0x8000e800u;
+        words[12] = CAP_FRAME_DL;                  /* DL (word 12) */
+        words[13] = 0x1000u;
+        words[14] = 0x800777b0u;
+        words[15] = 0xc00u;
+        {
+            uint8_t b[4] = { 1, 0, 0, 0 };
+            fwrite(b, 1, 4, f);
+        }
+        for (k = 0; k < 16; k++) {
+            uint8_t b[4] = { (uint8_t)words[k], (uint8_t)(words[k] >> 8),
+                             (uint8_t)(words[k] >> 16), (uint8_t)(words[k] >> 24) };
+            fwrite(b, 1, 4, f);
+        }
+        {
+            uint8_t b[4] = { 0, 0, 0, 0 };          /* snapshot index 0 */
+            fwrite(b, 1, 4, f);
+        }
+        vi[0] = 0;                                  /* VI count */
+        for (k = 0; k < 14; k++) {
+            vi[k + 1] = CAP_VI_REGS[k];
+        }
+        vi[2] = CAP_COLOR_IMAGE + CAP_VI_OFFSET;    /* VI_ORIGIN */
+        {
+            uint8_t b[4] = { 2, 0, 0, 0 };
+            fwrite(b, 1, 4, f);
+        }
+        for (k = 0; k < 15; k++) {
+            uint8_t b[4] = { (uint8_t)vi[k], (uint8_t)(vi[k] >> 8),
+                             (uint8_t)(vi[k] >> 16), (uint8_t)(vi[k] >> 24) };
+            fwrite(b, 1, 4, f);
+        }
+    }
+    fclose(f);
+
+    free(ram);
+    return 0;
+}
+
+/* DEC-113: walk the geo layout for its DL list and take the bounding box of
+ * the decoded triangles, then write the capture. */
+static int capture_model(BtAssetRom *rom, int id, const char *capRoot,
+                         const MbModel *model, const TriRec *tris, int triCount,
+                         char *err, size_t errlen)
+{
+    DlList *dls = NULL;
+    MbVisitor vis;
+    float bbMin[3], bbMax[3];
+    int i, k;
+    int rc;
+
+    dls = (DlList *)calloc(1, sizeof(DlList));
+    if (!dls) {
+        snprintf(err, errlen, "out of memory");
+        return -1;
+    }
+    memset(&vis, 0, sizeof(vis));
+    vis.user = dls;
+    vis.dl = on_dl;
+    vis.mip = on_mip;
+    if (mb_walk(model, &vis, NULL, err, errlen) != 0) {
+        free(dls);
+        return -1;
+    }
+    for (k = 0; k < 3; k++) {
+        bbMin[k] = 1e30f;
+        bbMax[k] = -1e30f;
+    }
+    for (i = 0; i < triCount; i++) {
+        for (k = 0; k < 3; k++) {
+            float v = (float)tris[i].v[k].pos[k];
+            if (v < bbMin[k]) bbMin[k] = v;
+            if (v > bbMax[k]) bbMax[k] = v;
+        }
+    }
+    for (k = 0; k < 3; k++) {
+        if (bbMin[k] > bbMax[k]) { bbMin[k] = -1.0f; bbMax[k] = 1.0f; }
+    }
+    rc = capture_one(rom, id, capRoot, bbMin, bbMax, dls, model, err, errlen);
+    free(dls);
+    return rc;
+}
+#endif /* !__EMSCRIPTEN__: model oracle capture */
+
 /* Render one model. Returns 0 when drawn, -1 when it failed (reason set). */
 static int view_one(BtAssetRom *rom, int id, const char *outdir,
                     uint8_t *pixels, ModelResult *res, int writePng)
@@ -2046,6 +2578,15 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
         snprintf(res->reason, sizeof(res->reason), "%s", err);
         goto done;
     }
+#ifndef __EMSCRIPTEN__
+    if (g_captureDir != NULL) {
+        if (capture_model(rom, id, g_captureDir, &model, tris, col.triCount,
+                          err, sizeof(err)) != 0) {
+            snprintf(res->reason, sizeof(res->reason), "capture: %s", err);
+            goto done;
+        }
+    }
+#endif
     if (writePng) {
         snprintf(path, sizeof(path), "%s/%d.png", outdir, id);
     } else {
@@ -2120,6 +2661,8 @@ int main(int argc, char **argv)
         if (strcmp(argv[arg], "--from-btm") == 0 && arg + 1 < argc) {
             g_fromBtm = 1;
             g_btmDir = argv[++arg];
+        } else if (strcmp(argv[arg], "--capture") == 0 && arg + 1 < argc) {
+            g_captureDir = argv[++arg];
         } else {
             int w = 0, h = 0;
             if (sscanf(argv[arg], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
@@ -2133,11 +2676,13 @@ int main(int argc, char **argv)
     }
 
     wantAll = (strcmp(target, "all") == 0);
-    if (!wantAll && parse_id(target, &singleId) != 0) {
-        fprintf(stderr, "bt_view: '%s' is not an asset id or 'all'\n", target);
+    if (!wantAll && strcmp(target, "--list-models") != 0 &&
+        parse_id(target, &singleId) != 0) {
+        fprintf(stderr, "bt_view: '%s' is not an asset id, 'all' or '--list-models'\n", target);
         return 2;
     }
-    if (strncmp(outdir, OUT_BASE, strlen(OUT_BASE)) != 0) {
+    if (strcmp(target, "--list-models") != 0 &&
+        strncmp(outdir, OUT_BASE, strlen(OUT_BASE)) != 0) {
         fprintf(stderr, "bt_view: outdir must be under %s\n", OUT_BASE);
         return 2;
     }
@@ -2162,6 +2707,27 @@ int main(int argc, char **argv)
     if (!rom) {
         fprintf(stderr, "bt_view: cannot open ROM %s\n", romPath);
         return 2;
+    }
+    /* DEC-113: `bt_view <rom> --list-models <unused>` prints every type-0
+     * model id, one per line, and exits without touching GL. The model oracle
+     * uses it to pick its controls. The outdir argument is still required by
+     * the argument count but is not used, so the path check below is skipped. */
+    if (strcmp(target, "--list-models") == 0) {
+        int id, n = 0;
+
+        for (id = 0; id < bta_count(rom); id++) {
+            int type = -1, flags = 0;
+            uint32_t comp = 0;
+
+            if (bta_info(rom, id, &type, &flags, NULL, &comp) != 0 || type != 0 || comp == 0) {
+                continue;
+            }
+            printf("%d\n", id);
+            n++;
+        }
+        fprintf(stderr, "bt_view: %d type-0 models\n", n);
+        bta_close(rom);
+        return 0;
     }
     /* Validate the id before opening GL, so a bad id fails fast and cheap. */
     if (!wantAll) {

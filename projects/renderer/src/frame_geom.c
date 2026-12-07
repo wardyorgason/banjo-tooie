@@ -389,6 +389,39 @@ void frame_geom_begin(FrameCtx *f)
     G.scissorSet = 0;
 }
 
+/* DEC-109: the lowest pixel row a triangle reaches, in target rows from the
+ * top. The model matrix already carries the viewport fold (build_model), so
+ * clip = model * v with clip.w = w; NDC y is up and the target's row 0 is the
+ * top:  row = (1 - clipY/clipW) * height / 2. GLideN64 does the same via
+ * renderTriangles' maxY feeding setBufferChanged (GraphicsDrawer.cpp:877,
+ * FrameBuffer.cpp:668-680). A vertex behind the clip plane (w <= 0) is
+ * dropped; if none survive the whole triangle is assumed to reach the bottom
+ * (the conservative over-estimate), and without a viewport the backend maps
+ * NDC to the full target, so the triangle may reach any row. */
+static int triangle_last_row(FrameCtx *f, const float model[16],
+                             const GbiVtx v[3])
+{
+    int i, row = -1;
+
+    if (f->height <= 0) return 0;
+    if (!G.viewportSet) return f->height - 1;
+    for (i = 0; i < 3; i++) {
+        float px = (float)v[i].pos[0], py = (float)v[i].pos[1];
+        float pz = (float)v[i].pos[2];
+        float cy = model[1] * px + model[5] * py + model[9] * pz + model[13];
+        float cw = model[3] * px + model[7] * py + model[11] * pz + model[15];
+        float r;
+
+        if (cw <= 0.0f) continue;
+        r = (1.0f - cy / cw) * (float)f->height * 0.5f;
+        if (r < 0.0f) r = 0.0f;
+        if (r > (float)f->height - 1.0f) r = (float)f->height - 1.0f;
+        if ((int)r > row) row = (int)r;
+    }
+    if (row < 0) row = f->height - 1;
+    return row;
+}
+
 void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
                     const int texSize[2])
 {
@@ -413,6 +446,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         f->stats.mixedMtxTris++;
     }
     build_model(f, (int)v[0].mtx, model);
+    frame_rdp_draw_rows(f, triangle_last_row(f, model, v));   /* DEC-109 */
     lightModelview = f->decoder ? gbi_matrix_modelview(f->decoder, (int)v[0].mtx) : NULL;
     memcpy(prim, st->prim, 4);
     memcpy(env, st->env, 4);
