@@ -54,6 +54,9 @@
     <div class="row" style="margin-top:4px;font-size:13px;color:var(--muted)">
       <span id="modeinfo"></span>
     </div>
+    <div class="row" style="margin-top:2px;font-size:13px;color:var(--muted)">
+      <span id="logsession"></span>
+    </div>
   </div>
 
   <canvas id="canvas" width="640" height="480" tabindex="0"></canvas>
@@ -106,6 +109,188 @@
     </details>
   </div>
 </main>
+<script id="bt-log-worker" type="text/js-worker">
+// DEC-120: the page's server-log worker. The page starts it from a Blob, so it
+// is not an Emscripten pthread: it keeps running and can fetch while the
+// browser main thread is blocked. Every 500 ms it posts the new lines of the
+// wasm log ring (harness/btlog.cpp) and checks the page's heartbeat. When the
+// heartbeat stops for more than 2 s it posts one MAIN STALLED record, and one
+// more every 5 s while the stall lasts. Fetch failures are dropped.
+'use strict';
+var PHASES = ['IDLE', 'SEND_DL_BEGIN', 'SEND_DL_END', 'UPDATE_SCREEN_BEGIN',
+              'UPDATE_SCREEN_END', 'FRAME_BEGIN', 'FRAME_END_FRAME', 'PRESENT_BEGIN',
+              'PRESENT_END', 'TEXPACK_LOAD'];
+// DEC-117: the renderer's end-frame phases (bt_render include/bt_frame.h,
+// enum BtPhaseCode, same order and numbers). They report from inside
+// bt_frame_end_frame, so a stall names the exact blocking call.
+var BT_PHASE_NAMES = {
+  100: 'END_FRAME_BEGIN', 101: 'GEOM_END_BEGIN', 102: 'GEOM_END_END',
+  103: 'FLUSH_TASK_BEGIN', 104: 'FLUSH_TASK_END', 105: 'RDP_PRESENT_BEGIN',
+  106: 'TARGET_PRESENT', 107: 'FRAME_FLUSH_BEGIN', 108: 'FRAME_FLUSH_END',
+  109: 'FLUSHQ_BEGIN', 110: 'FLUSHQ_WRITE_V', 111: 'FLUSHQ_WRITE_I',
+  112: 'FLUSHQ_REPLAY', 113: 'FLUSHQ_END', 114: 'FRAME_END_END',
+  115: 'END_FRAME_END', 116: 'REPLAY_CMD', 117: 'SG_BEGIN_PASS',
+  118: 'SG_BEGIN_PASS_OK', 119: 'SG_APPLY', 120: 'SG_APPLY_OK',
+  121: 'SG_DRAW', 122: 'SG_DRAW_OK', 123: 'SG_END_PASS',
+  124: 'SG_END_PASS_OK', 125: 'SG_COMMIT', 126: 'SG_COMMIT_OK',
+  127: 'SG_UPDATE', 128: 'SG_UPDATE_OK', 129: 'GL_READ_BEGIN',
+  130: 'GL_READ_END'
+};
+var SLOTS = 1024, SLOT_BYTES = 160, HEAD_BYTES = 16, TEXT_BYTES = 152;
+
+var cfg = null;          // the init message
+var writeV = null;       // Int32 view of the ring header (write index at word 0)
+var ringU8 = null;
+var phaseV = null;
+var beatV = null;
+var lastSeq = 0;         // last ring line number posted
+var lastBeat = 0;
+var lastBeatAt = 0;
+var phaseSeq = 0;
+var phaseSeenAt = 0;
+var stalled = false;
+var stalledAt = 0;
+
+function post(body) {
+  try {
+    // A blob worker cannot resolve '/log' against its blob: URL, so the page
+    // sends its origin in the init message.
+    fetch(cfg.origin + '/log?s=' + cfg.session, { method: 'POST', body: body }).then(function () {},
+      function () { /* dropped: the worker keeps going */ });
+  } catch (e) {
+    /* dropped */
+  }
+}
+
+function drain() {
+  var w = Atomics.load(writeV, 0);
+  var first = lastSeq;
+  if (w < first) first = w;    // a reset ring: start again from its first slot
+  if (w - first > SLOTS) {
+    first = w - SLOTS;   // the reader fell behind: the oldest lines are gone
+    lastSeq = first;
+  }
+  var out = [];
+  var n = lastSeq;
+  while (n < w) {
+    n++;
+    var slot = (n - 1) % SLOTS;
+    var at = HEAD_BYTES + slot * SLOT_BYTES;
+    if (Atomics.load(writeV, at >>> 2) !== n) {
+      if (n === w) break;    // the newest slot is still being written
+      continue;              // older: overwritten by a newer line
+    }
+    var len = writeV[(at >>> 2) + 1];
+    if (len > TEXT_BYTES) len = TEXT_BYTES;
+    var text = '';
+    for (var i = 0; i < len; i++) text += String.fromCharCode(ringU8[at + 8 + i]);
+    out.push('[ring] ' + text);
+    lastSeq = n;
+  }
+  if (out.length) post(out.join('\n'));
+}
+
+function readPhase(offset) {
+  var s1 = Atomics.load(phaseV, offset);
+  var code = phaseV[offset + 1] | 0;
+  var arg = phaseV[offset + 2] >>> 0;
+  var ms = phaseV[offset + 3] >>> 0;
+  var s2 = Atomics.load(phaseV, offset);
+  if (s1 !== s2) {          // a newer phase was set while reading: use that one
+    s1 = s2;
+    code = phaseV[offset + 1] | 0;
+    arg = phaseV[offset + 2] >>> 0;
+    ms = phaseV[offset + 3] >>> 0;
+  }
+  return { seq: s1, code: code, arg: arg, ms: ms };
+}
+
+function phaseName(code, arg, thread) {
+  var name;
+  if (code >= 0 && code < PHASES.length) {
+    name = PHASES[code];
+  } else if (Object.prototype.hasOwnProperty.call(BT_PHASE_NAMES, code)) {
+    // DEC-117: a renderer end-frame step; at REPLAY_CMD the arg is
+    // (command index << 8) | kind (0 draw, 1 clear, 2 fill, 3 texrect).
+    name = BT_PHASE_NAMES[code];
+    if (code === 116) {
+      name += ' cmd=' + (arg >>> 8) + ' kind=' + (arg & 0xff);
+    }
+  } else {
+    name = 'UNKNOWN(' + code + ')';
+  }
+  return name + ' thread=' + thread;
+}
+
+function phaseNow(now) {
+  var phase = readPhase(0);
+  var thread = (phase.code & 0x10000) !== 0 ? 'other' : 'main';
+  var code = phase.code & 0xffff;
+  if (phase.seq !== phaseSeq) {
+    phaseSeq = phase.seq;
+    phaseSeenAt = now;
+  }
+  var mainPhase = readPhase(4);
+  var mainName = mainPhase.seq === 0 ? 'none' :
+    phaseName(mainPhase.code & 0xffff, mainPhase.arg, 'main');
+  var mainAge = mainPhase.seq === 0 ? 0 : (now - mainPhase.ms) >>> 0;
+  return {
+    name: phaseName(code, phase.arg, thread),
+    arg: phase.arg,
+    age: now - phaseSeenAt,
+    mainName: mainName,
+    mainArg: mainPhase.arg,
+    mainAge: mainAge
+  };
+}
+
+function checkStall() {
+  var now = performance.now();
+  var beat = Atomics.load(beatV, 0);
+  if (beat !== lastBeat) {
+    lastBeat = beat;
+    lastBeatAt = now;
+    stalled = false;
+    return;
+  }
+  if (now - lastBeatAt <= 2000) {
+    stalled = false;
+    return;
+  }
+  if (stalled && now - stalledAt < 5000) return;
+  stalled = true;
+  stalledAt = now;
+  var p = phaseNow(now);
+  var mainPhase = p.mainName === 'none'
+    ? 'main-phase=none'
+    : 'main-phase=' + p.mainName + ' arg=' + p.mainArg + ' set ' + p.mainAge.toFixed(0) + ' ms ago';
+  post('[worker] MAIN STALLED phase=' + p.name + ' arg=' + p.arg +
+       ' set ' + p.age.toFixed(0) + ' ms ago ' + mainPhase + ', no heartbeat for ' +
+       (now - lastBeatAt).toFixed(0) + ' ms');
+}
+
+self.onmessage = function (e) {
+  var d = e.data;
+  if (!d || d.type !== 'init') return;
+  cfg = d;
+  writeV = new Int32Array(d.buffer, d.ring, d.ringSize >>> 2);
+  ringU8 = new Uint8Array(d.buffer, d.ring, d.ringSize);
+  phaseV = new Int32Array(d.buffer, d.phase, d.phaseSize >>> 2);
+  beatV = new Int32Array(d.heartbeat);
+  // Post what the ring already holds (the lines written before this point),
+  // then only new lines. A ring that is more than one page old loses its oldest.
+  var w0 = Atomics.load(writeV, 0);
+  lastSeq = w0 > SLOTS ? w0 - SLOTS : 0;
+  lastBeat = Atomics.load(beatV, 0);
+  lastBeatAt = performance.now();
+  phaseSeq = Atomics.load(phaseV, 0);
+  phaseSeenAt = lastBeatAt;
+  setInterval(function () {
+    try { drain(); } catch (err) { /* keep going */ }
+    try { checkStall(); } catch (err) { /* keep going */ }
+  }, 500);
+};
+</script>
 <script>
 (function () {
   'use strict';
@@ -119,6 +304,9 @@
   var renderMode = params.get('render') === 'proxy' ? 'proxy' : (params.get('render') === 'bt' ? 'bt' : 'main');
   var autoSound = params.get('sound') !== '0';
   var usePads = params.get('pads') !== '0';  // ?pads=0 ignores all gamepads
+  //   ?log=0         turn the server log off (DEC-120); the server log is on
+  //   otherwise and is not the console mirror (?log=1)
+  var serverLog = params.get('log') !== '0';
   //   ?texpack=packs/test   a replacement texture pack (DEC-115) at that
   //   site-relative path; fetched into MEMFS at /texpack before the game starts
   var texpackParam = params.get('texpack');
@@ -173,10 +361,14 @@
   var logDirty = false;
   var errors = [];
   var lastError = '';
+  var lastLogText = null;
   function log(text) {
-    lines.push(String(text));
+    text = String(text);
+    lines.push(text);
     if (lines.length > 500) lines.splice(0, lines.length - 500);
     logDirty = true;
+    lastLogText = text;
+    serverLine('', text);
   }
   function flushLog() {
     if (!logDirty) return;
@@ -192,6 +384,109 @@
     lastError = text;
     errorsEl.style.display = 'block';
     errorListEl.textContent = errors.join('\n');
+  }
+
+  // --------------------------------------------------------- server log (DEC-120) --
+  // Every line the page logs also goes to the server, so the lead reads the run
+  // without a copy. The page's lines go in one buffer, POSTed about once a
+  // second. The game's btlog ring (harness/btlog.cpp) and the main-thread stall
+  // check run in a plain Web Worker (the <script id="bt-log-worker"> block),
+  // so they keep working when this thread is busy. Fetch failures are dropped:
+  // the page must keep running.
+  var session = null;
+  var serverQueue = [];
+  var serverWorker = null;
+  var heartbeat = null;      // Int32Array on its own SharedArrayBuffer
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function makeSession() {
+    var d = new Date();
+    var chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    var r = '';
+    for (var i = 0; i < 4; i++) r += chars.charAt(Math.floor(Math.random() * chars.length));
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' +
+           pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + '-' + r;
+  }
+  function serverPost(body) {
+    if (!serverLog || !session || !body) return;
+    try {
+      fetch('/log?s=' + encodeURIComponent(session), { method: 'POST', body: body }).then(function () {},
+        function () { /* dropped */ });
+    } catch (e) {
+      /* dropped */
+    }
+  }
+  function serverLine(prefix, text) {
+    if (!serverLog) return;
+    serverQueue.push((prefix ? prefix + ' ' : '') + text);
+    if (serverQueue.length > 2000) serverQueue.splice(0, serverQueue.length - 2000);
+  }
+  function startServerLog() {
+    if (!serverLog) return;
+    session = makeSession();
+    document.getElementById('logsession').textContent =
+      'Log session: ' + session + ' (the server keeps it at /home/ward/source/bt-bench/tmp/weblog/).';
+    window.addEventListener('pagehide', function () {
+      if (!serverQueue.length) return;
+      var body = serverQueue.join('\n');
+      serverQueue = [];
+      if (navigator.sendBeacon) {
+        try { navigator.sendBeacon('/log?s=' + encodeURIComponent(session), new Blob([body], { type: 'text/plain' })); }
+        catch (e) { /* dropped */ }
+      } else {
+        serverPost(body);
+      }
+    });
+    setInterval(function () {
+      if (!serverQueue.length) return;
+      var body = serverQueue.join('\n');
+      serverQueue = [];
+      serverPost(body);
+    }, 1000);
+    // A short status line now and then, so the log says how far the run got
+    // even when the game prints nothing.
+    setInterval(function () {
+      var state = 'status: ' + st.phase + ', wasm ' + st.wasm;
+      if (lastError) state += ', error: ' + lastError;
+      serverLine('[page]', state);
+    }, 2000);
+    serverLine('[page]', 'page load ' + location.href + ' (log session ' + session + ')');
+  }
+  // The worker view of the ring is set up after btAttach; before that the page
+  // heartbeats and collects its own lines only.
+  function startLogWorker(info) {
+    if (!serverLog || !window.Worker || !window.SharedArrayBuffer) return;
+    if (!info || !info.logRing || !info.logRingSize) {
+      serverLine('[page]', 'log worker: the build has no btlog ring (build bt_web again)');
+      return;
+    }
+    try {
+      heartbeat = new Int32Array(new SharedArrayBuffer(4));
+      var src = document.getElementById('bt-log-worker').textContent;
+      var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      serverWorker = new Worker(url);
+      serverWorker.onerror = function (e) {
+        serverLine('[page]', 'log worker error: ' + (e && e.message ? e.message : e));
+      };
+      serverWorker.postMessage({
+        type: 'init',
+        origin: location.origin,
+        buffer: Module.btMemory(),
+        ring: info.logRing,
+        ringSize: info.logRingSize,
+        phase: info.logPhase,
+        phaseSize: info.logPhaseSize,
+        session: session,
+        heartbeat: heartbeat.buffer
+      });
+    } catch (e) {
+      serverLine('[page]', 'log worker failed: ' + (e && e.message ? e.message : e));
+    }
+  }
+  // DEC-120: one heartbeat per requestAnimationFrame. It stops when the main
+  // thread stops, which is what the worker's MAIN STALLED line reports.
+  function heartbeatLoop() {
+    if (heartbeat) Atomics.add(heartbeat, 0, 1);
+    requestAnimationFrame(heartbeatLoop);
   }
   // Lines from the game that mean something went wrong.
   var errorPattern = /\[error\]|abort|Assertion|FAILED|failed|exception|RuntimeError|\[lookup-fail\]|cannot decode|outside section|no recompiled function|Incorrect|unreachable|out of memory|Cannot enlarge/i;
@@ -280,6 +575,23 @@
       };
     });
   }
+  // DEC-120: console.error and console.warn also go to the server log, whether
+  // or not the console mirror is on. A line the page already logged (log())
+  // is not sent a second time.
+  ['error', 'warn'].forEach(function (name) {
+    var orig = console[name].bind(console);
+    console[name] = function () {
+      orig.apply(null, arguments);
+      var text = Array.prototype.map.call(arguments, function (a) {
+        if (a instanceof Error) return a.stack || String(a);
+        if (a && typeof a === 'object') { try { return JSON.stringify(a); } catch (e) { return String(a); } }
+        return String(a);
+      }).join(' ');
+      if (mirrorConsole && (name + ': ' + text) === lastLogText) return;   // the mirror wrapper logged it
+      if (name === 'error') addError(text);
+      log(name + ': ' + text);
+    };
+  });
 
   window.addEventListener('error', function (e) {
     addError('Uncaught: ' + (e.message || e.error) + (e.filename ? ' (' + e.filename + ':' + e.lineno + ')' : ''));
@@ -293,6 +605,11 @@
     setStatus('This page is not cross-origin isolated, so SharedArrayBuffer is off. Start it with serve.py.');
     addError('crossOriginIsolated is false: open the page through serve.py (http://localhost:PORT/), which sends COOP/COEP.');
   }
+
+  // DEC-120: the session id shows on the page; the page's lines and heartbeat
+  // start before the game does.
+  startServerLog();
+  if (serverLog && window.requestAnimationFrame) requestAnimationFrame(heartbeatLoop);
 
   // ---------------------------------------------------------------- state --
   var st = {
@@ -352,8 +669,11 @@
     st.startTime = performance.now();
 
     function out(t, isErr) {
+      // DEC-120: every game line goes to the page log, which also sends it to
+      // the server; the extra console call above is only for DevTools.
+      log(t);
       if (mirrorConsole) { (isErr ? console.warn : console.log)(t); } // mirrored into the log by the wrapper
-      else { (isErr ? console.warn : console.log)(t); log(t); }
+      else { (isErr ? console.warn : console.log)(t); }
       if (errorPattern.test(t)) addError(t);
     }
 
@@ -408,6 +728,8 @@
       st.inputF32 = new Float32Array(st.shared, info.input, 17);
       log('[page] attached: stats 0x' + info.stats.toString(16) + ', audio ring 0x' + info.audioRing.toString(16) +
           ', input 0x' + info.input.toString(16));
+      // DEC-120: the server-log worker gets the ring and phase addresses now.
+      startLogWorker(info);
       connectAudioNode();
     } catch (e) {
       addError('attach: ' + (e.stack || e));

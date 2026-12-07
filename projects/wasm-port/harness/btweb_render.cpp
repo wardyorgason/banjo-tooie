@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -9,8 +10,10 @@
 #include <utility>
 
 #include "web_io.hpp"
+#include "btlog.h"
 
 #ifdef BT_WEB
+#include <emscripten/console.h>
 #include <emscripten/html5.h>
 #include <emscripten/proxying.h>
 #include <emscripten/threading.h>
@@ -33,6 +36,24 @@ extern "C" void bt_capture_vi(uint64_t vi);
 
 namespace btweb {
 namespace {
+
+static void renderer_print(const char* fmt, ...) {
+    char line[1024];
+    va_list ap;
+    va_start(ap, fmt);
+    std::vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    size_t length = std::strlen(line);
+    while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r')) {
+        line[--length] = '\0';
+    }
+#ifdef BT_WEB
+    emscripten_out(line);
+#else
+    std::printf("%s\n", line);
+    std::fflush(stdout);
+#endif
+}
 
 constexpr int kFrameWidth = 304;
 constexpr int kFrameHeight = 228;
@@ -61,6 +82,23 @@ static double now_ms() {
 #endif
 }
 
+/* DEC-120: one btlog line the first time a display list is drawn and one the
+ * first time a present runs, so the ring (and Node stderr) shows them early. */
+std::atomic<bool> g_first_send_dl_logged{false};
+std::atomic<bool> g_first_present_logged{false};
+
+static void log_first_send_dl() {
+    if (!g_first_send_dl_logged.exchange(true, std::memory_order_relaxed)) {
+        btlog("[bt-render] first send_dl: drawing\n");
+    }
+}
+
+static void log_first_present() {
+    if (!g_first_present_logged.exchange(true, std::memory_order_relaxed)) {
+        btlog("[bt-render] first present\n");
+    }
+}
+
 static void add_sample(std::atomic<uint64_t>& n, std::atomic<uint64_t>& sum,
                        std::atomic<uint64_t>& maxv, double ms) {
     const uint64_t us = ms > 0.0 ? (uint64_t)(ms * 1000.0) : 0;
@@ -78,26 +116,32 @@ int g_argc = 0;
 char** g_argv = nullptr;
 #endif
 
+/* DEC-117: the renderer's fine-grained end-frame phases (codes from 100,
+ * bt_frame.h) go into the same btlog phase the page's worker watches, so a
+ * stalled MAIN STALLED line names the exact call instead of the whole
+ * FRAME_END_FRAME window. */
+static void phase_hook(int code, uint32_t arg) { btlog_set_phase(code, arg); }
+
 class BtRendererContext final : public ultramodern::renderer::RendererContext {
 public:
     explicit BtRendererContext(uint8_t* rdram) : rdram_(rdram) {
         chosen_api = ultramodern::renderer::GraphicsApi::OpenGLES;
         setup_result = ultramodern::renderer::SetupResult::Success;
+        bt_frame_set_phase_hook(phase_hook);
 #ifdef BT_WEB
         on_main_thread([&] { initialize_backend(); });
 #else
-        std::printf("[bt-render] no WebGL backend in Node; decoding tasks only\n");
+        renderer_print("[bt-render] no WebGL backend in Node; decoding tasks only");
 #endif
         // DEC-114: the internal resolution scale (1..4) comes from ?scale=N on
         // the page or BT_SCALE under Node (read and clamped in main.cpp).
         const int scale = btweb::render_scale();
-        std::printf("[bt-render] internal resolution scale: %d (N64 frame %dx%d)\n",
+        renderer_print("[bt-render] internal resolution scale: %d (N64 frame %dx%d)",
             scale, kFrameWidth, kFrameHeight);
         const BtFrameDesc frame = { rdram_, kRdramSize, 1, kFrameWidth, kFrameHeight, scale };
         frame_ready_ = bt_frame_init(&frame) == 0;
-        if (!frame_ready_) std::printf("[bt-render] bt_frame_init failed\n");
+        if (!frame_ready_) renderer_print("[bt-render] bt_frame_init failed");
         load_texpack();
-        std::fflush(stdout);
     }
 
     ~BtRendererContext() override { shutdown(); }
@@ -122,7 +166,10 @@ public:
              * still be waiting on the main thread when this runs; only the main
              * thread, in queue order, knows whether the frame is open. */
             auto draw_task = [&] {
+                btlog_set_phase(BTPH_SEND_DL_BEGIN, 0);
+                log_first_send_dl();
                 if (backend_ready_ && !gfx_frame_open_.load(std::memory_order_relaxed)) {
+                    btlog_set_phase(BTPH_FRAME_BEGIN, 0);
                     bt_frame_begin(kFrameWidth, kFrameHeight, 0);
                     gfx_frame_open_.store(true, std::memory_order_relaxed);
                 }
@@ -136,10 +183,12 @@ public:
                 g_fillrects.fetch_add(stats.fillrects, std::memory_order_relaxed);
                 g_hostFills.fetch_add(stats.hostFills, std::memory_order_relaxed);
                 if ((tasks % 300) == 0) {
-                    std::printf("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                    renderer_print("[bt-render] tasks=%llu tris=%llu errors=%llu",
                         (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
-                    std::fflush(stdout);
+                    btlog("[bt-render] tasks=%llu tris=%llu errors=%llu\n",
+                        (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
                 }
+                btlog_set_phase(BTPH_SEND_DL_END, 0);
             };
 #ifdef BT_WEB
             if (backend_ready_) on_main_thread(draw_task);
@@ -165,6 +214,7 @@ public:
 #ifdef BT_WEB
             on_main_thread([&] {
                 if (frame_ready_) {
+                    btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
                     note_vi_origin(vi_origin, frame);
                     bt_frame_end_frame();
                 }
@@ -172,13 +222,17 @@ public:
                 /* DEC-117: present into the real canvas. At ?scale=N the page
                  * makes the backing store 640*N x 480*N (web/index.html), so
                  * this is where the scaled frame reaches the canvas. */
+                btlog_set_phase(BTPH_PRESENT_BEGIN, (uint32_t)frame);
+                log_first_present();
                 int cw = 640, ch = 480;
                 emscripten_get_canvas_element_size("#canvas", &cw, &ch);
                 bt_present(cw > 0 ? cw : 640, ch > 0 ? ch : 480);
+                btlog_set_phase(BTPH_PRESENT_END, (uint32_t)frame);
                 gfx_frame_open_.store(false, std::memory_order_relaxed);
             });
 #else
             if (frame_ready_) {
+                btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
                 note_vi_origin(vi_origin, frame);
                 bt_frame_end_frame();
             }
@@ -187,8 +241,17 @@ public:
 #endif
         }
         else if (frame_ready_) {
+#ifdef BT_WEB
+            on_main_thread([&] {
+                btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
+                note_vi_origin(vi_origin, frame);
+                bt_frame_end_frame();
+            });
+#else
+            btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
             note_vi_origin(vi_origin, frame);
             bt_frame_end_frame();
+#endif
         }
 #ifndef BT_WEB
         bt_capture_vi(frame);          /* DEC-112: same count as the stub's */
@@ -196,6 +259,8 @@ public:
         ++frames_;
         if ((frames_ % 60) == 0) {
             uint64_t tasks, tris, errors, fillrects, hostFills;
+            char line[512];
+            int n;
             bt_renderer_frame_stats(tasks, tris, errors, fillrects, hostFills);
             /* DEC-117: take the timing windows for the last 60 frames and
              * start new ones, so each line reports its own second. */
@@ -206,10 +271,14 @@ public:
             const uint64_t upd_sum = g_update_us_sum.exchange(0, std::memory_order_relaxed);
             const uint64_t upd_max = g_update_us_max.exchange(0, std::memory_order_relaxed);
             const uint32_t dropped = g_presents_dropped.exchange(0, std::memory_order_relaxed);
-            std::printf("[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu",
+            /* DEC-120: build the line once, then write it to stdout and to the
+             * btlog ring (the page's worker posts the ring to the server). */
+            n = snprintf(line, sizeof(line),
+                "[bt-render] frame=%llu tasks=%llu tris=%llu errors=%llu",
                 (unsigned long long)frames_, (unsigned long long)tasks,
                 (unsigned long long)tris, (unsigned long long)errors);
-            std::printf(" senddl-ms=%.1f/%.1f update-ms=%.1f/%.1f presented=%llu dropped=%u",
+            n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
+                " senddl-ms=%.1f/%.1f update-ms=%.1f/%.1f presented=%llu dropped=%u",
                 send_n ? (double)send_sum / (1000.0 * (double)send_n) : 0.0,
                 (double)send_max / 1000.0,
                 upd_n ? (double)upd_sum / (1000.0 * (double)upd_n) : 0.0,
@@ -218,14 +287,16 @@ public:
             /* DEC-112: fills only appear in the line when there are some, so a
              * run without fills logs as it did before. */
             if (fillrects != 0 || hostFills != 0) {
-                std::printf(" fillrects=%llu hostFills=%llu",
+                n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
+                    " fillrects=%llu hostFills=%llu",
                     (unsigned long long)fillrects, (unsigned long long)hostFills);
             }
             /* DEC-112: the record ring's health as soon as a run pushes records
              * or fails to serve one (a timed-out run never reaches the exit
              * line, so these are read here). */
             if (bt_phaseb_pushes() != 0 || bt_record_errors() != 0) {
-                std::printf(" pushes=%llu record-errors=%u",
+                n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
+                    " pushes=%llu record-errors=%u",
                     (unsigned long long)bt_phaseb_pushes(),
                     (unsigned)bt_record_errors());
             }
@@ -233,11 +304,12 @@ public:
              * run without BT_TEXPACK / --texpack logs as it did before. */
             if (bt_texpack_active()) {
                 const BtTexpackStats ts = bt_texpack_stats();
-                std::printf(" texpack-hits=%ld texpack-misses=%ld texpack-decoded=%ld",
+                n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
+                    " texpack-hits=%ld texpack-misses=%ld texpack-decoded=%ld",
                     ts.hits, ts.misses, ts.decoded);
             }
-            std::printf("\n");
-            std::fflush(stdout);
+            renderer_print("%s", line);
+            btlog("%s\n", line);
         }
     }
 
@@ -250,9 +322,8 @@ public:
          * pack was loaded (bt_view/bt_replay print the same line). */
         if (bt_texpack_active()) {
             const BtTexpackStats ts = bt_texpack_stats();
-            std::printf("[bt-render] texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld\n",
+            renderer_print("[bt-render] texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld",
                 ts.entries, ts.hits, ts.misses, ts.decoded, ts.badPng);
-            std::fflush(stdout);
         }
         if (backend_ready_) {
 #ifdef BT_WEB
@@ -275,9 +346,8 @@ private:
     static void note_vi_origin(uint32_t origin, uint64_t frame) {
         bt_frame_set_vi_origin(origin);
         if ((frame % 600) == 0) {
-            std::printf("[bt-render] frame=%llu vi_origin=0x%08X\n",
+            renderer_print("[bt-render] frame=%llu vi_origin=0x%08X",
                 (unsigned long long)frame, (unsigned)origin);
-            std::fflush(stdout);
         }
     }
 
@@ -298,14 +368,20 @@ private:
         dir = std::getenv("BT_TEXPACK");
 #endif
         if (dir == nullptr || dir[0] == '\0') return;
+        /* DEC-120: the phase marks the pack load, the one main-thread task that
+         * can take seconds and has no counter of its own. */
+        btlog_set_phase(BTPH_TEXPACK_LOAD, 0);
         if (bt_texpack_load(dir) == 0) {
             const BtTexpackStats ts = bt_texpack_stats();
-            std::printf("[bt-render] texpack loaded entries=%d from %s\n", ts.entries, dir);
+            renderer_print("[bt-render] texpack loaded entries=%d from %s", ts.entries, dir);
+            btlog("[bt-render] texpack loaded entries=%d from %s\n", ts.entries, dir);
         } else {
-            std::printf("[bt-render] warning: texpack %s: %s (using the original textures)\n",
+            renderer_print("[bt-render] warning: texpack %s: %s (using the original textures)",
+                dir, bt_texpack_error());
+            btlog("[bt-render] warning: texpack %s: %s (using the original textures)\n",
                 dir, bt_texpack_error());
         }
-        std::fflush(stdout);
+        btlog_set_phase(BTPH_IDLE, 0);
     }
 
 #ifdef BT_WEB
@@ -321,7 +397,7 @@ private:
         auto fn = std::forward<F>(f);
         if (!emscripten_proxy_sync(emscripten_proxy_get_system_queue(),
                 emscripten_main_runtime_thread_id(), run_on_main<decltype(fn)>, &fn)) {
-            std::printf("[bt-render] could not run a call on the browser main thread\n");
+            renderer_print("[bt-render] could not run a call on the browser main thread");
         }
     }
 
@@ -339,17 +415,17 @@ private:
         attributes.renderViaOffscreenBackBuffer = 0;
         const EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = emscripten_webgl_create_context("#canvas", &attributes);
         if (context <= 0) {
-            std::printf("[bt-render] WebGL2 context creation failed: %d; decoding tasks without drawing\n", (int)context);
+            renderer_print("[bt-render] WebGL2 context creation failed: %d; decoding tasks without drawing", (int)context);
             return;
         }
         if (emscripten_webgl_make_context_current(context) != EMSCRIPTEN_RESULT_SUCCESS) {
-            std::printf("[bt-render] could not make WebGL2 context current; decoding tasks without drawing\n");
+            renderer_print("[bt-render] could not make WebGL2 context current; decoding tasks without drawing");
             return;
         }
         const BtInitDesc init = { kFrameWidth, kFrameHeight, btweb::render_scale(), nullptr };
         backend_ready_ = bt_init(&init) == 0;
         g_backend_ready.store(backend_ready_);
-        if (!backend_ready_) std::printf("[bt-render] bt_init failed; decoding tasks without drawing\n");
+        if (!backend_ready_) renderer_print("[bt-render] bt_init failed; decoding tasks without drawing");
     }
 #endif
 

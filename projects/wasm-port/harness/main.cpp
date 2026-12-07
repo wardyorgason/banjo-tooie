@@ -25,6 +25,7 @@
 #include "librecomp/overlays.hpp"
 #include "recomp.h"
 #include "bt_config.h"
+#include "btlog.h"
 #include "btweb_render.hpp"
 extern "C" {
 #include "bt_record.h"   /* DEC-112: bt_record_export (capture) and
@@ -221,9 +222,13 @@ public:
             last_origin_ = vi->VI_ORIGIN_REG;
         }
         if ((n % 60) == 0) {
-            printf("[renderer] VI frame %" PRIu64 ": %" PRIu64 " display lists so far, %" PRIu64 " audio samples\n",
+            char line[256];
+            snprintf(line, sizeof(line),
+                "[renderer] VI frame %" PRIu64 ": %" PRIu64 " display lists so far, %" PRIu64 " audio samples\n",
                 n, display_list_count.load(), audio_sample_count.load());
+            printf("%s", line);
             fflush(stdout);
+            btlog("%s", line);
         }
         if ((n % 600) == 0) {
             printf("[vi-probe] VI frame %" PRIu64 ": %" PRIu64 " origin changes so far, origin 0x%08X\n",

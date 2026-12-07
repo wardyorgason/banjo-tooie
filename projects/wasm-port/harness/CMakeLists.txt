@@ -135,6 +135,7 @@ target_include_directories(bt_renderer PRIVATE
 
 add_executable(bt
     main.cpp
+    btlog.cpp
     btweb_render.cpp
     phaseb.cpp
     stubs.cpp
@@ -204,6 +205,7 @@ target_link_options(bt PRIVATE
 
 add_executable(bt_web
     main.cpp
+    btlog.cpp
     btweb_render.cpp
     phaseb.cpp
     stubs.cpp

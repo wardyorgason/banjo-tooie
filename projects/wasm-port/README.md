@@ -142,6 +142,49 @@ totals line:
 
 Without a pack, neither line appears and the run is as it was before.
 
+## Server log (DEC-120)
+
+The page sends its log to the server that serves it (port 8082). Ward does not
+copy the console output. The log also survives a frozen main thread.
+
+1. Open the page.
+2. Find the session id in the status panel, for example
+   `20261207-142012-a4f2`.
+3. Read the log in `/home/ward/source/bt-bench/tmp/weblog/<session>.log`.
+
+The server writes a timestamp before each line. The log has four parts:
+
+| Prefix | Source |
+|---|---|
+| (none) | A line from the page or from the game, through `Module.print`/`printErr`. |
+| `[page]` | A status line from the page, every 2 seconds. |
+| `[ring]` | A line from the wasm log ring (`harness/btlog.cpp`). |
+| `[worker]` | A stall record from the page's worker. |
+
+The game writes its `[bt-render] frame=` and `[renderer] VI frame` lines into
+the ring, and so into the log. A plain Web Worker reads the ring out of the
+shared wasm memory and POSTs the new lines every 500 ms. The worker is not an
+Emscripten pthread, so it keeps running while the browser main thread is busy
+or frozen.
+
+The page increments a heartbeat once for each animation frame. If the heartbeat
+does not change for more than 2 seconds, the worker writes one line:
+
+```
+[worker] MAIN STALLED phase=SEND_DL_BEGIN arg=0 set 2345 ms ago, no heartbeat for 2100 ms
+```
+
+The phase names the main-thread task that was running: `SEND_DL_BEGIN`,
+`UPDATE_SCREEN_BEGIN`, `FRAME_END_FRAME`, `PRESENT_BEGIN`, `TEXPACK_LOAD` or
+`IDLE`. The worker writes the line again every 5 seconds until the heartbeat
+moves.
+
+`?log=0` stops the server log. A failed POST drops its lines and the page
+continues.
+
+**Caution:** the log holds text from the game. Keep it in
+`bt-bench/tmp/weblog/`, and do not send it to an external service.
+
 ## Internal resolution scale
 
 `?scale=N` (1..4) and `BT_SCALE=N` set the internal resolution scale of the bt
