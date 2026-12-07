@@ -31,4 +31,27 @@ uint64_t bt_texkey(uint8_t fmt, uint8_t siz, uint16_t w, uint16_t h,
  * Returns buf. */
 char *bt_texkey_format(uint64_t key, char *buf);
 
+/* ---------------------------------------------------------------- DEC-107 --- */
+
+/* The whole of bt_texdump's key computation (tools/bt_texdump.c), in one
+ * place: from the tile's raw fmt/siz numbers, its 10.2 texel dimensions, the
+ * raw TMEM bytes and the TLUT bytes (0/NULL for every non-CI format), compute
+ *
+ *   palKey = bt_texkey(0, 0, 0, 0, tlut, tlutN, NULL, 0)   (0 without a palette)
+ *   key    = bt_texkey(fmt, siz, w, h, texels, n, tlut, tlutN)
+ *
+ * and return key, writing palKey to *palKeyOut when it is not NULL. The export
+ * writes both to manifest.json; the renderer looks replacements up by `key`.
+ * Both sides call this, so the two can never drift. Returns 0 only when n is 0. */
+uint64_t bt_texkey_compute(uint8_t fmt, uint8_t siz, uint16_t w, uint16_t h,
+                           const uint8_t *texels, size_t n,
+                           const uint8_t *tlut, size_t tlutN,
+                           uint64_t *palKeyOut);
+
+/* Parse 16 hex digits to a key (either case; the export writes lower case).
+ * Returns 0 for anything that is not exactly 16 hex digits, so a malformed
+ * manifest entry can never alias a real key (which 0 never is for a texture
+ * with bytes). */
+uint64_t bt_texkey_parse(const char *hex);
+
 #endif /* BTREND_TEXKEY_H */

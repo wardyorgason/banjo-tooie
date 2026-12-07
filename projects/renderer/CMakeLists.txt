@@ -217,6 +217,18 @@ endif()
 add_library(texkey STATIC "${BT_ROOT}/src/texkey.c")
 target_include_directories(texkey PUBLIC "${BT_ROOT}/include")
 
+# --- texpack (DEC-107): replacement textures from a pack folder ---------------
+# manifest.json + tex/*.png keyed by bt_texkey. Portable C99 (stb_image reads
+# the PNGs), so it enters the web build too; loading a pack from the Emscripten
+# FS is later work. bt_texpack_load/free are the API.
+add_library(texpack STATIC "${BT_ROOT}/src/texpack.c")
+target_link_libraries(texpack PUBLIC texkey)
+target_include_directories(texpack PUBLIC "${BT_ROOT}/include")
+target_include_directories(texpack PRIVATE "${BT_ROOT}/third_party/stb")
+if(NOT EMSCRIPTEN)
+    target_link_libraries(texpack PUBLIC m)
+endif()
+
 add_library(texdump STATIC "${BT_ROOT}/src/texdump.c")
 target_link_libraries(texdump PUBLIC texdec)
 target_include_directories(texdump PUBLIC "${BT_ROOT}/include")
@@ -235,6 +247,38 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_texdump PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME texdump COMMAND test_texdump)
+
+    # DEC-107: the pack loader (pure) and the material path's pack hit.
+    add_executable(test_texpack "${BT_ROOT}/tests/test_texpack.c"
+        "${BT_ROOT}/third_party/stb/stb_image_write.h")
+    target_link_libraries(test_texpack PRIVATE texpack)
+    target_include_directories(test_texpack PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb")
+    set_target_properties(test_texpack PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME texpack COMMAND test_texpack)
+
+    # The same, through material_get_texture_reason: key match, CI bypass,
+    # miss-with-pack and no-pack fallback. Needs a GL backend (bt_tex_create),
+    # so it uses the test_gfx_render EGL recipe.
+    add_executable(test_texpack_material "${BT_ROOT}/tests/test_texpack_material.c"
+        "${BT_ROOT}/third_party/stb/stb_image_write.h")
+    target_link_libraries(test_texpack_material PRIVATE material)
+    target_include_directories(test_texpack_material PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/stb"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_texpack_material PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_texpack_material PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME texpack_material COMMAND test_texpack_material)
 
     # bt_texdump: walks the ROM's model display lists and writes one PNG per
     # unique (texels, palette) key plus manifest.json. No GPU, no EGL.
@@ -258,7 +302,7 @@ endif()
 
 # --- material (A2): shared material model for the viewer and bt_frame -------
 add_library(material STATIC "${BT_ROOT}/src/material.c")
-target_link_libraries(material PUBLIC btgfx texdec gbidecode)
+target_link_libraries(material PUBLIC btgfx texdec gbidecode texpack)
 target_include_directories(material PUBLIC "${BT_ROOT}/include")
 
 if(NOT EMSCRIPTEN)

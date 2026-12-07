@@ -7,10 +7,13 @@
  */
 #include "material.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "texdec.h"
+#include "texkey.h"
+#include "texpack.h"
 
 #define G_LIGHTING  0x00020000u
 #define G_CULL_BACK 0x00000400u
@@ -383,6 +386,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         tlutBytes = (size_t)(k->tlutCount > 0 ? k->tlutCount : n) * 2u;
     }
     texelBytes = td_size_bytes(fmt, w, h);
+
     /* A5: RDRAM can change at a fixed address between frames. Hash the bytes
      * the decode will read so a changed texture is not served from the cache. */
     srcHash = material_source_hash(src, off, texelBytes, tlutOff, tlutBytes);
@@ -402,6 +406,72 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         cache->droppedTextures++;
         reason = BT_TEXREASON_CACHE;
         goto done;
+    }
+
+    /* ------------------------------------------------------------- DEC-107 ---
+     * With a pack loaded, look the texture's bt_texkey up before decoding: a
+     * hit uploads the replacement PNG as RGBA8 and this texture is done - CI
+     * palette path and all, which the cache entry then records (pal stays
+     * empty, so the shader skips the palette lookup). The key is exactly what
+     * bt_texdump writes (bt_texkey_compute, texkey.h), so a hit can only be
+     * this texture. A miss - no entry, or one whose PNG was missing or
+     * corrupt (logged once by texpack) - falls through to the normal decode.
+     * With no pack loaded this block never runs. */
+    if (bt_texpack_active()) {
+        uint8_t *srcBytes;
+        uint8_t *tlutBuf = NULL;
+        uint64_t texKey = 0;
+        BtTexpackPng png;
+        int haveKey = 1;
+
+        srcBytes = (uint8_t *)malloc(texelBytes > 0 ? texelBytes : 1);
+        if (srcBytes == NULL ||
+            read_at(src, off, srcBytes, texelBytes) != 0) {
+            haveKey = 0;   /* fall through: the normal path decides the reason */
+        }
+        if (haveKey && (fmt == TD_CI4 || fmt == TD_CI8)) {
+            tlutBuf = (uint8_t *)malloc(tlutBytes);
+            if (tlutBuf == NULL ||
+                read_at(src, tlutOff, tlutBuf, tlutBytes) != 0) {
+                haveKey = 0;
+            }
+        }
+        if (haveKey) {
+            texKey = bt_texkey_compute(k->fmt, k->siz, (uint16_t)w, (uint16_t)h,
+                                       srcBytes, texelBytes, tlutBuf, tlutBytes,
+                                       NULL);
+        }
+        free(srcBytes);
+        free(tlutBuf);
+        if (haveKey && bt_texpack_lookup(texKey, &png)) {
+            /* Keep the N64 w/h: the uv scale divides by the tile size, so
+             * wrap/mask/shift maths is unaffected by the larger image, and GL
+             * simply samples the bigger image at the same coordinates. */
+            out = bt_tex_create(png.w, png.h, BT_FMT_RGBA8, png.rgba, 1);
+            if (out.id == 0) {
+                reason = BT_TEXREASON_GPU;
+                goto done;
+            }
+            /* A replacement carries its own alpha: compute the cut-out mask
+             * from it, as the non-CI path does. */
+            cutout = material_texture_is_cutout_mask(png.rgba, png.w, png.h);
+            goto cache;
+        } else if (haveKey) {
+            /* DEC-107 diagnosis: BT_TEXPACK_TRACE=1 names every key no pack
+             * row answered, so a gate miss can be matched against the export's
+             * census. Off by default; no output without it. */
+            static int trace = -1;
+
+            if (trace < 0) {
+                trace = getenv("BT_TEXPACK_TRACE") != NULL;
+            }
+            if (trace) {
+                fprintf(stderr,
+                        "TEXPACK-MISS key=%016llx off=%u fmt=%d siz=%d w=%d h=%d tlut=%u\n",
+                        (unsigned long long)texKey, off, k->fmt, k->siz, w, h,
+                        (unsigned)tlutBytes);
+            }
+        }
     }
 
     rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
@@ -538,6 +608,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         goto done;
     }
 
+cache:  /* both the pack-hit and the decoded path record their texture here */
     cache->tex[cache->texCount].addr = off;
     cache->tex[cache->texCount].fmt = (int)fmt;
     cache->tex[cache->texCount].siz = k->siz;
@@ -817,4 +888,11 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
     d->uvScale[0] = k->texScaleS ? (float)k->texScaleS / 65536.0f : 1.0f;
     d->uvScale[1] = k->texScaleT ? (float)k->texScaleT / 65536.0f : 1.0f;
     d->lodFrac = 0.0f;
+    /* DEC-107: name the N64 tile size so the backend normalises mesh uv by it
+     * even when tex0 is a larger pack replacement. When there is no texture
+     * the field stays 0 and the backend derives the size as before. */
+    if (tex.id != 0) {
+        d->texSizeN64[0] = material_texel_dim(k->uls, k->lrs);
+        d->texSizeN64[1] = material_texel_dim(k->ult, k->lrt);
+    }
 }

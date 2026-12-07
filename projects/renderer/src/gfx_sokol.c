@@ -1768,9 +1768,14 @@ static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m) {
         vs.vs_b[2] = m->uvOffset[0];
         vs.vs_b[3] = m->uvOffset[1];
     } else {
-        /* mesh uv is N64 S10.5 texels: s spans 32*width, t spans 32*height */
-        float tw = (float)texWidthOf(m->tex0.id);
-        float th = (float)texHeightOf(m->tex0.id);
+        /* mesh uv is N64 S10.5 texels: s spans 32*width, t spans 32*height.
+         * DEC-107: a material that says what the N64 tile was (a pack
+         * replacement is a bigger image than its tile) divides by that, so the
+         * normalisation - and with it wrap, mask and shift - is unchanged. */
+        float tw = (float)((m->texSizeN64[0] > 0) ? m->texSizeN64[0]
+                                                  : texWidthOf(m->tex0.id));
+        float th = (float)((m->texSizeN64[1] > 0) ? m->texSizeN64[1]
+                                                  : texHeightOf(m->tex0.id));
         memcpy(vs.viewProj, G.viewProj, sizeof(vs.viewProj));
         memcpy(vs.model, c->model, sizeof(vs.model));
         vs.vs_b[0] = m->uvScale[0] / (32.0f * tw);

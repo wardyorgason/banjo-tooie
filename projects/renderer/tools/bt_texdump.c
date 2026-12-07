@@ -295,13 +295,15 @@ static int export_pair(const GbiMemory *mem, uint32_t dataSize, uint32_t texBase
             reason = R_SHORT_READ;
             goto out;
         }
-        palKey = bt_texkey(0, 0, 0, 0, tlut, tlutBytes, NULL, 0);
     }
 
-    /* Key first: a load that repeats a texture merges without decoding. */
-    key = bt_texkey((uint8_t)srcTile->fmt, (uint8_t)srcTile->siz,
-                    (uint16_t)w, (uint16_t)h,
-                    srcBytes, texelBytes, tlut, tlutBytes);
+    /* Key first: a load that repeats a texture merges without decoding. DEC-107:
+     * the whole computation (the palette key for CI included) is shared with the
+     * renderer in src/texkey.c, so a pack the export writes is keyed exactly as
+     * the renderer looks it up. */
+    key = bt_texkey_compute((uint8_t)srcTile->fmt, (uint8_t)srcTile->siz,
+                            (uint16_t)w, (uint16_t)h,
+                            srcBytes, texelBytes, tlut, tlutBytes, &palKey);
     e = table_find(t, key);
     if (e != NULL) {
         t->dupMerged++;

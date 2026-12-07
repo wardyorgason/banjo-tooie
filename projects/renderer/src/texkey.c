@@ -75,3 +75,47 @@ char *bt_texkey_format(uint64_t key, char *buf)
     snprintf(buf, 17, "%016llx", (unsigned long long)key);
     return buf;
 }
+
+/* DEC-107: the export's whole key computation, shared with the renderer. See
+ * texkey.h. Without a palette tlutN is 0, so the palette key is 0 - the same
+ * as writing no "palette" column in the manifest. */
+uint64_t bt_texkey_compute(uint8_t fmt, uint8_t siz, uint16_t w, uint16_t h,
+                           const uint8_t *texels, size_t n,
+                           const uint8_t *tlut, size_t tlutN,
+                           uint64_t *palKeyOut)
+{
+    if (palKeyOut != NULL) {
+        *palKeyOut = (tlut != NULL && tlutN > 0)
+            ? bt_texkey(0, 0, 0, 0, tlut, tlutN, NULL, 0) : 0;
+    }
+    return bt_texkey(fmt, siz, w, h, texels, n, tlut, tlutN);
+}
+
+uint64_t bt_texkey_parse(const char *hex)
+{
+    uint64_t key = 0;
+    int i;
+
+    if (hex == NULL) {
+        return 0;
+    }
+    for (i = 0; i < 16; i++) {
+        int c = (unsigned char)hex[i];
+        uint64_t d;
+
+        if (c >= '0' && c <= '9') {
+            d = (uint64_t)(c - '0');
+        } else if (c >= 'a' && c <= 'f') {
+            d = (uint64_t)(c - 'a' + 10);
+        } else if (c >= 'A' && c <= 'F') {
+            d = (uint64_t)(c - 'A' + 10);
+        } else {
+            return 0;
+        }
+        key = (key << 4) | d;
+    }
+    if (hex[16] != '\0') {
+        return 0;
+    }
+    return key;
+}

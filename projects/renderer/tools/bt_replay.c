@@ -40,6 +40,7 @@
 #include "bt_frame.h"
 #include "bt_record.h"
 #include "frame_internal.h"
+#include "texpack.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -284,6 +285,16 @@ int main(int argc, char **argv)
     if (strncmp(argv[2], OUT_BASE, strlen(OUT_BASE)) != 0) {
         fprintf(stderr, "bt_replay: out.png must be under %s\n", OUT_BASE);
         return 2;
+    }
+    /* DEC-107: a replacement (upscaled) texture pack. A pack that will not
+     * load is reported and ignored: the replay draws the originals. */
+    {
+        const char *pack = getenv("BT_TEXPACK");
+
+        if (pack != NULL && pack[0] != '\0' && bt_texpack_load(pack) != 0) {
+            fprintf(stderr, "bt_replay: BT_TEXPACK: %s (drawing originals)\n",
+                    bt_texpack_error());
+        }
     }
 
     snprintf(path, sizeof(path), "%s/events.bin", argv[1]);
@@ -558,6 +569,14 @@ int main(int argc, char **argv)
         printf("matCache entries=%d limit=%d created=%u evicted=%u overflow=%u errors=%u untextured=%u\n",
                cs.entries, cs.limit, cs.created, cs.evicted, cs.overflow, cs.errors,
                cs.untextured);
+    }
+    /* DEC-107: the pack's hit ratio, only when one was loaded (with no pack
+     * this line does not appear and A6's output is byte-identical to before). */
+    if (bt_texpack_active()) {
+        BtTexpackStats ts = bt_texpack_stats();
+
+        printf("texpack entries=%d hits=%ld misses=%ld decoded=%ld bad-png=%ld\n",
+               ts.entries, ts.hits, ts.misses, ts.decoded, ts.badPng);
     }
 
     /* DEC-92: the opt-in (BT_MODE_CENSUS=1) per-tuple draw table, sorted by

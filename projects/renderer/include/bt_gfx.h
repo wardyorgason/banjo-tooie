@@ -45,6 +45,11 @@ typedef struct {
     BtTex tex0, tex1, palette;
     BtWrap wrapS, wrapT;
     float uvScale[2], uvOffset[2];
+    /* DEC-107: the N64 tile's texel size (0 = derive from the texture, as
+     * before). A replacement texture from a pack is larger than its tile, and
+     * the mesh uv normalisation must still divide by the tile size so wrap,
+     * mask and shift behave exactly as they did. */
+    int texSizeN64[2];
     uint32_t combineWords[2];  /* G_SETCOMBINE words, used when combiner == BT_CC_CUSTOM */
     float lodFrac;             /* added by T6: LOD_FRAC input of the mip combiners (0 = level 0) */
     float fogMul, fogOff;       /* F3DEX2 depth/w fog alpha: z/w * mul + off */

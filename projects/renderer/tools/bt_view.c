@@ -54,6 +54,7 @@
 #include "material.h"
 #include "modelbin.h"
 #include "texdec.h"
+#include "texpack.h"
 
 #ifndef __EMSCRIPTEN__
 static int g_fromBtm;
@@ -2146,6 +2147,16 @@ int main(int argc, char **argv)
     }
     g_dumpMats = getenv("BT_DUMP_MATS") != NULL;
     g_dumpVerts = getenv("BT_DUMP_VERTS") != NULL;
+    /* DEC-107: a replacement (upscaled) texture pack. A pack that will not
+     * load is reported and ignored: the viewer draws the originals. */
+    {
+        const char *pack = getenv("BT_TEXPACK");
+
+        if (pack != NULL && pack[0] != '\0' && bt_texpack_load(pack) != 0) {
+            fprintf(stderr, "bt_view: BT_TEXPACK: %s (drawing originals)\n",
+                    bt_texpack_error());
+        }
+    }
 
     rom = bta_open(romPath);
     if (!rom) {
@@ -2379,6 +2390,15 @@ int main(int argc, char **argv)
         free(sheet);
     }
     free(pixels);
+    /* DEC-107: the pack's hit ratio, only when one was loaded (with no pack
+     * this line does not appear and the output is byte-identical to before). */
+    if (bt_texpack_active()) {
+        BtTexpackStats ts = bt_texpack_stats();
+
+        printf("bt_view: texpack entries=%d hits=%ld misses=%ld decoded=%ld "
+               "bad-png=%ld\n",
+               ts.entries, ts.hits, ts.misses, ts.decoded, ts.badPng);
+    }
 
 cleanup:
     bt_shutdown();
