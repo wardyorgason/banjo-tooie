@@ -598,6 +598,28 @@ int main(int argc, char** argv) {
             printf("bt-wasm: controller 1 connected (--pad)\n");
         }
     }
+    // DEC-114: the bt renderer's internal resolution scale (1..4). Both targets
+    // land here: the page turns ?scale=N into --scale=N (Module.arguments), and
+    // Node reads BT_SCALE from the environment. An argument wins over the
+    // environment, and a value outside 1..4 clamps into the range.
+    {
+        int scale = 1;
+        if (const char* env = std::getenv("BT_SCALE")) {
+            const int value = std::atoi(env);
+            scale = value < 1 ? 1 : (value > 4 ? 4 : value);
+            printf("[bt-render] BT_SCALE=%d -> scale %d\n", value, scale);
+        }
+        for (int i = 1; i < argc; i++) {
+            if (std::strncmp(argv[i], "--scale=", 8) == 0) {
+                const int value = std::atoi(argv[i] + 8);
+                scale = value < 1 ? 1 : (value > 4 ? 4 : value);
+                printf("[bt-render] --scale=%d -> scale %d\n", value, scale);
+            }
+        }
+        btweb::set_render_scale(scale);
+        printf("[bt-render] internal resolution scale: %d\n", scale);
+        fflush(stdout);
+    }
 #ifdef BT_WEB
     btweb::parse_args(argc, argv);
     btweb::announce_to_page();

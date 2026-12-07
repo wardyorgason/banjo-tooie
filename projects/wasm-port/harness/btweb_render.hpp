@@ -13,4 +13,11 @@ std::unique_ptr<ultramodern::renderer::RendererContext> create_bt_renderer_conte
 bool bt_renderer_backend_ready();
 void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors);
 
+// DEC-114: internal resolution scale of the bt renderer, 1..4. Default 1.
+// The page passes ?scale=N (parsed into --scale=N); Node reads BT_SCALE.
+// Values outside 1..4 clamp into the range. The definitions live in
+// btweb_render.cpp, which both the bt and the bt_web target compile.
+int render_scale();
+void set_render_scale(int scale);
+
 } // namespace btweb

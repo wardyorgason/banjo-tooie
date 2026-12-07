@@ -104,3 +104,10 @@ uses `BT_RENDER=bt` to decode tasks and report task, triangle and error counts.
 The bt page can run from a separate site directory. Copy the files from
 `web/`, `bt_web.js`, `bt_web.wasm`, `rom.z64` and `rom.json` into that directory.
 Serve it on loopback, for example with `python3 -m http.server 8082 --bind 127.0.0.1`.
+
+## Internal resolution scale
+
+`?scale=N` (1..4) and `BT_SCALE=N` set the internal resolution scale of the bt
+renderer (DEC-100, DEC-114). The bt renderer draws at N times the N64 size, and
+reads back at N64 size. The default is 1. A value outside 1..4 clamps into the
+range, so a bad value never stops the run.
