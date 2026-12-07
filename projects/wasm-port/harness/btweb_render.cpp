@@ -96,11 +96,18 @@ int g_argc = 0;
 char** g_argv = nullptr;
 #endif
 
+/* DEC-117: the renderer's fine-grained end-frame phases (codes from 100,
+ * bt_frame.h) go into the same btlog phase the page's worker watches, so a
+ * stalled MAIN STALLED line names the exact call instead of the whole
+ * FRAME_END_FRAME window. */
+static void phase_hook(int code, uint32_t arg) { btlog_set_phase(code, arg); }
+
 class BtRendererContext final : public ultramodern::renderer::RendererContext {
 public:
     explicit BtRendererContext(uint8_t* rdram) : rdram_(rdram) {
         chosen_api = ultramodern::renderer::GraphicsApi::OpenGLES;
         setup_result = ultramodern::renderer::SetupResult::Success;
+        bt_frame_set_phase_hook(phase_hook);
 #ifdef BT_WEB
         on_main_thread([&] { initialize_backend(); });
 #else

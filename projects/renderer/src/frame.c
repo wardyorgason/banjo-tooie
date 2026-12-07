@@ -319,8 +319,10 @@ void bt_frame_end_frame(void)
     if (!f->initialised) {
         return;
     }
+    bt_phase(BT_PHASE_END_FRAME_BEGIN, 0);
     frame_geom_end(f);
     frame_rdp_present(f);
+    bt_phase(BT_PHASE_END_FRAME_END, 0);
 }
 
 void bt_frame_shutdown(void)

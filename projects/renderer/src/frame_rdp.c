@@ -483,11 +483,13 @@ void frame_rdp_present(FrameCtx *f)
     uint32_t addr;
     int i, width = 0;
     if (!f) return;
+    bt_phase(BT_PHASE_RDP_PRESENT_BEGIN, 0);
     if (!f->viOrigin) {
         /* No VI address: show the last screen buffer the RDP drew into. */
         addr = f->lastScreenAddr;
         for (i = 0; i < f->rdpTargetCount; i++)
             if (f->rdpTargetAddrs[i] == addr) {
+                bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)i);
                 bt_target_present(f->rdpTargets[i]);
                 return;
             }
@@ -546,6 +548,7 @@ void frame_rdp_present(FrameCtx *f)
                 if (tr)
                     fprintf(stderr, "FBTRACE PRESENT picked target=%d addr=0x%08X\n",
                             i, (unsigned)base);
+                bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)i);
                 bt_target_present(f->rdpTargets[i]);
                 return;
             }
@@ -567,6 +570,7 @@ void frame_rdp_present(FrameCtx *f)
             if (tr)
                 fprintf(stderr, "FBTRACE PRESENT kept most recent drawn target=%d "
                         "addr=0x%08X\n", best, (unsigned)f->rdpTargetAddrs[best]);
+            bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)best);
             bt_target_present(f->rdpTargets[best]);
             return;
         }

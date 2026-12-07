@@ -300,8 +300,10 @@ static void flush_task(void)
     BtMesh mesh;
     int i;
 
+    bt_phase(BT_PHASE_FLUSH_TASK_BEGIN, 0);
     if (G.nb == 0 || G.ni == 0) {
         reset_task();
+        bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
         return;
     }
     first = (uint16_t *)malloc(((size_t)G.nb + 1) * sizeof(uint16_t));
@@ -311,6 +313,7 @@ static void flush_task(void)
         free(mats);
         G.dropped += G.nb;
         reset_task();
+        bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
         return;
     }
     for (i = 0; i < G.nb; i++) {
@@ -325,6 +328,7 @@ static void flush_task(void)
     if (mesh.id == 0) {
         G.dropped += G.nb;
         reset_task();
+        bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
         return;
     }
     if (G.nMeshes < FG_MAX_MESHES) {
@@ -335,6 +339,7 @@ static void flush_task(void)
         G.dropped += G.nb;
         bt_mesh_destroy(mesh);
         reset_task();
+        bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
         return;
     }
     for (i = 0; i < G.nb; i++) {
@@ -346,6 +351,7 @@ static void flush_task(void)
                          b->frameFog, b->fogMul, b->fogOff, b->fogColor);
     }
     reset_task();
+    bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
 }
 
 static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
@@ -556,8 +562,10 @@ void frame_geom_viewport(FrameCtx *f, const int16_t vscale[4], const int16_t vtr
 void frame_geom_end(FrameCtx *f)
 {
     (void)f;
+    bt_phase(BT_PHASE_GEOM_END_BEGIN, 0);
     flush_task();
     G.ended = 1;
+    bt_phase(BT_PHASE_GEOM_END_END, 0);
 }
 
 /* DEC-112: flush the triangles batched so far into queued draws now, so a fill

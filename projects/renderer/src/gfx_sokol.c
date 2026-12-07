@@ -29,6 +29,7 @@
 #include <math.h>
 
 #include "bt_gfx.h"
+#include "bt_frame.h"
 
 #include "sokol_gl_backend.h"
 #include "sokol_gfx.h"
@@ -71,6 +72,67 @@ static void btlog(const char *fmt, ...) {
         fprintf(stderr, "%s\n", buf);
     }
 }
+
+/* ------------------------------------------------------------ DEC-117 phase --- */
+/* The end-frame phase hook (bt_frame.h): a null-safe sink for bt_phase, so the
+ * harness can watch the exact call bt_frame_end_frame is inside. In this file
+ * (part of btgfx, which every consumer links) rather than frame.c, so the EGL
+ * tests and tools that link only btgfx still resolve it. */
+static BtPhaseHook g_phaseHook;
+
+void bt_frame_set_phase_hook(BtPhaseHook h) {
+    g_phaseHook = h;
+}
+
+void bt_phase(int code, uint32_t arg) {
+    if (g_phaseHook) {
+        g_phaseHook(code, arg);
+    }
+}
+
+const char *bt_phase_name(int code) {
+    switch (code) {
+    case BT_PHASE_END_FRAME_BEGIN:   return "END_FRAME_BEGIN";
+    case BT_PHASE_GEOM_END_BEGIN:    return "GEOM_END_BEGIN";
+    case BT_PHASE_GEOM_END_END:      return "GEOM_END_END";
+    case BT_PHASE_FLUSH_TASK_BEGIN:  return "FLUSH_TASK_BEGIN";
+    case BT_PHASE_FLUSH_TASK_END:    return "FLUSH_TASK_END";
+    case BT_PHASE_RDP_PRESENT_BEGIN: return "RDP_PRESENT_BEGIN";
+    case BT_PHASE_TARGET_PRESENT:    return "TARGET_PRESENT";
+    case BT_PHASE_FRAME_FLUSH_BEGIN: return "FRAME_FLUSH_BEGIN";
+    case BT_PHASE_FRAME_FLUSH_END:   return "FRAME_FLUSH_END";
+    case BT_PHASE_FLUSHQ_BEGIN:      return "FLUSHQ_BEGIN";
+    case BT_PHASE_FLUSHQ_WRITE_V:    return "FLUSHQ_WRITE_V";
+    case BT_PHASE_FLUSHQ_WRITE_I:    return "FLUSHQ_WRITE_I";
+    case BT_PHASE_FLUSHQ_REPLAY:     return "FLUSHQ_REPLAY";
+    case BT_PHASE_FLUSHQ_END:        return "FLUSHQ_END";
+    case BT_PHASE_FRAME_END_END:     return "FRAME_END_END";
+    case BT_PHASE_END_FRAME_END:     return "END_FRAME_END";
+    case BT_PHASE_REPLAY_CMD:        return "REPLAY_CMD";
+    case BT_PHASE_SG_BEGIN_PASS:     return "SG_BEGIN_PASS";
+    case BT_PHASE_SG_BEGIN_PASS_OK:  return "SG_BEGIN_PASS_OK";
+    case BT_PHASE_SG_APPLY:          return "SG_APPLY";
+    case BT_PHASE_SG_APPLY_OK:       return "SG_APPLY_OK";
+    case BT_PHASE_SG_DRAW:           return "SG_DRAW";
+    case BT_PHASE_SG_DRAW_OK:        return "SG_DRAW_OK";
+    case BT_PHASE_SG_END_PASS:       return "SG_END_PASS";
+    case BT_PHASE_SG_END_PASS_OK:    return "SG_END_PASS_OK";
+    case BT_PHASE_SG_COMMIT:         return "SG_COMMIT";
+    case BT_PHASE_SG_COMMIT_OK:      return "SG_COMMIT_OK";
+    case BT_PHASE_SG_UPDATE:         return "SG_UPDATE";
+    case BT_PHASE_SG_UPDATE_OK:      return "SG_UPDATE_OK";
+    case BT_PHASE_GL_READ_BEGIN:     return "GL_READ_BEGIN";
+    case BT_PHASE_GL_READ_END:       return "GL_READ_END";
+    default:                         return "BT_PHASE_?";
+    }
+}
+
+/* DEC-117: report before AND after one sg_* call through a single expression,
+ * so the result can be used directly (the phases are consumed as rvalues). A
+ * stall between the two calls names the exact sg_* call the main thread is
+ * inside: if the hook never reports X_OK, the hang is in X itself. */
+#define BT_PHASE_CALL(begin, end, expr) \
+    (bt_phase(begin, 0), (expr), bt_phase(end, 0))
 
 /* ------------------------------------------------------------- resources --- */
 
@@ -695,6 +757,7 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
     c.env = 0xFFFFFFFFu;
     c.shade = 0xFFFFFFFFu;
 
+    BT_PHASE_CALL(BT_PHASE_SG_BEGIN_PASS, BT_PHASE_SG_BEGIN_PASS_OK,
     sg_begin_pass(&(sg_pass){
         .action = { .colors[0] = { .load_action = SG_LOADACTION_CLEAR,
                                    .clear_value = { 0.0f, 0.0f, 0.0f, 1.0f } },
@@ -704,11 +767,13 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
             .colors[0] = G.screen.color_att,
             .depth_stencil = G.screen.depth_att,
         },
-    });
-    sg_apply_viewport(0, 0, G.screen.w, G.screen.h, true);
-    sg_apply_scissor_rect(0, 0, G.screen.w, G.screen.h, true);
-    sg_apply_pipeline(pip);
-    sg_apply_bindings(&(sg_bindings){
+    }));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                  sg_apply_viewport(0, 0, G.screen.w, G.screen.h, true));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                  sg_apply_scissor_rect(0, 0, G.screen.w, G.screen.h, true));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_pipeline(pip));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_bindings(&(sg_bindings){
         .vertex_buffers[0] = G.presentVb,
         .index_buffer = G.presentIb,
         .views[VIEW_tex0] = tex,
@@ -716,11 +781,11 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
         .views[VIEW_pal] = G.whiteView,
         .samplers[SMP_smp_linear] = G.smpClamp,
         .samplers[SMP_smp_point] = G.smpPoint,
-    });
+    }));
     applyUniforms(&c, &m);
-    sg_draw(0, 6, 1);
-    sg_end_pass();
-    sg_commit();
+    BT_PHASE_CALL(BT_PHASE_SG_DRAW, BT_PHASE_SG_DRAW_OK, sg_draw(0, 6, 1));
+    BT_PHASE_CALL(BT_PHASE_SG_END_PASS, BT_PHASE_SG_END_PASS_OK, sg_end_pass());
+    BT_PHASE_CALL(BT_PHASE_SG_COMMIT, BT_PHASE_SG_COMMIT_OK, sg_commit());
 }
 
 void bt_target_present(BtTarget target) {
@@ -728,7 +793,9 @@ void bt_target_present(BtTarget target) {
 
     if (!G.inited || target.id == 0 || target.id > (uint32_t)G.nTgt ||
         !G.tgt[target.id - 1].alive) return;
+    bt_phase(BT_PHASE_FRAME_FLUSH_BEGIN, target.id);
     bt_frame_flush();
+    bt_phase(BT_PHASE_FRAME_FLUSH_END, target.id);
     src = &G.tgt[target.id - 1].t;
     /* DEC-100: an offscreen target is already physical-sized. */
     presentView(src->color_tex, src->w, src->h, src->w, src->h);
@@ -1797,8 +1864,10 @@ static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m) {
     memset(&fs, 0, sizeof(fs));
     buildFsParams(c, m, &fs.prim[0]);
 
-    sg_apply_uniforms(UB_vs_params, &SG_RANGE(vs));
-    sg_apply_uniforms(UB_fs_params, &SG_RANGE(fs));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                  sg_apply_uniforms(UB_vs_params, &SG_RANGE(vs)));
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                  sg_apply_uniforms(UB_fs_params, &SG_RANGE(fs)));
 }
 
 static BtGlTarget *targetById(uint32_t id) {
@@ -1813,6 +1882,7 @@ static void replay(void) {
 
     /* Always open the pass and commit, even with no draws, so a clear-only
      * frame still renders (bt_clear may be called after bt_frame_begin). */
+    BT_PHASE_CALL(BT_PHASE_SG_BEGIN_PASS, BT_PHASE_SG_BEGIN_PASS_OK,
     sg_begin_pass(&(sg_pass){
         .action = {
             .colors[0] = {
@@ -1833,7 +1903,7 @@ static void replay(void) {
             .colors[0] = t->color_att,
             .depth_stencil = t->depth_att,
         },
-    });
+    }));
     G.passOpen = 1;
     opened = 1;
 
@@ -1846,22 +1916,30 @@ static void replay(void) {
         }
     }
 
-    sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
+    BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+              sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true));
 
     for (i = 0; i < G.nCmds; i++) {
         DrawCmd *c = &G.cmds[i];
+        /* DEC-117: name the command about to replay: (index << 8) | kind. */
+        bt_phase(BT_PHASE_REPLAY_CMD, ((uint32_t)i << 8) | (uint32_t)c->kind);
         if (c->targetId != activeId) {
-            if (opened) { sg_end_pass(); opened = 0; }
+            if (opened) {
+                BT_PHASE_CALL(BT_PHASE_SG_END_PASS, BT_PHASE_SG_END_PASS_OK, sg_end_pass());
+                opened = 0;
+            }
             activeId = c->targetId;
             t = targetById(activeId);
+            BT_PHASE_CALL(BT_PHASE_SG_BEGIN_PASS, BT_PHASE_SG_BEGIN_PASS_OK,
             sg_begin_pass(&(sg_pass){
                 .action.colors[0].load_action = SG_LOADACTION_LOAD,
                 .action.depth.load_action = SG_LOADACTION_LOAD,
                 .attachments.colors[0] = t->color_att,
                 .attachments.depth_stencil = t->depth_att,
-            });
+            }));
             opened = 1;
-            sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true);
+            BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                          sg_apply_viewport(G.viewportX, G.viewportY, G.viewportW, G.viewportH, true));
         }
         if (c->scissorOn) {
             int refW = c->scissorRefW > 0 ? c->scissorRefW :
@@ -1872,8 +1950,12 @@ static void replay(void) {
             int sy = c->scissorY * t->h / refH;
             int sw = c->scissorW * t->w / refW;
             int sh = c->scissorH * t->h / refH;
-            sg_apply_scissor_rect(sx, sy, sw, sh, true);
-        } else sg_apply_scissor_rect(0, 0, t->w, t->h, true);
+            BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                          sg_apply_scissor_rect(sx, sy, sw, sh, true));
+        } else {
+            BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK,
+                          sg_apply_scissor_rect(0, 0, t->w, t->h, true));
+        }
         const BtMaterialDesc *m;
         BtMaterialDesc built;
         PipKey key;
@@ -1916,9 +1998,9 @@ static void replay(void) {
             continue;
         }
 
-        sg_apply_pipeline(pip);
+        BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_pipeline(pip));
         if (c->isQuad) {
-            sg_apply_bindings(&(sg_bindings){
+            BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_bindings(&(sg_bindings){
                 .vertex_buffers[0] = G.dynVbuf,
                 .index_buffer = G.dynIbuf,
                 .views[VIEW_tex0] = texView(m->tex0.id),
@@ -1926,13 +2008,13 @@ static void replay(void) {
                 .views[VIEW_pal] = texView(m->palette.id),
                 .samplers[SMP_smp_linear] = G.smpRepeat,
                 .samplers[SMP_smp_point] = G.smpPoint,
-            });
+            }));
         } else {
             MeshSlot *s = &G.mesh[c->mesh - 1];
             sg_sampler wrap = (m->wrapS == BT_WRAP_CLAMP) ? G.smpClamp
                             : (m->wrapS == BT_WRAP_MIRROR) ? G.smpMirror
                                                            : G.smpRepeat;
-            sg_apply_bindings(&(sg_bindings){
+            BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_bindings(&(sg_bindings){
                 .vertex_buffers[0] = s->vbuf,
                 .index_buffer = s->ibuf,
                 .views[VIEW_tex0] = texView(m->tex0.id),
@@ -1940,20 +2022,24 @@ static void replay(void) {
                 .views[VIEW_pal] = texView(m->palette.id),
                 .samplers[SMP_smp_linear] = wrap,
                 .samplers[SMP_smp_point] = G.smpPoint,
-            });
+            }));
         }
         applyUniforms(c, m);
-        sg_draw(baseElem, numElem, 1);
+        BT_PHASE_CALL(BT_PHASE_SG_DRAW, BT_PHASE_SG_DRAW_OK,
+                      sg_draw(baseElem, numElem, 1));
     }
 
-    if (opened) sg_end_pass();
+    if (opened) {
+        BT_PHASE_CALL(BT_PHASE_SG_END_PASS, BT_PHASE_SG_END_PASS_OK, sg_end_pass());
+    }
     G.passOpen = 0;
-    sg_commit();
+    BT_PHASE_CALL(BT_PHASE_SG_COMMIT, BT_PHASE_SG_COMMIT_OK, sg_commit());
 }
 
 static void flush_queued(void) {
     int i;
 
+    bt_phase(BT_PHASE_FLUSHQ_BEGIN, (uint32_t)G.nCmds);
     if (!G.inited || !G.frameOpen || G.nCmds == 0) return;
 
     /* Stage quad geometry, then upload the dynamic pool BEFORE the first
@@ -1968,24 +2054,30 @@ static void flush_queued(void) {
         }
     }
     if (G.dynVOff > 0) {
-        sg_write_buffer_transient(&(sg_write_buffer_desc){
-            .src.data = { G.dynCpu, G.dynVOff },
-            .dst.buffer = G.dynVbuf,
-            .dst.offset = 0,
-        });
+        bt_phase(BT_PHASE_FLUSHQ_WRITE_V, G.dynVOff);
+        BT_PHASE_CALL(BT_PHASE_SG_UPDATE, BT_PHASE_SG_UPDATE_OK,
+            sg_write_buffer_transient(&(sg_write_buffer_desc){
+                .src.data = { G.dynCpu, G.dynVOff },
+                .dst.buffer = G.dynVbuf,
+                .dst.offset = 0,
+            }));
     }
     if (G.dynIOff > 0) {
-        sg_write_buffer_transient(&(sg_write_buffer_desc){
-            .src.data = { G.dynCpu + BT_DYN_BYTES, G.dynIOff },
-            .dst.buffer = G.dynIbuf,
-            .dst.offset = 0,
-        });
+        bt_phase(BT_PHASE_FLUSHQ_WRITE_I, G.dynIOff);
+        BT_PHASE_CALL(BT_PHASE_SG_UPDATE, BT_PHASE_SG_UPDATE_OK,
+            sg_write_buffer_transient(&(sg_write_buffer_desc){
+                .src.data = { G.dynCpu + BT_DYN_BYTES, G.dynIOff },
+                .dst.buffer = G.dynIbuf,
+                .dst.offset = 0,
+            }));
     }
 
+    bt_phase(BT_PHASE_FLUSHQ_REPLAY, 0);
     replay();
     G.nCmds = 0;
     G.clearColor = 0;
     G.clearDepth = 0;
+    bt_phase(BT_PHASE_FLUSHQ_END, 0);
 }
 
 void bt_frame_flush(void) {
@@ -1996,6 +2088,7 @@ void bt_frame_end(void) {
     if (!G.inited || !G.frameOpen) return;
     flush_queued();
     G.frameOpen = 0;
+    bt_phase(BT_PHASE_FRAME_END_END, 0);
 }
 
 /* ------------------------------------------------------------------ init --- */

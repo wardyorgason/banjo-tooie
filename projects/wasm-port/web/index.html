@@ -120,6 +120,22 @@
 var PHASES = ['IDLE', 'SEND_DL_BEGIN', 'SEND_DL_END', 'UPDATE_SCREEN_BEGIN',
               'UPDATE_SCREEN_END', 'FRAME_BEGIN', 'FRAME_END_FRAME', 'PRESENT_BEGIN',
               'PRESENT_END', 'TEXPACK_LOAD'];
+// DEC-117: the renderer's end-frame phases (bt_render include/bt_frame.h,
+// enum BtPhaseCode, same order and numbers). They report from inside
+// bt_frame_end_frame, so a stall names the exact blocking call.
+var BT_PHASE_NAMES = {
+  100: 'END_FRAME_BEGIN', 101: 'GEOM_END_BEGIN', 102: 'GEOM_END_END',
+  103: 'FLUSH_TASK_BEGIN', 104: 'FLUSH_TASK_END', 105: 'RDP_PRESENT_BEGIN',
+  106: 'TARGET_PRESENT', 107: 'FRAME_FLUSH_BEGIN', 108: 'FRAME_FLUSH_END',
+  109: 'FLUSHQ_BEGIN', 110: 'FLUSHQ_WRITE_V', 111: 'FLUSHQ_WRITE_I',
+  112: 'FLUSHQ_REPLAY', 113: 'FLUSHQ_END', 114: 'FRAME_END_END',
+  115: 'END_FRAME_END', 116: 'REPLAY_CMD', 117: 'SG_BEGIN_PASS',
+  118: 'SG_BEGIN_PASS_OK', 119: 'SG_APPLY', 120: 'SG_APPLY_OK',
+  121: 'SG_DRAW', 122: 'SG_DRAW_OK', 123: 'SG_END_PASS',
+  124: 'SG_END_PASS_OK', 125: 'SG_COMMIT', 126: 'SG_COMMIT_OK',
+  127: 'SG_UPDATE', 128: 'SG_UPDATE_OK', 129: 'GL_READ_BEGIN',
+  130: 'GL_READ_END'
+};
 var SLOTS = 1024, SLOT_BYTES = 160, HEAD_BYTES = 16, TEXT_BYTES = 152;
 
 var cfg = null;          // the init message
@@ -188,7 +204,19 @@ function phaseNow(now) {
     phaseSeq = s1;
     phaseSeenAt = now;
   }
-  var name = (code >= 0 && code < PHASES.length) ? PHASES[code] : 'UNKNOWN(' + code + ')';
+  var name;
+  if (code >= 0 && code < PHASES.length) {
+    name = PHASES[code];
+  } else if (Object.prototype.hasOwnProperty.call(BT_PHASE_NAMES, code)) {
+    // DEC-117: a renderer end-frame step; at REPLAY_CMD the arg is
+    // (command index << 8) | kind (0 draw, 1 clear, 2 fill, 3 texrect).
+    name = BT_PHASE_NAMES[code];
+    if (code === 116) {
+      name += ' cmd=' + (arg >>> 8) + ' kind=' + (arg & 0xff);
+    }
+  } else {
+    name = 'UNKNOWN(' + code + ')';
+  }
   return { name: name, arg: arg, age: now - phaseSeenAt };
 }
 
