@@ -2,6 +2,6 @@
   "model_dir": "models",
   "models": {
     "world": "RealESRGAN_x4plus_anime_6B.pth",
-    "ui": "2xHFA2kCompact.safetensors"
+    "ui": "RealESRGAN_x4plus.pth"
   }
 }
