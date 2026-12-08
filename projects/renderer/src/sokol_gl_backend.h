@@ -15,7 +15,14 @@
 #define GL_GLEXT_PROTOTYPES 1
 #include <GL/glcorearb.h>
 #define SOKOL_EXTERNAL_GL_LOADER 1
+#ifdef BT_NATIVE_GLES3
+/* DEC-130: a native build on the web page's backend (sokol GLES3, the
+ * glsl300es shader) inside an EGL OpenGL ES 3 context, so bt_replay can show
+ * what the WebGL2 path draws (cmake -DBT_NATIVE_GLES3=ON). */
+#define SOKOL_GLES3
+#else
 #define SOKOL_GLCORE
+#endif
 #endif
 
 #endif /* BTREND_SOKOL_GL_BACKEND_H */

@@ -315,6 +315,26 @@ static const BtVertex FOLD_V_RED[4] = {
     { { 216, 68, 1 }, 0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
 };
 
+/* DEC-130: near and far planes. With the ortho camera clip z = vertex z and
+ * w = 1. The blue quad sits at z = -2, in front of the near plane: F3DEX2.NoN
+ * does not clip there and GLideN64 draws it with GL_DEPTH_CLAMP, so it must
+ * show (GL's near clipping would cut it away entirely). The yellow quad sits
+ * at z = +2, past the far plane, and must stay clipped (GLideN64's
+ * gl_ClipDistance[0] = w - z). Region x 8..136, y 72..128. */
+static const BtVertex NEAR_V[4] = {
+    { { 8, 72, -2 },   0, 0, { 0, 0 }, { 0, 0, 255, 255 } },
+    { { 68, 72, -2 },  0, 0, { 0, 0 }, { 0, 0, 255, 255 } },
+    { { 68, 128, -2 }, 0, 0, { 0, 0 }, { 0, 0, 255, 255 } },
+    { { 8, 128, -2 },  0, 0, { 0, 0 }, { 0, 0, 255, 255 } },
+};
+
+static const BtVertex FAR_V[4] = {
+    { { 76, 72, 2 },   0, 0, { 0, 0 }, { 255, 255, 0, 255 } },
+    { { 136, 72, 2 },  0, 0, { 0, 0 }, { 255, 255, 0, 255 } },
+    { { 136, 128, 2 }, 0, 0, { 0, 0 }, { 255, 255, 0, 255 } },
+    { { 76, 128, 2 },  0, 0, { 0, 0 }, { 255, 255, 0, 255 } },
+};
+
 /* DEC-130: S clamps, T repeats. T runs -8..0 texels (raw S10.5 -256..0) on
  * the 8x16 opaque texture, so the repeat reads rows 8..16 (green); a sampler
  * that clamps T as S does reads row 0 (magenta). */
@@ -374,6 +394,7 @@ int main(void) {
     BtMaterial mAlpha, mFog, mSkin, mCiWrap, mCiBlend;
     BtMesh meshAlpha, meshFog, meshSkin, meshDead;
     BtMesh meshFoldGreen, meshFoldRed;
+    BtMesh meshNear, meshFar;
     uint16_t subFirst[2] = { 0, 6 };
     uint16_t subFirstSkin[2] = { 0, 12 };
     float bones[2][16];
@@ -613,10 +634,13 @@ int main(void) {
     meshDead = bt_mesh_create(QUAD_V, 4, QUAD_I, 6, subFirst, &mAlpha, 1);
     meshFoldGreen = bt_mesh_create(FOLD_V_GREEN, 4, QUAD_I, 6, subFirst, &mSkin, 1);
     meshFoldRed = bt_mesh_create(FOLD_V_RED, 4, QUAD_I, 6, subFirst, &mSkin, 1);
+    meshNear = bt_mesh_create(NEAR_V, 4, QUAD_I, 6, subFirst, &mSkin, 1);
+    meshFar = bt_mesh_create(FAR_V, 4, QUAD_I, 6, subFirst, &mSkin, 1);
     if (texOpaque.id == 0 || texAlpha.id == 0 || texFog.id == 0 ||
         texBlend.id == 0 || texIdx.id == 0 || texPal.id == 0 ||
         meshAlpha.id == 0 || meshFog.id == 0 || meshSkin.id == 0 ||
         meshDead.id == 0 || meshFoldGreen.id == 0 || meshFoldRed.id == 0 ||
+        meshNear.id == 0 || meshFar.id == 0 ||
         mAlpha.id == 0 || mFog.id == 0 || mSkin.id == 0) {
         fprintf(stderr, "test_gfx_render: resource creation failed\n");
         return 5;
@@ -705,6 +729,9 @@ int main(void) {
     bt_draw_mesh_checked(meshFoldGreen, 0, NULL, NULL, 0, WHITE, WHITE);
     bt_depth_uniform(1.0f, 0.0f, 0.0f, 0);
     bt_draw_mesh_checked(meshFoldRed, 0, NULL, NULL, 0, WHITE, WHITE);
+    /* DEC-130: near quad (z = -2) drawn, far quad (z = +2) clipped. */
+    bt_draw_mesh_checked(meshNear, 0, NULL, NULL, 0, WHITE, WHITE);
+    bt_draw_mesh_checked(meshFar, 0, NULL, NULL, 0, WHITE, WHITE);
 
     /* Edge cases: must return an error, log once per kind, and not crash. */
     rc = bt_draw_mesh_checked(meshSkin, 0, NULL, &bones65[0][0], 65, WHITE, WHITE);
@@ -775,6 +802,9 @@ int main(void) {
      * without the fold the red LEQUAL test would pass on the 1.0 clear. */
     expect("depth fold hides far draw", 250, 18, 0, 255, 0, 255);
     expect("depth fold hides far draw 2", 260, 58, 0, 255, 0, 255);
+    /* DEC-130: no near clipping (F3DEX2.NoN), but the far plane clips. */
+    expect("in front of near plane still drawn", 38, 100, 0, 0, 255, 255);
+    expect("past far plane clipped", 106, 100, BG[0], BG[1], BG[2], BG[3]);
     /* DEC-130: TEXRECT quads take PRIM/ENV from the draw. */
     expect("material quad uses PRIM/ENV", 260, 216, 200, 150, 40, 255);
     /* DEC-130: S clamps but T repeats: T = -4 texels wraps to row 12. */

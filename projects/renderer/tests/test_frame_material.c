@@ -857,6 +857,45 @@ int main(void)
         m = frame_material_get_texrect(f, &st, 0, texSize, &reason, &addr);
         check(m.id != 0 && addr == 0x80003000u + 16u + 2u,
               "11c the LOADTILE on tile 7 gives the rect its origin row/column");
+
+        /* --- 12: DEC-130, the intro's fading dialogue line --------------
+         * The glyph is loaded through tile 7 to TMEM 0 (as in 11c), then an
+         * I8 fade mask is set and loaded through tile 7 to TMEM 0x100 for
+         * TEXEL1. G_SETTIMG's tile-0 stamp now names the MASK, but the rect
+         * on tile 0 must sample what TMEM 0 holds: the glyph window at
+         * 0x80003000 + 1 row (16 bytes) + 2 columns. Before the fix it took
+         * the stamp, 0x80004000, and the line drew as grey bars. */
+        st.texImageAddr[0] = 0x80004000u;      /* stamp of the LAST G_SETTIMG */
+        st.texImagePhys[0] = 0x80004000u;
+        st.texImageAddr[7] = 0x80004000u;      /* tile 7's last load: the mask */
+        st.texImagePhys[7] = 0x80004000u;
+        st.tile[7].tmem = 0x100;
+        st.tile[7].uls = 0;
+        st.tile[7].ult = 0;
+        st.tile[1] = st.tile[0];               /* TEXEL1: the I8 mask */
+        st.tile[1].fmt = 4;
+        st.tile[1].tmem = 0x100;
+        memset(st.tmemLoad, 0, sizeof(st.tmemLoad));
+        st.tmemLoad[0].addr = st.tmemLoad[0].phys = 0x80003000u;
+        st.tmemLoad[0].tmem = 0;
+        st.tmemLoad[0].words = 28;             /* 14 rows of line 2 */
+        st.tmemLoad[0].uls = 2 << 2;
+        st.tmemLoad[0].ult = 1 << 2;
+        st.tmemLoad[0].imageWidth = 16;
+        st.tmemLoad[0].imageSize = 1;
+        st.tmemLoad[0].kind = 2;
+        st.tmemLoad[0].line = 2;
+        st.tmemLoad[1].addr = st.tmemLoad[1].phys = 0x80004000u;
+        st.tmemLoad[1].tmem = 0x100;
+        st.tmemLoad[1].words = 32;
+        st.tmemLoad[1].imageWidth = 32;
+        st.tmemLoad[1].imageSize = 1;
+        st.tmemLoad[1].kind = 2;
+        st.tmemLoad[1].line = 4;
+        addr = 0;
+        m = frame_material_get_texrect(f, &st, 0, texSize, &reason, &addr);
+        check(m.id != 0 && addr == 0x80003000u + 16u + 2u,
+              "12 the rect samples its TMEM's load, not G_SETTIMG's stamp");
     }
 
     bt_frame_shutdown();

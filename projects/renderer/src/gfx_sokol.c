@@ -39,6 +39,12 @@
 
 #include "gl_readback.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/html5.h>
+#include <GLES3/gl3.h>   /* glEnable: sokol_gfx.h declares GL only in its
+                          * implementation file */
+#endif
+
 /* Fail the build early if BtVertex stops matching the shader's expectations. */
 typedef char bt_vertex_is_16_bytes[(sizeof(BtVertex) == 16) ? 1 : -1];
 
@@ -2348,6 +2354,31 @@ int bt_init(const BtInitDesc *d) {
         btlog("bt_gfx: sg_setup failed");
         return -2;
     }
+    /* DEC-130: no near-plane clipping. Banjo-Tooie runs the F3DEX2.NoN
+     * microcode (its ucode text says ".NoN"), which does not clip at the near
+     * plane; geometry in front of it still rasterises. GLideN64 reads that
+     * flag (GBI.cpp:476) and sets ClampMode::NoNearPlaneClipping (GBI.cpp:342,
+     * skipping the per-draw switch in GraphicsDrawer.cpp:149-155), which is
+     * glEnable(GL_DEPTH_CLAMP) (opengl_ContextImpl.cpp:110-112); its software
+     * clipper skips the near plane too (ClipPolygon.cpp:283). Without this, a
+     * character right in front of the camera (the intro's close-up of
+     * Kazooie, play cap_11600) is cut away. Depth clamp also stops GL's far
+     * clipping; the uber-shader discards past the far plane instead.
+     * sokol_gfx never touches GL_DEPTH_CLAMP, so enabling it once holds. On
+     * WebGL2 it needs EXT_depth_clamp (same enum, 0x864F); without the
+     * extension the web build keeps GL's near clipping. */
+#ifdef __EMSCRIPTEN__
+    {
+        EMSCRIPTEN_WEBGL_CONTEXT_HANDLE ctx = emscripten_webgl_get_current_context();
+        if (ctx > 0 && emscripten_webgl_enable_extension(ctx, "EXT_depth_clamp")) {
+            glEnable(0x864F);   /* DEPTH_CLAMP_EXT */
+        } else {
+            btlog("bt_gfx: EXT_depth_clamp unavailable; near-plane clipping stays on");
+        }
+    }
+#else
+    glEnable(GL_DEPTH_CLAMP);
+#endif
 
     G.shd = sg_make_shader(uber_shader_desc(sg_query_backend()));
     if (sg_query_shader_state(G.shd) != SG_RESOURCESTATE_VALID) {

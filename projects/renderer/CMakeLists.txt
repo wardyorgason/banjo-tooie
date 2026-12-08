@@ -11,6 +11,18 @@ endif()
 set(BT_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 set(BT_GEN "${CMAKE_CURRENT_BINARY_DIR}/gen")
 
+# DEC-130: -DBT_NATIVE_GLES3=ON builds the native tools on the web page's
+# backend (sokol GLES3, the glsl300es shader, an EGL OpenGL ES 3.0 context), so
+# bt_replay can show what the WebGL2 path draws. Build it in its own directory
+# (cmake -S . -B build/gles -DBT_NATIVE_GLES3=ON); its programs land there.
+option(BT_NATIVE_GLES3 "Native build on the GLES3 backend (web shader path)" OFF)
+if(BT_NATIVE_GLES3 AND NOT EMSCRIPTEN)
+    add_compile_definitions(BT_NATIVE_GLES3)
+    set(BT_OUT_DIR "${CMAKE_CURRENT_BINARY_DIR}")
+else()
+    set(BT_OUT_DIR "${BT_ROOT}/build/native")
+endif()
+
 # --- sokol-shdc shader generation -------------------------------------------
 set(BT_SHDC "${BT_ROOT}/tools/bin/sokol-shdc")
 if(NOT EXISTS "${BT_SHDC}")
@@ -97,7 +109,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_texdec PRIVATE texdec)
     target_include_directories(test_texdec PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_texdec PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME texdec COMMAND test_texdec)
 
     # --- test_gfx_render (T6): draws the synthetic scene, checks pixels -----
@@ -115,7 +127,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_gfx_render PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME gfx_render COMMAND test_gfx_render)
 endif()
 
@@ -141,12 +153,12 @@ if(NOT EMSCRIPTEN)
     add_executable(bt_asset "${BT_ROOT}/tools/bt_asset.c")
     target_link_libraries(bt_asset PRIVATE btasset)
     set_target_properties(bt_asset PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
 
     add_executable(test_btasset "${BT_ROOT}/tests/test_btasset.c")
     target_link_libraries(test_btasset PRIVATE btasset)
     set_target_properties(test_btasset PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME btasset COMMAND test_btasset)
 endif()
 
@@ -161,7 +173,7 @@ if(NOT EMSCRIPTEN)
     add_executable(test_gbi "${BT_ROOT}/tests/test_gbi.c")
     target_link_libraries(test_gbi PRIVATE gbidecode)
     target_include_directories(test_gbi PRIVATE "${BT_ROOT}/include")
-    set_target_properties(test_gbi PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(test_gbi PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME gbi COMMAND test_gbi)
 
     # A2: the same list in a big-endian image and in the recomp word-swapped
@@ -169,20 +181,20 @@ if(NOT EMSCRIPTEN)
     add_executable(test_gbi_swap "${BT_ROOT}/tests/test_gbi_swap.c")
     target_link_libraries(test_gbi_swap PRIVATE gbidecode)
     target_include_directories(test_gbi_swap PRIVATE "${BT_ROOT}/include")
-    set_target_properties(test_gbi_swap PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(test_gbi_swap PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME gbi_swap COMMAND test_gbi_swap)
 
     # DEC-96: G_TEXTURE_GEN matches GLideN64's gSPProcessVertex formula.
     add_executable(test_texgen "${BT_ROOT}/tests/test_texgen.c")
     target_link_libraries(test_texgen PRIVATE gbidecode)
     target_include_directories(test_texgen PRIVATE "${BT_ROOT}/include")
-    set_target_properties(test_texgen PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(test_texgen PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME texgen COMMAND test_texgen)
 
     add_executable(bt_census "${BT_ROOT}/tools/bt_census.c")
     target_link_libraries(bt_census PRIVATE gbidecode btasset)
     target_include_directories(bt_census PRIVATE "${BT_ROOT}/include")
-    set_target_properties(bt_census PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(bt_census PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
 endif()
 
 # --- modelbin (T7): ModelBin parser and geo-layout walker -------------------
@@ -205,7 +217,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_modelbin PRIVATE modelbin)
     target_include_directories(test_modelbin PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_modelbin PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME modelbin COMMAND test_modelbin)
 endif()
 
@@ -251,7 +263,7 @@ if(NOT EMSCRIPTEN)
         "${BT_ROOT}/third_party"
         "${BT_ROOT}/third_party/stb")
     set_target_properties(test_texdump PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME texdump COMMAND test_texdump)
 
     # DEC-107: the pack loader (pure) and the material path's pack hit.
@@ -263,7 +275,7 @@ if(NOT EMSCRIPTEN)
         "${BT_ROOT}/third_party"
         "${BT_ROOT}/third_party/stb")
     set_target_properties(test_texpack PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME texpack COMMAND test_texpack)
 
     # The same, through material_get_texture_reason: key match, CI bypass,
@@ -283,7 +295,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_texpack_material PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME texpack_material COMMAND test_texpack_material)
 
     # bt_texdump: walks the ROM's model display lists and writes one PNG per
@@ -303,7 +315,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_texdump PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
 
     # DEC-103: uidump is bt_texdump's UI sibling - the pure parsers of the
     # type-7 sprite ImageStruct and the type-8 font glyph sheets, plus their
@@ -312,7 +324,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_uidump PRIVATE uidump texdec)
     target_include_directories(test_uidump PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_uidump PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME uidump COMMAND test_uidump)
 
     # bt_uidump: walks every type-7 sprite frame and every type-8 font glyph
@@ -331,7 +343,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_uidump PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
 endif()
 
 # --- material (A2): shared material model for the viewer and bt_frame -------
@@ -342,19 +354,19 @@ target_include_directories(material PUBLIC "${BT_ROOT}/include")
 if(NOT EMSCRIPTEN)
     add_executable(test_btmesh "${BT_ROOT}/tests/test_btmesh.c")
     target_link_libraries(test_btmesh PRIVATE btmesh)
-    set_target_properties(test_btmesh PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(test_btmesh PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME btmesh COMMAND test_btmesh)
     add_executable(bt_convert "${BT_ROOT}/tools/bt_convert.c")
     target_link_libraries(bt_convert PRIVATE btmesh btmeshbuild btasset modelbin gbidecode material)
     target_include_directories(bt_convert PRIVATE "${BT_ROOT}/include")
-    set_target_properties(bt_convert PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    set_target_properties(bt_convert PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     # DEC-94: a hand-built display list through the decoder and the builder,
     # then back through btmesh_load.
     add_executable(test_btmesh_convert "${BT_ROOT}/tests/test_btmesh_convert.c")
     target_link_libraries(test_btmesh_convert PRIVATE btmesh btmeshbuild gbidecode material)
     target_include_directories(test_btmesh_convert PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_btmesh_convert PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME btmesh_convert COMMAND test_btmesh_convert)
 endif()
 
@@ -379,14 +391,14 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_frame PRIVATE btframe)
     target_include_directories(test_frame PRIVATE "${BT_ROOT}/include" "${BT_ROOT}/src")
     set_target_properties(test_frame PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame COMMAND test_frame)
 
     add_executable(test_marker "${BT_ROOT}/tests/test_marker.c")
     target_link_libraries(test_marker PRIVATE btframe)
     target_include_directories(test_marker PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_marker PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME marker COMMAND test_marker)
     # DEC-100: the internal resolution scale. Same synthetic list at scale 2 and
     # scale 1: a FILLRECT (10,10)-(20,20) covers physical (20,20)-(40,40) at
@@ -405,7 +417,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_scale PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_scale COMMAND test_frame_scale)
 
     # DEC-112: a BT_REC_FILL marker queues the same fill as the GBI
@@ -424,7 +436,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_fill PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_fill COMMAND test_frame_fill)
 
     # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
@@ -441,7 +453,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_material PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_material COMMAND test_frame_material)
 
     # DEC-87: the material trace's two pure helpers. material_combiner_uses_texel
@@ -452,7 +464,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_material_reason PRIVATE material)
     target_include_directories(test_material_reason PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_material_reason PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME material_reason COMMAND test_material_reason)
 
     # DEC-87: the tile rules. material_resolve_tile must refuse a load tile
@@ -463,7 +475,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_material_tile PRIVATE material gbidecode)
     target_include_directories(test_material_tile PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_material_tile PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME material_tile COMMAND test_material_tile)
 
     # DEC-132: the TEXEL1 tile. tile + 1 must resolve through the decoder's
@@ -474,7 +486,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_tex1 PRIVATE material gbidecode)
     target_include_directories(test_tex1 PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_tex1 PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME tex1 COMMAND test_tex1)
 
     # DEC-124: per-axis tile wrap (clamp / mask-wrap / mirror). Checks the CPU
@@ -485,7 +497,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_wrap PRIVATE material)
     target_include_directories(test_wrap PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_wrap PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME wrap COMMAND test_wrap)
 
     # A3: triangles through bt_frame, drawn and read back. DEC-85 extends it
@@ -503,7 +515,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_geom PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_geom COMMAND test_frame_geom)
 
     # DEC-85 edge case: a vertex whose load-time matrix index is out of range
@@ -521,7 +533,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_geom_edge PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_geom_edge COMMAND test_frame_geom_edge)
 
     # DEC-123: draw order and colour-image routing. A rectangle decoded after a
@@ -542,7 +554,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_draworder PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_draworder COMMAND test_frame_draworder)
 
     # DEC-123 Fix B: the scissor maps 1:1 to the colour image's dimensions, so
@@ -561,7 +573,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(test_frame_imgwidth PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_imgwidth COMMAND test_frame_imgwidth)
 endif()
 
@@ -579,7 +591,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_cap_matrix PRIVATE cap_matrix)
     target_include_directories(test_cap_matrix PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_cap_matrix PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME cap_matrix COMMAND test_cap_matrix)
 endif()
 
@@ -594,7 +606,7 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_view_state PRIVATE viewstate gbidecode)
     target_include_directories(test_view_state PRIVATE "${BT_ROOT}/include")
     set_target_properties(test_view_state PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME view_state COMMAND test_view_state)
 endif()
 
@@ -612,7 +624,14 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_view PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
+
+    # DEC-130: which capture tasks bt_replay draws (tools/replay_events.h).
+    add_executable(test_replay_events "${BT_ROOT}/tests/test_replay_events.c")
+    target_include_directories(test_replay_events PRIVATE "${BT_ROOT}/tools")
+    set_target_properties(test_replay_events PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME replay_events COMMAND test_replay_events)
 
     # A3: replay a web-port RDRAM capture through bt_frame, to PNG and stats.
     add_executable(bt_replay "${BT_ROOT}/tools/bt_replay.c")
@@ -628,7 +647,7 @@ if(NOT EMSCRIPTEN)
         "/usr/lib/x86_64-linux-gnu/libGL.so.1"
         m)
     set_target_properties(bt_replay PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
 else()
     # The same source, built for the page: bt_viewer_start/load/render are the
     # entry points web/viewer.html calls.
@@ -686,7 +705,7 @@ else()
         "${BT_ROOT}/third_party"
         "${BT_ROOT}/third_party/GL")
     set_target_properties(bt_smoke PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     # Link the runtime libraries by full soname (no -dev packages / .so symlinks).
     target_link_libraries(bt_smoke PRIVATE
         "/usr/lib/x86_64-linux-gnu/libEGL.so.1"

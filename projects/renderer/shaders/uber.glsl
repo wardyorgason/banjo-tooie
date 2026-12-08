@@ -33,6 +33,7 @@ out vec4 v_rgba;
 out vec2 v_uv;
 out float v_lodFrac;
 out float v_clipW;    // clip.w == view depth, drives fog
+out float v_clipZ;    // DEC-130: unfolded clip.z, for the far-plane test
 
 void main() {
     vec4 p = vec4(float(a_pos.x), float(a_pos.y), float(a_pos.z), 1.0);
@@ -43,6 +44,7 @@ void main() {
     }
     vec4 clip = viewProj * model * p;
     v_clipW = clip.w;
+    v_clipZ = clip.z;
     v_rgba = a_rgba;
     if (vs_c.z > 0.5) {
         v_rgba.a = clamp(clip.z / clip.w * vs_c.x + vs_c.y, 0.0, 1.0);
@@ -156,6 +158,7 @@ in vec4 v_rgba;
 in vec2 v_uv;
 in float v_lodFrac;
 in float v_clipW;
+in float v_clipZ;
 
 out vec4 frag_color;
 
@@ -409,6 +412,20 @@ void main() {
         } else {
             a = a1;
         }
+    }
+
+    /* DEC-130: the far clip plane, per fragment. The backend turns depth
+     * clamping on (bt_init: the game's F3DEX2.NoN microcode has no near
+     * clipping, and GLideN64 runs it with GL_DEPTH_CLAMP), which also stops
+     * GL's far clipping; GLideN64 keeps the far plane with gl_ClipDistance[0]
+     * = w - z on the unfolded clip z (glsl_CombinerProgramBuilderCommon.cpp
+     * :163-166). clip z and w are linear in object space, so their
+     * perspective-correct interpolants give the exact z/w here. The small
+     * margin keeps draws placed exactly on the far plane (z == w at every
+     * vertex) from flickering on interpolation error. It sits here, after
+     * the texture reads, so no sample runs in a discarded neighbourhood. */
+    if (v_clipZ - v_clipW > 1e-5 * abs(v_clipW)) {
+        discard;
     }
 
     // N64 alpha compare (G_E2001E01): discard below the reference.

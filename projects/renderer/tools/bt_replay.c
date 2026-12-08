@@ -23,8 +23,21 @@
  *   load-time matrix indices; vertex 0's matrix is drawn) badMtxTris= (vertex
  *   0's index out of range: the live matrix is drawn and errors counts it)
  *
+ * DEC-130 debug switches for "the page differs from bt_replay" questions:
+ *   BT_REPLAY_WEB=1      replay in the page's order (btweb_render.cpp): each
+ *                        VI ends the frame (bt_frame_end_frame + bt_frame_end)
+ *                        and the next task opens a new one (bt_frame_begin).
+ *   BT_NO_READBACK=1     every colour-image readback fails, as on the web.
+ *   BT_REPLAY_FULLRES=<png under OUT_BASE>  with a scale above 1, also write
+ *                        the scaled screen target at full size (what the
+ *                        page's canvas shows) before the box-filtered PNG.
+ *   A -DBT_NATIVE_GLES3=ON build runs the GLES3 backend and glsl300es shader.
+ *
  * Output goes only under /home/ward/source/bt-bench/tmp/render/t7/a3.
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200112L   /* setenv */
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,6 +54,7 @@
 #include "bt_record.h"
 #include "frame_internal.h"
 #include "texpack.h"
+#include "replay_events.h"
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
@@ -69,6 +83,19 @@ static int egl_open(EglCtx *e)
     PFNEGLGETPLATFORMDISPLAYPROC_LOCAL getpd =
         (PFNEGLGETPLATFORMDISPLAYPROC_LOCAL)eglGetProcAddress("eglGetPlatformDisplayEXT");
     EGLint major = 0, minor = 0, n_cfg = 0;
+#ifdef BT_NATIVE_GLES3
+    /* DEC-130: the web page's API, OpenGL ES 3.0 (WebGL2). */
+    EGLint cfg_attribs[] = {
+        EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT,
+        EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+        EGL_DEPTH_SIZE, 24, EGL_NONE
+    };
+    EGLint ctx_attribs[] = {
+        EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 0, EGL_NONE
+    };
+    const EGLenum api = EGL_OPENGL_ES_API;
+#else
     EGLint cfg_attribs[] = {
         EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
         EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT,
@@ -79,6 +106,8 @@ static int egl_open(EglCtx *e)
         EGL_CONTEXT_MAJOR_VERSION, 3, EGL_CONTEXT_MINOR_VERSION, 3,
         EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE
     };
+    const EGLenum api = EGL_OPENGL_API;
+#endif
     EGLint pb_attribs[] = { EGL_WIDTH, g_w, EGL_HEIGHT, g_h, EGL_NONE };
     EGLConfig cfg = NULL;
 
@@ -106,7 +135,7 @@ static int egl_open(EglCtx *e)
         fprintf(stderr, "bt_replay: eglChooseConfig failed\n");
         return -1;
     }
-    if (!eglBindAPI(EGL_OPENGL_API)) {
+    if (!eglBindAPI(api)) {
         fprintf(stderr, "bt_replay: eglBindAPI failed\n");
         return -1;
     }
@@ -248,6 +277,8 @@ int main(int argc, char **argv)
     int viFound = 0, showTask = -1, viEvent = 0;
     int replayFrom = 0;
     int replayTask = -1;
+    int webOpen = 1;
+    int replayEnd = 0;     /* DEC-130: tasks drawn = those before the last VI */
 
     if (argc < 3 || argc > 5) {
         fprintf(stderr, "usage: bt_replay <capture_dir> <out.png> [WxH] [--scale N]\n");
@@ -389,6 +420,28 @@ int main(int argc, char **argv)
             return 1;
         }
     }
+    /* DEC-130: draw only the tasks up to the last VI event, the frame
+     * GLideN64 presents at that VI (replay_events.h). BT_REPLAY_TRAILING=1
+     * draws the trailing tasks too (the old behaviour). */
+    {
+        int all = 0;
+
+        replayEnd = replay_tasks_to_vi(events, (size_t)evSize, &all);
+        if (all != nTasks || replayEnd <= 0 ||
+            (getenv("BT_REPLAY_TRAILING") &&
+             strcmp(getenv("BT_REPLAY_TRAILING"), "1") == 0)) {
+            replayEnd = nTasks;
+        }
+        /* The DEC-127 overlay guess (frame_rdp.c) keeps the last presented
+         * scene when the VI buffer got no triangles since that present. Once
+         * the trailing tasks are dropped, the VI buffer is exactly such a
+         * buffer - drawn two tasks back and shown as it is - and the guess
+         * swapped in the other buffer (play cap_11000/11600/12200). Turn it
+         * off for this replay unless the caller set it. */
+        if (replayEnd < nTasks) {
+            setenv("BT_RDP_OVERLAY_GUESS", "0", 0);
+        }
+    }
     free(events);
     if (nTasks == 0) {
         free(tasks);
@@ -473,6 +526,7 @@ int main(int argc, char **argv)
         BtFrameStats st;
 
         if (i < replayFrom || (replayTask >= 0 && i != replayTask)) continue;
+        if (replayTask < 0 && i >= replayEnd) break;   /* DEC-130 */
         snprintf(path, sizeof(path), "%s/rdram_%u.bin", argv[1], (unsigned)tasks[i].snap);
         if (read_file(path, rdram, RDRAM_SIZE) != 0) {
             fprintf(stderr, "bt_replay: cannot read %s\n", path);
@@ -488,6 +542,10 @@ int main(int argc, char **argv)
             egl_close(&egl);
             rc = 1;
             goto cleanup;
+        }
+        if (getenv("BT_REPLAY_WEB") && !webOpen) {
+            bt_frame_begin(g_w, g_h, 0);
+            webOpen = 1;
         }
         memset(&st, 0, sizeof(st));
         /* Keep every task's deferred draw commands in the same frame: tasks
@@ -534,7 +592,13 @@ int main(int argc, char **argv)
             showTask = i; /* last matching SETCIMG task wins */
         }
         /* Replay this task's recorded VI boundary, not the final event's VI. */
-        if (tasks[i].viFound) {
+        if (tasks[i].viFound && getenv("BT_REPLAY_WEB")) {
+            /* Debug: the page's order (btweb_render.cpp update_screen). */
+            bt_frame_set_vi_origin(tasks[i].viOrigin);
+            bt_frame_end_frame();
+            bt_frame_end();
+            webOpen = 0;
+        } else if (tasks[i].viFound) {
             bt_frame_set_vi_origin(tasks[i].viOrigin);
             bt_frame_present_task();
         }
@@ -547,14 +611,24 @@ int main(int argc, char **argv)
         !(getenv("BT_REPLAY_PRESENT") &&
           strcmp(getenv("BT_REPLAY_PRESENT"), "last") == 0))
         bt_frame_set_vi_origin(viOrigin);
-    bt_frame_end_frame();
+    if (webOpen)
+        bt_frame_end_frame();
     bt_target_bind((BtTarget){ 0 });
     bt_frame_end();
     if (showTask < 0) {
         if (getenv("BT_FB_TRACE"))
             fprintf(stderr, "bt_replay: no task colour image is the VI buffer 0x%08X; presenting from RDRAM\n",
                     (unsigned)(viOrigin >= 0x260u ? viOrigin - 0x260u : 0));
-        showTask = nTasks - 1;
+        showTask = replayEnd - 1;
+    }
+    if (getenv("BT_REPLAY_FULLRES") && g_scale > 1 &&
+        strncmp(getenv("BT_REPLAY_FULLRES"), OUT_BASE, strlen(OUT_BASE)) == 0) {
+        /* DEC-130: also write the scaled screen target at full size. */
+        uint8_t *full = (uint8_t *)malloc((size_t)g_w * g_h * 4 * g_scale * g_scale);
+        if (full && bt_read_screen_rgba8(full, g_w * g_scale, g_h * g_scale) == 0)
+            stbi_write_png(getenv("BT_REPLAY_FULLRES"), g_w * g_scale, g_h * g_scale, 4,
+                           full, g_w * g_scale * 4);
+        free(full);
     }
     if (bt_read_screen_rgba8(pixels, g_w, g_h) != 0) {
         fprintf(stderr, "bt_replay: readback failed after task %d\n", showTask);

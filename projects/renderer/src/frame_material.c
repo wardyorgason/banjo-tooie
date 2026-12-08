@@ -1041,6 +1041,27 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
              * the glyphs turned into stripes. */
             key.rowBytes = (int)stride;
         }
+        /* DEC-130: the texels are whatever TMEM holds at the rect tile's tmem
+         * address, from the newest load that wrote it - GLideN64 keys the
+         * texture on gDP.loadInfo[tile->tmem] (Textures.cpp:870, :2147). The
+         * tile-0 stamp of G_SETTIMG (gbi_decode.c, case 0xFD) is the address
+         * of the LAST image set, which is not always the one in tile 0's
+         * TMEM: the intro's fading dialogue line loads its glyph through tile
+         * 7 to TMEM 0, then sets and loads an I8 fade mask to TMEM 0x100 for
+         * TEXEL1 (tile 1). The rect on tile 0 then sampled the mask as its
+         * glyph and the line came out as grey bars (play cap_11600). */
+        if (sourceTile >= 0) {
+            uint32_t tmPhys = 0, tmRaw = 0;
+            int tmRow = 0;
+
+            if (gbi_tmem_source(&rectState, key.tile, &tmPhys, &tmRaw, &tmRow) &&
+                tmPhys != 0 && tmPhys != key.texAddr) {
+                /* rowBytes: one image row for G_LOADTILE, the tile line for
+                 * G_LOADBLOCK (equal to the packed width reads as packed). */
+                key.texAddr = tmPhys;
+                key.rowBytes = tmRow;
+            }
+        }
         /* TEXRECT addresses the requested tile's texture directly. A load tile
          * may carry the SETTIMG address while the render tile carries its
          * sampled bounds and format, matching GLideN64's gDPTextureRectangle. */

@@ -529,7 +529,11 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
     rgba = (uint8_t *)malloc(bytes);
     if (!rgba) return -1;
     bt_frame_flush();
-    if (bt_target_read_rgba8(target, rgba, sourceWidth, height) != 0) {
+    /* DEC-130: BT_NO_READBACK=1 fails every readback the way the web build
+     * does (gl_readback_web.c returns -1), so bt_replay can show the page's
+     * result for effects that sample a colour image the RDP drew. */
+    if (getenv("BT_NO_READBACK") ||
+        bt_target_read_rgba8(target, rgba, sourceWidth, height) != 0) {
         free(rgba);
         return -1;
     }
