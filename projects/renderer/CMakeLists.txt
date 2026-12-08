@@ -456,6 +456,22 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_material COMMAND test_frame_material)
 
+    # DEC-130: the frame texture cache in a long session (the live page).
+    add_executable(test_frame_texcache "${BT_ROOT}/tests/test_frame_texcache.c")
+    target_link_libraries(test_frame_texcache PRIVATE btframe)
+    target_include_directories(test_frame_texcache PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_texcache PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_texcache PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
+    add_test(NAME frame_texcache COMMAND test_frame_texcache)
+
     # DEC-87: the material trace's two pure helpers. material_combiner_uses_texel
     # must agree with the eight named model combiners; material_get_texture_reason
     # must report the right BT_TEXREASON_* for every early return. No GL needed

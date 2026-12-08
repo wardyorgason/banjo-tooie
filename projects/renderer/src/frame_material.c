@@ -64,6 +64,7 @@ static struct {
     uint32_t tick;
     uint32_t hits, misses, created, evicted, overflow, errors, untextured;
     uint32_t textured;              /* created materials whose texture decoded */
+    uint32_t purges;                /* DEC-130: frame_material_trim purges */
 } C;
 
 /* ------------------------------------------------------- DEC-92 census ---
@@ -1305,8 +1306,55 @@ BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
 void frame_material_reset(FrameCtx *f)
 {
     cache_clear(f);
+    C.purges = 0;
     frame_material_census_reset();
     stretch_reset();
+}
+
+/* DEC-130: the frame's texture cache (f->textures) only grows: material.c
+ * appends a texture for each new address and content hash and refuses one more
+ * at BT_MAT_MAX_TEXTURES (BT_TEXREASON_CACHE), and the draw is then untextured.
+ * A replay of one capture uses about 100 textures, but the live page runs for
+ * thousands of frames and every new text line, animated texture and scene adds
+ * entries: after a few minutes every new texture was dropped, so text drew as
+ * white boxes and new objects drew without textures.
+ *
+ * Called at the start of each task, when the previous task's geometry has been
+ * queued. When the cache holds FRAME_TEX_PURGE_MARK textures or more, the queued
+ * draws are replayed first (bt_frame_flush: a queued draw keeps texture handles,
+ * not texels), then every cached material and texture is destroyed and both
+ * tables start again. The textures that the next tasks use are decoded again
+ * on their first draw. */
+/* FRAME_TEX_PURGE_MARK (frame_internal.h) is half the cache: one task of the
+ * intro added more than 64 textures, so three quarters still dropped some. */
+
+void frame_material_trim(FrameCtx *f)
+{
+    BtTexCache *tc = &f->textures;
+    int i;
+
+    if (tc->texCount < FRAME_TEX_PURGE_MARK) {
+        return;
+    }
+    cache_ensure(f);
+    bt_frame_flush();
+    for (i = 0; i < C.count; i++) {
+        if (C.entries[i].mat.id != 0) {
+            bt_material_destroy(C.entries[i].mat);
+        }
+    }
+    C.count = 0;
+    memset(C.buckets, 0, sizeof(C.buckets));
+    for (i = 0; i < tc->texCount; i++) {
+        if (tc->tex[i].tex.id != 0) {
+            bt_tex_destroy(tc->tex[i].tex);
+        }
+        if (tc->tex[i].pal.id != 0) {
+            bt_tex_destroy(tc->tex[i].pal);
+        }
+    }
+    tc->texCount = 0;
+    C.purges++;
 }
 
 /* DEC-116: the cull mode of a cached material, for the ctests. */
@@ -1376,4 +1424,5 @@ void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out)
     out->overflow = C.overflow;
     out->errors = C.errors;
     out->untextured = C.untextured;
+    out->purges = C.purges;
 }

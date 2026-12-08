@@ -188,10 +188,16 @@ typedef struct {
     uint32_t overflow;/* builds that could not be stored (backend full) */
     uint32_t errors;  /* bad texture addresses / failed creates */
     uint32_t untextured; /* draws that resolved to no texture */
+    uint32_t purges;  /* DEC-130: texture-cache purges (frame_material_trim) */
 } BtMatCacheStats;
 
 void frame_material_reset(FrameCtx *f);            /* drop the table (no destroys) */
 void frame_material_set_limit(FrameCtx *f, int limit);
+/* DEC-130: at a task start, purge the texture cache and its materials when the
+ * cache holds FRAME_TEX_PURGE_MARK textures or more (flushes the queued draws
+ * first). */
+#define FRAME_TEX_PURGE_MARK (BT_MAT_MAX_TEXTURES / 2)
+void frame_material_trim(FrameCtx *f);
 void frame_material_cache_stats(const FrameCtx *f, BtMatCacheStats *out);
 
 /* DEC-92: the opt-in (BT_MODE_CENSUS=1) per-tuple draw census. reset is

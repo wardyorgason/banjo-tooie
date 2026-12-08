@@ -240,6 +240,87 @@ static uint32_t le32(const uint8_t *p)
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
+/* DEC-130: BT_REPLAY_WARM=<dir>[:<dir>...] replays other captures first, in
+ * the page's frame order (each VI ends the frame), and throws their pictures
+ * away. The captured frame is then drawn with the caches a long live session
+ * has: the page runs for thousands of frames, while a plain replay starts with
+ * empty material and texture caches. Returns 0, or -1 on a read error. */
+static int warm_capture(const char *dir, uint8_t *rdram, int *tasksOut)
+{
+    char path[1024];
+    uint8_t *ev;
+    long size;
+    size_t pos = 0;
+    FILE *f;
+    int open = 0;
+
+    snprintf(path, sizeof(path), "%s/events.bin", dir);
+    f = fopen(path, "rb");
+    if (!f) {
+        fprintf(stderr, "bt_replay: BT_REPLAY_WARM: cannot open %s\n", path);
+        return -1;
+    }
+    fseek(f, 0, SEEK_END);
+    size = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    ev = size > 0 ? (uint8_t *)malloc((size_t)size) : NULL;
+    if (!ev || fread(ev, 1, (size_t)size, f) != (size_t)size) {
+        fclose(f);
+        free(ev);
+        fprintf(stderr, "bt_replay: BT_REPLAY_WARM: cannot read %s\n", path);
+        return -1;
+    }
+    fclose(f);
+    while (pos + 4 <= (size_t)size) {
+        uint32_t type = le32(ev + pos);
+
+        pos += 4;
+        if (type == 1) {
+            uint32_t snap, dl, kind;
+            BtFrameStats st;
+
+            if (pos + 68 > (size_t)size) break;
+            kind = le32(ev + pos);
+            dl = le32(ev + pos + 12 * 4);
+            snap = le32(ev + pos + 64);
+            pos += 68;
+            if (kind != 1) continue;
+            snprintf(path, sizeof(path), "%s/rdram_%u.bin", dir, (unsigned)snap);
+            if (read_file(path, rdram, RDRAM_SIZE) != 0 ||
+                load_records(dir, snap) != 0) {
+                fprintf(stderr, "bt_replay: BT_REPLAY_WARM: cannot read %s\n", path);
+                free(ev);
+                if (open) bt_frame_end();
+                return -1;
+            }
+            if (!open) {
+                bt_frame_begin(g_w, g_h, 0);
+                open = 1;
+            }
+            memset(&st, 0, sizeof(st));
+            (void)bt_frame_draw_task(dl, &st);
+            (*tasksOut)++;
+        } else if (type == 2) {
+            if (pos + 4 + 14 * 4 > (size_t)size) break;
+            if (open) {
+                bt_frame_set_vi_origin(le32(ev + pos + 4 + 1 * 4));
+                bt_frame_end_frame();
+                bt_frame_end();
+                open = 0;
+            }
+            pos += 4 + 14 * 4;
+        } else {
+            break;
+        }
+    }
+    if (open) {
+        bt_frame_end_frame();
+        bt_frame_end();
+    }
+    free(ev);
+    return 0;
+}
+
 static int count_nonblack(const uint8_t *px, int w, int h)
 {
     int i, n = 0;
@@ -490,6 +571,25 @@ int main(int argc, char **argv)
         goto cleanup;
     }
 
+    if (getenv("BT_REPLAY_WARM") && getenv("BT_REPLAY_WARM")[0] != '\0') {
+        char list[4096];
+        char *dir, *save = NULL;
+        int warmTasks = 0, warmCaps = 0;
+
+        snprintf(list, sizeof(list), "%s", getenv("BT_REPLAY_WARM"));
+        for (dir = strtok_r(list, ":", &save); dir; dir = strtok_r(NULL, ":", &save)) {
+            if (warm_capture(dir, rdram, &warmTasks) != 0) {
+                bt_frame_shutdown();
+                bt_shutdown();
+                egl_close(&egl);
+                rc = 1;
+                goto cleanup;
+            }
+            warmCaps++;
+        }
+        printf("warm captures=%d tasks=%d\n", warmCaps, warmTasks);
+    }
+
     bt_frame_begin(g_w, g_h, 0);
     bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
 
@@ -666,6 +766,9 @@ int main(int argc, char **argv)
         printf("matCache entries=%d limit=%d created=%u textured=%u evicted=%u overflow=%u errors=%u untextured=%u\n",
                cs.entries, cs.limit, cs.created, cs.textured, cs.evicted, cs.overflow,
                cs.errors, cs.untextured);
+        printf("texCache textures=%d limit=%d dropped=%d purges=%u\n",
+               frame_ctx()->textures.texCount, BT_MAT_MAX_TEXTURES,
+               frame_ctx()->textures.droppedTextures, cs.purges);
     }
     /* DEC-107: the pack's hit ratio, only when one was loaded (with no pack
      * this line does not appear and A6's output is byte-identical to before). */

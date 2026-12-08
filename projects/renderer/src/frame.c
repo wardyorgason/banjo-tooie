@@ -389,6 +389,9 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
      * GLideN64 (RSP.cpp:124-155, RSP_SetDefaultState is RSP_Init's only). */
     gbi_reset_task(f->decoder);
     frame_geom_begin(f);
+    /* DEC-130: the previous task's geometry is queued now; a long session
+     * purges the full texture cache here, between two tasks. */
+    frame_material_trim(f);
     rc = gbi_run(f->decoder, &f->mem, dlAddr, &cb);
     if (rc < 0) {
         f->stats.errors++;
