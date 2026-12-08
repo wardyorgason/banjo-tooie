@@ -842,25 +842,28 @@ void func_808009E4_gczoombox(ZoomboxStruct*, s32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080156C_gczoombox.s")
 #else
-// NONMATCHING: frame size 0x50 vs 0x40 (extra locals), scratch regs, delay-slot filling of rand2_f call, .rodata vs R_ labels
+// NONMATCHING: frame size, scratch regs, delay-slot filling of rand2_f call, .rodata vs R_ labels.
+// The button functions write 6 and 3 words, so sp38 and sp2C are arrays (DEC-133: as single
+// s32 locals, sp38 sat at 0x38 in a 0x40 frame and its 6 words overwrote the saved arg1 at
+// 0x44, so the voice was never started).
 void func_8080156C_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 {
     ZoomboxLocalH* p = (ZoomboxLocalH*)arg0;
-    s32 sp38;
-    s32 sp2C;
+    s32 sp38[6];
+    s32 sp2C[3];
     s32 f22;
 
     if (p->unk1E4_10 == 0) {
-        func_80015E80(0, &sp38);
-        func_80015F28(0, &sp2C);
+        func_80015E80(0, sp38);
+        func_80015F28(0, sp2C);
     } else {
-        func_80015ECC(0, &sp38);
-        func_80015F5C(0, &sp2C);
+        func_80015ECC(0, sp38);
+        func_80015F5C(0, sp2C);
     }
     if (arg0->unk140 == 0) {
         return;
     }
-    if (arg1 != 0 && p->unk1E4_12 != 0 && sp38 != 0) {
+    if (arg1 != 0 && p->unk1E4_12 != 0 && sp38[0] != 0) {
         if (p->unk14C == -1.0f) {
             func_808009E4_gczoombox(arg0, 1);
         } else {
@@ -886,7 +889,7 @@ void func_8080156C_gczoombox(ZoomboxStruct* arg0, s32 arg1)
             }
         }
     } else if (arg1 != 0) {
-        if (p->unk1E4_12 != 0 && sp2C != 0 && (func_8001211C() & 1)) {
+        if (p->unk1E4_12 != 0 && sp2C[0] != 0 && (func_8001211C() & 1)) {
             return;
         }
         if (p->unk14C == -1.0f) {
@@ -1205,6 +1208,7 @@ s32 func_80101238(s32, s32);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_4.s")
 #else
 // NONMATCHING: frame (80 vs 104) and stack slot offsets, register choice, f2*2.0f emitted as add.s, extra a3 temp for sb 0x1CE/0x19E, .rodata vs jtbl/R_ labels
+// The button functions write 6 and 3 words, so sp50 and sp44 are arrays (DEC-133).
 #define p ((ZoomboxLocalM*)arg0)
 void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
 {
@@ -1212,8 +1216,8 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
     f32 f2;
     f32 sp38;
     f32 f0;
-    s32 sp50;
-    s32 sp44;
+    s32 sp50[6];
+    s32 sp44[3];
     s32 v;
     u8 r;
 
@@ -1221,16 +1225,16 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
         return;
     }
     if (!p->b10) {
-        func_80015E80(0, &sp50);
-        func_80015F28(0, &sp44);
+        func_80015E80(0, sp50);
+        func_80015F28(0, sp44);
         if (p->b1) {
             delta = _glintrosyncDll_entrypoint_5();
         } else {
             delta = time_getDelta();
         }
     } else {
-        func_80015ECC(0, &sp50);
-        func_80015F5C(0, &sp44);
+        func_80015ECC(0, sp50);
+        func_80015F5C(0, sp44);
         delta = func_800D9004();
     }
     switch (p->unk171) {
@@ -1286,9 +1290,9 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
         if (p->b4) {
             f2 *= 0.01998901367f;
             p->b4 = 0;
-        } else if (sp50 != 0 && p->b12) {
+        } else if (sp50[0] != 0 && p->b12) {
             f2 *= 0.4499969482f;
-        } else if (sp44 != 0) {
+        } else if (sp44[0] != 0) {
             if (p->b12) {
                 f2 *= 2.0f;
             }
@@ -1298,7 +1302,7 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
             while (!(p->unk19C < p->unk19E)) {
                 p->unk19E++;
                 if (func_808005F0_gczoombox(*((u8*)arg0 + 0xC0 + p->unk19E), p->b19)) {
-                    if (sp50 != 0 && p->b12) {
+                    if (sp50[0] != 0 && p->b12) {
                         f0 = 0.04999542236f;
                     } else {
                         f0 = 0.09999084473f;
@@ -1338,7 +1342,7 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
         }
         break;
     case 3:
-        if ((sp50 != 0 && p->b12) || p->unk1C4 < 0.0f) {
+        if ((sp50[0] != 0 && p->b12) || p->unk1C4 < 0.0f) {
             p->unk171 = 4;
             p->unk1C8 = 60.0f * delta * (f32)(u32)p->unk1CD;
         } else {
@@ -1346,10 +1350,10 @@ void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
         }
         break;
     case 4:
-        if (sp50 != 0 && p->b12) {
+        if (sp50[0] != 0 && p->b12) {
             p->unk1C8 = 60.0f * delta * (f32)(p->unk1CD + 2);
             p->b23 = 0;
-        } else if (p->b12 && sp44 != 0) {
+        } else if (p->b12 && sp44[0] != 0) {
             p->unk1C8 = 60.0f * delta * (f32)(p->unk1CD - 1);
         }
         p->b17 = 0;
