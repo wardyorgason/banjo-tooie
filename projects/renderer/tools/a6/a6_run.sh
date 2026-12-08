@@ -4,8 +4,9 @@
 #
 # Run from WSL from the repository root: bash tools/a6/a6_run.sh
 # DEC-99: CAPSET selects the capture set under tmp/webnm/frames
-# (default cull/matching; play = the gameplay captures).  Each set gets its own
-# side-A frames, side-B PNGs and table.
+# (default cull/matching; play = the gameplay captures; DEC-131: ward = Ward's
+# own F9 captures from the web page).  Each set gets its own side-A frames,
+# side-B PNGs and table.
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 # Side B defaults to the bt-render-main worktree's bt_replay: that is the build
@@ -38,9 +39,17 @@ if [ "$NCAPS" -eq 0 ]; then
   exit 1
 fi
 
-# Side A is expensive; reuse its captures when all are already present.
-if [ "$(find "$ADIR" -path '*/vi_*.png' -type f 2>/dev/null | wc -l)" -ge 1 ] &&
-   [ "$(ls -d "$ADIR"/cap_* 2>/dev/null | wc -l)" -ge "$NCAPS" ]; then
+# Side A is expensive; reuse its frames per capture (DEC-131: a capture whose
+# $ADIR/cap_* already holds vi_*.png is not replayed again, so adding one
+# capture to a set replays only that one).
+MISSING=""
+for c in "$CAPROOT"/cap_*; do
+  b=$(basename "$c")
+  if ! ls "$ADIR/$b"/vi_*.png >/dev/null 2>&1; then
+    MISSING="$MISSING $b"
+  fi
+done
+if [ -z "$MISSING" ]; then
   SKIP_SIDE_A=1
 else
   SKIP_SIDE_A=0
@@ -57,8 +66,18 @@ if [ "$SKIP_SIDE_A" -eq 1 ]; then
   rcA=0
   echo "side A reused: frames=$(find "$ADIR" -path '*/vi_*.png' -type f | wc -l)" | tee -a "$LOG"
 else
-  CAPDIR="$CAPROOT" bash "$REPLAY" "$NAME" >>"$LOG" 2>&1
+  # run_replay.sh replays every cap_* in CAPDIR, so hand it a directory
+  # holding only the captures side A lacks.
+  ONLY="$BDIR/side-a-missing"
+  rm -rf "$ONLY"
+  mkdir -p "$ONLY"
+  for b in $MISSING; do
+    ln -s "$(readlink -f "$CAPROOT/$b")" "$ONLY/$b"
+  done
+  echo "side A replays:$MISSING" | tee -a "$LOG"
+  CAPDIR="$ONLY" bash "$REPLAY" "$NAME" >>"$LOG" 2>&1
   rcA=$?
+  rm -rf "$ONLY"
   echo "side A exit=$rcA, frames=$(ls "$ADIR"/cap_*/vi_*.png 2>/dev/null | wc -l)" | tee -a "$LOG"
 fi
 

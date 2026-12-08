@@ -172,6 +172,47 @@ int frame_rdp_fill_is_depth_clear(uint32_t fillWord, int cycle)
     return cycle == (int)G_CYC_FILL && fillWord == FRAME_DEPTH_CLEAR_COLOR;
 }
 
+/* DEC-130: a FILL with the z image bound as the colour image is a depth
+ * clear. GLideN64 draws nothing into a colour buffer for it (gDP.cpp:809-819
+ * clears the depth buffer and skips drawRect) and writes the fill word into
+ * RDRAM over the scissored rectangle only (FrameBufferList::fillRDRAM,
+ * FrameBuffer.cpp:1710-1740). bt used to draw nothing either, but cb_fillrect
+ * marked the z address's colour target dirty, so the next SETCIMG read a
+ * whole 240-row target back over RDRAM: past the 228-row z buffer at
+ * 0x00137840 that wiped the next display list (0x80159600), and every task
+ * drawn from it lost all its triangles. 16-bit images: two pixels per word,
+ * even pixel in the high half. */
+int frame_rdp_fill_is_zimage(const FrameCtx *f)
+{
+    return f && f->depthImageAddr != 0 && f->colorImageAddr == f->depthImageAddr;
+}
+
+void frame_rdp_fill_rdram(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                          uint32_t fillWord)
+{
+    int x, y, w, h, xx, yy, cw, bpp;
+    if (!f || !f->rdramCopy) return;
+    if (!frame_rdp_rect_bounds(f, ulx, uly, lrx, lry, 1, &x, &y, &w, &h))
+        return;
+    cw = f->colorImageWidth > 0 ? f->colorImageWidth : f->width;
+    if (x + w > cw) w = cw - x;
+    if (w <= 0) return;
+    bpp = f->colorImageSize == 1 ? 1 : (f->colorImageSize == 3 ? 4 : 2);
+    for (yy = y; yy < y + h; yy++) for (xx = x; xx < x + w; xx++) {
+        uint32_t logical = f->colorImageAddr + (uint32_t)((yy * cw + xx) * bpp);
+        uint32_t off = logical >= f->mem.ramBase ? logical - f->mem.ramBase : logical;
+        int i;
+        for (i = 0; i < bpp; i++) {
+            /* byte i of the pixel within the 32-bit fill word */
+            int k = (int)((off + (uint32_t)i) & 3u);
+            size_t at = (size_t)off + (size_t)i;
+            size_t phys = f->mem.wordSwapped ? (at ^ 3u) : at;
+            if (at >= f->mem.ramSize || phys >= f->mem.ramSize) return;
+            f->rdramCopy[phys] = (uint8_t)(fillWord >> (24 - 8 * k));
+        }
+    }
+}
+
 /* DEC-112: the draw half of frame_rdp_fillrect, split out so the phase B fill
  * marker (BT_REC_FILL, frame.c cb_command) can queue exactly the fill the GBI
  * FILLRECT queues for the same rectangle and fill word. ulx..lry are the GBI
@@ -191,6 +232,8 @@ static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
         (f->colorImageAddr == f->depthImageAddr ||
          frame_rdp_fill_is_depth_clear(fillWord, cycle))) {
         bt_clear((const uint8_t[4]){0,0,0,255}, 0, 1);
+        if (f->colorImageAddr == f->depthImageAddr && cycle == (int)G_CYC_FILL)
+            frame_rdp_fill_rdram(f, ulx, uly, lrx, lry, fillWord);
         return;
     }
     {
@@ -330,9 +373,16 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
     } else {
         float u0, v0, u1, v1;
         frame_rdp_texrect_quad_uv(s0, t0, s1, t1, texSize, &u0, &v0, &u1, &v1);
-        bt_draw_material_quad(m, (float)x, (float)y, (float)w, (float)h,
-                              u0, v0, u1, v1,
-                              (const uint8_t[]){255,255,255,255});
+        /* DEC-130: a TEXRECT's combiner reads the current PRIM and ENV like a
+         * triangle's (GLideN64 drawTexturedRect draws with the same combiner
+         * and its gDP.primColor / gDP.envColor uniforms). Passing white drew
+         * the intro story text (TEXEL0*TEXEL1, then COMBINED*PRIM) white
+         * instead of gold. */
+        bt_draw_material_quad_pe(m, (float)x, (float)y, (float)w, (float)h,
+                                 u0, v0, u1, v1,
+                                 (const uint8_t[]){255,255,255,255},
+                                 st ? st->prim : (const uint8_t[]){255,255,255,255},
+                                 st ? st->env : (const uint8_t[]){255,255,255,255});
     }
     /* DEC-124: a rectangle whose S or T span is under one texel of a larger
      * texture shows one line of it. G_TEXTURE does not scale a TEXRECT (GLideN64
@@ -429,7 +479,7 @@ void frame_rdp_write_rgba(FrameCtx *f, uint32_t addr, int width, int h,
 
 int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
 {
-    int width = 0, index = -1, sourceWidth = 0, i, height;
+    int width = 0, index = -1, sourceWidth = 0, i, height, rows;
     uint32_t base = addr;
     uint64_t imageBytes;
     size_t bytes;
@@ -446,8 +496,16 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
         }
     }
     if (index < 0) return 0;
+    /* DEC-130: GLideN64 writes back only the rows the buffer has grown to
+     * (ColorBufferToRDRAM.cpp:63/190, cutHeight(m_height)); m_height follows
+     * the draws (frame_rdp_draw_rows, DEC-109). Writing the whole frame height
+     * ran past the end of a 228-row image into whatever RDRAM follows it.
+     * The target is read whole (bt_target_read_rgba8 wants its full size);
+     * only the top `rows` rows go back to RDRAM. */
     height = f->height;
-    if (width <= 0 || height <= 0) return 0;
+    rows = f->rdpTargetHeights[index - 1];
+    if (rows > height) rows = height;
+    if (width <= 0 || height <= 0 || rows <= 0) return 0;
     /* Only re-read what has been drawn into: frame_rdp_setcimg calls this on
      * every colour-image switch, and readbacks are one of the most expensive
      * things a frame can do (flush + glReadPixels + a whole RGBA16 rewrite).
@@ -478,9 +536,9 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
     if (f->traceEnabled) {
         fprintf(stderr, "FBTRACE task=%d READBACK addr=0x%08X target=%dx%d bytes=%zu stride=%d format=%s height=%d\n",
                 f->traceTask, (unsigned)base, sourceWidth, height,
-                (size_t)width * (size_t)height * (size_t)image_bpp(f->colorImageSize),
+                (size_t)width * (size_t)rows * (size_t)image_bpp(f->colorImageSize),
                 width, f->colorImageSize == 1 ? "I8" :
-                        (f->colorImageSize == 3 ? "RGBA32" : "RGBA16"), height);
+                        (f->colorImageSize == 3 ? "RGBA32" : "RGBA16"), rows);
         free(f->traceReadRgba);
         f->traceReadRgba = malloc((size_t)sourceWidth * (size_t)height * 4u);
         if (f->traceReadRgba) {
@@ -491,7 +549,7 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr)
     }
     /* The image being read is the one bound when setcimg called us, so
      * f->colorImageSize is still its G_IM_SIZ_* (setcimg updates it after). */
-    frame_rdp_write_rgba(f, base, width, height, rgba, f->colorImageSize);
+    frame_rdp_write_rgba(f, base, width, rows, rgba, f->colorImageSize);
     free(rgba);
     f->stats.fbReads++;
     f->colorImageDirty = 0;

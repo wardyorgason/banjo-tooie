@@ -3,9 +3,18 @@
 # (side A) and through bt_replay (side B), then compare them by numbers.
 #
 #   bash tools/model_oracle.sh [id ...]
+#   bash tools/model_oracle.sh --set ward [id ...]
 #
 # With no ids it runs the named set (the models DEC-113 is about) plus 20
-# controls taken evenly from the ids bt_view can list. Each id gets
+# controls taken evenly from the ids bt_view can list (the gate: ok=34).
+#
+# --set ward (DEC-131) runs Ward's problem list from DEC-129 instead, in its own
+# root ($ROOT defaults to .../model-oracle-ward) with its own side-A frames
+# (frames/modeloracle-ward-<id>), so the gate's table is not touched. It is a
+# tracker, not a gate. Note: it compares bt with GLideN64 on bt_view's own
+# capture of each model, so a fault that both renderers draw the same way (a
+# bad texture or vertex set-up in the capture) shows as ok. Ids after
+# --set ward narrow the set. Each id gets
 #
 #   $ROOT/cap_<id>/          the capture (bt_view --capture)
 #   $ROOT/A/<id>.png         side A (run_replay.sh -> frames/<name>/cap_<id>/vi_*.png)
@@ -28,6 +37,27 @@ FRAMES=/home/ward/source/bt-bench/tmp/webnm/frames
 NAME=modeloracle
 PY="${PYTHON:-python3}"
 
+# DEC-129: the models Ward listed as wrong on the web page (1845 is not a
+# model id bt_view can list, so it is left out).
+WARD_SET="1724 1726 1739 1741 1745 1768 1788 1795 1799
+1831 1832 1833 1834 1835 1836 1837 1838 1839 1840 1841 1842 1843 1844 1846 1847
+1859 1860 1862 1878 1891 1893 1898 1916 1924 1939 1952 1969 1975"
+SET=default
+if [ "${1:-}" = "--set" ]; then
+    SET="${2:-}"
+    shift 2
+    case "$SET" in
+        ward)
+            ROOT="${ROOT_WARD:-/home/ward/source/bt-bench/tmp/render/t7/a3/model-oracle-ward}"
+            NAME=modeloracle-ward
+            ;;
+        *)
+            echo "unknown set: $SET (known: ward)" >&2
+            exit 2
+            ;;
+    esac
+fi
+
 # The models DEC-113 names: 2163, 2172, 2178 stretched and 2212 missing, with
 # 1666, 1686, 1702, 1724, 2170 and 2190 as the brief's other ids.
 NAMED="1666 1686 1702 1724 2163 2170 2172 2178 2190 2212"
@@ -37,6 +67,8 @@ mkdir -p "$ROOT"/{A,B,log}
 
 if [ "$#" -gt 0 ]; then
     IDS="$*"
+elif [ "$SET" = ward ]; then
+    IDS=" $(echo $WARD_SET)"
 else
     # 20 controls, evenly spaced through the id list, skipping the named set.
     MAP=$(mktemp)
@@ -114,4 +146,4 @@ for id in $IDS; do
     echo "$id: done"
 done
 
-"$PY" "$SP/tools/model_oracle_compare.py"
+ROOT="$ROOT" "$PY" "$SP/tools/model_oracle_compare.py"

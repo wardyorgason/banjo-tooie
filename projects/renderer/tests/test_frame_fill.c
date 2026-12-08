@@ -97,6 +97,27 @@ static void build_marker(void)
     cmd(at, 0xDF000000u, 0x00000000u);       at += 8; /* ENDDL */
 }
 
+/* DEC-130 list C: a depth clear through the z image.
+ *   SETZIMG X, SETCIMG X, cycle FILL, SCISSOR (0,0)-(320,8),
+ *   SETFILLCOLOR 0xFFFCFFFC, FILLRECT (0,0)-(319,7), SETCIMG screen, ENDDL.
+ * GLideN64 writes 0xFFFC over the 8 scissored rows in RDRAM and nothing else;
+ * bt used to read a whole 240-row colour target back over RDRAM, wiping
+ * whatever followed the z buffer (the next task's display list). */
+static void build_zclear(void)
+{
+    unsigned at = 128;
+
+    memset(ram, 0xAB, sizeof ram);
+    cmd(at, 0xFE000000u, IMG_BASE);          at += 8; /* SETZIMG X */
+    cmd(at, 0xFF10013Fu, IMG_BASE);          at += 8; /* SETCIMG X, RGBA16, 320 */
+    cmd(at, 0xE3000A01u, 0x00300000u);       at += 8; /* SETOTHERMODE_H: cycle FILL */
+    cmd(at, 0xED000000u, 0x00500020u);       at += 8; /* SCISSOR (0,0)-(320,8) */
+    cmd(at, 0xF7000000u, 0xFFFCFFFCu);       at += 8; /* SETFILLCOLOR depth clear */
+    cmd(at, 0xF64FC01Cu, 0x00000000u);       at += 8; /* FILLRECT (0,0)-(319,7) */
+    cmd(at, 0xFF10013Fu, 0x003DE240u);       at += 8; /* screen */
+    cmd(at, 0xDF000000u, 0x00000000u);       at += 8; /* ENDDL */
+}
+
 /* ------------------------------------------------------------- EGL setup --- */
 
 #define EGL_PLATFORM_SURFACELESS_MESA 0x31DD
@@ -180,7 +201,9 @@ static int run_phase(int marker, BtFrameStats *st, uint8_t *out)
     BtInitDesc init;
     BtTarget target;
 
-    if (marker) {
+    if (marker == 2) {
+        build_zclear();
+    } else if (marker) {
         BtRecord r;
         uint32_t m;
 
@@ -237,6 +260,13 @@ static int run_phase(int marker, BtFrameStats *st, uint8_t *out)
     bt_frame_end_frame();
     bt_target_bind((BtTarget){ 0 });
     bt_frame_end();            /* flushes the queued fill into the target */
+    /* DEC-130: the frame works on its own RDRAM copy; keep it for the checks. */
+    memcpy(ram, frame_ctx()->rdramCopy, sizeof ram);
+    if (marker == 2) {
+        bt_frame_shutdown();
+        bt_shutdown();
+        return 0;
+    }
 
     target = frame_ctx()->rdpTargets[0];
     if (target.id == 0 ||
@@ -283,6 +313,15 @@ int main(void)
     check(stA.errors == 0 && bt_record_errors() == 0,
           "no decode errors, no record errors");
 
+    /* DEC-130: the readback writes only the rows drawn (0..20), not 240. */
+    check(stA.fbReads == 1, "phase A reads target X back once");
+    check(ram[IMG_OFF + (15u * 320u + 15u) * 2u] == 0x07 &&
+          ram[IMG_OFF + (15u * 320u + 15u) * 2u + 1u] == 0xC1,
+          "the readback wrote (15,15) green into RDRAM");
+    check(ram[IMG_OFF + (30u * 320u + 15u) * 2u] == 0xAB &&
+          ram[IMG_OFF + 240u * 320u * 2u - 1u] == 0xAB,
+          "the readback left rows past the drawn ones untouched");
+
     printf("phase B (BT_REC_FILL marker):\n");
     check(run_phase(1, &stB, pixB) == 0, "the marker list draws");
     check(stB.fillrects == 0 && stB.hostFills == 1,
@@ -307,6 +346,23 @@ int main(void)
           "both paths leave (9,9) outside the fill");
     check(!is_green(pixA, SCENE_W, 21, 21) && !is_green(pixB, SCENE_W, 21, 21),
           "both paths leave (21,21) outside the fill");
+
+    printf("phase C (DEC-130 depth clear through the z image):\n");
+    {
+        BtFrameStats stC;
+        int okRows = 1;
+        unsigned k;
+
+        check(run_phase(2, &stC, pixA) == 0, "the z-clear list draws");
+        check(stC.fillrects == 1 && stC.fbReads == 0,
+              "one FILLRECT, no colour readback of the z image");
+        for (k = 0; k < 8u * 320u * 2u; k += 2)
+            if (ram[IMG_OFF + k] != 0xFF || ram[IMG_OFF + k + 1] != 0xFC) okRows = 0;
+        check(okRows, "rows 0-7 of the z image hold 0xFFFC in RDRAM");
+        check(ram[IMG_OFF + 8u * 320u * 2u] == 0xAB &&
+              ram[IMG_OFF + 239u * 320u * 2u] == 0xAB,
+              "RDRAM past the scissored rows is untouched");
+    }
 
     free(pixA);
     free(pixB);

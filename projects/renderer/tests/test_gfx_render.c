@@ -315,6 +315,15 @@ static const BtVertex FOLD_V_RED[4] = {
     { { 216, 68, 1 }, 0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
 };
 
+/* DEC-130: S clamps, T repeats. T runs -8..0 texels (raw S10.5 -256..0) on
+ * the 8x16 opaque texture, so the repeat reads rows 8..16 (green); a sampler
+ * that clamps T as S does reads row 0 (magenta). */
+static const BtVertex WRAPT_V[4] = {
+    { { 250, 136, 0 }, 0, 0, { 0, -256 },  { 255, 255, 255, 255 } },
+    { { 310, 136, 0 }, 0, 0, { 256, -256 }, { 255, 255, 255, 255 } },
+    { { 310, 196, 0 }, 0, 0, { 256, 0 },   { 255, 255, 255, 255 } },
+    { { 250, 196, 0 }, 0, 0, { 0, 0 },     { 255, 255, 255, 255 } },
+};
 static void base_material(BtMaterialDesc *m) {
     memset(m, 0, sizeof(*m));
     m->combiner = BT_CC_TEX_PRIM_ENV;
@@ -359,7 +368,9 @@ int main(void) {
 
     BtTex texOpaque, texAlpha, texFog, texBlend, texIdx, texPal;
     BtTex texCiWrap, texCiBlend, texPal2;
-    BtMaterialDesc dAlpha, dFog, dSkin, dCiWrap, dCiBlend;
+    BtMaterialDesc dAlpha, dFog, dSkin, dCiWrap, dCiBlend, dWrapT;
+    BtMaterial mWrapT;
+    BtMesh meshWrapT;
     BtMaterial mAlpha, mFog, mSkin, mCiWrap, mCiBlend;
     BtMesh meshAlpha, meshFog, meshSkin, meshDead;
     BtMesh meshFoldGreen, meshFoldRed;
@@ -590,6 +601,12 @@ int main(void) {
     dCiBlend.uvMirror[0] = dCiBlend.uvMirror[1] = 0;
     mCiBlend = bt_material_create(&dCiBlend);
 
+    base_material(&dWrapT);
+    dWrapT.tex0 = texOpaque;
+    dWrapT.wrapS = BT_WRAP_CLAMP;
+    dWrapT.wrapT = BT_WRAP_REPEAT;
+    mWrapT = bt_material_create(&dWrapT);
+    meshWrapT = bt_mesh_create(WRAPT_V, 4, QUAD_I, 6, subFirst, &mWrapT, 1);
     meshAlpha = bt_mesh_create(QUAD_V, 4, QUAD_I, 6, subFirst, &mAlpha, 1);
     meshFog = bt_mesh_create(FOG_V, 4, QUAD_I, 6, subFirst, &mFog, 1);
     meshSkin = bt_mesh_create(SKIN_V, 8, SKIN_I, 12, subFirstSkin, &mSkin, 1);
@@ -650,6 +667,8 @@ int main(void) {
     bt_draw_mesh_checked(meshFog, 0, NULL, NULL, 0, WHITE, WHITE);
     /* 6: mesh skinned with 2 bones. */
     bt_draw_mesh_checked(meshSkin, 0, NULL, &bones[0][0], 2, WHITE, WHITE);
+    /* DEC-130: per-axis sampler wrap (WRAPT_V). */
+    bt_draw_mesh_checked(meshWrapT, 0, NULL, NULL, 0, WHITE, WHITE);
 
     /* 7 and 8: the material-quad path treats the uv span as raw N64 S10.5 and
      * multiplies it by 32 (applyUniforms quad branch: vs_b = uvScale/32, and
@@ -665,6 +684,14 @@ int main(void) {
                           3.0f / 32.0f, 1.0f / 32.0f, WHITE);
     bt_draw_material_quad(mCiBlend, 144, 200, 62, 32, 0.0f, 0.0f,
                           1.0f / 32.0f, 1.0f / 32.0f, WHITE);
+    /* DEC-130 probe: a material quad carries the draw's PRIM and ENV. The
+     * base combiner is lerp(PRIM, TEXEL0, ENV); with ENV black it gives PRIM,
+     * so the quad shows the gold PRIM only when the colours reach the shader
+     * (white PRIM/ENV, the old fixed values, would show the texture). */
+    bt_draw_material_quad_pe(mCiWrap, 240, 200, 40, 32, 0.0f, 0.0f,
+                             1.0f / 32.0f, 1.0f / 32.0f, WHITE,
+                             (const uint8_t[]){200, 150, 40, 255},
+                             (const uint8_t[]){0, 0, 0, 255});
     /* DEC-125 depth-fold probe (region x 216..304, y 8..68, both quads at clip
      * z = 1 = ndc far plane, zTest/zWrite on via mSkin):
      *   green first with the viewport-z fold (s2 = 0.9980469, t2m1 = -0.0019531
@@ -748,6 +775,10 @@ int main(void) {
      * without the fold the red LEQUAL test would pass on the 1.0 clear. */
     expect("depth fold hides far draw", 250, 18, 0, 255, 0, 255);
     expect("depth fold hides far draw 2", 260, 58, 0, 255, 0, 255);
+    /* DEC-130: TEXRECT quads take PRIM/ENV from the draw. */
+    expect("material quad uses PRIM/ENV", 260, 216, 200, 150, 40, 255);
+    /* DEC-130: S clamps but T repeats: T = -4 texels wraps to row 12. */
+    expect("mesh T repeats while S clamps", 280, 166, 0, 255, 0, 255);
 
     printf("edge: destroyed mesh handle logged %d time(s) (want 1), "
            "zero handle logged %d time(s) (want 1), other messages %d\n",

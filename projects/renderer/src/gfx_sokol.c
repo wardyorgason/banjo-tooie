@@ -247,6 +247,11 @@ typedef struct {
      * (cap_1134 seq 1872, T = 73.5..88 on a 64-row texture). */
     sg_sampler smpRepeat, smpMirror, smpClamp, smpPoint;
     sg_sampler smpPointWrap[3][3];   /* indexed by BtWrap: repeat, mirror, clamp */
+    /* DEC-130: the filtered sampler per wrap pair too. A mesh picked one
+     * linear sampler from wrapS and used it for both axes, so a tile that
+     * clamps S and repeats T clamped T as well: the intro rain (cms=2, cmt=0,
+     * T = -29.5..-13.6 texels) read row 0, whose alpha is 0, and vanished. */
+    sg_sampler smpLinearWrap[3][3];
 
     sg_pipeline presentPip;      /* T7 web: canvas blit, built on first use */
     sg_buffer presentVb, presentIb;
@@ -1536,6 +1541,16 @@ void bt_draw_quad(BtTex t, BtTex palette, float x, float y, float w, float h,
 void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
                            float s0, float t0, float s1, float t1,
                            const uint8_t rgba[4]) {
+    static const uint8_t white[4] = { 255, 255, 255, 255 };
+
+    bt_draw_material_quad_pe(m, x, y, w, h, s0, t0, s1, t1, rgba, white, white);
+}
+
+/* DEC-130: see bt_gfx.h. */
+void bt_draw_material_quad_pe(BtMaterial m, float x, float y, float w, float h,
+                              float s0, float t0, float s1, float t1,
+                              const uint8_t rgba[4], const uint8_t prim[4],
+                              const uint8_t env[4]) {
     DrawCmd *c;
     if (w <= 0.0f || h <= 0.0f) return;
     if (!G.inited || m.id == 0 || m.id > (uint32_t)G.nMat || !G.mat[m.id - 1].alive) {
@@ -1562,8 +1577,8 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
     c->mdesc.uvScale[1] = (t1 - t0) * 32.0f;
     c->mdesc.uvOffset[0] = s0;
     c->mdesc.uvOffset[1] = t0;
-    c->prim = 0xFFFFFFFFu;
-    c->env = 0xFFFFFFFFu;
+    c->prim = packRGBA(prim);
+    c->env = packRGBA(env);
     c->shade = packRGBA(rgba);
     c->quadX = x;
     c->quadY = y;
@@ -1932,6 +1947,14 @@ static sg_sampler pointWrapSampler(BtWrap s, BtWrap t) {
     return G.smpPointWrap[si][ti];
 }
 
+static sg_sampler linearWrapSampler(BtWrap s, BtWrap t) {
+    int si = (int)s, ti = (int)t;
+
+    if (si < 0 || si > 2) si = 0;
+    if (ti < 0 || ti > 2) ti = 0;
+    return G.smpLinearWrap[si][ti];
+}
+
 static int texWidthOf(uint32_t id) {
     if (id != 0 && id <= (uint32_t)G.nTex && G.tex[id - 1].alive) {
         return G.tex[id - 1].w;
@@ -2150,9 +2173,8 @@ static void replay(void) {
             }));
         } else {
             MeshSlot *s = &G.mesh[c->mesh - 1];
-            sg_sampler wrap = (m->wrapS == BT_WRAP_CLAMP) ? G.smpClamp
-                            : (m->wrapS == BT_WRAP_MIRROR) ? G.smpMirror
-                                                           : G.smpRepeat;
+            /* DEC-130: per-axis wrap (see smpLinearWrap). */
+            sg_sampler wrap = linearWrapSampler(m->wrapS, m->wrapT);
             /* DEC-124: the CI index stream samples nearest (no filtering) but
              * with the tile's per-axis wrap, so the clamped point sampler no
              * longer collapses an out-of-window ST to the edge texel. */
@@ -2299,6 +2321,10 @@ int bt_init(const BtInitDesc *d) {
                 G.smpPointWrap[wi][wj] = sg_make_sampler(&(sg_sampler_desc){
                     .min_filter = SG_FILTER_NEAREST,
                     .mag_filter = SG_FILTER_NEAREST,
+                    .wrap_u = wrapOf[wi], .wrap_v = wrapOf[wj] });
+                G.smpLinearWrap[wi][wj] = sg_make_sampler(&(sg_sampler_desc){
+                    .min_filter = SG_FILTER_LINEAR,
+                    .mag_filter = SG_FILTER_LINEAR,
                     .wrap_u = wrapOf[wi], .wrap_v = wrapOf[wj] });
             }
         }

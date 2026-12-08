@@ -66,7 +66,10 @@ static void cb_fillrect(void *user, int ulx, int uly, int lrx, int lry,
      * replayed after it and paint over it. GLideN64 draws in display-list order
      * (gDPFillRectangle executes as it decodes), so queue the triangles first. */
     frame_geom_flush();
-    frame_rdp_mark_draw(f);
+    /* DEC-130: a fill into the z image is a depth clear; no colour target is
+     * drawn, so none may be read back over RDRAM (frame_rdp_fill_rdram). */
+    if (!frame_rdp_fill_is_zimage(f))
+        frame_rdp_mark_draw(f);
     f->stats.fillrects++;
     frame_rdp_fillrect(f, ulx, uly, lrx, lry, st);
 }

@@ -136,6 +136,12 @@ void frame_rdp_setzimg(FrameCtx *f, uint32_t addr);
  * colour (0xfffcfffc) clears depth instead of painting the colour target
  * (gDP.cpp:33-36, :797-835; RSP.cpp:234). Exposed for the ctest. */
 int frame_rdp_fill_is_depth_clear(uint32_t fillWord, int cycle);
+/* DEC-130: the colour image is the z image (a fill there is a depth clear),
+ * and the RDRAM write of such a fill: the fill word over the scissored
+ * rectangle (inclusive lower-right edge), as GLideN64's fillRDRAM. */
+int frame_rdp_fill_is_zimage(const FrameCtx *f);
+void frame_rdp_fill_rdram(FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                          uint32_t fillWord);
 void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry);
 int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
                           int includeLast, int *x, int *y, int *w, int *h);

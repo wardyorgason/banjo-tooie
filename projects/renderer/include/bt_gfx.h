@@ -185,6 +185,13 @@ void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]);
 void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
                            float s0, float t0, float s1, float t1,
                            const uint8_t rgba[4]);
+/* DEC-130: the same quad with the draw's G_SETPRIMCOLOR / G_SETENVCOLOR, which
+ * the material's combiner reads as PRIM and ENV (bt_draw_material_quad passes
+ * white for both). */
+void bt_draw_material_quad_pe(BtMaterial m, float x, float y, float w, float h,
+                              float s0, float t0, float s1, float t1,
+                              const uint8_t rgba[4], const uint8_t prim[4],
+                              const uint8_t env[4]);
 
 /* effects */
 void bt_copy_screen_to_tex(BtTex dst);           /* freeze frame, bubble lens */

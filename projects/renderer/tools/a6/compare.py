@@ -49,6 +49,23 @@ meaning, so the history stays comparable):
              registers plus its SETCIMG by model_oracle_compare.vi_source_rect,
              then resized to 304x228 with BOX. The same crop the model oracle
              applies to side B.
+
+DEC-131 adds region scores as the last columns (all earlier columns keep
+their index and meaning, so old tables stay comparable). A whole-frame mean
+hides a wrong small region: a TEXRECT bug that broke every glyph of the
+title-screen text did not move Bcrop (cap_1280 16.64 with the bug, 16.63
+without). Each score is computed twice, once on the Bcrop alignment and
+once on the Bsrc alignment (each with its own flip from the table):
+  worst32  : the highest mean-abs-diff (channel mean) of any 32x32 tile, with
+             the tile's top-left corner. Tiles step by 16 px and the last
+             row/column is aligned to the image edge, so every pixel is in a
+             full 32x32 tile.
+  band170  : the mean-abs-diff (channel mean) of rows 170..227 (the bottom
+             band, where the title and file-select text sits).
+Small features such as text need the two sides aligned to the pixel; Bcrop
+is a few pixels off, so its region scores mostly measure that offset. Read
+the Bsrc ones unless Bsrc itself is broken for the capture (a Bsrc mean far
+above Bcrop's means its VI source rect is wrong).
 """
 import os
 import struct
@@ -72,6 +89,8 @@ TABLE = os.environ.get("TABLE", os.path.join(BDIR, "table.txt"))
 
 DST_W, DST_H = 304, 228             # both sides compared at 304x228
 BLACK = 8                           # "near black" threshold per channel
+TILE, TILE_STEP = 32, 16            # DEC-131 region score tiles
+BAND_Y0 = 170                       # DEC-131 bottom band: rows 170..227
 
 
 def parse_events(path):
@@ -204,13 +223,38 @@ def best_flip(a_rect, b_target):
     return best, scores, per, p16, cov
 
 
+FLIPS = {"none": lambda a: a, "vert": lambda a: a[::-1, :, :],
+         "horiz": lambda a: a[:, ::-1, :], "both": lambda a: a[::-1, ::-1, :]}
+
+
+def tile_starts(n):
+    """Tile origins along an axis of n px: every TILE_STEP, plus n-TILE."""
+    xs = list(range(0, n - TILE + 1, TILE_STEP))
+    if xs[-1] != n - TILE:
+        xs.append(n - TILE)
+    return xs
+
+
+def region_scores(a, b):
+    """DEC-131: (worst 32x32 tile mean-abs-diff, (x, y), bottom-band mean)."""
+    d = np.abs(a.astype(np.int16) - b.astype(np.int16)).mean(axis=2)
+    worst, at = -1.0, (0, 0)
+    for y in tile_starts(d.shape[0]):
+        for x in tile_starts(d.shape[1]):
+            m = float(d[y:y + TILE, x:x + TILE].mean())
+            if m > worst:
+                worst, at = m, (x, y)
+    return worst, at, float(d[BAND_Y0:, :].mean())
+
+
 def fmt3(per):
     return "%.2f/%.2f/%.2f" % (per[0], per[1], per[2])
 
 
 def err_row(name):
-    # name, VI, rect, fA, fB, scale, variants, 6 legacy metric cells, 4 Bsrc
-    return [name] + ["-"] * 6 + ["ERR"] * 6 + ["-"] * 4
+    # name, VI, rect, fA, fB, scale, variants, 6 legacy metric cells, 4 Bsrc,
+    # 4 DEC-131 region cells
+    return [name] + ["-"] * 6 + ["ERR"] * 6 + ["-"] * 4 + ["-"] * 4
 
 
 def main():
@@ -273,6 +317,9 @@ def main():
         fA, _, perA, p16A, covA = best_flip(a_rect, b_crop)
         fB, _, perB, p16B, covB = best_flip(a_rect, b_stretch)
         fS, _, perS, p16S, covS = best_flip(a_rect, b_src)
+        # DEC-131: region scores on the Bcrop and Bsrc alignments.
+        wC, atC, bandC = region_scores(FLIPS[fA](a_rect), b_crop)
+        wS, atS, bandS = region_scores(FLIPS[fS](a_rect), b_src)
         rows.append([name,
                      "%s (VI %d, %s)" % (os.path.basename(apath), vi, note),
                      "(%d,%d,%d,%d)" % rect,
@@ -282,13 +329,17 @@ def main():
                      + ("; Bsrc %s" % (src_rect,)),
                      fmt3(perA), "%.2f" % p16A, "%.2f" % covA,
                      fmt3(perB), "%.2f" % p16B, "%.2f" % covB,
-                     fS, fmt3(perS), "%.2f" % p16S, "%.2f" % covS])
+                     fS, fmt3(perS), "%.2f" % p16S, "%.2f" % covS,
+                     "%.2f (%d,%d)" % ((wC,) + atC), "%.2f" % bandC,
+                     "%.2f (%d,%d)" % ((wS,) + atS), "%.2f" % bandS])
 
     hdr = ("capture | side-A frame (file, VI, match) | VI rect | "
            "flip Bcrop | flip Bstretch | side-A scale | variants | "
            "Bcrop mean R/G/B | Bcrop %>16 | Bcrop %cov | "
            "Bstretch mean R/G/B | Bstretch %>16 | Bstretch %cov | "
-           "flip Bsrc | Bsrc mean R/G/B | Bsrc %>16 | Bsrc %cov")
+           "flip Bsrc | Bsrc mean R/G/B | Bsrc %>16 | Bsrc %cov | "
+           "Bcrop worst32 (x,y) | Bcrop band170 | "
+           "Bsrc worst32 (x,y) | Bsrc band170")
     lines = [hdr, "-" * len(hdr)]
     for r in rows:
         lines.append(" | ".join(str(x) for x in r))
@@ -313,6 +364,17 @@ def main():
     if msrc:
         lines.append("median mean-abs-diff (channel mean): Bsrc=%.2f "
                      "(VI source rect crop)" % float(np.median(msrc)))
+    # DEC-131: region scores (columns 17-20): medians and the worst capture.
+    for label, iw in (("Bcrop", 17), ("Bsrc", 19)):
+        reg = [(float(r[iw].split()[0]), float(r[iw + 1]), r[0])
+               for r in rows if r[iw] != "-"]
+        if reg:
+            worst = max(reg)
+            lines.append("median %s worst32=%.2f band170=%.2f; max worst32=%.2f "
+                         "(%s)" % (label,
+                                   float(np.median([x[0] for x in reg])),
+                                   float(np.median([x[1] for x in reg])),
+                                   worst[0], worst[2]))
     if errs:
         lines.append("")
         lines.append("ERRORS:")
