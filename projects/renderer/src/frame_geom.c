@@ -63,6 +63,14 @@ typedef struct {
     int count;                 /* indices in this batch */
     int scissorX, scissorY, scissorW, scissorH;
     int scissorRefW, scissorRefH;
+    /* DEC-123: the colour image bound when this batch's triangles were decoded.
+     * The batch is flushed later (frame_geom_flush before a rectangle), by which
+     * time the RDP may have moved to another colour image, and the backend
+     * draws whatever target is bound - so flush_task rebinds this one. GLideN64
+     * attributes a draw to gDP.colorImage as it decodes (RSP.cpp /
+     * GraphicsDrawer::drawScreenSpaceTriangles), never to the image current at
+     * flush time. */
+    uint32_t colorAddr;
 } Batch;
 
 static struct {
@@ -220,6 +228,15 @@ static void build_model(FrameCtx *f, int mtxIndex, float out[16])
         }
     }
     if (G.viewportSet && f->width > 0 && f->height > 0) {
+        /* DEC-123 Fix B: this fold must divide by the FRAME width, not the
+         * colour image's. The backend maps NDC through a GL viewport that is
+         * exactly f->width (G.viewportW = G.frameW * scale in bt_frame_begin),
+         * so ndc' = sx*ndc + tx followed by the viewport lands at
+         * px = vscale/8 * (ndc + 1) - GLideN64's vtrans/4 + ndc*vscale/4 for
+         * vscale = 608 -> the colour image's columns 0..304 exactly. Folding by
+         * the colour image's width instead would map NDC to 320 columns and
+         * stretch every triangle 320/304 past the image. (The defect was only
+         * in the SCISSOR reference - see frame_rdp_scissor / batch scissorRefW.) */
         float sx = (float)G.vscale[0] / (2.0f * (float)f->width);
         float sy = (float)G.vscale[1] / (2.0f * (float)f->height);
         float tx = (float)G.vtrans[0] / (2.0f * (float)f->width) - 1.0f;
@@ -349,6 +366,14 @@ static void flush_task(void)
     for (i = 0; i < G.nb; i++) {
         const Batch *b = &G.batches[i];
 
+        /* DEC-123 (variant A2): draw this batch into the colour image its
+         * triangles decoded under, not whatever image the RDP has moved on to
+         * by flush time. A mid-task SETCIMG (an offscreen I8 mask buffer)
+         * otherwise makes the backend queue these meshes against the wrong
+         * target and the frame loses them (A1, measured: A6 matching median
+         * 24.72 vs 17.35 with this routing). When no target holds that
+         * address, keep the current binding (frame_rdp_bind_color returns 0). */
+        frame_rdp_bind_color(G.owner, b->colorAddr);
         bt_scissor_scaled(b->scissorX, b->scissorY, b->scissorW, b->scissorH,
                           b->scissorRefW, b->scissorRefH);
         /* DEC-125: report the viewport z so the draw's gl_Position folds it in
@@ -366,6 +391,10 @@ static void flush_task(void)
         bt_draw_mesh_fog(mesh, i, b->model, b->prim, b->env,
                          b->frameFog, b->fogMul, b->fogOff, b->fogColor);
     }
+    /* DEC-123: the rebinds above left the last batch's colour image bound, but
+     * the rectangle that triggered this flush must draw into the image the RDP
+     * is on (the one setcimg selected last). Put it back. */
+    frame_rdp_bind_current(G.owner);
     reset_task();
     bt_phase(BT_PHASE_FLUSH_TASK_END, 0);
 }
@@ -374,9 +403,11 @@ static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
                          const uint8_t prim[4], const uint8_t env[4],
                          int frameFog, float mul, float off, const uint8_t fog[4],
                          float primDepth, int zsrc,
-                         int scissorX, int scissorY, int scissorW, int scissorH)
+                         int scissorX, int scissorY, int scissorW, int scissorH,
+                         uint32_t colorAddr)
 {
     return b->mat.id == m.id &&
+           b->colorAddr == colorAddr &&
            b->scissorX == scissorX && b->scissorY == scissorY &&
            b->scissorW == scissorW && b->scissorH == scissorH &&
            memcmp(b->model, model, sizeof(b->model)) == 0 &&
@@ -595,7 +626,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     if (G.nb == 0 || !batch_matches(&G.batches[G.nb - 1], m, model, prim, env,
                                      frameFog, fogMul, fogOff, fogColor,
                                      primDepth, zsrc,
-                                     sx, sy, sw, sh) ||
+                                     sx, sy, sw, sh, f->colorImageAddr) ||
         G.nv + 3 > FG_MAX_VERTS) {
         if (reserve_batch() != 0) {
             G.dropped++;
@@ -616,7 +647,16 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         b->count = 0;
         b->scissorX = sx; b->scissorY = sy;
         b->scissorW = sw; b->scissorH = sh;
-        b->scissorRefW = f->width; b->scissorRefH = f->height;
+        /* DEC-123 Fix B: gDP.scissor is in colour-image pixels (GLideN64's
+         * updateScissor applies it to the buffer 1:1), so the reference the
+         * backend scales by is the colour image's width, not the frame's -
+         * scaling 304 against 320 clipped every draw at column 288. The colour
+         * image has no height field (SETCIMG carries none); its rows span the
+         * frame, so the height reference is the frame's. */
+        b->scissorRefW = f->colorImageWidth > 0 ? f->colorImageWidth : f->width;
+        b->scissorRefH = f->height;
+        /* DEC-123: the colour image these triangles decode under (see Batch). */
+        b->colorAddr = f->colorImageAddr;
     }
     b = &G.batches[G.nb - 1];
     if (reserve_verts(3) != 0 || reserve_idx(3) != 0) {
@@ -734,7 +774,11 @@ void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h)
     G.scissorX = x; G.scissorY = y;
     G.scissorW = x1 > x ? x1 - x : 0;
     G.scissorH = y1 > y ? y1 - y : 0;
-    G.scissorRefW = f->width; G.scissorRefH = f->height;
+    /* DEC-123 Fix B: the scissor reference is the colour image (its width,
+     * whose rows span the frame), so the backend maps gDP.scissor 1:1 into
+     * the colour image's target instead of scaling it against the frame. */
+    G.scissorRefW = f->colorImageWidth > 0 ? f->colorImageWidth : f->width;
+    G.scissorRefH = f->height;
     G.scissorSet = 1;
 }
 

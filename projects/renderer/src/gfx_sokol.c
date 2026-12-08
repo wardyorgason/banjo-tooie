@@ -1409,7 +1409,11 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
-    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
+    /* DEC-123 Fix B: keep the reference bt_scissor_scaled stored (the frame
+     * layer passes the colour image's width; a bare bt_scissor passes the
+     * frame's), instead of hardcoding the frame width. */
+    c->scissorRefW = G.scissorRefW > 0 ? G.scissorRefW : G.frameW;
+    c->scissorRefH = G.scissorRefH > 0 ? G.scissorRefH : G.frameH;
     c->mesh = m.id;
     c->submesh = submesh;
     if (model) {
@@ -1551,7 +1555,9 @@ void bt_draw_material_quad(BtMaterial m, float x, float y, float w, float h,
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
-    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
+    /* DEC-123 Fix B: the reference bt_scissor_scaled stored (see drawMeshCommon). */
+    c->scissorRefW = G.scissorRefW > 0 ? G.scissorRefW : G.frameW;
+    c->scissorRefH = G.scissorRefH > 0 ? G.scissorRefH : G.frameH;
     c->mdesc.uvScale[0] = (s1 - s0) * 32.0f;
     c->mdesc.uvScale[1] = (t1 - t0) * 32.0f;
     c->mdesc.uvOffset[0] = s0;
@@ -1579,7 +1585,9 @@ void bt_draw_fill(int x, int y, int w, int h, const uint8_t rgba[4]) {
     c->scissorOn = G.scissorOn;
     c->scissorX = G.scissorX; c->scissorY = G.scissorY;
     c->scissorW = G.scissorW; c->scissorH = G.scissorH;
-    c->scissorRefW = G.frameW; c->scissorRefH = G.frameH;
+    /* DEC-123 Fix B: the reference bt_scissor_scaled stored (see drawMeshCommon). */
+    c->scissorRefW = G.scissorRefW > 0 ? G.scissorRefW : G.frameW;
+    c->scissorRefH = G.scissorRefH > 0 ? G.scissorRefH : G.frameH;
     defaultMaterial(&c->mdesc);
     c->mdesc.combiner = BT_CC_TEX_PRIM_ENV;
     c->mdesc.blend = BT_BLEND_OPAQUE;

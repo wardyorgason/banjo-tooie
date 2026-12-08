@@ -512,6 +512,46 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame_geom_edge PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME frame_geom_edge COMMAND test_frame_geom_edge)
+
+    # DEC-123: draw order and colour-image routing. A rectangle decoded after a
+    # triangle in the same task must end up on top of it (triangles are batched
+    # until flush time; frame.c flushes before every rectangle), and a batch
+    # must be drawn into the colour image its triangles decoded under (frame_geom
+    # records each batch's colorAddr, flush_task rebinds it through
+    # frame_rdp_bind_color). Needs EGL (bt_gfx) like test_frame_geom.
+    add_executable(test_frame_draworder "${BT_ROOT}/tests/test_frame_draworder.c")
+    target_link_libraries(test_frame_draworder PRIVATE btframe gbidecode)
+    target_include_directories(test_frame_draworder PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_draworder PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_draworder PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_draworder COMMAND test_frame_draworder)
+
+    # DEC-123 Fix B: the scissor maps 1:1 to the colour image's dimensions, so
+    # content reaches column 303 and the image's last row (the backend used to
+    # scale gDP.scissor against the 320-wide frame and clip everything past
+    # column 288). Needs EGL (bt_gfx) like test_frame_geom.
+    add_executable(test_frame_imgwidth "${BT_ROOT}/tests/test_frame_imgwidth.c")
+    target_link_libraries(test_frame_imgwidth PRIVATE btframe gbidecode)
+    target_include_directories(test_frame_imgwidth PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_imgwidth PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_imgwidth PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME frame_imgwidth COMMAND test_frame_imgwidth)
 endif()
 
 # --- cap_matrix (DEC-121): the model-oracle capture's matrix writer ---------

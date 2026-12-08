@@ -106,6 +106,32 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width)
     }
 }
 
+/* DEC-123: rebind the target that holds colour image `addr`, for flush_task,
+ * which draws batches whose triangles decoded under a different colour image
+ * than the one bound at flush time. Returns 1 when a target exists for addr. */
+int frame_rdp_bind_color(FrameCtx *f, uint32_t addr)
+{
+    int i;
+
+    if (!f || addr == 0) return 0;
+    for (i = 0; i < f->rdpTargetCount; i++)
+        if (f->rdpTargetAddrs[i] == addr) {
+            bt_target_bind(f->rdpTargets[i]);
+            return 1;
+        }
+    return 0;
+}
+
+/* DEC-123: rebind the target for the colour image setcimg currently selects.
+ * flush_task rebinds each batch's colour image while drawing (see
+ * frame_rdp_bind_color), so it must put back the image the RDP is on before
+ * the rectangle that triggered the flush draws. */
+void frame_rdp_bind_current(FrameCtx *f)
+{
+    if (!f) return;
+    bind_target(f, f->colorImageAddr, f->colorImageWidth);
+}
+
 /* DEC-95: G_SETFILLCOLOR's word is a texel in the colour image's format, not
  * four RGBA8 bytes. GLideN64 expands it in gDPGetFillColor (gDP.cpp:268-282):
  * 5551 when the image is 16-bit or narrower (siz < 3), RGBA8 otherwise.
@@ -170,11 +196,16 @@ static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
         frame_rdp_rect_bounds(f, ulx, uly, lrx, zeroHeight ? lry + 1 : lry,
                               includeLast, &x, &y, &w, &h);
     }
+    /* DEC-123 Fix B: the scissor reference is the colour image's width (its
+     * rows span the frame) so the backend maps gDP.scissor 1:1 into the
+     * colour image's target; scaling 304 against the frame's 320 clipped
+     * every draw at column 288. */
     bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
                       f->scissorSet ? f->scissorN64Y : 0,
                       f->scissorSet ? f->scissorN64W : f->width,
                       f->scissorSet ? f->scissorN64H : f->height,
-                      f->width, f->height);
+                      f->colorImageWidth > 0 ? f->colorImageWidth : f->width,
+                      f->height);
     if (w <= 0 || h <= 0) return;
     frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
     frame_rdp_fill_color(fillWord, f->colorImageSize, color);
@@ -248,11 +279,13 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
      * types' (see the two helpers above, GLideN64 gDP.cpp:886-891). */
     dsdx = frame_rdp_texrect_dsdx(dsdx, cycle);
     frame_rdp_texrect_bounds(f, ulx, uly, lrx, lry, cycle, &x, &y, &w, &h);
+    /* DEC-123 Fix B: scissor reference = the colour image (see fill_rect_draw). */
     bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
                       f->scissorSet ? f->scissorN64Y : 0,
                       f->scissorSet ? f->scissorN64W : f->width,
                       f->scissorSet ? f->scissorN64H : f->height,
-                      f->width, f->height);
+                      f->colorImageWidth > 0 ? f->colorImageWidth : f->width,
+                      f->height);
     if (w <= 0 || h <= 0) return;
     frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
     /* S/T are S10.5, derivatives are S5.10 per screen pixel. */
@@ -265,12 +298,21 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
         tmp = s1; s1 = s0; s0 = tmp;
         tmp = t1; t1 = t0; t0 = tmp;
     }
-    bt_draw_material_quad(m, (float)x, (float)y, (float)w, (float)h,
-                          s0 / (float)texSize[0],
-                          t0 / (float)texSize[1],
-                          s1 / (float)texSize[0],
-                          t1 / (float)texSize[1],
-                          (const uint8_t[]){255,255,255,255});
+    /* DEC-123 diagnostic: BT_TEXRECT_MARKER=1 replaces every TEXRECT's textured
+     * quad with a solid red fill over the same screen rectangle, so a run can
+     * answer "did this rectangle's geometry reach the target, and where?" without
+     * reasoning about textures, combiners or UVs. Nothing else changes; the env
+     * var is read per draw so a single replay can be run both ways. */
+    if (getenv("BT_TEXRECT_MARKER")) {
+        bt_draw_fill(x, y, w, h, (const uint8_t[]){255,0,0,255});
+    } else {
+        bt_draw_material_quad(m, (float)x, (float)y, (float)w, (float)h,
+                              s0 / (float)texSize[0],
+                              t0 / (float)texSize[1],
+                              s1 / (float)texSize[0],
+                              t1 / (float)texSize[1],
+                              (const uint8_t[]){255,255,255,255});
+    }
     /* DEC-124: a rectangle whose S or T span is under one texel of a larger
      * texture shows one line of it. G_TEXTURE does not scale a TEXRECT (GLideN64
      * applies uTexScale only to triangles, glsl_CombinerProgramBuilder*), so the
@@ -744,6 +786,9 @@ void frame_rdp_scissor(FrameCtx *f, int ulx, int uly, int lrx, int lry)
     f->scissorN64W = (lrx - ulx) >> 2;
     f->scissorN64H = (lry - uly) >> 2;
     f->scissorSet = 1;
+    /* DEC-123 Fix B: scissor reference = the colour image, mapped 1:1. */
     bt_scissor_scaled(f->scissorN64X, f->scissorN64Y,
-                      f->scissorN64W, f->scissorN64H, f->width, f->height);
+                      f->scissorN64W, f->scissorN64H,
+                      f->colorImageWidth > 0 ? f->colorImageWidth : f->width,
+                      f->height);
 }

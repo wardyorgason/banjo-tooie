@@ -109,6 +109,14 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2]);
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width);
+/* DEC-123: rebind the target holding colour image `addr` (1 when one exists).
+ * flush_task uses it to draw each batch into the colour image its triangles
+ * decoded under, not whatever image is current at flush time. */
+int frame_rdp_bind_color(FrameCtx *f, uint32_t addr);
+/* DEC-123: rebind the colour image setcimg selected (see frame_rdp.c).
+ * flush_task calls it after its per-batch rebinds so the rectangle that
+ * triggered the flush draws into the image the RDP is on. */
+void frame_rdp_bind_current(FrameCtx *f);
 void frame_rdp_present(FrameCtx *f);
 int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
 /* DEC-86: pack readback RGBA into the RDRAM copy as the colour image's format

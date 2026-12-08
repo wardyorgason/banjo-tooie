@@ -60,6 +60,12 @@ static void cb_fillrect(void *user, int ulx, int uly, int lrx, int lry,
                         const GbiState *st)
 {
     FrameCtx *f = (FrameCtx *)user;
+    /* DEC-123: triangles are batched until the task's end (frame_geom_flush in
+     * frame_geom_end), but a rectangle draws immediately, so without this flush
+     * every triangle queued before the rectangle in the display list would be
+     * replayed after it and paint over it. GLideN64 draws in display-list order
+     * (gDPFillRectangle executes as it decodes), so queue the triangles first. */
+    frame_geom_flush();
     frame_rdp_mark_draw(f);
     f->stats.fillrects++;
     frame_rdp_fillrect(f, ulx, uly, lrx, lry, st);
@@ -75,6 +81,9 @@ static void cb_texrect(void *user, int ulx, int uly, int lrx, int lry, int tile,
     const char *reason = "ok";
     uint32_t texAddr = 0;
 
+    /* DEC-123: same reason as cb_fillrect - the triangles batched so far must
+     * be queued before this rectangle, or they replay after it and cover it. */
+    frame_geom_flush();
     frame_rdp_mark_draw(f);
     f->stats.texrects++;
     m = frame_material_get_texrect(f, st, tile, texSize, &reason, &texAddr);
