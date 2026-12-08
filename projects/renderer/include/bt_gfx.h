@@ -143,6 +143,22 @@ void bt_draw_mesh(BtMesh m, int submesh, const float model[16],
 void bt_draw_mesh_fog(BtMesh m, int submesh, const float model[16],
                       const uint8_t prim[4], const uint8_t env[4],
                       int enabled, float mul, float off, const uint8_t fog[4]);
+/* DEC-125: set the depth uniform the NEXT recorded draw uses (gl_Position.z =
+ * clip.z*s2 + clip.w*(t2m1), matching GLideN64's viewport-z fragment mapping).
+ * Captured into the DrawCmd by drawMeshCommon, so it must be called before
+ * each bt_draw_mesh* whose draws should carry it; recorded 2D quads/fills keep
+ * the identity default set by pushCmd. s2 = 2*vscale[2]/1024,
+ * t2m1 = 2*vtrans[2]/1024 - 1 (identity (1,0) when no viewport was received).
+ *
+ * KNOWN LIMITATION (DEC-125, not implemented): when othermodeL bit 2 selects
+ * G_ZS_PRIM, GLideN64 writes the constant gDP.primDepth.z as the fragment
+ * depth instead of the mapped vertex depth (glsl_CombinerProgramBuilderCommon
+ * writeDepth: uDepthSource != 0 -> uPrimDepth). primDepth and zsrc are decoded
+ * and carried here for that purpose, but the shader still uses the vertex
+ * depth; no measured capture issues G_SETPRIMDEPTH (0xEE), so this cannot
+ * affect the current captures. Adding it needs a fragment-stage gl_FragDepth
+ * (or a vertex-stage constant) gated on zsrc. */
+void bt_depth_uniform(float s2, float t2m1, float primDepth, int zsrc);
 /* Added by T6: same as bt_draw_mesh but returns an error code, so callers can
  * check limits (nBones > 64 fails; invalid handles are ignored and logged). */
 int  bt_draw_mesh_checked(BtMesh m, int submesh, const float model[16],

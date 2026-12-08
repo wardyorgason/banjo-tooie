@@ -48,6 +48,13 @@ typedef struct {
     uint8_t prim[4], env[4], blend[4];
     int cms, cmt;
     int maskS, maskT;          /* A5: RDP tile mask; part of the frame cache key */
+    /* DEC-125: G_SETPRIMDEPTH's z (GLideN64 gDP.primDepth.z). The constant
+     * fragment depth when othermodeL bit 2 selects G_ZS_PRIM, and the
+     * LEQUAL/LESS special case when it is exactly 1.0. Part of the key because
+     * material_build reads it; every key-fill path memsets the key first, and
+     * the viewers' files store no primDepth, so 0.0 (the gDPInfo default) is
+     * right for both. */
+    float primDepth;
 } BtMatKey;
 
 /* A material group: its key plus how many triangles it holds. */

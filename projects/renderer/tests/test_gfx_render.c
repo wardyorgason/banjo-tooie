@@ -298,6 +298,23 @@ static const BtVertex SKIN_V[8] = {
 static const uint16_t QUAD_I[6] = { 0, 1, 2, 0, 2, 3 };
 static const uint16_t SKIN_I[12] = { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 };
 
+/* DEC-125: the depth-fold probe, one quad per colour at clip z = 1 (the ortho
+ * camera passes z through, so ndc z = 1 = the far plane). Drawn into the empty
+ * region x 216..304, y 8..68. Untextured vertex colours, like SKIN_V. */
+static const BtVertex FOLD_V_GREEN[4] = {
+    { { 216, 8, 1 },  0, 0, { 0, 0 }, { 0, 255, 0, 255 } },
+    { { 304, 8, 1 },  0, 0, { 0, 0 }, { 0, 255, 0, 255 } },
+    { { 304, 68, 1 }, 0, 0, { 0, 0 }, { 0, 255, 0, 255 } },
+    { { 216, 68, 1 }, 0, 0, { 0, 0 }, { 0, 255, 0, 255 } },
+};
+
+static const BtVertex FOLD_V_RED[4] = {
+    { { 216, 8, 1 },  0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
+    { { 304, 8, 1 },  0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
+    { { 304, 68, 1 }, 0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
+    { { 216, 68, 1 }, 0, 0, { 0, 0 }, { 255, 0, 0, 255 } },
+};
+
 static void base_material(BtMaterialDesc *m) {
     memset(m, 0, sizeof(*m));
     m->combiner = BT_CC_TEX_PRIM_ENV;
@@ -345,6 +362,7 @@ int main(void) {
     BtMaterialDesc dAlpha, dFog, dSkin, dCiWrap, dCiBlend;
     BtMaterial mAlpha, mFog, mSkin, mCiWrap, mCiBlend;
     BtMesh meshAlpha, meshFog, meshSkin, meshDead;
+    BtMesh meshFoldGreen, meshFoldRed;
     uint16_t subFirst[2] = { 0, 6 };
     uint16_t subFirstSkin[2] = { 0, 12 };
     float bones[2][16];
@@ -576,10 +594,13 @@ int main(void) {
     meshFog = bt_mesh_create(FOG_V, 4, QUAD_I, 6, subFirst, &mFog, 1);
     meshSkin = bt_mesh_create(SKIN_V, 8, SKIN_I, 12, subFirstSkin, &mSkin, 1);
     meshDead = bt_mesh_create(QUAD_V, 4, QUAD_I, 6, subFirst, &mAlpha, 1);
+    meshFoldGreen = bt_mesh_create(FOLD_V_GREEN, 4, QUAD_I, 6, subFirst, &mSkin, 1);
+    meshFoldRed = bt_mesh_create(FOLD_V_RED, 4, QUAD_I, 6, subFirst, &mSkin, 1);
     if (texOpaque.id == 0 || texAlpha.id == 0 || texFog.id == 0 ||
         texBlend.id == 0 || texIdx.id == 0 || texPal.id == 0 ||
         meshAlpha.id == 0 || meshFog.id == 0 || meshSkin.id == 0 ||
-        meshDead.id == 0 || mAlpha.id == 0 || mFog.id == 0 || mSkin.id == 0) {
+        meshDead.id == 0 || meshFoldGreen.id == 0 || meshFoldRed.id == 0 ||
+        mAlpha.id == 0 || mFog.id == 0 || mSkin.id == 0) {
         fprintf(stderr, "test_gfx_render: resource creation failed\n");
         return 5;
     }
@@ -644,6 +665,19 @@ int main(void) {
                           3.0f / 32.0f, 1.0f / 32.0f, WHITE);
     bt_draw_material_quad(mCiBlend, 144, 200, 62, 32, 0.0f, 0.0f,
                           1.0f / 32.0f, 1.0f / 32.0f, WHITE);
+    /* DEC-125 depth-fold probe (region x 216..304, y 8..68, both quads at clip
+     * z = 1 = ndc far plane, zTest/zWrite on via mSkin):
+     *   green first with the viewport-z fold (s2 = 0.9980469, t2m1 = -0.0019531
+     *   = side A's vscale[2]/vtrans[2] = 511): its fragment depth is 0.998 and
+     *   the depth buffer becomes 0.998, not the 1.0 clear.
+     *   red second with the identity (no fold): its fragment depth is 1.0, so
+     *   the LEQUAL test passes only when the buffer still holds the 1.0 clear -
+     *   i.e. red shows if and only if the fold was NOT applied. The check wants
+     *   green. */
+    bt_depth_uniform(0.9980469f, -0.0019531f, 0.0f, 0);
+    bt_draw_mesh_checked(meshFoldGreen, 0, NULL, NULL, 0, WHITE, WHITE);
+    bt_depth_uniform(1.0f, 0.0f, 0.0f, 0);
+    bt_draw_mesh_checked(meshFoldRed, 0, NULL, NULL, 0, WHITE, WHITE);
 
     /* Edge cases: must return an error, log once per kind, and not crash. */
     rc = bt_draw_mesh_checked(meshSkin, 0, NULL, &bones65[0][0], 65, WHITE, WHITE);
@@ -709,6 +743,11 @@ int main(void) {
     /* 8: DEC-124 part 2 - the CI lookup filtered the two palette colours half
      *    way between index texel 0 (black) and 1 (white): 127.5, +/-2. */
     expect("CI4 blend at texel boundary", 159, 216, 127, 127, 127, 255);
+    /* DEC-125: the fold probe. Green (drawn first, folded depth 0.998) must
+     * still hold the pixel against the later red drawn at identity depth 1.0;
+     * without the fold the red LEQUAL test would pass on the 1.0 clear. */
+    expect("depth fold hides far draw", 250, 18, 0, 255, 0, 255);
+    expect("depth fold hides far draw 2", 260, 58, 0, 255, 0, 255);
 
     printf("edge: destroyed mesh handle logged %d time(s) (want 1), "
            "zero handle logged %d time(s) (want 1), other messages %d\n",

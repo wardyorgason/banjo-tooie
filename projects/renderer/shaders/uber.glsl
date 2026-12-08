@@ -19,6 +19,8 @@ layout(binding=0) uniform vs_params {
     vec4 vs_a;        // nBones, -, -, lodFrac
     vec4 vs_b;        // uvScale.xy, uvOffset.xy
     vec4 vs_c;        // F3DEX2 fog multiplier, offset, enable, reserved
+    vec4 vs_d;        // DEC-125 depth: 2s, 2t-1 (viewport z fold), primDepth, zsrc
+                      // defaults (1,0,0,0): gl_Position.z = clip.z unchanged
 };
 
 // BtVertex: pos int16[3] + bone u8 + pad u8 read as one short4 (w = bone,
@@ -40,7 +42,6 @@ void main() {
         p = bones[b] * p;
     }
     vec4 clip = viewProj * model * p;
-    gl_Position = clip;
     v_clipW = clip.w;
     v_rgba = a_rgba;
     if (vs_c.z > 0.5) {
@@ -48,6 +49,16 @@ void main() {
     }
     v_uv = vec2(a_uv) * vs_b.xy + vs_b.zw;   /* vs_b normalises S10.5 raw */
     v_lodFrac = vs_a.w;
+    /* DEC-125: fold the N64 viewport's z scale/translate into clip z, the way
+     * the x/y fold sits in the model matrix (frame_geom.c build_model).
+     * GLideN64 maps ndc z through (vscale[2], vtrans[2]) in the fragment stage
+     * (glsl_CombinerProgramBuilderCommon.cpp:1146, UniformFactoryCommon.cpp:514),
+     * so its written depth is s*ndc + t with s = vscale[2]/1024 and t =
+     * vtrans[2]/1024; bt's implicit GL mapping gives (ndc+1)/2, which lands the
+     * far plane at 1.0 = the depth clear value instead of side A's 0.998.
+     * Applied here rather than after the fog read above, which stays on the
+     * unfolded clip.z. Defaults vs_d = (1,0) leave gl_Position = clip. */
+    gl_Position = vec4(clip.xy, clip.z * vs_d.x + clip.w * vs_d.y, clip.w);
 }
 @end
 

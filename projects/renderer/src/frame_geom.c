@@ -55,6 +55,10 @@ typedef struct {
     int frameFog;
     float fogMul, fogOff;
     uint8_t fogColor[4];
+    /* DEC-125: G_SETPRIMDEPTH's z and the othermodeL ZSRCSEL bit (G_ZS_PRIM),
+     * carried so the backend's depth uniform names the right fragment depth. */
+    float primDepth;
+    int zsrc;
     int first;                 /* first index of this batch */
     int count;                 /* indices in this batch */
     int scissorX, scissorY, scissorW, scissorH;
@@ -347,6 +351,18 @@ static void flush_task(void)
 
         bt_scissor_scaled(b->scissorX, b->scissorY, b->scissorW, b->scissorH,
                           b->scissorRefW, b->scissorRefH);
+        /* DEC-125: report the viewport z so the draw's gl_Position folds it in
+         * the way GLideN64's fragment depth maps it (vscale[2], vtrans[2] /
+         * 1024 -> s*ndc + t, glsl_CombinerProgramBuilderCommon.cpp:1146). With
+         * no viewport (viewportSet clear) the identity (1,0) is passed and the
+         * fold is a no-op, as the x/y fold is in build_model. */
+        if (G.viewportSet) {
+            bt_depth_uniform(2.0f * (float)G.vscale[2] / 1024.0f,
+                             2.0f * (float)G.vtrans[2] / 1024.0f - 1.0f,
+                             b->primDepth, b->zsrc);
+        } else {
+            bt_depth_uniform(1.0f, 0.0f, b->primDepth, b->zsrc);
+        }
         bt_draw_mesh_fog(mesh, i, b->model, b->prim, b->env,
                          b->frameFog, b->fogMul, b->fogOff, b->fogColor);
     }
@@ -357,6 +373,7 @@ static void flush_task(void)
 static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
                          const uint8_t prim[4], const uint8_t env[4],
                          int frameFog, float mul, float off, const uint8_t fog[4],
+                         float primDepth, int zsrc,
                          int scissorX, int scissorY, int scissorW, int scissorH)
 {
     return b->mat.id == m.id &&
@@ -365,7 +382,8 @@ static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
            memcmp(b->model, model, sizeof(b->model)) == 0 &&
            memcmp(b->prim, prim, 4) == 0 &&
            memcmp(b->env, env, 4) == 0 && b->frameFog == frameFog &&
-           b->fogMul == mul && b->fogOff == off && memcmp(b->fogColor, fog, 4) == 0;
+           b->fogMul == mul && b->fogOff == off && memcmp(b->fogColor, fog, 4) == 0 &&
+           b->primDepth == primDepth && b->zsrc == zsrc;
 }
 
 /* ---------------------------------------------------------------------- API --- */
@@ -513,6 +531,8 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     uint8_t fogColor[4];
     int frameFog;
     float fogMul, fogOff;
+    float primDepth;
+    int zsrc;
     Batch *b;
     const float *lightModelview;
     int i;
@@ -561,6 +581,10 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     fogMul = (float)st->fogMul / 256.0f;
     fogOff = (float)st->fogOff / 256.0f;
     memcpy(fogColor, st->fog, 4);
+    /* DEC-125: G_SETPRIMDEPTH's z and the ZSRCSEL bit (G_ZS_PRIM when set,
+     * othermodeL bit 2; GBI.h:273,358). */
+    primDepth = st->primDepth;
+    zsrc = (st->othermodeL & 4u) != 0;
     if (st->geometryMode & G_LIGHTING) f->stats.litTris++;
     if (frameFog) f->stats.fogTris++;
     sx = G.scissorSet ? G.scissorX : 0;
@@ -570,6 +594,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
 
     if (G.nb == 0 || !batch_matches(&G.batches[G.nb - 1], m, model, prim, env,
                                      frameFog, fogMul, fogOff, fogColor,
+                                     primDepth, zsrc,
                                      sx, sy, sw, sh) ||
         G.nv + 3 > FG_MAX_VERTS) {
         if (reserve_batch() != 0) {
@@ -585,6 +610,8 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         b->fogMul = fogMul;
         b->fogOff = fogOff;
         memcpy(b->fogColor, fogColor, 4);
+        b->primDepth = primDepth;
+        b->zsrc = zsrc;
         b->first = G.ni;
         b->count = 0;
         b->scissorX = sx; b->scissorY = sy;

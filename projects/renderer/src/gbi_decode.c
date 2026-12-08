@@ -265,6 +265,10 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xE3: d->st.othermodeH=othermode_merge(d->st.othermodeH,w0,w1);break;
         case 0xEF: d->st.othermodeH=w0&0xffffffu;d->st.othermodeL=w1;break;
         case 0xFC:d->st.combine[0]=w0;d->st.combine[1]=w1;break;
+        /* DEC-125: G_SETPRIMDEPTH: z = w1[31:16], dz = w1[15:0]; primDepth.z
+         * = _FIXED2FLOAT(z,15) (gDP.cpp:114). The state is RDP (gDPInfo), so
+         * gbi_reset_task keeps it. */
+        case 0xEE:d->st.primDepth=(float)((w1>>16)&0xffffu)*(1.0f/32768.0f);break;
         case 0xFA: d->st.prim[0]=w1>>24;d->st.prim[1]=w1>>16;d->st.prim[2]=w1>>8;d->st.prim[3]=w1;d->st.primLodFrac=(uint8_t)(w0);break;
         case 0xFB: d->st.env[0]=w1>>24;d->st.env[1]=w1>>16;d->st.env[2]=w1>>8;d->st.env[3]=w1;break;
         case 0xF8: d->st.fog[0]=w1>>24;d->st.fog[1]=w1>>16;d->st.fog[2]=w1>>8;d->st.fog[3]=w1;break;

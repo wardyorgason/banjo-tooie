@@ -89,6 +89,7 @@ static void fill_key(BtMatKey *k, uint32_t *texPhys, uint32_t *tlutPhys,
     k->tlutAddr = st->tlutAddr;
     k->tlutCount = st->tlutCount;
     k->tlutMode = (int)((st->othermodeH >> 14) & 3);
+    k->primDepth = st->primDepth;
     memcpy(k->prim, st->prim, 4);
     memcpy(k->env, st->env, 4);
     memcpy(k->blend, st->blend, 4);

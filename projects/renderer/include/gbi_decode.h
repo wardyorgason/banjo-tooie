@@ -79,6 +79,12 @@ typedef struct {               /* material state at the time of a draw */
      * xyz[1] = (1,0,0), enabled). */
     float lookat[2][3];
     uint8_t lookatEnable;
+    /* DEC-125: G_SETPRIMDEPTH (0xEE) state, RDP half (survives gbi_reset_task
+     * like the other gDP registers). GLideN64's gDPSetPrimDepth stores
+     * _FIXED2FLOAT(z,15) = (w1>>16) * 3.0517578125e-05 (gDP.cpp:114, RDP.cpp:
+     * 169-173); the default is 0.0 (gDPInfo zero-init). It is the fragment depth
+     * when othermodeL bit 2 (G_MDSFT_ZSRCSEL) selects G_ZS_PRIM. */
+    float primDepth;
 } GbiState;
 
 /* DEC-96: N64 texture-coordinate generation (G_TEXTURE_GEN), following

@@ -337,6 +337,7 @@ static void build_key(const GbiState *st, BtMatKey *k, int *usable)
     k->tlutAddr = st->tlutAddr;
     k->tlutCount = st->tlutCount;
     k->tlutMode = (int)((st->othermodeH >> 14) & 3);
+    k->primDepth = st->primDepth;
     memcpy(k->blend, st->blend, 4);
 
     *usable = 0;

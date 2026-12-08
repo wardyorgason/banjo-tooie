@@ -194,6 +194,7 @@ typedef struct {
     uint32_t targetId;           /* target bound when the command was recorded */
     int scissorOn, scissorX, scissorY, scissorW, scissorH;
     int scissorRefW, scissorRefH;
+    float depth[4];            /* DEC-125: viewport-z fold (2s, 2t-1, primDepth, zsrc) */
     uint32_t quadVOff, quadIOff; /* assigned at flush time */
 } DrawCmd;
 
@@ -258,6 +259,12 @@ typedef struct {
      * NDC geometry computed from N64 coordinates lands on the physical target
      * through the scaled viewport. */
     int ndcScale;
+
+    /* DEC-125: the viewport-z depth fold for the NEXT recorded draw, captured
+     * into each DrawCmd by drawMeshCommon. Identity (1,0,...) until
+     * bt_depth_uniform says otherwise, so recorded quads/fills and frames with
+     * no viewport keep gl_Position = clip (the pre-fold behaviour). */
+    float depth[4];
 } BtState;
 
 static BtState G;
@@ -714,6 +721,9 @@ void bt_frame_begin(int width, int height, int widescreen) {
     identity(G.viewProj);
     G.perspNorm = 1.0f;
     G.fogOn = 0;
+    /* DEC-125: identity depth fold until the frame path reports a viewport. */
+    G.depth[0] = 1.0f;
+    G.depth[1] = G.depth[2] = G.depth[3] = 0.0f;
     G.traceOn = getenv("BT_GFX_TRACE") != NULL;   /* DEC-95 */
     G.cmdSeq = 0;
     if (G.traceOn) {
@@ -830,6 +840,7 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
     m.uvScale[1] = 1.0f;
     memset(&c, 0, sizeof(c));
     identity(c.model);
+    c.depth[0] = 1.0f;         /* DEC-125: no viewport-z fold for the blit */
     c.isQuad = 1;              /* identity viewProj, 1/32767 model, uv/32 */
     c.prim = 0xFFFFFFFFu;
     c.env = 0xFFFFFFFFu;
@@ -1300,6 +1311,12 @@ static DrawCmd *pushCmd(int kind) {
     memset(c, 0, sizeof(*c));
     c->kind = kind;
     c->seq = G.cmdSeq++;
+    /* DEC-125: no depth fold by default: the identity (1,0) leaves
+     * gl_Position = clip for quads, fills and any frame without a viewport;
+     * drawMeshCommon overwrites this from the depth uniform set by
+     * bt_depth_uniform. */
+    c->depth[0] = 1.0f;
+    c->depth[1] = 0.0f;
     return c;
 }
 
@@ -1406,6 +1423,8 @@ static int drawMeshCommon(BtMesh m, int submesh, const float model[16],
     }
     c->prim = packRGBA(prim);
     c->env = packRGBA(env);
+    /* DEC-125: capture the depth fold current when the draw was recorded. */
+    memcpy(c->depth, G.depth, sizeof(c->depth));
     c->mat = s->subMat[submesh];
     if (ovr) {
         c->mat = 0;
@@ -1427,6 +1446,20 @@ int bt_draw_mesh_checked(BtMesh m, int submesh, const float model[16],
                          const float *bonePalette, int nBones,
                          const uint8_t prim[4], const uint8_t env[4]) {
     return drawMeshCommon(m, submesh, model, bonePalette, nBones, prim, env, NULL);
+}
+
+/* DEC-125: the viewport-z depth fold the next recorded mesh draws use. The
+ * frame path calls this before each bt_draw_mesh_fog with the viewport z it
+ * last received; nothing calls it, so G.depth stays the identity (1,0) and the
+ * fold is a no-op. See bt_gfx.h. */
+void bt_depth_uniform(float s2, float t2m1, float primDepth, int zsrc) {
+    if (!G.inited) {
+        return;
+    }
+    G.depth[0] = s2;
+    G.depth[1] = t2m1;
+    G.depth[2] = primDepth;
+    G.depth[3] = zsrc != 0 ? 1.0f : 0.0f;
 }
 
 void bt_draw_mesh(BtMesh m, int submesh, const float model[16],
@@ -1782,6 +1815,7 @@ void bt_present(int width, int height) {
     m.uvScale[1] = 1.0f;
     memset(&c, 0, sizeof(c));
     identity(c.model);
+    c.depth[0] = 1.0f;         /* DEC-125: no viewport-z fold for the canvas blit */
     /* Take the quad path of applyUniforms: identity viewProj, model scale
      * 1/32767 and uv divided by 32. The mesh path would apply the model
      * camera and turn the full-screen quad into a pinprick sample. */
@@ -1951,6 +1985,11 @@ static void applyUniforms(const DrawCmd *c, const BtMaterialDesc *m) {
     vs.vs_c[0] = c->frameFogMul;
     vs.vs_c[1] = c->frameFogOff;
     vs.vs_c[2] = c->frameFog ? 1.0f : 0.0f;
+    /* DEC-125: viewport-z fold (gl_Position.z in the vertex stage). */
+    vs.vs_d[0] = c->depth[0];
+    vs.vs_d[1] = c->depth[1];
+    vs.vs_d[2] = c->depth[2];
+    vs.vs_d[3] = c->depth[3];
 
     memset(&fs, 0, sizeof(fs));
     buildFsParams(c, m, &fs.prim[0]);

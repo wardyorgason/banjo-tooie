@@ -123,4 +123,19 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
         check(receivedState.geometryMode==0,
               "DEC-116 list 2 does not see list 1's geometry mode (gSP resets)");
     }
+    /* DEC-125: G_SETPRIMDEPTH (0xEE) stores z = w1[31:16] as
+     * _FIXED2FLOAT(z,15) = z/32768 (gDP.cpp:114, RDP.cpp:169-173), defaults to
+     * 0.0 (gDPInfo zero-init) and is RDP state, so gbi_reset_task keeps it. */
+    reset();vtx(0,11,12,13);vtx(16,21,22,23);vtx(32,31,32,33);
+    cmd(128,0x01003006,0);cmd(136,0x05000204,0);cmd(144,0xDF000000,0);
+    m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);
+    check(r==0&&tris==1&&receivedState.primDepth==0.0f,"DEC-125 primDepth defaults to 0.0");
+    reset();vtx(0,11,12,13);vtx(16,21,22,23);vtx(32,31,32,33);
+    cmd(128,0xEE000000,0x40000000);cmd(136,0x01003006,0);cmd(144,0x05000204,0);
+    cmd(152,0xDF000000,0);
+    cmd(256,0x01003006,0);cmd(264,0x05000204,0);cmd(272,0xDF000000,0);
+    m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);
+    check(r==0&&tris==1&&receivedState.primDepth==0.5f,"DEC-125 G_SETPRIMDEPTH z=0x4000 decodes as 0.5");
+    tris=0;gbi_reset_task(d);r=gbi_run(d,&m,256,&cb);
+    check(r==0&&tris==1&&receivedState.primDepth==0.5f,"DEC-125 primDepth survives gbi_reset_task (gDP state)");
     gbi_destroy(d);if(failures){fprintf(stderr,"%d tests failed\n",failures);return 1;}puts("test_gbi: all checks passed");return 0;}
