@@ -466,6 +466,17 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME material_tile COMMAND test_material_tile)
 
+    # DEC-124: per-axis tile wrap (clamp / mask-wrap / mirror). Checks the CPU
+    # twin of the shader's clampWrapMirror and the per-axis state material_build
+    # carries, for a cms=0/cmt=2 key (S repeat, T clamp) - the case bt used to
+    # render with one sampler on both axes.
+    add_executable(test_wrap "${BT_ROOT}/tests/test_wrap.c")
+    target_link_libraries(test_wrap PRIVATE material)
+    target_include_directories(test_wrap PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_wrap PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME wrap COMMAND test_wrap)
+
     # A3: triangles through bt_frame, drawn and read back. DEC-85 extends it
     # with the matrix-in-time lists (A/B swapped, none) and the out-of-range
     # vertex matrix driven directly through frame_geom_tri.

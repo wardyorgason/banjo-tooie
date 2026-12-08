@@ -66,10 +66,61 @@ static void cb_texrect(void *user, int ulx, int uly, int lrx, int lry, int tile,
     FrameCtx *f = (FrameCtx *)user;
     BtMaterial m;
     int texSize[2];
+    const char *reason = "ok";
+    uint32_t texAddr = 0;
 
     frame_rdp_mark_draw(f);
     f->stats.texrects++;
-    m = frame_material_get_texrect(f, st, tile, texSize);
+    m = frame_material_get_texrect(f, st, tile, texSize, &reason, &texAddr);
+    if (getenv("BT_TEXRECT_CENSUS")) {
+        /* DEC-123: one raw line per TEXRECT. cycle is othermodeH bits 20-21
+         * (G_CYC_2CYCLE=1, COPY=2, FILL=3); tlut is bits 14-15 (G_TLUT_*).
+         * comb is the word pair actually drawn: material_rect_combine replaces
+         * it for COPY and FILL the way CombinerInfo::update does. */
+        unsigned cycle = (st->othermodeH >> 20) & 3u;
+        unsigned tlut = (st->othermodeH >> 14) & 3u;
+        uint32_t cw[2];
+        char line[256];
+
+        cw[0] = st->combine[0];
+        cw[1] = st->combine[1];
+        {
+            uint32_t rectWords[2];
+
+            if (material_rect_combine(cycle, rectWords)) {
+                cw[0] = rectWords[0];
+                cw[1] = rectWords[1];
+            }
+        }
+        snprintf(line, sizeof(line),
+                 "raw=(%d,%d)-(%d,%d) tile=%d cyc=%u fmt=%u siz=%u tex=%dx%d "
+                 "img=%s tlut=%u dsdx=%d dtdy=%d flip=%d mat=%u comb=%08X/%08X",
+                 ulx, uly, lrx, lry, tile & 7, cycle, st->tile[tile & 7].fmt,
+                 st->tile[tile & 7].siz, texSize[0], texSize[1],
+                 texAddr ? "yes" : "no", tlut,
+                 dsdx, dtdy, flip ? 1 : 0, m.id,
+                 (unsigned)cw[0], (unsigned)cw[1]);
+        if (!texAddr) {
+            /* DEC-123: a rect with no image is the one worth diagnosing, so
+             * list every tile descriptor the decoder holds: index/tmem/fmt and
+             * the image address each has (0 = none). */
+            size_t at = strlen(line);
+            int i;
+
+            for (i = 0; i < 8 && at + 40 < sizeof(line); i++) {
+                if (st->texImagePhys[i] == 0 && st->tile[i].tmem == 0 &&
+                    st->tile[i].fmt == 0) {
+                    continue;
+                }
+                at += (size_t)snprintf(line + at, sizeof(line) - at,
+                                       " t%d=%u/%u/%08X", i,
+                                       (unsigned)st->tile[i].tmem,
+                                       (unsigned)st->tile[i].fmt,
+                                       (unsigned)st->texImagePhys[i]);
+            }
+        }
+        frame_material_texrect_census_add(reason, line);
+    }
     if (getenv("BT_FB_TRACE"))
         fprintf(stderr, "FBTRACE task=%d TEXRECT raw=(%d,%d)-(%d,%d) tile=%d material=%u tex=%dx%d "
                 "img=0x%08X s=%d t=%d dsdx=%d dtdy=%d comb=%08X/%08X omH=%08X omL=%08X\n",
@@ -208,6 +259,10 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
                 }
             }
         }
+    } else if (opcode == 0xFE) {
+        fprintf(stderr, "FBTRACE task=%d op=%d SETZIMG addr=0x%08X colorImg=0x%08X same=%d\n",
+                f->traceTask, f->traceOp, (unsigned)w1,
+                (unsigned)f->colorImageAddr, w1 == f->colorImageAddr);
     } else if (opcode == 0xF6) {
         fprintf(stderr, "FBTRACE task=%d op=%d FILLRECT\n", f->traceTask, f->traceOp);
     }

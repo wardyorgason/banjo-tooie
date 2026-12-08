@@ -441,7 +441,6 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     int i;
     int sx, sy, sw, sh;
 
-    (void)texSize;
     if (!f || !st) {
         return;
     }
@@ -525,11 +524,73 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
             o->rgbaOrNormal[1] = v[i].rgba[1];
             o->rgbaOrNormal[2] = v[i].rgba[2];
         }
-        o->rgbaOrNormal[3] = 255;
+        o->rgbaOrNormal[3] = v[i].rgba[3];
         G.idx[G.ni++] = (uint16_t)(G.nv + i);
     }
     G.nv += 3;
     b->count += 3;
+    /* DEC-124: report a triangle whose S or T range is under one texel of a
+     * larger texture. The shader maps raw S10.5 to texels as
+     * uv * (texScale/65536) / 32 (src/gfx_sokol.c applyUniforms), so the span
+     * in texels is (max-min)/32 * texScale/65536. The screen extent tells a
+     * real stretch (a large surface showing one line) from a small triangle
+     * that happens to cover a fraction of a texel. */
+    {
+        float sScale = st->texScaleS ? (float)st->texScaleS / 65536.0f : 1.0f;
+        float tScale = st->texScaleT ? (float)st->texScaleT / 65536.0f : 1.0f;
+        int16_t smin = G.verts[G.nv - 3].uv[0], smax = smin;
+        int16_t tmin = G.verts[G.nv - 3].uv[1], tmax = tmin;
+        int16_t stOut[6], stRaw[6];
+        uint8_t normal[9];
+        float xmin = 1e30f, xmax = -1e30f, ymin = 1e30f, ymax = -1e30f;
+        float extent;
+        BtStretchInfo info;
+
+        memset(&info, 0, sizeof(info));
+        info.kind = 0;
+        info.texgen = (st->geometryMode & (G_TEXTURE_GEN | G_LIGHTING)) ==
+                      (G_TEXTURE_GEN | G_LIGHTING);
+        info.stOut = stOut;
+        info.stRaw = stRaw;
+        info.normal = normal;
+        for (i = 0; i < 3; i++) {
+            const BtVertex *o = &G.verts[G.nv - 3 + i];
+            float px = (float)v[i].pos[0], py = (float)v[i].pos[1];
+            float pz = (float)v[i].pos[2];
+            float cx = model[0] * px + model[4] * py + model[8] * pz + model[12];
+            float cy = model[1] * px + model[5] * py + model[9] * pz + model[13];
+            float cw = model[3] * px + model[7] * py + model[11] * pz + model[15];
+            float x, y;
+
+            if (i > 0) {
+                if (o->uv[0] < smin) smin = o->uv[0];
+                if (o->uv[0] > smax) smax = o->uv[0];
+                if (o->uv[1] < tmin) tmin = o->uv[1];
+                if (o->uv[1] > tmax) tmax = o->uv[1];
+            }
+            stOut[i * 2] = o->uv[0];
+            stOut[i * 2 + 1] = o->uv[1];
+            stRaw[i * 2] = v[i].st[0];
+            stRaw[i * 2 + 1] = v[i].st[1];
+            normal[i * 3 + 0] = v[i].rgba[0];
+            normal[i * 3 + 1] = v[i].rgba[1];
+            normal[i * 3 + 2] = v[i].rgba[2];
+            if (cw <= 0.000001f) {
+                continue;
+            }
+            x = (cx / cw + 1.0f) * 0.5f * (float)f->width;
+            y = (1.0f - cy / cw) * 0.5f * (float)f->height;
+            if (x < xmin) xmin = x;
+            if (x > xmax) xmax = x;
+            if (y < ymin) ymin = y;
+            if (y > ymax) ymax = y;
+        }
+        info.sSpan = (float)(smax - smin) * sScale / 32.0f;
+        info.tSpan = (float)(tmax - tmin) * tScale / 32.0f;
+        info.extent = (xmax >= xmin && ymax >= ymin) ?
+                      (xmax - xmin > ymax - ymin ? xmax - xmin : ymax - ymin) : 0.0f;
+        frame_material_stretch_draw(f, st, m, texSize, &info);
+    }
 }
 
 void frame_geom_scissor(FrameCtx *f, int x, int y, int w, int h)

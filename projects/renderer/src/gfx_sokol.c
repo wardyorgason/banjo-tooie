@@ -411,6 +411,9 @@ static float pack2(int lo, int hi) {
  * shaders/uber.glsl reads them. Flags (fs_a.z): 1 = CI palette lookup,
  * 2 = fog, 4 = run cycle 2 (BT_CC_CUSTOM only).
  */
+static int texWidthOf(uint32_t id);
+static int texHeightOf(uint32_t id);
+
 static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) {
     int i;
     float *prim = &fs[0];
@@ -499,6 +502,67 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
     f3fog[3] = c->frameFog ? 1.0f : 0.0f;
     for (i = 26; i < 28; i++) {
         fs[i] = 0.0f;
+    }
+    /* DEC-124: the tile window in TEXELS (fs_d), per-axis clamp/mirror flags
+     * (fs_e), the mask (fs_f.xy) and k = 1 / tileSize (fs_f.zw). The shader
+     * divides v_uv by k to get an image texel, maps it, and multiplies back.
+     *
+     * The unit matters. v_uv = rawST/32 * uvScale / tileSize (applyUniforms),
+     * so v_uv * tileSize = rawST/32 * uvScale: the S/T the RDP actually
+     * compares against the tile window, which is why k is 1/tileSize and not
+     * uvScale/tileSize. Dividing by uvScale/tileSize instead recovers the raw
+     * ST, which is 1/uvScale (2x here, every model sets 0x8000) too large for
+     * the window: the clamp then lands halfway across the image and the A6
+     * cull/matching median went 17.52 -> 29.09. */
+    {
+        float tw = (float)((m->texSizeN64[0] > 0) ? m->texSizeN64[0]
+                                                  : (int)texWidthOf(m->tex0.id));
+        float th = (float)((m->texSizeN64[1] > 0) ? m->texSizeN64[1]
+                                                  : (int)texHeightOf(m->tex0.id));
+        float kx, ky;
+
+        if (tw < 1.0f) tw = 1.0f;
+        if (th < 1.0f) th = 1.0f;
+        kx = 1.0f / tw;
+        ky = 1.0f / th;
+        if (kx < 1e-6f) kx = 1e-6f;
+        if (ky < 1e-6f) ky = 1e-6f;
+        fs[32] = m->texWindow[0];           /* lo S (texels) */
+        fs[33] = m->texWindow[1];           /* lo T */
+        fs[34] = m->texWindow[2];           /* hi S */
+        fs[35] = m->texWindow[3];           /* hi T */
+        fs[36] = (float)m->uvClamp[0];
+        fs[37] = (float)m->uvClamp[1];
+        fs[38] = (float)m->uvMirror[0];
+        fs[39] = (float)m->uvMirror[1];
+        fs[40] = (float)m->uvMask[0];
+        fs[41] = (float)m->uvMask[1];
+        fs[42] = kx;
+        fs[43] = ky;
+        /* A 2D quad (TEXRECT) already spans the whole texture and GLideN64
+         * does not apply the triangle path's clamp/mask there
+         * (glsl_CombinerProgramBuilder*: the rect shader has no
+         * clampWrapMirror); leave its uv untouched. */
+        if (c->isQuad) {
+            fs[36] = fs[37] = 0.0f;
+            fs[38] = fs[39] = 0.0f;
+            fs[40] = fs[41] = 0.0f;
+            fs[42] = fs[43] = 1.0f;
+        }
+        /* DEC-124: the per-axis clamp/mirror is OFF by default, set
+         * BT_UV_CLAMP=1 to turn it on. It is measurably worse with the right
+         * units: A6 cull/matching 17.52 -> 17.88 (play 8.98 -> 8.75, so the
+         * two sets disagree). The shader's unconditional mask wrap is the
+         * likely remainder: GLideN64 only wraps where the coordinate is at or
+         * past the window high bound (ShaderClampWrapMirror, wrapped =
+         * step(vWrap, texCoord)), while bt's wrap_axis wraps everywhere on a
+         * non-clamp axis. Not resolved in this run; see the report. */
+        if (getenv("BT_UV_CLAMP") == NULL || getenv("BT_UV_CLAMP")[0] == '0') {
+            fs[36] = fs[37] = 0.0f;
+            fs[38] = fs[39] = 0.0f;
+            fs[40] = fs[41] = 0.0f;
+            fs[42] = fs[43] = 1.0f;
+        }
     }
 }
 

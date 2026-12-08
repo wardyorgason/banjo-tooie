@@ -160,8 +160,15 @@ uint32_t material_texture_offset(const BtMatSource *s, const BtMatKey *k);
 uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k);
 
 /* A5: the BtCombiner for a G_SETCOMBINE word pair (RENDERER-PLAN.md 4.1).
- * Anything not one of the 8 named pairs is BT_CC_CUSTOM. */
+ * Anything not one of the 8 named pairs is BT_CC_CUSTOM. DEC-123: the COPY
+ * and FILL cycle types do not use the word pair at all (GLideN64
+ * Combiner.cpp:279-286) and always come back BT_CC_CUSTOM. */
 BtCombiner material_combiner(const BtMatKey *k);
+
+/* DEC-123: the combine words a COPY (2) or FILL (3) cycle type actually draws
+ * with, which material_combiner then reports as BT_CC_CUSTOM. Returns 1 and
+ * fills words[] for those two cycle types, 0 (words[] cleared) for any other. */
+int material_rect_combine(unsigned cycleType, uint32_t words[2]);
 
 /* A5: the render-mode class for a state, using the texture's cut-out mask
  * (a cut-out class with a texture that has no holes is demoted to opaque).
@@ -180,5 +187,21 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
  * viewer's opt-in triangle accounting. Returns 0 on success, -1 if unusable. */
 int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int ref,
                                  int *below, int *total);
+
+/* DEC-124: per-axis tile wrap, as GLideN64's clampWrapMirror does it
+ * (glsl_CombinerProgramBuilderFast.cpp:1290-1310). bt used to bind one sampler
+ * from wrapS to both axes, so a cms=0/cmt=2 tile (S wrap, T clamp) wrapped T
+ * where GLideN64 clamps it - the "row smeared across the surface" fault.
+ *
+ * material_tile_wrap fills the tile window in TEXELS ({uls/4, ult/4, lrs/4,
+ * lrt/4}) and, per axis, the clamp/mirror flags (from the cm bits G_TX_CLAMP
+ * = 2 and G_TX_MIRROR = 1) and the mask. */
+void material_tile_wrap(const BtMatKey *k, float window[4], uint8_t clamp[2],
+                        uint8_t mirror[2], uint8_t mask[2]);
+/* material_wrap_texel maps one texel coordinate through the window: clamp on a
+ * clamp axis, else wrap by 1 << mask (the window size when mask is 0), then
+ * mirror. This is the CPU twin of the shader's math; the ctest checks it. */
+float material_wrap_texel(float coord, float lo, float hi, int clamp,
+                          int mirror, int mask);
 
 #endif /* BTREND_MATERIAL_H */

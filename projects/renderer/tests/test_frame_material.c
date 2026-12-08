@@ -17,6 +17,17 @@
  *      0x0C192078 this test's state uses) is not a cut-out mode, and the
  *      material built from it is an opaque one; both bits (0x0C193078) cut
  *      out at alphaRef 0x20, as GLideN64 does.
+ *   8  DEC-123: the COPY and FILL cycle types replace the G_SETCOMBINE words
+ *      (Combiner.cpp:279-286) and every state carrying them is BT_CC_CUSTOM,
+ *      while any other cycle keeps its named combiner.
+ *   9  DEC-123: a TEXRECT resolves the image for its own tile through
+ *      material_resolve_tile - address from the load tile that shares the
+ *      render tile's TMEM, format and sampled window from the rect's tile -
+ *      and reports no-image when that rule finds no source.
+ *  10  DEC-123: G_CYC_COPY's rectangle: dsdx/4 and an inclusive lower-right
+ *      corner (gDP.cpp:886-891), both absent from the other cycle types.
+ *  11  DEC-125: the depth-clear fill rule: a FILL-cycle rectangle whose fill
+ *      word is 0xfffcfffc clears depth instead of painting colour.
  *
  * The texture data is synthetic. Nothing here reads a ROM.
  */
@@ -305,7 +316,7 @@ int main(void)
     b = frame_material_get(f, &st, texSize);
     check(b.id != 0 && texSize[0] == 0 && texSize[1] == 0,
           "ordinary draw remains untextured when G_TEXTURE is disabled");
-    b = frame_material_get_texrect(f, &st, 0, texSize);
+    b = frame_material_get_texrect(f, &st, 0, texSize, NULL, NULL);
     check(b.id != 0, "TEXRECT creates a material when G_TEXTURE is disabled");
     check(texSize[0] == 4 && texSize[1] == 4,
           "TEXRECT gets sampled tile dimensions when G_TEXTURE is disabled");
@@ -323,11 +334,11 @@ int main(void)
         ordinary = frame_material_get(f, &st, texSize);
         check(frame_material_cull(ordinary) == 2,
               "an ordinary draw keeps G_CULL_BACK");
-        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        rect = frame_material_get_texrect(f, &st, 0, texSize, NULL, NULL);
         check(frame_material_cull(rect) == 0,
               "a TEXRECT material never culls (DEC-116)");
         st.geometryMode = (st.geometryMode & ~0x00000400u) | 0x00000200u;
-        rect = frame_material_get_texrect(f, &st, 0, texSize);
+        rect = frame_material_get_texrect(f, &st, 0, texSize, NULL, NULL);
         check(frame_material_cull(rect) == 0,
               "a TEXRECT material never culls with G_CULL_FRONT either");
     }
@@ -538,6 +549,223 @@ int main(void)
         material_build(&d, &key, tex, pal, 1);
         check(d.blend == BT_BLEND_ALPHATEST && d.alphaRef == 0x20,
               "7 0x0C193078 builds an alpha test at 0x20 (0.125)");
+    }
+
+    /* 8 DEC-125: GLideN64's depth-clear fill. A FILL-cycle rectangle whose
+     * fill word is DepthClearColor (0xfffcfffc, RSP.cpp:234) clears the depth
+     * buffer and skips the colour draw (gDP.cpp:33-36, :797-835), even when
+     * the colour image is not the z image. Any other word, and any other
+     * cycle, is an ordinary fill. */
+    {
+        check(frame_rdp_fill_is_depth_clear(0xFFFCFFFCu, 3),
+              "8 FILL 0xFFFCFFFC is GLideN64's depth clear");
+        check(!frame_rdp_fill_is_depth_clear(0xFFFCFFFCu, 1),
+              "8 0xFFFCFFFC outside the FILL cycle is a colour fill");
+        check(!frame_rdp_fill_is_depth_clear(0x00010001u, 3),
+              "8 the intro's black FILL 0x00010001 is a colour fill");
+        check(!frame_rdp_fill_is_depth_clear(0xFFFEFFFEu, 3),
+              "8 the white FILL 0xFFFEFFFE is a colour fill");
+    }
+
+    /* --- 8: DEC-123, the COPY/FILL combiner override ------------------------
+     * GLideN64 CombinerInfo::update (Combiner.cpp:279-286) replaces the mux
+     * for G_CYC_COPY with (0,0,0,TEXEL0) and for G_CYC_FILL with (0,0,0,SHADE)
+     * on every draw, whatever G_SETCOMBINE said last. material_combiner must
+     * therefore report BT_CC_CUSTOM for both cycle types, and the words the
+     * frame path stores in the key must be material_rect_combine's, so two
+     * states that differ only in their stale G_SETCOMBINE words share one
+     * material in COPY/FILL and differ in a normal cycle. */
+    {
+        BtMatKey k;
+        BtCombiner named;
+        uint32_t words[2];
+        BtMaterial fillA, fillB, one, two, plain;
+
+        memset(&k, 0, sizeof(k));
+        k.combine[0] = 0xFC129804u;    /* BT_CC_TEX_PRIM_ENV */
+        k.combine[1] = 0x3F15FFFFu;
+        k.omH = 0x00880000u;           /* cycle type 0 (1CYCLE, bits 21:20) */
+        check(material_combiner(&k) == BT_CC_TEX_PRIM_ENV,
+              "8 a named pair in 1CYCLE keeps its named combiner");
+        k.omH = 0x00A80000u;           /* cycle type 2 (COPY) */
+        check(material_combiner(&k) == BT_CC_CUSTOM,
+              "8 COPY replaces the combiner with BT_CC_CUSTOM");
+        k.omH = 0x00B80000u;           /* cycle type 3 (FILL) */
+        check(material_combiner(&k) == BT_CC_CUSTOM,
+              "8 FILL replaces the combiner with BT_CC_CUSTOM");
+        k.omH = 0x00980000u;           /* cycle type 1 (2CYCLE) */
+        named = material_combiner(&k);
+        check(named == BT_CC_TEX_PRIM_ENV,
+              "8 a named pair in 2CYCLE keeps its named combiner");
+        k.omH = 0x00880000u;
+        k.combine[0] = 0x12345678u;
+        k.combine[1] = 0x9ABCDEF0u;
+        check(material_combiner(&k) == BT_CC_CUSTOM,
+              "8 an unknown pair stays BT_CC_CUSTOM in 1CYCLE");
+
+        check(material_rect_combine(2u, words) == 1 &&
+              words[0] == 0x00000006u && words[1] == 0x073C83F9u,
+              "8 COPY's words are (C-C)*C+TEXEL0 (see material.c)");
+        check(material_rect_combine(3u, words) == 1 &&
+              words[0] == 0x00000006u && words[1] == 0x079E09FCu,
+              "8 FILL's words are (C-C)*C+SHADE (see material.c)");
+        check(material_rect_combine(0u, words) == 0 &&
+              words[0] == 0 && words[1] == 0,
+              "8 any other cycle type keeps the G_SETCOMBINE words");
+
+        /* Through the frame path: in FILL the stale pair is not part of the
+         * key, so two states differing only in that pair share one material.
+         * (No frame_material_reset here: it drops entries without freeing
+         * their backend slots, and the earlier blocks' materials still live.) */
+        base_state(&st, 0x80000100u);
+        st.othermodeH = (st.othermodeH & ~(3u << 20)) | (3u << 20);  /* FILL */
+        fillA = frame_material_get(f, &st, texSize);
+        st.combine[0] = 0x12345678u;
+        st.combine[1] = 0x9ABCDEF0u;
+        fillB = frame_material_get(f, &st, texSize);
+        check(fillA.id != 0 && fillA.id == fillB.id,
+              "8 in FILL two different G_SETCOMBINE pairs give one material");
+
+        base_state(&st, 0x80000100u);
+        st.combine[0] = 0x12345678u;
+        st.combine[1] = 0x9ABCDEF0u;
+        plain = frame_material_get(f, &st, texSize);
+        check(plain.id != 0 && plain.id != fillA.id,
+              "8 the same pair in 1CYCLE is a different material");
+
+        base_state(&st, 0x80000100u);
+        st.othermodeH = (st.othermodeH & ~(3u << 20)) | (2u << 20);  /* COPY */
+        one = frame_material_get(f, &st, texSize);
+        st.combine[0] = 0x12345678u;
+        st.combine[1] = 0x9ABCDEF0u;
+        two = frame_material_get(f, &st, texSize);
+        check(one.id != 0 && one.id == two.id,
+              "8 in COPY two different G_SETCOMBINE pairs give one material");
+        check(one.id != fillA.id,
+              "8 COPY and FILL are different materials from each other");
+    }
+
+    /* --- 9: DEC-123, the rect resolves its own tile ------------------------- */
+    {
+        const char *reason = "?";
+        uint32_t addr = 0;
+        BtMaterial m;
+
+        /* (a) render tile 2 has no address of its own: the image lives on the
+         * load tile that shares its TMEM (the game's SETTILE/LOADTILE pair),
+         * and the sampled window is the render tile's. */
+        memset(&st, 0, sizeof(st));
+        st.combine[0] = 0xFC129804u;
+        st.combine[1] = 0x3F15FFFFu;
+        st.othermodeL = 0x0C192078u;
+        st.othermodeH = 0x00982C00u;
+        st.tile[2].fmt = 0;                    /* RGBA16 render tile */
+        st.tile[2].siz = 2;
+        st.tile[2].tmem = 0x100;
+        st.tile[2].lrs = (4 - 1) << 2;
+        st.tile[2].lrt = (4 - 1) << 2;
+        st.tile[5].fmt = 0;                    /* load tile, same TMEM, same fmt */
+        st.tile[5].siz = 2;
+        st.tile[5].tmem = 0x100;
+        st.tile[5].lrs = (4 - 1) << 2;
+        st.tile[5].lrt = (4 - 1) << 2;
+        st.loadKind[5] = 2;                    /* G_LOADTILE */
+        st.texImageAddr[5] = 0x80000100u;
+        st.texImagePhys[5] = 0x80000100u;
+        m = frame_material_get_texrect(f, &st, 2, texSize, &reason, &addr);
+        check(m.id != 0, "9a a rect on a render tile with only a load tile draws");
+        check(addr == 0x80000100u,
+              "9a the image address comes from the load tile (resolve rule)");
+        check(strcmp(reason, "ok") == 0, "9a the material reason is ok");
+        check(texSize[0] == 4 && texSize[1] == 4,
+              "9a the sampled window is the render tile's 4x4");
+
+        /* (b) the rect's tile is not the RSP's texture tile: texSize and the
+         * format must come from the rect's tile, not from texTile. */
+        memset(&st, 0, sizeof(st));
+        st.combine[0] = 0xFC129804u;
+        st.combine[1] = 0x3F15FFFFu;
+        st.othermodeL = 0x0C192078u;
+        st.othermodeH = 0x00982C00u;
+        st.texOn = 1;
+        st.texTile = 0;                        /* RSP texture tile (cleared) */
+        st.tile[0].fmt = 0;
+        st.tile[0].siz = 2;
+        st.tile[0].lrs = (4 - 1) << 2;
+        st.tile[0].lrt = (4 - 1) << 2;
+        st.tile[3].fmt = 0;                    /* the rect's own 8x8 tile */
+        st.tile[3].siz = 2;
+        st.tile[3].lrs = (8 - 1) << 2;
+        st.tile[3].lrt = (8 - 1) << 2;
+        st.texImageAddr[3] = 0x80000100u;
+        st.texImagePhys[3] = 0x80000100u;
+        m = frame_material_get_texrect(f, &st, 3, texSize, &reason, &addr);
+        check(m.id != 0 && addr == 0x80000100u,
+              "9b a rect on its own tile resolves that tile's image");
+        check(texSize[0] == 8 && texSize[1] == 8,
+              "9b texSize is the rect tile's 8x8, not texTile's 4x4");
+
+        /* (c) no tile anywhere has an address: the rect draws nothing and the
+         * census calls it no-image. */
+        memset(&st, 0, sizeof(st));
+        st.combine[0] = 0xFC129804u;
+        st.combine[1] = 0x3F15FFFFu;
+        st.othermodeL = 0x0C192078u;
+        st.othermodeH = 0x00982C00u;
+        st.tile[0].fmt = 0;
+        st.tile[0].siz = 2;
+        st.tile[0].lrs = (4 - 1) << 2;
+        st.tile[0].lrt = (4 - 1) << 2;
+        addr = 0x1234u;
+        m = frame_material_get_texrect(f, &st, 0, texSize, &reason, &addr);
+        check(m.id != 0 && addr == 0,
+              "9c no image anywhere gives texAddr 0 (nothing drawn)");
+        check(strcmp(reason, "no-image") == 0,
+              "9c the reason is no-image");
+        check(texSize[0] == 0 && texSize[1] == 0, "9c texSize is 0,0");
+    }
+
+    /* --- 10: DEC-123, the COPY rectangle ------------------------------------
+     * GLideN64 gDP.cpp:886-891: G_CYC_COPY does dsdx /= 4 and adds 1 to both
+     * lower-right corners; the other cycle types do neither. The corners reach
+     * frame_rdp_texrect_bounds in 10.2 and are floored there first. */
+    {
+        FrameCtx fr;
+        int x, y, w, h;
+
+        check(frame_rdp_texrect_dsdx(1024, 2) == 256,
+              "10 COPY samples a quarter of dsdx");
+        check(frame_rdp_texrect_dsdx(1024, 0) == 1024 &&
+              frame_rdp_texrect_dsdx(1024, 1) == 1024 &&
+              frame_rdp_texrect_dsdx(1024, 3) == 1024,
+              "10 the other cycle types keep dsdx");
+        check(frame_rdp_texrect_dsdx(256, 2) == 64,
+              "10 COPY's dsdx scales with any step");
+
+        memset(&fr, 0, sizeof(fr));
+        fr.width = 320;
+        fr.height = 240;
+
+        check(frame_rdp_texrect_bounds(&fr, 40 * 4, 80 * 4, 160 * 4, 240 * 4,
+                                       0, &x, &y, &w, &h) &&
+              x == 40 && y == 80 && w == 120 && h == 160,
+              "10 a 1CYCLE rect is the corner-to-corner box");
+        check(frame_rdp_texrect_bounds(&fr, 40 * 4, 80 * 4, 160 * 4, 240 * 4,
+                                       2, &x, &y, &w, &h) &&
+              x == 40 && y == 80 && w == 121 && h == 160,
+              "10 a COPY rect includes its lower-right edge (clipped here)");
+        check(frame_rdp_texrect_bounds(&fr, 40 * 4, 80 * 4, 160 * 4, 81 * 4,
+                                       3, &x, &y, &w, &h) &&
+              x == 40 && y == 80 && w == 120 && h == 1,
+              "10 a FILL rect keeps its one-pixel height");
+        check(frame_rdp_texrect_bounds(&fr, 40 * 4, 80 * 4, 160 * 4, 81 * 4,
+                                       2, &x, &y, &w, &h) &&
+              x == 40 && y == 80 && w == 121 && h == 2,
+              "10 a COPY rect one row tall grows to two (inclusive edge)");
+        check(frame_rdp_texrect_bounds(&fr, 300 * 4, 200 * 4, 400 * 4, 300 * 4,
+                                       2, &x, &y, &w, &h) &&
+              x == 300 && y == 200 && w == 20 && h == 40,
+              "10 COPY's +1 is still clipped to the target");
     }
 
     bt_frame_shutdown();

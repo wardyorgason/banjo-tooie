@@ -130,6 +130,18 @@ void frame_rdp_fill_color(uint32_t c, int colorImageSize, uint8_t color[4])
     }
 }
 
+/* DEC-125: GLideN64's depth-clear fill colour (RSP.cpp:234, 0xfffcfffc).
+ * gDP.cpp:797-835 clears the depth buffer and skips the colour draw when a
+ * FILL-cycle rectangle's fill word is this colour, whether the colour image is
+ * the z image (gDP.cpp:33-36) or not; the same-address case is also handled
+ * here when the cycle is not FILL. */
+#define FRAME_DEPTH_CLEAR_COLOR 0xfffcfffcu
+
+int frame_rdp_fill_is_depth_clear(uint32_t fillWord, int cycle)
+{
+    return cycle == (int)G_CYC_FILL && fillWord == FRAME_DEPTH_CLEAR_COLOR;
+}
+
 /* DEC-112: the draw half of frame_rdp_fillrect, split out so the phase B fill
  * marker (BT_REC_FILL, frame.c cb_command) can queue exactly the fill the GBI
  * FILLRECT queues for the same rectangle and fill word. ulx..lry are the GBI
@@ -145,7 +157,9 @@ static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
     uint8_t color[4];
 
     if (!f || lrx < ulx || lry < uly) return;
-    if (f->depthImageAddr != 0 && f->colorImageAddr == f->depthImageAddr) {
+    if (f->depthImageAddr != 0 &&
+        (f->colorImageAddr == f->depthImageAddr ||
+         frame_rdp_fill_is_depth_clear(fillWord, cycle))) {
         bt_clear((const uint8_t[4]){0,0,0,255}, 0, 1);
         return;
     }
@@ -165,9 +179,9 @@ static void fill_rect_draw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
     frame_rdp_draw_rows(f, y + h - 1);          /* DEC-109 */
     frame_rdp_fill_color(fillWord, f->colorImageSize, color);
     if (f->traceEnabled) {
-        fprintf(stderr, "FBTRACE task=%d FILLRECT img=0x%08X rect=(%d,%d %dx%d) color=%u,%u,%u,%u\n",
+        fprintf(stderr, "FBTRACE task=%d FILLRECT img=0x%08X rect=(%d,%d %dx%d) word=0x%08X color=%u,%u,%u,%u\n",
                 f->traceTask, (unsigned)f->colorImageAddr, x, y, w, h,
-                color[0], color[1], color[2], color[3]);
+                (unsigned)fillWord, color[0], color[1], color[2], color[3]);
     }
     bt_draw_fill(x, y, w, h, color);
 }
@@ -191,20 +205,49 @@ void frame_rdp_fill_raw(FrameCtx *f, int ulx, int uly, int lrx, int lry,
     fill_rect_draw(f, ulx, uly, lrx, lry, (int)G_CYC_FILL, fillWord);
 }
 
+/* DEC-123: the dsdx a TEXRECT samples with, from the cycle type. GLideN64
+ * gDP.cpp:886-888: "if (cycleType == G_CYC_COPY) dsdx /= 4.0f" - the COPY
+ * cycle puts one texel per quarter pixel (it copies texels instead of
+ * interpolating them), so a rect that spans w pixels reads 4*w of them. */
+int frame_rdp_texrect_dsdx(int dsdx, int cycle)
+{
+    return cycle == (int)G_CYC_COPY ? dsdx / 4 : dsdx;
+}
+
+/* DEC-123: the pixel corner of a TEXRECT: the 10.2 fields floored
+ * (fixed_to_pixel; RDP.cpp:301-324 floors COPY's corners with >>2 and converts
+ * the others with _FIXED2FLOAT(x,2), which rounds down for these values too),
+ * plus COPY's inclusive lower-right edge (gDP.cpp:889-891 "lrx += 1; lry += 1",
+ * applied to those already-in-pixels corners). Returns frame_rdp_rect_bounds'
+ * clip against the target and the scissor. ctests call this directly. */
+int frame_rdp_texrect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
+                             int cycle, int *x, int *y, int *w, int *h)
+{
+    int px0 = fixed_to_pixel(ulx), py0 = fixed_to_pixel(uly);
+    int px1 = fixed_to_pixel(lrx), py1 = fixed_to_pixel(lry);
+
+    if (cycle == (int)G_CYC_COPY) {
+        px1 += 1;
+        py1 += 1;
+    }
+    return frame_rdp_rect_bounds(f, px0, py0, px1, py1, 0, x, y, w, h);
+}
+
 void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile,
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2])
 {
     int x, y, w, h;
     float s0, t0, s1, t1;
+    int cycle;
     (void)tile;
-    (void)st;
     if (!f || lrx <= ulx || lry <= uly || !m.id || !texSize ||
         texSize[0] <= 0 || texSize[1] <= 0) return;
-    /* TEXRECT carries 10.2 (gbi.h:4485); rect_bounds wants pixels. */
-    frame_rdp_rect_bounds(f, fixed_to_pixel(ulx), fixed_to_pixel(uly),
-                          fixed_to_pixel(lrx), fixed_to_pixel(lry),
-                          0, &x, &y, &w, &h);
+    cycle = cycle_type(st);
+    /* DEC-123: COPY's rectangle and its sampling rate are not the other cycle
+     * types' (see the two helpers above, GLideN64 gDP.cpp:886-891). */
+    dsdx = frame_rdp_texrect_dsdx(dsdx, cycle);
+    frame_rdp_texrect_bounds(f, ulx, uly, lrx, lry, cycle, &x, &y, &w, &h);
     bt_scissor_scaled(f->scissorSet ? f->scissorN64X : 0,
                       f->scissorSet ? f->scissorN64Y : 0,
                       f->scissorSet ? f->scissorN64W : f->width,
@@ -228,6 +271,27 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
                           s1 / (float)texSize[0],
                           t1 / (float)texSize[1],
                           (const uint8_t[]){255,255,255,255});
+    /* DEC-124: a rectangle whose S or T span is under one texel of a larger
+     * texture shows one line of it. G_TEXTURE does not scale a TEXRECT (GLideN64
+     * applies uTexScale only to triangles, glsl_CombinerProgramBuilder*), so the
+     * span is the raw S10.5 range / 32. */
+    {
+        BtStretchInfo info;
+        int16_t stOut[6];
+
+        memset(&info, 0, sizeof(info));
+        info.kind = 1;
+        info.sSpan = s1 - s0;
+        info.tSpan = t1 - t0;
+        info.extent = (float)(w > h ? w : h);
+        /* DEC-124: the corners as S10.5 (s0..s1 walked in texels, so *32), so
+         * the window check in frame_material_stretch_draw sees this draw. */
+        stOut[0] = (int16_t)(s0 * 32.0f); stOut[1] = (int16_t)(t0 * 32.0f);
+        stOut[2] = (int16_t)(s1 * 32.0f); stOut[3] = (int16_t)(t0 * 32.0f);
+        stOut[4] = (int16_t)(s1 * 32.0f); stOut[5] = (int16_t)(t1 * 32.0f);
+        info.stOut = stOut;
+        frame_material_stretch_draw(f, st, m, texSize, &info);
+    }
 }
 
 /* Packed bytes per pixel of a colour image, from G_IM_SIZ_* (1 = 8b, 2 = 16b,

@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include "texdec.h"
 #include "texkey.h"
@@ -758,6 +759,76 @@ static BtWrap map_wrap(int cm)
     return BT_WRAP_REPEAT;
 }
 
+/* DEC-124: GLideN64's per-axis texel mapping, on one axis, in TEXELS. This is
+ * the same arithmetic as the shader's clampWrapMirror
+ * (glsl_CombinerProgramBuilderFast.cpp:1290-1310), written in texels so the
+ * ctest can check it directly:
+ *
+ *   if (clamp)  t = clamp(coord, lo, hi)             // hi is the inclusive edge
+ *   else        t = mod(coord, maskSize)             // maskSize = 1 << mask
+ *   if (mirror) t = (floor(t) >= maskSize) ? 1 - fract(t) : fract(t)
+ *
+ * The N64 clamps at the window only on a G_TX_CLAMP axis; otherwise it wraps
+ * over the mask's power-of-two size. With no mask (mask 0) the wrap size is
+ * the window size, so a masked and an unmasked tile agree on the captures
+ * (mask always equals the window there: BT_STRETCH_WINDOW). shift is not
+ * applied: every tile in the DEC-124 captures has shiftS/T = 0, and the N64
+ * only shifts when a tile's shift is non-zero. */
+float material_wrap_texel(float coord, float lo, float hi, int clamp,
+                          int mirror, int mask)
+{
+    float size, m;
+
+    if (clamp) {
+        if (coord < lo) return lo;
+        if (coord > hi) return hi;
+        return coord;
+    }
+    /* GLideN64 only wraps/mirrors when the tile has a mask (`if
+     * (pTexture->maskS)`, glsl_CombinerProgramUniformFactoryFast.cpp:336);
+     * with no mask the sampler's own repeat does the work. */
+    if (mask <= 0) return coord;
+    size = (float)(1 << (mask > 15 ? 15 : mask));
+    /* GLSL mod(x,y) = x - y*floor(x/y): the tile-local texel. */
+    m = coord - size * floorf(coord / size);
+    if (!mirror) return m;
+    /* Mirrored repeat over a 2*size period, in the continuous form GL's
+     * MIRRORED_REPEAT uses (and the shader mirrors with): the first half of
+     * each period is the tile, the second half is its reflection, so a point
+     * at period - p maps to p. */
+    {
+        float period = 2.0f * size;
+        float p = coord - period * floorf(coord / period);
+
+        return (p < size) ? p : (period - p);
+    }
+}
+
+/* DEC-124: the per-axis wrap state of a tile, from its cms/cmt, mask and 10.2
+ * window. GLideN64 reads the cm bits as G_TX_CLAMP (2) and G_TX_MIRROR (1),
+ * and applies mask/mirror after the clamp
+ * (glsl_CombinerProgramBuilderFast.cpp:1153-1181, ShaderClampWrapMirror). */
+void material_tile_wrap(const BtMatKey *k, float window[4], uint8_t clamp[2],
+                        uint8_t mirror[2], uint8_t mask[2])
+{
+    int uls = 0, ult = 0, lrs = 0, lrt = 0, cms = 0, cmt = 0;
+
+    if (k) {
+        uls = k->uls; ult = k->ult; lrs = k->lrs; lrt = k->lrt;
+        cms = k->cms; cmt = k->cmt;
+    }
+    window[0] = (float)uls / 4.0f;
+    window[1] = (float)ult / 4.0f;
+    window[2] = (float)lrs / 4.0f;
+    window[3] = (float)lrt / 4.0f;
+    clamp[0] = (uint8_t)((cms & 2) ? 1 : 0);
+    clamp[1] = (uint8_t)((cmt & 2) ? 1 : 0);
+    mirror[0] = (uint8_t)((cms & 1) ? 1 : 0);
+    mirror[1] = (uint8_t)((cmt & 1) ? 1 : 0);
+    mask[0] = (uint8_t)(k ? (k->maskS & 15) : 0);
+    mask[1] = (uint8_t)(k ? (k->maskT & 15) : 0);
+}
+
 /* Render-mode class from othermode_L. The render mode is the 29 bits above
  * G_MDSFT_RENDERMODE (3), so AA_EN/Z_CMP/... read directly; the blender words
  * are bits 16-31. The N64 decides here whether a texel is cut out, blended or
@@ -807,8 +878,28 @@ int material_render_class(const BtMatKey *k, int *alphaRef, int *blender)
     return RM_OPAQUE;
 }
 
-/* The 8 named model combiners of RENDERER-PLAN.md section 4.1. A pair outside
- * this table is BT_CC_CUSTOM, and bt_gfx evaluates its raw words. */
+/* DEC-123: the COPY and FILL cycle types do not use the G_SETCOMBINE words at
+ * all. GLideN64's CombinerInfo::update (Combiner.cpp:279-286) replaces the mux
+ * for both, every draw:
+ *
+ *   G_CYC_COPY (2) -> (0,0,0,TEXEL0) x2   "texture passthrough"
+ *   G_CYC_FILL (3) -> (0,0,0,SHADE)  x2   "flat shade colour"
+ *
+ * without it a FILL-mode rectangle keeps its previous combiner and a COPY-mode
+ * one blends, so file-select frames and menus come out tinted or untextured.
+ * The words below are the G_SETCOMBINE packing of those two muxes (word layout
+ * is the one buildFsParams reads, gfx_sokol.c:453-468), minus the cycle-2 stage
+ * bt cannot express: its alpha multiplier has no "1" source (alphaFieldM,
+ * gfx_sokol.c:391), so cycle 2 is written to pass cycle 1's colour through and
+ * to output the same flat source for alpha.
+ *
+ *   COPY 0x00000006/0x073C83F9  colour (C-C)*C+TEXEL0 then (C-0)*1+0,
+ *                               alpha (0-0)*m+TEXEL0_A then TEXEL0_A
+ *   FILL 0x00000006/0x079E09FC  colour (C-C)*C+SHADE  then (C-0)*1+0,
+ *                               alpha (0-0)*m+SHADE_A then SHADE_A
+ *
+ * Both land as BT_CC_CUSTOM, so the backend already evaluates them: no shader
+ * regeneration. */
 BtCombiner material_combiner(const BtMatKey *k)
 {
     static const struct { uint32_t w0, w1; BtCombiner cc; } table[] = {
@@ -822,13 +913,39 @@ BtCombiner material_combiner(const BtMatKey *k)
         { 0xFC269604u, 0x1F14FFFFu, BT_CC_MIP_LERP_PRIM_A },
     };
     size_t i;
+    unsigned cycle = (unsigned)((k->omH >> 20) & 3u);
 
+    /* The override is keyed on the cycle type alone, like CombinerInfo::update:
+     * it runs for every draw, triangles included. */
+    if (cycle == 2u || cycle == 3u) {
+        return BT_CC_CUSTOM;
+    }
     for (i = 0; i < sizeof(table) / sizeof(table[0]); i++) {
         if (k->combine[0] == table[i].w0 && k->combine[1] == table[i].w1) {
             return table[i].cc;
         }
     }
     return BT_CC_CUSTOM;
+}
+
+/* DEC-123: the combine words material_combiner's override above implies for the
+ * COPY and FILL cycle types (see the comment there). 0 for any other cycle
+ * type, so the caller keeps the G_SETCOMBINE words. Exposed for the ctests. */
+int material_rect_combine(unsigned cycleType, uint32_t words[2])
+{
+    if (cycleType == 2u) {
+        words[0] = 0x00000006u;
+        words[1] = 0x073C83F9u;
+        return 1;
+    }
+    if (cycleType == 3u) {
+        words[0] = 0x00000006u;
+        words[1] = 0x079E09FCu;
+        return 1;
+    }
+    words[0] = 0;
+    words[1] = 0;
+    return 0;
 }
 
 /* The render class after the cut-out demotion: ALPHA_CVG_SEL only cuts where
@@ -897,6 +1014,9 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
     d->palette = pal;
     d->wrapS = map_wrap(k->cms);
     d->wrapT = map_wrap(k->cmt);
+    /* DEC-124: per-axis window, clamp, mirror and mask, applied in the shader
+     * in raw texel units (GLideN64 glsl_CombinerProgramBuilderFast.cpp:1290-1310). */
+    material_tile_wrap(k, d->texWindow, d->uvClamp, d->uvMirror, d->uvMask);
     /* T7 fix: G_TEXTURE scale is a 0.16 fixed-point multiplier on the S10.5
      * texture coordinates. It was decoded into GbiState (src/gbi_decode.c:109)
      * but never applied, so every UV was too large by 1/scale (2x here, since

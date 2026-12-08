@@ -588,6 +588,13 @@ int main(int argc, char **argv)
      * draws. Silent when the variable is not set. */
     frame_material_census_dump(stdout);
 
+    /* DEC-123: the opt-in (BT_TEXRECT_CENSUS=1) TEXRECT census: the counts per
+     * material reason and one raw line per rect. Silent without it. */
+    frame_material_texrect_census_dump(stdout);
+    /* DEC-124: the opt-in (BT_STRETCH_TRACE=1) stretched-draw totals; the
+     * per-draw STRETCH lines go to stderr as they happen. */
+    frame_material_stretch_dump(stdout);
+
     bt_frame_shutdown();
     bt_shutdown();
     egl_close(&egl);

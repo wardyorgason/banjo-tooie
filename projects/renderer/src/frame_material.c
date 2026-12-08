@@ -101,7 +101,79 @@ static struct {
 } K;
 
 /* Geometry-mode bits the render class and material_build read. */
-#define CENSUS_GEOMODE_MASK 0x00030600u   /* G_LIGHTING | G_CULL_BACK | G_CULL_FRONT | G_FOG */
+#define CENSUS_GEOMODE_MASK 0x00030601u   /* G_ZBUFFER | G_LIGHTING | G_CULL_BACK | G_CULL_FRONT | G_FOG */
+
+/* ------------------------------------------------- DEC-123 TEXRECT census ---
+ *
+ * BT_TEXRECT_CENSUS=1 records one row per TEXRECT draw, keyed by the reason
+ * the material resolved with (BT_TEXREASON_* plus the three pre-decode
+ * reasons "no-image", "mat-fail" and "untextured"), and dumps it at exit:
+ * the count per reason, then one raw line per draw with the cycle type, tile,
+ * fmt/siz, the texture dimensions, the image address found, the TLUT, dsdx,
+ * dtdy and the combiner. The row itself keeps the first 10 raw lines of each
+ * reason for the report. Dumped by bt_replay through
+ * frame_material_texrect_census_dump; recorded only while the environment
+ * variable is set. */
+#define TEXC_REASON_MAX 16
+#define TEXC_DRAW_MAX   4096
+#define TEXC_SAMPLE_MAX 10
+
+typedef struct {
+    const char *reason;
+    uint32_t draws;
+    char sample[TEXC_SAMPLE_MAX][256];
+    int sampleCount;
+} TexCRow;
+
+static struct {
+    int on;
+    TexCRow row[TEXC_REASON_MAX];
+    int count;
+    uint32_t total;
+    char draw[TEXC_DRAW_MAX][256];
+    int drawCount;
+} TX;
+
+/* The reason's row, created on first use. Unknown codes are counted as "?" so
+ * a census never silently drops a draw. */
+static TexCRow *texc_row(const char *reason)
+{
+    int i;
+
+    for (i = 0; i < TX.count; i++) {
+        if (strcmp(TX.row[i].reason, reason) == 0) {
+            return &TX.row[i];
+        }
+    }
+    if (TX.count >= TEXC_REASON_MAX) {
+        return &TX.row[0];
+    }
+    i = TX.count++;
+    TX.row[i].reason = reason;
+    TX.row[i].draws = 0;
+    TX.row[i].sampleCount = 0;
+    return &TX.row[i];
+}
+
+/* One census row: the reason count plus the raw line kept while it fits. */
+static void texc_record(const char *reason, const char *line)
+{
+    TexCRow *r;
+
+    if (!TX.on) {
+        return;
+    }
+    r = texc_row(reason);
+    r->draws++;
+    TX.total++;
+    if (r->sampleCount < TEXC_SAMPLE_MAX) {
+        snprintf(r->sample[r->sampleCount++], sizeof(r->sample[0]), "%s", line);
+    }
+    if (TX.drawCount < TEXC_DRAW_MAX) {
+        snprintf(TX.draw[TX.drawCount], sizeof(TX.draw[0]), "%s", line);
+        TX.drawCount++;
+    }
+}
 
 /* ---------------------------------------------------------------- hashing --- */
 
@@ -391,11 +463,58 @@ void frame_material_census_reset(void)
 {
     memset(&K, 0, sizeof(K));
     K.on = getenv("BT_MODE_CENSUS") != NULL;
+    /* DEC-123: the TEXRECT census is its own switch and its own table. */
+    memset(&TX, 0, sizeof(TX));
+    TX.on = getenv("BT_TEXRECT_CENSUS") != NULL;
 }
 
 int frame_material_census_enabled(void)
 {
     return K.on;
+}
+
+/* DEC-123: dump the TEXRECT census: the counts per material reason (largest
+ * first), then every raw draw line. Silent when BT_TEXRECT_CENSUS is unset. */
+void frame_material_texrect_census_dump(FILE *fp)
+{
+    int i, j;
+
+    if (!TX.on || !fp) {
+        return;
+    }
+    fprintf(fp, "BT_TEXRECT_CENSUS texrects=%u reasons=%d\n", TX.total, TX.count);
+    fprintf(fp, "reason draws\n");
+    for (i = 0; i < TX.count; i++) {
+        int best = i;
+        for (j = i + 1; j < TX.count; j++) {
+            if (TX.row[j].draws > TX.row[best].draws) best = j;
+        }
+        if (best != i) {
+            TexCRow tmp = TX.row[i];
+            TX.row[i] = TX.row[best];
+            TX.row[best] = tmp;
+        }
+        fprintf(fp, "%s %u\n", TX.row[i].reason, TX.row[i].draws);
+    }
+    for (i = 0; i < TX.count; i++) {
+        for (j = 0; j < TX.row[i].sampleCount; j++) {
+            fprintf(fp, "SAMPLE reason=%s %s\n", TX.row[i].reason,
+                    TX.row[i].sample[j]);
+        }
+    }
+    for (i = 0; i < TX.drawCount; i++) {
+        fprintf(fp, "TEXRECT %s\n", TX.draw[i]);
+    }
+}
+
+/* DEC-123: one census line from the TEXRECT callback (frame.c), where the
+ * rectangle's words, tiles and combiner are in hand. */
+void frame_material_texrect_census_add(const char *reason, const char *line)
+{
+    if (!TX.on || !line) {
+        return;
+    }
+    texc_record(reason ? reason : "?", line);
 }
 
 /* Dump the census, sorted by draws descending, to fp. Called by bt_replay at
@@ -432,6 +551,287 @@ void frame_material_census_dump(FILE *fp)
     }
 }
 
+/* --------------------------------------------------------- DEC-124 stretch ---
+ *
+ * Some surfaces sample one line of their texture: the S (or T) range the draw
+ * covers is under one texel while the texture is larger in that direction, so
+ * the whole surface shows a single column (or row) of the image. Others draw a
+ * texture that is only one texel in a direction the surface spans, so one row
+ * of the image repeats over the whole surface. Both look like "a stretched
+ * row/column" in a capture.
+ *
+ * The trace reports, per draw, the S/T range in texels (after the G_TEXTURE
+ * scale, the same product the shader's uv normalisation uses) next to the
+ * material state the viewer's MAT line prints, and counts the draws per cause.
+ * It is diagnostics only: nothing here changes what is drawn.
+ */
+#define STRETCH_MAX_PRINTS 64
+#define STRETCH_CAUSE_S   1     /* S range under one texel, texture wider */
+#define STRETCH_CAUSE_T   2     /* T range under one texel, texture taller */
+#define STRETCH_CAUSE_TEXS 4    /* texture one texel wide, draw spans more */
+#define STRETCH_CAUSE_TEXT 8    /* texture one texel tall, draw spans more */
+#define STRETCH_CAUSE_TGEN 16   /* G_TEXTURE_GEN produced the same ST everywhere */
+#define STRETCH_CAUSE_NOTEX 32  /* a textured draw with no decoded texture */
+
+static struct {
+    int on;
+    uint32_t maxPrints;         /* BT_STRETCH_MAX, default STRETCH_MAX_PRINTS */
+    uint32_t draws, prints;
+    uint32_t cause[6];          /* s, t, texS, texT, tgen, notex */
+    uint32_t byKind[2];         /* triangles, TEXRECTs */
+    uint32_t texgenDraws;       /* draws that ran G_TEXTURE_GEN */
+    /* DEC-124: draws whose S/T range leaves the tile window, by wrap mode.
+     * GLideN64 clamps at the window, then wraps by mask and mirrors by cms/cmt
+     * (glsl_CombinerProgramBuilderFast.cpp:1290-1310); bt's sampler does the
+     * wrap on the whole image instead, with no window clamp and no mask. */
+    uint32_t outS, outT, outBoth;          /* range past the window on S / T */
+    uint32_t outByMode[4][4];              /* [cms][cmt] draws past the window */
+    uint32_t outMask[16][16];              /* [maskS][maskT] draws past the window */
+    uint32_t outShift[16][16];             /* [shiftS][shiftT] draws past the window */
+} S;
+
+static void stretch_reset(void)
+{
+    const char *max = getenv("BT_STRETCH_MAX");
+
+    memset(&S, 0, sizeof(S));
+    S.on = getenv("BT_STRETCH_TRACE") != NULL;
+    S.maxPrints = STRETCH_MAX_PRINTS;
+    if (max) {
+        long v = strtol(max, NULL, 10);
+
+        if (v > 0) {
+            S.maxPrints = (uint32_t)v;
+        }
+    }
+}
+
+/* The texture size the shader normalises by (texSizeN64 when the material has
+ * one, else the decoded image's size, else the tile size). */
+static void stretch_tex_size(const GbiState *st, const int texSize[2], int out[2])
+{
+    int tile, src, fb;
+
+    out[0] = texSize ? texSize[0] : 0;
+    out[1] = texSize ? texSize[1] : 0;
+    if (out[0] <= 0 || out[1] <= 0) {
+        if (material_resolve_tile(st, &tile, &src, &fb)) {
+            out[0] = material_texel_dim(st->tile[tile].uls, st->tile[tile].lrs);
+            out[1] = material_texel_dim(st->tile[tile].ult, st->tile[tile].lrt);
+        }
+    }
+}
+
+void frame_material_stretch_draw(FrameCtx *f, const GbiState *st, BtMaterial m,
+                                 const int texSize[2], const BtStretchInfo *info)
+{
+    int tw, th, tile, src, fb, causes = 0, kind;
+    int size[2] = { 0, 0 };
+    float absS, absT, extent;
+
+    if (!S.on || !st || !info) {
+        return;
+    }
+    kind = info->kind;
+    extent = info->extent;
+    /* A draw whose combiner reads no texel and whose G_TEXTURE is off samples
+     * nothing, so a zero span is not a stretch. Same test as the viewer's
+     * group_expects_texture (tools/bt_view.c). */
+    if (!st->texOn && !material_combiner_uses_texel(st->combine)) {
+        return;
+    }
+    /* A material the cache built without a texture (texFail above, or a tile
+     * that resolved to none) draws white, not a stretched line. */
+    if (frame_material_textured(m) == 0) {
+        return;
+    }
+    S.draws++;
+    if (kind >= 0 && kind < 2) {
+        S.byKind[kind]++;
+    }
+    if (info->texgen) {
+        S.texgenDraws++;
+    }
+    stretch_tex_size(st, texSize, size);
+    tw = size[0];
+    th = size[1];
+    absS = info->sSpan < 0.0f ? -info->sSpan : info->sSpan;
+    absT = info->tSpan < 0.0f ? -info->tSpan : info->tSpan;
+    if (!material_resolve_tile(st, &tile, &src, &fb) || tw <= 0 || th <= 0) {
+        /* A draw that names a texture but decodes none is a different fault
+         * (DEC-87's noTexGroups); the trace only reports the count. */
+        if (st->texOn && st->texImagePhys[0] != 0) {
+            S.cause[5]++;
+        }
+        return;
+    }
+    /* DEC-124: does the draw's S/T range leave the tile window? GLideN64 clamps
+     * at [uls..lrs]/[ult..lrt] (in texels, after the tile's size scaling:
+     * glsl_CombinerProgramUniformFactoryFast.cpp:306-336) before it wraps by
+     * mask and mirrors by cms/cmt (glsl_CombinerProgramBuilderFast.cpp:1290-1310).
+     * bt binds a plain sampler over the whole image with wrapS on both axes,
+     * so a draw that runs past the window samples the neighbouring texels
+     * instead of the edge one - the "row smeared across the surface" symptom.
+     * The span is in texels (already after the G_TEXTURE scale); the window
+     * is (lrs-uls)/4+1 texels from the origin, and the vertex ST origin is
+     * uls/ult*8 in S10.5, so compare both as raw S10.5 / 32. */
+    if (info->stOut != NULL) {
+        int wS = material_texel_dim(st->tile[tile].uls, st->tile[tile].lrs);
+        int wT = material_texel_dim(st->tile[tile].ult, st->tile[tile].lrt);
+        int i2;
+        float loS = (float)st->tile[tile].uls * 8.0f / 32.0f;
+        float loT = (float)st->tile[tile].ult * 8.0f / 32.0f;
+        float hiS = loS + (float)wS;
+        float hiT = loT + (float)wT;
+        float s0 = (float)info->stOut[0] / 32.0f, s1 = s0, t0 = (float)info->stOut[1] / 32.0f, t1 = t0;
+
+        for (i2 = 1; i2 < 3; i2++) {
+            float sv = (float)info->stOut[i2 * 2] / 32.0f;
+            float tv = (float)info->stOut[i2 * 2 + 1] / 32.0f;
+
+            if (sv < s0) s0 = sv;
+            if (sv > s1) s1 = sv;
+            if (tv < t0) t0 = tv;
+            if (tv > t1) t1 = tv;
+        }
+        if (s0 < loS - 0.001f || s1 > hiS + 0.001f ||
+            t0 < loT - 0.001f || t1 > hiT + 0.001f) {
+            int cms = st->tile[tile].cms, cmt = st->tile[tile].cmt;
+
+            if (s0 < loS - 0.001f || s1 > hiS + 0.001f) S.outS++;
+            if (t0 < loT - 0.001f || t1 > hiT + 0.001f) S.outT++;
+            if ((s0 < loS - 0.001f || s1 > hiS + 0.001f) &&
+                (t0 < loT - 0.001f || t1 > hiT + 0.001f)) S.outBoth++;
+            if (cms < 4 && cmt < 4) S.outByMode[cms][cmt]++;
+            S.outMask[st->tile[tile].maskS & 15][st->tile[tile].maskT & 15]++;
+            S.outShift[st->tile[tile].shiftS & 15][st->tile[tile].shiftT & 15]++;
+        }
+    }
+    /* A stretch of the kind Ward reports is a surface that samples *one line*
+     * of a larger image: every vertex carries the same S (or the same T), so
+     * the span is exactly 0. A sub-texel but non-zero span is an ordinary
+     * small or oblique triangle, which is not what "stretched" means. */
+    if (tw > 1 && absS <= 0.001f && extent >= STRETCH_MIN_PIXELS) causes |= STRETCH_CAUSE_S;
+    if (th > 1 && absT <= 0.001f && extent >= STRETCH_MIN_PIXELS) causes |= STRETCH_CAUSE_T;
+    if (tw == 1 && absS > 1.0f && extent >= STRETCH_MIN_PIXELS) causes |= STRETCH_CAUSE_TEXS;
+    if (th == 1 && absT > 1.0f && extent >= STRETCH_MIN_PIXELS) causes |= STRETCH_CAUSE_TEXT;
+    /* DEC-124: a generated ST that is the same for every vertex is the texgen
+     * fault itself (a zero LookAt axis, or no LookAt decoded), whether or not
+     * the surface is large enough to be counted as a stretch. */
+    if (info->texgen && absS <= 0.001f && absT <= 0.001f) {
+        causes |= STRETCH_CAUSE_TGEN;
+    }
+    if (causes == 0) {
+        return;
+    }
+    S.cause[0] += (causes & STRETCH_CAUSE_S) ? 1u : 0u;
+    S.cause[1] += (causes & STRETCH_CAUSE_T) ? 1u : 0u;
+    S.cause[2] += (causes & STRETCH_CAUSE_TEXS) ? 1u : 0u;
+    S.cause[3] += (causes & STRETCH_CAUSE_TEXT) ? 1u : 0u;
+    S.cause[4] += (causes & STRETCH_CAUSE_TGEN) ? 1u : 0u;
+    if (S.prints >= S.maxPrints) {
+        return;
+    }
+    S.prints++;
+    if (info->texgen) {
+        /* DEC-124: the texgen state at the draw: the LookAt axes the decoder
+         * holds (GbiState.lookat, normalized), the normals the vertices carry,
+         * and the ST the loaded and generated values give. Compare with
+         * GLideN64 gSP.cpp:888-916 (gSPProcessVertex) and gSPUpdateLookatVectors
+         * gSP.cpp:461-467. */
+        fprintf(stderr, "TGEN task=%d mat=%u lookatEnable=%d "
+                "lookatX=%.4f,%.4f,%.4f lookatY=%.4f,%.4f,%.4f "
+                "n=%d,%d,%d %d,%d,%d %d,%d,%d "
+                "stRaw=%d,%d %d,%d %d,%d stGen=%d,%d %d,%d %d,%d "
+                "geomode=%08X\n",
+                f ? f->traceTask : -1, (unsigned)m.id, (int)st->lookatEnable,
+                st->lookat[0][0], st->lookat[0][1], st->lookat[0][2],
+                st->lookat[1][0], st->lookat[1][1], st->lookat[1][2],
+                info->normal ? (int)(int8_t)info->normal[0] : 0,
+                info->normal ? (int)(int8_t)info->normal[1] : 0,
+                info->normal ? (int)(int8_t)info->normal[2] : 0,
+                info->normal ? (int)(int8_t)info->normal[3] : 0,
+                info->normal ? (int)(int8_t)info->normal[4] : 0,
+                info->normal ? (int)(int8_t)info->normal[5] : 0,
+                info->normal ? (int)(int8_t)info->normal[6] : 0,
+                info->normal ? (int)(int8_t)info->normal[7] : 0,
+                info->normal ? (int)(int8_t)info->normal[8] : 0,
+                info->stRaw ? info->stRaw[0] : 0, info->stRaw ? info->stRaw[1] : 0,
+                info->stRaw ? info->stRaw[2] : 0, info->stRaw ? info->stRaw[3] : 0,
+                info->stRaw ? info->stRaw[4] : 0, info->stRaw ? info->stRaw[5] : 0,
+                info->stOut ? info->stOut[0] : 0, info->stOut ? info->stOut[1] : 0,
+                info->stOut ? info->stOut[2] : 0, info->stOut ? info->stOut[3] : 0,
+                info->stOut ? info->stOut[4] : 0, info->stOut ? info->stOut[5] : 0,
+                (unsigned)st->geometryMode);
+    }
+    fprintf(stderr, "STRETCH task=%d %s mat=%u cause=%s%s%s%s%s "
+            "sSpan=%.3f tSpan=%.3f extent=%.1f texgen=%d "
+            "st=%d,%d %d,%d %d,%d "
+            "texOn=%d tile=%d srcTile=%d fb=%d load=%d imageW=%d "
+            "addr=0x%08x fmt=%d siz=%d line=%d tmem=%d pal=%d maskS=%d maskT=%d "
+            "tex=%dx%d uls=%d ult=%d lrs=%d lrt=%d texScaleS=%d texScaleT=%d "
+            "geomode=%08X comb=%08X/%08X omH=%08X omL=%08X\n",
+            f ? f->traceTask : -1, kind == 1 ? "TEXRECT" : "TRI",
+            (unsigned)m.id,
+            (causes & STRETCH_CAUSE_S) ? "s" : "",
+            (causes & STRETCH_CAUSE_T) ? "t" : "",
+            (causes & STRETCH_CAUSE_TEXS) ? "texS" : "",
+            (causes & STRETCH_CAUSE_TEXT) ? "texT" : "",
+            (causes & STRETCH_CAUSE_TGEN) ? "tgen" : "",
+            absS, absT, extent, info->texgen,
+            info->stOut ? info->stOut[0] : 0, info->stOut ? info->stOut[1] : 0,
+            info->stOut ? info->stOut[2] : 0, info->stOut ? info->stOut[3] : 0,
+            info->stOut ? info->stOut[4] : 0, info->stOut ? info->stOut[5] : 0,
+            st->texOn, tile, src, fb, (int)st->loadKind[src], (int)st->imageWidth,
+            (unsigned)st->texImagePhys[src], (int)st->tile[tile].fmt,
+            (int)st->tile[tile].siz, (int)st->tile[src].line, (int)st->tile[src].tmem,
+            (int)st->tile[tile].palette, (int)st->tile[tile].maskS,
+            (int)st->tile[tile].maskT, tw, th,
+            (int)st->tile[tile].uls, (int)st->tile[tile].ult,
+            (int)st->tile[tile].lrs, (int)st->tile[tile].lrt,
+            (int)st->texScaleS, (int)st->texScaleT,
+            (unsigned)st->geometryMode,
+            (unsigned)st->combine[0], (unsigned)st->combine[1],
+            (unsigned)st->othermodeH, (unsigned)st->othermodeL);
+}
+
+void frame_material_stretch_dump(FILE *fp)
+{
+    if (!S.on || !fp) {
+        return;
+    }
+    fprintf(fp, "BT_STRETCH_TRACE draws=%u tris=%u texrects=%u texgen=%u "
+            "stretched=%u s=%u t=%u texS=%u texT=%u tgen=%u notex=%u printed=%u\n",
+            S.draws, S.byKind[0], S.byKind[1], S.texgenDraws,
+            S.cause[0] + S.cause[1] + S.cause[2] + S.cause[3] + S.cause[4],
+            S.cause[0], S.cause[1], S.cause[2], S.cause[3], S.cause[4],
+            S.cause[5], S.prints);
+    /* DEC-124: draws whose S/T leaves the tile window, which is where bt's
+     * whole-image sampler and GLideN64's clamp-at-window + mask + mirror
+     * differ. The per-mode/mask/shift tables are printed only where used. */
+    fprintf(fp, "BT_STRETCH_WINDOW outS=%u outT=%u outBoth=%u\n",
+            S.outS, S.outT, S.outBoth);
+    {
+        int a, b;
+
+        for (a = 0; a < 4; a++)
+            for (b = 0; b < 4; b++)
+                if (S.outByMode[a][b])
+                    fprintf(fp, "BT_STRETCH_WINDOW mode cms=%d cmt=%d %u\n",
+                            a, b, S.outByMode[a][b]);
+        for (a = 0; a < 16; a++)
+            for (b = 0; b < 16; b++)
+                if (S.outMask[a][b])
+                    fprintf(fp, "BT_STRETCH_WINDOW mask maskS=%d maskT=%d %u\n",
+                            a, b, S.outMask[a][b]);
+        for (a = 0; a < 16; a++)
+            for (b = 0; b < 16; b++)
+                if (S.outShift[a][b])
+                    fprintf(fp, "BT_STRETCH_WINDOW shift shiftS=%d shiftT=%d %u\n",
+                            a, b, S.outShift[a][b]);
+    }
+}
+
 /* -------------------------------------------------------------------- API --- */
 
 /* DEC-86 trace: a local copy of material.c's static map_format, so the trace
@@ -457,7 +857,8 @@ static TdFormat trace_map_format(int fmt, int siz, int *ok)
 
 static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
                                           int texSize[2], int forceTexture,
-                                          int texrectTile)
+                                          int texrectTile, const char **reasonOut,
+                                          uint32_t *addrOut)
 {
     BtMatSource src;
     BtMatKey key;
@@ -469,9 +870,15 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
     int usable = 0;
     int texFail = 0;
     int index;
+    /* DEC-123: the name the TEXRECT census files this draw under, and the
+     * image address the rect samples (0 = none). */
+    const char *rectReason = "ok";
+    uint32_t rectAddr = 0;
 
     texSize[0] = 0;
     texSize[1] = 0;
+    if (reasonOut) *reasonOut = "ok";
+    if (addrOut) *addrOut = 0;
     if (!f || !st) {
         return (BtMaterial){ 0 };
     }
@@ -483,14 +890,47 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
     src.addrMode = BT_MAT_ADDR_ABSOLUTE;
 
     build_key(st, &key, &usable);
-    (void)usable;
+    /* DEC-123: COPY and FILL ignore the G_SETCOMBINE words (GLideN64
+     * CombinerInfo::update, Combiner.cpp:279-286); rewrite them so the built
+     * material, its cache key and the census all carry the mux that is actually
+     * drawn. material_combiner below then reports BT_CC_CUSTOM for them. Any
+     * other cycle type keeps its words (material_rect_combine returns 0). */
+    {
+        uint32_t rectWords[2];
+
+        if (material_rect_combine((unsigned)((key.omH >> 20) & 3u), rectWords)) {
+            key.combine[0] = rectWords[0];
+            key.combine[1] = rectWords[1];
+        }
+    }
     if (forceTexture) {
+        GbiState rectState = *st;
         int sourceTile = -1;
+        int resolvedTile = -1;
+        int resolvedSrc = -1;
         int fallback = 0;
         key.texOn = 1;
         key.tile = texrectTile & 7;
         key.fallbackTile = 0;
         key.texAddr = 0;
+        /* DEC-123: resolve the rect's own tile with the one rule every other
+         * caller of the state uses (build_key, bt_view, bt_texdump):
+         * material_resolve_tile. It takes the image address from the load tile
+         * that wrote the render tile's TMEM, and falls back to tile 0 - the
+         * tile the RDP keeps as its render tile - when nothing did. TEXRECT
+         * selects its tile in gDPTextureRectangle (gDP.cpp:886-891) by
+         * swapping gSP.textureTile[0] with &gDP.tiles[tile], so the tile field
+         * is the render tile here exactly as it is for a triangle. The hand
+         * search this replaces ignored texImageAddr[] and could only see
+         * texImagePhys[] plus a same-TMEM-same-fmt scan, which reported
+         * "no-image" for rects whose tile 0 had an address. */
+        rectState.texTile = (uint8_t)(texrectTile & 7);
+        if (material_resolve_tile(&rectState, &resolvedTile, &resolvedSrc,
+                                  &fallback)) {
+            sourceTile = resolvedSrc;
+            key.tile = resolvedTile;
+            key.fallbackTile = fallback;
+        }
         /* DEC-116: a textured rectangle is a screen-space sprite and GLideN64
          * clears culling for every one of them (GraphicsDrawer::drawTexturedRect,
          * GraphicsDrawer.cpp:1326 "Don't update cull mode" and :1342
@@ -499,25 +939,26 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
          * frame black. Clearing it in the key keeps the material cache honest:
          * material_build derives desc.cull from the key. */
         key.geomode &= ~(G_CULL_BACK | G_CULL_FRONT);
-        if (st->texImagePhys[key.tile] != 0) {
-            sourceTile = key.tile;
-        } else {
-            int i;
-            for (i = 0; i < 8; i++) {
-                if (st->texImagePhys[i] != 0 &&
-                    st->tile[i].tmem == st->tile[key.tile].tmem &&
-                    st->tile[i].fmt == st->tile[key.tile].fmt) {
-                    sourceTile = i;
-                    break;
-                }
-            }
-        }
-        if (sourceTile < 0 && key.tile != 0 && st->texImagePhys[0] != 0) {
-            sourceTile = 0;
-            fallback = 1;
-        }
         if (sourceTile >= 0) {
-            key.texAddr = st->texImagePhys[sourceTile];
+            const int rectTile = key.tile;
+
+            /* build_key above read the tile fields off st->texTile (the RSP
+             * texture tile, cleared by gbi_reset_task and unrelated to this
+             * rect). The rect samples key.tile, so take the format, size,
+             * palette and the sampled window from that descriptor, exactly as
+             * build_key does for the render tile of a triangle. */
+            key.fmt = rectState.tile[rectTile].fmt;
+            key.siz = rectState.tile[rectTile].siz;
+            key.palette = rectState.tile[rectTile].palette;
+            key.uls = rectState.tile[rectTile].uls;
+            key.ult = rectState.tile[rectTile].ult;
+            key.lrs = rectState.tile[rectTile].lrs;
+            key.lrt = rectState.tile[rectTile].lrt;
+            key.cms = rectState.tile[rectTile].cms;
+            key.cmt = rectState.tile[rectTile].cmt;
+            key.maskS = rectState.tile[rectTile].maskS;
+            key.maskT = rectState.tile[rectTile].maskT;
+            key.texAddr = rectState.texImagePhys[sourceTile];
             key.fallbackTile = fallback;
         }
         /* The decoder tracks G_SETTIMG image width in texels. For a load tile
@@ -533,16 +974,24 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         /* TEXRECT addresses the requested tile's texture directly. A load tile
          * may carry the SETTIMG address while the render tile carries its
          * sampled bounds and format, matching GLideN64's gDPTextureRectangle. */
+        rectAddr = key.texAddr;
     }
     if (key.texOn && key.texAddr != 0) {
         uint32_t off = material_texture_offset(&src, &key);
 
         if (off == 0) {
-            /* The decoder named a texture outside RDRAM: draw untextured and
-             * count it (A5 edge case). */
+            /* The decoder named a texture outside RDRAM (or a fmt/siz pair
+             * texdec cannot decode): draw untextured and count it (A5 edge
+             * case). The census wants the two apart, so ask map_format which
+             * one it was - material_texture_offset checks the format first and
+             * only then the address range. */
+            int fmtOk = 1;
+
+            (void)trace_map_format(key.fmt, key.siz, &fmtOk);
             C.errors++;
             f->stats.errors++;
             texFail = 1;
+            rectReason = fmtOk ? "addr" : "format";
             key.texOn = 0;
             key.texAddr = 0;
             key.tlutAddr = 0;
@@ -551,6 +1000,32 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
             texHash = material_texture_hash(&src, &key);
             texSize[0] = material_texel_dim(key.uls, key.lrs);
             texSize[1] = material_texel_dim(key.ult, key.lrt);
+        }
+    }
+    if (forceTexture && key.texAddr == 0 && strcmp(rectReason, "ok") == 0) {
+        /* DEC-123: material_resolve_tile found neither an image for the rect's
+         * tile nor a fallback tile 0, so frame_rdp_texrect skips the rect.
+         * (A reason already named above - "addr"/"format" from a decode that
+         * ran - stays: that path got as far as an address and then lost it.)
+         * This is the reason whether or not the census is on (it costs nothing). */
+        rectReason = "no-image";
+    }
+    if (forceTexture && TX.on && key.texAddr != 0) {
+        /* The census's material reason for this rect. Nothing here changes the
+         * key: the probe below is cache-aware (a live entry is a lookup, a
+         * stale or absent one decodes and stores it), exactly what the material
+         * built below then does. */
+        if (!texFail) {
+            BtTex probeTex;
+            BtTex probePal;
+            int probeCutout = 0;
+            int reason = BT_TEXREASON_OK;
+
+            probeTex = material_get_texture_reason(&f->textures, &src, &key,
+                                                   &probePal, &probeCutout,
+                                                   &reason);
+            (void)probeTex;
+            rectReason = material_reason_name(reason);
         }
     }
 
@@ -628,6 +1103,8 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         e->used = ++C.tick;
         census_record(&key, e->cls, e->blend, e->alphaRef, e->zTest, e->zWrite,
                       e->cull, e->combiner, 0, texFail, key.fallbackTile);
+        if (reasonOut) *reasonOut = rectReason;
+        if (addrOut) *addrOut = rectAddr;
         return e->mat;
     }
     C.misses++;
@@ -658,6 +1135,8 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         census_record(&key, desc_class(&desc), (int)desc.blend, desc.alphaRef,
                       desc.zTest, desc.zWrite, desc.cull, (int)desc.combiner,
                       1, texFail, key.fallbackTile);
+        if (reasonOut) *reasonOut = "mat-fail";
+        if (addrOut) *addrOut = rectAddr;
         return mat;
     }
     C.created++;
@@ -689,24 +1168,29 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
     census_record(&key, desc_class(&desc), (int)desc.blend, desc.alphaRef,
                   desc.zTest, desc.zWrite, desc.cull, (int)desc.combiner,
                   0, texFail, key.fallbackTile);
+    if (reasonOut) *reasonOut = rectReason;
+    if (addrOut) *addrOut = rectAddr;
     return mat;
 }
 
 BtMaterial frame_material_get(FrameCtx *f, const GbiState *st, int texSize[2])
 {
-    return frame_material_get_impl(f, st, texSize, 0, 0);
+    return frame_material_get_impl(f, st, texSize, 0, 0, NULL, NULL);
 }
 
 BtMaterial frame_material_get_texrect(FrameCtx *f, const GbiState *st, int tile,
-                                      int texSize[2])
+                                      int texSize[2], const char **reason,
+                                      uint32_t *texAddr)
 {
-    return frame_material_get_impl(f, st, texSize, 1, tile);
+    if (texAddr) *texAddr = 0;
+    return frame_material_get_impl(f, st, texSize, 1, tile, reason, texAddr);
 }
 
 void frame_material_reset(FrameCtx *f)
 {
     cache_clear(f);
     frame_material_census_reset();
+    stretch_reset();
 }
 
 /* DEC-116: the cull mode of a cached material, for the ctests. */
@@ -720,6 +1204,23 @@ int frame_material_cull(BtMaterial m)
     for (i = 0; i < C.count; i++) {
         if (C.entries[i].mat.id == m.id) {
             return C.entries[i].cull;
+        }
+    }
+    return -1;
+}
+
+/* DEC-124: does the cached material sample a decoded texture? -1 when the
+ * handle is unknown (a draw the cache never built, or a material not ours). */
+int frame_material_textured(BtMaterial m)
+{
+    int i;
+
+    if (m.id == 0) {
+        return -1;
+    }
+    for (i = 0; i < C.count; i++) {
+        if (C.entries[i].mat.id == m.id) {
+            return C.entries[i].key.texOn && C.entries[i].key.texAddr != 0;
         }
     }
     return -1;

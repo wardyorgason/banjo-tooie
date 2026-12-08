@@ -63,7 +63,36 @@ layout(binding=1) uniform fs_params {
     vec4 fog;     // legacy fog.rgb, fog enable (a)
     vec4 fogNF;   // legacy fog near, far
     vec4 f3FogColor; // F3DEX2 fog RGB, enabled in .a
+    vec4 fs_d;    // DEC-124: tile window lo.xy, hi.xy in tile-texel units
+    vec4 fs_e;    // DEC-124: clamp S, clamp T, mirror S, mirror T
+    vec4 fs_f;    // DEC-124: mask S, mask T, 1/kS, 1/kT
 };
+
+/* DEC-124: GLideN64's per-axis tile mapping
+ * (glsl_CombinerProgramBuilderFast.cpp:1153-1181, ShaderClampWrapMirror), in
+ * TEXELS: clamp to the window on a clamp axis, else wrap by 1 << mask, then
+ * mirror over a 2*size period. GLideN64 only wraps/mirrors when the tile has
+ * a mask (glsl_CombinerProgramUniformFactoryFast.cpp:336); with none, the
+ * sampler's own repeat does the work, so t is left alone. bt bound one
+ * sampler from wrapS to both axes, so T followed S; this does each axis on
+ * its own. The caller passes the texel coordinate.
+ *
+ * Known difference from GLideN64, and why this is off by default: GLideN64
+ * wraps only where the coordinate is at or past the window high bound
+ * (wrapped = step(vWrap, texCoord)), so an in-window coordinate is left
+ * alone; this wraps everywhere on a non-clamp axis. For tiles whose mask
+ * equals the window and shift is 0 (every DEC-124 capture) the two agree. */
+float wrap_axis(float t, float lo, float hi, float doClamp, float doMirror, float mask) {
+    if (doClamp > 0.5) return clamp(t, lo, hi);
+    if (mask < 0.5) return t;
+    float size = exp2(mask);
+    if (doMirror > 0.5) {
+        float period = 2.0 * size;
+        float p = t - period * floor(t / period);
+        return (p < size) ? p : (period - p);
+    }
+    return t - size * floor(t / size);
+}
 
 // flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2
 // (BT_CC_CUSTOM only; the named combiners spell their cycle 2 out directly).
@@ -163,10 +192,17 @@ void main() {
     int ci = (flags & 1) != 0 ? 1 : 0;
 
     /* CI index textures must be point-sampled or filtering corrupts indices. */
+    /* DEC-124: per-axis clamp/wrap/mirror at the tile window. v_uv is
+     * texel * k where k = uvScale / tileSize (applyUniforms), so texel =
+     * v_uv / fs_f.zw; fs_d is the window in texels. Map in texels, then scale
+     * back. */
+    vec2 uv = v_uv;
+    uv.x = wrap_axis(v_uv.x / fs_f.z, fs_d.x, fs_d.z, fs_e.x, fs_e.z, fs_f.x) * fs_f.z;
+    uv.y = wrap_axis(v_uv.y / fs_f.w, fs_d.y, fs_d.w, fs_e.y, fs_e.w, fs_f.y) * fs_f.w;
     vec4 t0 = ci != 0
-        ? texture(sampler2D(tex0, smp_point), v_uv)
-        : texture(sampler2D(tex0, smp_linear), v_uv);
-    vec4 t1 = texture(sampler2D(tex1, smp_linear), v_uv);
+        ? texture(sampler2D(tex0, smp_point), uv)
+        : texture(sampler2D(tex0, smp_linear), uv);
+    vec4 t1 = texture(sampler2D(tex1, smp_linear), uv);
 
     /* CI palette lookup: tex0 holds 8-bit indices, pal is a 256x1 RGBA8
      * palette. Applies before the combiner, so any combiner can be a CI one. */

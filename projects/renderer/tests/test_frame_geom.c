@@ -990,6 +990,119 @@ int main(void)
               "a FILLRECT into the z-buffer image leaves the colour target unchanged");
     }
 
+    /* DEC-125: GLideN64's depth-clear fill. The colour image is NOT the z
+     * image, and the fill word is DepthClearColor (0xfffcfffc), so the FILL
+     * cycle clears depth and must not paint the colour target (gDP.cpp:33-36,
+     * :797-835). Without the rule the 5551 expand paints white. */
+    {
+        BtFrameDesc frameDesc;
+        unsigned at = DL_AT;
+        int r, g, b;
+
+        memset(ram, 0, sizeof ram);
+        cmd(at, 0xFF10013Fu, 0x003DE240u); at += 8; /* SETCIMG screen RGBA16 */
+        cmd(at, 0xFE000000u, 0x00137840u); at += 8; /* SETZIMG 0x137840 (other image) */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0x00010001u); at += 8; /* fill colour black 5551 */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT full -> black */
+        cmd(at, 0xF7000000u, 0xFFFCFFFCu); at += 8; /* DepthClearColor */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT full -> depth clear */
+        cmd(at, 0xDF000000u, 0u); at += 8;          /* ENDDL */
+
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "depth-clear FILLRECT test init");
+        rc = bt_frame_draw_task(0x80000000u + DL_AT, &st);
+        check(rc == 0, "depth-clear FILLRECT display list runs");
+        check(st.errors == 0, "depth-clear FILLRECT list: no errors");
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "depth-clear FILLRECT readback");
+        r = px[((size_t)120 * SCENE_W + 160) * 4 + 0];
+        g = px[((size_t)120 * SCENE_W + 160) * 4 + 1];
+        b = px[((size_t)120 * SCENE_W + 160) * 4 + 2];
+        printf("  depth-clear fill pixel (160,120)=(%d,%d,%d), want black (0,0,0)\n",
+               r, g, b);
+        check(r < 8 && g < 8 && b < 8,
+              "a FILL of 0xFFFCFFFC clears depth and leaves colour black");
+    }
+
+    /* DEC-125: the stored vertex alpha must reach the shader. The intro's
+     * fading N64 logo is drawn with othermode 0x0C1841F8 (ZMODE_XLU, blender
+     * (0,0,1,0)) and a texture combiner whose alpha is
+     * TEXEL0_A * SHADE_A * ENV_A; the fade is the vertex alpha. bt used to
+     * force vertex alpha to 255 (frame_geom.c), so the logo could not fade.
+     * Here the triangle is drawn over a black fill with vertex alpha 128 and
+     * the ALPHA blend: half coverage, so each channel reads about 128. The
+     * old code drew it fully opaque (255). */
+    {
+        BtFrameDesc frameDesc;
+        unsigned at = DL_AT;
+        int i, r, g, b;
+        static const uint8_t GREEN[4] = { 0, 255, 0, 255 };
+
+        memset(ram, 0, sizeof ram);
+        put_vertex(VERT0_AT + 0, 0, 0, 0);
+        put_vertex(VERT0_AT + 16, 128, 0, 0);
+        put_vertex(VERT0_AT + 32, 0, 128, 0);
+        for (i = 0; i < 3; i++) {
+            ram[VERT0_AT + (unsigned)i * 16 + 15] = 128;   /* vertex alpha */
+        }
+        put_matrix(MTX_AT, 1.0f / 256.0f);
+        for (i = 0; i < 4; i++) {
+            put16_be(VP_AT + (unsigned)i * 2,
+                     (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
+            put16_be(VP_AT + 8 + (unsigned)i * 2,
+                     (uint16_t)((i < 2 ? SCENE_W : SCENE_H) * 2));
+        }
+        cmd(at, 0xFF10013Fu, 0x003DE240u); at += 8; /* SETCIMG screen RGBA16 */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0x00000001u); at += 8; /* fill colour black */
+        cmd(at, 0xF64FC3BCu, 0x00000000u); at += 8; /* FILLRECT 0,0..319,239 */
+        cmd(at, 0xEF000000u, 0x00000000u); at += 8; /* back to 1-cycle */
+        cmd(at, 0xFC129804u, 0x3F15FFFFu); at += 8; /* TEX_PRIM_ENV combiner */
+        /* The intro logo's othermode pair: omH 0x00982C00 is G_CYC_2CYCLE, and
+         * the cycle-2 blender of omL 0x0C1841F8 is (0,0,1,0) with FORCE_BL, so
+         * material_render_class reads RM_XLU (alpha blend). G_SETOTHERMODE_L
+         * takes a field length in w0 bits 0-7, so it cannot write the whole
+         * word; 0xEF assigns omH and omL together, as the game does. */
+        cmd(at, 0xEF982C00u, 0x0C1841F8u); at += 8; /* SETOTHERMODE_H/L */
+        cmd(at, 0xFA000000u, 0xFFFFFFFFu); at += 8; /* PRIM white */
+        cmd(at, 0xFB000000u, 0xFFFFFFFFu); at += 8; /* ENV white (alpha 1) */
+        cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8; /* VTX 3 */
+        cmd(at, 0xDA000007u, 0x80000000u + MTX_AT); at += 8;    /* MTX A */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT); at += 8;     /* VIEWPORT */
+        cmd(at, 0x05000204u, 0u); at += 8;                      /* TRI1 0,1,2 */
+        cmd(at, 0xDF000000u, 0u); at += 8;                      /* ENDDL */
+
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear(GREEN, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "vertex-alpha test init");
+        rc = bt_frame_draw_task(0x80000000u + DL_AT, &st);
+        check(rc == 0, "vertex-alpha display list runs");
+        check(st.errors == 0, "vertex-alpha list: no errors");
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "vertex-alpha readback");
+        r = px[((size_t)140 * SCENE_W + 190) * 4 + 0];
+        g = px[((size_t)140 * SCENE_W + 190) * 4 + 1];
+        b = px[((size_t)140 * SCENE_W + 190) * 4 + 2];
+        printf("  vertex-alpha 128 pixel (190,140)=(%d,%d,%d), want about (128,128,128)\n",
+               r, g, b);
+        check(r > 96 && r < 160 && g > 96 && g < 160 && b > 96 && b < 160,
+              "vertex alpha 128 halves the coverage (the logo can fade)");
+    }
+
     /* DEC-85 edge case (out-of-range vertex matrix index) has its own ctest:
      * tests/test_frame_geom_edge.c drives frame_geom_tri directly. */
 

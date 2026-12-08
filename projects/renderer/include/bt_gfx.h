@@ -54,6 +54,16 @@ typedef struct {
     float lodFrac;             /* added by T6: LOD_FRAC input of the mip combiners (0 = level 0) */
     float fogMul, fogOff;       /* F3DEX2 depth/w fog alpha: z/w * mul + off */
     uint8_t fogColor[4];       /* F3DEX2 SETFOGCOLOR */
+    /* DEC-124: per-axis tile wrap. texWindow is the resolved tile window in
+     * TEXELS: {uls/4, ult/4, lrs/4, lrt/4} (the 10.2 bounds converted).
+     * uvClamp[axis] is 1 for a clamp-only tile (G_TX_CLAMP without
+     * G_TX_MIRROR), uvMirror[axis] is 1 for G_TX_MIRROR, and uvMask[axis] is
+     * the tile mask (log2 of the wrap size in texels, 0 = no mask). GLideN64
+     * applies these per axis in the shader
+     * (glsl_CombinerProgramBuilderFast.cpp:1290-1310); bt picked one sampler
+     * from wrapS and used it for both axes, so T followed S. */
+    float texWindow[4];
+    uint8_t uvClamp[2], uvMirror[2], uvMask[2];
 } BtMaterialDesc;
 
 typedef struct {               /* one vertex, host order */
