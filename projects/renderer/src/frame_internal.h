@@ -145,6 +145,11 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
 int frame_rdp_texrect_dsdx(int dsdx, int cycle);
 int frame_rdp_texrect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
                              int cycle, int *x, int *y, int *w, int *h);
+/* DEC-128: texel window s0..s1, t0..t1 -> bt_draw_material_quad's uv
+ * arguments (normalised offset, span in 1/32 units). ctests. */
+void frame_rdp_texrect_quad_uv(float s0, float t0, float s1, float t1,
+                               const int texSize[2], float *u0, float *v0,
+                               float *u1, float *v1);
 
 /* --- frame_material.c (A5) ------------------------------------------------ */
 /* A5: the material for the decoder state at a draw, cached. Returns 0 (none)

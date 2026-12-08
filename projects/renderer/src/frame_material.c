@@ -946,6 +946,7 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
     if (forceTexture) {
         GbiState rectState = *st;
         int sourceTile = -1;
+        int loadTile = -1;
         int resolvedTile = -1;
         int resolvedSrc = -1;
         int fallback = 0;
@@ -968,6 +969,7 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         if (material_resolve_tile(&rectState, &resolvedTile, &resolvedSrc,
                                   &fallback)) {
             sourceTile = resolvedSrc;
+            loadTile = resolvedSrc;
             key.tile = resolvedTile;
             key.fallbackTile = fallback;
         }
@@ -1004,12 +1006,37 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         /* The decoder tracks G_SETTIMG image width in texels. For a load tile
          * with nonzero TMEM stride, derive its source row from the loaded tile
          * origin, as GLideN64's gDPLoadTile does. */
-        if (sourceTile >= 0 && st->loadKind[sourceTile] == 2 &&
-            st->tile[sourceTile].line != 0 && st->imageWidth != 0) {
+        /* DEC-128: G_SETTIMG also stamps its address on tile 0
+         * (gbi_decode.c, case 0xFD), so for the usual render tile 0 the
+         * resolver names tile 0 as the source although G_LOADTILE ran on the
+         * load tile (7): find the G_LOADTILE tile that wrote the same TMEM
+         * from the same image, as GLideN64 keeps the load in gDP.loadTile. */
+        if (sourceTile >= 0 && st->loadKind[sourceTile] != 2) {
+            int s;
+
+            for (s = 0; s < 8; s++) {
+                if (st->loadKind[s] == 2 &&
+                    st->tile[s].tmem == rectState.tile[key.tile].tmem &&
+                    st->texImagePhys[s] == st->texImagePhys[sourceTile]) {
+                    loadTile = s;
+                    break;
+                }
+            }
+        }
+        if (loadTile >= 0 && st->loadKind[loadTile] == 2 &&
+            st->tile[loadTile].line != 0 && st->imageWidth != 0) {
             const int shift = st->imageSize;
             const uint32_t stride = (uint32_t)st->imageWidth << shift >> 1;
-            key.texAddr += (uint32_t)(st->tile[sourceTile].ult >> 2) * stride +
-                           ((uint32_t)(st->tile[sourceTile].uls >> 2) << shift >> 1);
+            key.texAddr += (uint32_t)(st->tile[loadTile].ult >> 2) * stride +
+                           ((uint32_t)(st->tile[loadTile].uls >> 2) << shift >> 1);
+            /* DEC-128: and each next texel row is one image row (bpl) further
+             * on, not one tile row: gDPLoadTile copies row y from
+             * address + y * gDP.textureImage.bpl (gDP.cpp:552, :571-582;
+             * bpl = width << size >> 1, gDP.cpp:195). The title
+             * screen's copyright glyphs are 3..11-texel windows of a 16-texel
+             * IA8 image; read packed, every row after the first slid left and
+             * the glyphs turned into stripes. */
+            key.rowBytes = (int)stride;
         }
         /* TEXRECT addresses the requested tile's texture directly. A load tile
          * may carry the SETTIMG address while the render tile carries its

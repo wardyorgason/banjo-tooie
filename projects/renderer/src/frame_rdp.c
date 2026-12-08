@@ -268,6 +268,24 @@ int frame_rdp_texrect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int l
     return frame_rdp_rect_bounds(f, px0, py0, px1, py1, 0, x, y, w, h);
 }
 
+/* DEC-128: the uv arguments bt_draw_material_quad wants for a TEXRECT that
+ * samples texels s0..s1, t0..t1 of a texSize texture. Its contract (see the
+ * applyUniforms quad branch: vs_b = uvScale / 32 with the quad's raw uv 0..32,
+ * and uvScale = (s1 - s0) * 32) is an OFFSET in normalised units but a SPAN in
+ * 1/32 units: the quad shows uv0 .. uv0 + 32 * (uv1 - uv0). Passing the plain
+ * normalised end made every TEXRECT sample 32 copies of its texture; on the
+ * title screen the copyright line's 10x14 glyphs came out as grey stripes
+ * repeating every 5 columns and 7 rows (32/10 and 32/14 copies per pixel). */
+void frame_rdp_texrect_quad_uv(float s0, float t0, float s1, float t1,
+                               const int texSize[2], float *u0, float *v0,
+                               float *u1, float *v1)
+{
+    *u0 = s0 / (float)texSize[0];
+    *v0 = t0 / (float)texSize[1];
+    *u1 = *u0 + (s1 - s0) / (float)texSize[0] / 32.0f;
+    *v1 = *v0 + (t1 - t0) / (float)texSize[1] / 32.0f;
+}
+
 void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile,
                        int s, int t, int dsdx, int dtdy, int flip,
                        const GbiState *st, BtMaterial m, const int texSize[2])
@@ -310,11 +328,10 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
     if (getenv("BT_TEXRECT_MARKER")) {
         bt_draw_fill(x, y, w, h, (const uint8_t[]){255,0,0,255});
     } else {
+        float u0, v0, u1, v1;
+        frame_rdp_texrect_quad_uv(s0, t0, s1, t1, texSize, &u0, &v0, &u1, &v1);
         bt_draw_material_quad(m, (float)x, (float)y, (float)w, (float)h,
-                              s0 / (float)texSize[0],
-                              t0 / (float)texSize[1],
-                              s1 / (float)texSize[0],
-                              t1 / (float)texSize[1],
+                              u0, v0, u1, v1,
                               (const uint8_t[]){255,255,255,255});
     }
     /* DEC-124: a rectangle whose S or T span is under one texel of a larger

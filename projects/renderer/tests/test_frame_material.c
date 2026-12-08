@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
+#include <math.h>
 
 #include "sokol_gl_backend.h"
 
@@ -766,6 +767,96 @@ int main(void)
                                        2, &x, &y, &w, &h) &&
               x == 300 && y == 200 && w == 20 && h == 40,
               "10 COPY's +1 is still clipped to the target");
+    }
+
+    /* --- 11: DEC-128, the title screen's copyright glyphs -------------------
+     * (a) bt_draw_material_quad shows uv0 .. uv0 + 32 * (uv1 - uv0), so a
+     *     TEXRECT over its whole 10x14 texture must pass a span of 1/32, not
+     *     1 (that drew 32 copies of each glyph).
+     * (b) a G_LOADTILE window of a wider image is read one IMAGE row per texel
+     *     row (GLideN64 gDPLoadTile, gDP.cpp:571-582): a 2x2 IA8 window of a
+     *     4-wide image, opaque texels at columns 0-1 and clear ones at 2-3,
+     *     has no clear texel; read packed, its second row would be the clear
+     *     columns 2-3 of row 0.
+     * (c) G_SETTIMG stamps tile 0 too, so the frame path must still find the
+     *     G_LOADTILE on tile 7 and apply its origin (uls 2, ult 1). */
+    {
+        float u0, v0, u1, v1;
+        const int size[2] = { 10, 14 };
+
+        frame_rdp_texrect_quad_uv(0.0f, 0.0f, 10.0f, 14.0f, size,
+                                  &u0, &v0, &u1, &v1);
+        check(u0 == 0.0f && v0 == 0.0f &&
+              fabsf(u1 - 1.0f / 32.0f) < 1e-6f && fabsf(v1 - 1.0f / 32.0f) < 1e-6f,
+              "11a a whole-texture TEXRECT passes a 1/32 uv span");
+        frame_rdp_texrect_quad_uv(2.0f, 7.0f, 7.0f, 14.0f, size,
+                                  &u0, &v0, &u1, &v1);
+        check(fabsf(u0 - 0.2f) < 1e-6f && fabsf(v0 - 0.5f) < 1e-6f &&
+              fabsf(u1 - (0.2f + 0.5f / 32.0f)) < 1e-6f &&
+              fabsf(v1 - (0.5f + 0.5f / 32.0f)) < 1e-6f,
+              "11a the offset stays normalised, only the span is 1/32");
+    }
+    {
+        static const uint8_t img[8] = { 0xFF, 0xFF, 0x00, 0x00,
+                                        0xFF, 0xFF, 0x00, 0x00 };
+        GbiMemory mem;
+        BtMatSource src;
+        BtMatKey key;
+        int below = -1, total = -1;
+
+        put_bytes(0x3000u, img, sizeof(img), 0);
+        memset(&mem, 0, sizeof(mem));
+        mem.ram = ram;
+        mem.ramBase = 0x80000000u;
+        mem.ramSize = sizeof(ram);
+        memset(&src, 0, sizeof(src));
+        src.mem = &mem;
+        src.dataSize = sizeof(ram);
+        src.addrMode = BT_MAT_ADDR_ABSOLUTE;
+        memset(&key, 0, sizeof(key));
+        key.texOn = 1;
+        key.fmt = 3;               /* IA */
+        key.siz = 1;               /* 8b */
+        key.texAddr = 0x80003000u;
+        key.lrs = (2 - 1) << 2;
+        key.lrt = (2 - 1) << 2;
+        key.rowBytes = 4;
+        check(material_texture_alpha_stats(&src, &key, 128, &below, &total) == 0 &&
+              total == 4 && below == 0,
+              "11b a strided IA8 window reads image rows (no clear texel)");
+        key.rowBytes = 0;
+        check(material_texture_alpha_stats(&src, &key, 128, &below, &total) == 0 &&
+              total == 4 && below == 2,
+              "11b packed rows (rowBytes 0) keep the old back-to-back read");
+    }
+    {
+        const char *reason = "?";
+        uint32_t addr = 0;
+        BtMaterial m;
+
+        memset(&st, 0, sizeof(st));
+        st.combine[0] = 0xFC119623u;
+        st.combine[1] = 0xFF2FFFFFu;
+        st.othermodeL = 0x00504A40u;
+        st.othermodeH = 0x00800C00u;
+        st.imageWidth = 16;
+        st.imageSize = 1;
+        st.tile[0].fmt = 3;                    /* IA8 render tile, 10x14 */
+        st.tile[0].siz = 1;
+        st.tile[0].line = 2;
+        st.tile[0].lrs = (10 - 1) << 2;
+        st.tile[0].lrt = (14 - 1) << 2;
+        st.texImageAddr[0] = 0x80003000u;      /* G_SETTIMG's stamp */
+        st.texImagePhys[0] = 0x80003000u;
+        st.tile[7] = st.tile[0];               /* the G_LOADTILE tile */
+        st.tile[7].uls = 2 << 2;
+        st.tile[7].ult = 1 << 2;
+        st.loadKind[7] = 2;
+        st.texImageAddr[7] = 0x80003000u;
+        st.texImagePhys[7] = 0x80003000u;
+        m = frame_material_get_texrect(f, &st, 0, texSize, &reason, &addr);
+        check(m.id != 0 && addr == 0x80003000u + 16u + 2u,
+              "11c the LOADTILE on tile 7 gives the rect its origin row/column");
     }
 
     bt_frame_shutdown();

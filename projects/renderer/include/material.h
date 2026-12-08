@@ -55,6 +55,14 @@ typedef struct {
      * the viewers' files store no primDepth, so 0.0 (the gDPInfo default) is
      * right for both. */
     float primDepth;
+    /* DEC-128: RDRAM bytes from one texel row to the next. 0 means the rows
+     * are packed back to back (w texels each), which is how every model
+     * texture and every G_LOADBLOCK image is stored. A G_LOADTILE copies each
+     * row from the SETTIMG image, whose row is wider than the tile when the
+     * tile is a window of it (GLideN64 gDPLoadTile: address +=
+     * gDP.textureImage.bpl per row, gDP.cpp:552-583); the frame path sets
+     * this to that bpl. */
+    int rowBytes;
 } BtMatKey;
 
 /* A material group: its key plus how many triangles it holds. */
@@ -73,6 +81,7 @@ typedef struct {
     int cutoutMask;            /* 1 = the texture has both transparent and opaque texels */
     int palette;               /* tile palette bank */
     uint32_t srcHash;          /* A5: hash of the source texel bytes when decoded */
+    int rowBytes;              /* DEC-128: the key's row stride (0 = packed) */
     BtTex tex;
     BtTex pal;
 } BtTexEntry;

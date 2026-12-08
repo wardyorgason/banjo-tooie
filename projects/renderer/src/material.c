@@ -168,6 +168,68 @@ static int read_at(const BtMatSource *s, uint32_t off, void *out, size_t n)
     return gbi_read_bytes(s->mem, s->mem->ramBase + off, out, n);
 }
 
+/* DEC-128: is the key's row stride different from a packed row? */
+static int tex_strided(const BtMatKey *k, TdFormat fmt, int w)
+{
+    return k->rowBytes > 0 && (size_t)k->rowBytes != td_size_bytes(fmt, w, 1);
+}
+
+/* DEC-128: the RDRAM bytes a w x h texture covers: the packed size, or with a
+ * row stride every row but the last at rowBytes plus the last row itself. */
+static size_t tex_span_bytes(const BtMatKey *k, TdFormat fmt, int w, int h)
+{
+    if (!tex_strided(k, fmt, w) || h < 1) {
+        return td_size_bytes(fmt, w, h);
+    }
+    return (size_t)k->rowBytes * (size_t)(h - 1) + td_size_bytes(fmt, w, 1);
+}
+
+/* DEC-128: read a w x h texture's texels into out as one packed stream of
+ * n = td_size_bytes(fmt, w, h) bytes, the layout td_decode expects. With a row
+ * stride each row is read from off + y * rowBytes (GLideN64 gDPLoadTile,
+ * gDP.cpp:571-582, copies the rows that way into TMEM, and the texture is
+ * then read back from TMEM row by row). A 4-bit row of odd width ends inside
+ * a byte, so 4-bit rows are joined texel by texel. */
+static int read_texels(const BtMatSource *s, uint32_t off, const BtMatKey *k,
+                       TdFormat fmt, int w, int h, uint8_t *out, size_t n)
+{
+    size_t row = td_size_bytes(fmt, w, 1);
+    int nibbles = (fmt == TD_CI4 || fmt == TD_IA4 || fmt == TD_I4);
+    uint8_t *tmp;
+    int x, y;
+
+    if (!tex_strided(k, fmt, w)) {
+        return read_at(s, off, out, n);
+    }
+    if (row == 0 || n < td_size_bytes(fmt, w, h)) {
+        return -1;
+    }
+    tmp = (uint8_t *)malloc(row);
+    if (!tmp) {
+        return -1;
+    }
+    memset(out, 0, n);
+    for (y = 0; y < h; y++) {
+        if (read_at(s, off + (uint32_t)((size_t)y * (size_t)k->rowBytes), tmp,
+                    row) != 0) {
+            free(tmp);
+            return -1;
+        }
+        if (!nibbles) {
+            memcpy(out + (size_t)y * row, tmp, row);
+            continue;
+        }
+        for (x = 0; x < w; x++) {
+            size_t i = (size_t)y * (size_t)w + (size_t)x;
+            unsigned v = (x & 1) ? (tmp[x >> 1] & 0x0Fu) : (unsigned)(tmp[x >> 1] >> 4);
+
+            out[i >> 1] |= (uint8_t)((i & 1u) ? v : (v << 4));
+        }
+    }
+    free(tmp);
+    return 0;
+}
+
 /* Hash every source byte the decoder will consume (texels and, for CI, the
  * palette). Edge-only sampling is unsafe for framebuffer textures: interior
  * pixels can change while the first and last 64 bytes remain identical. */
@@ -261,7 +323,7 @@ uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k)
         }
         tlutBytes = (size_t)(k->tlutCount > 0 ? k->tlutCount : n) * 2u;
     }
-    texelBytes = td_size_bytes(fmt, w, h);
+    texelBytes = tex_span_bytes(k, fmt, w, h);
     if (texelBytes == 0) {
         return 0;
     }
@@ -408,13 +470,15 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
 
     /* A5: RDRAM can change at a fixed address between frames. Hash the bytes
      * the decode will read so a changed texture is not served from the cache. */
-    srcHash = material_source_hash(src, off, texelBytes, tlutOff, tlutBytes);
+    srcHash = material_source_hash(src, off, tex_span_bytes(k, fmt, w, h),
+                                   tlutOff, tlutBytes);
 
     for (i = 0; i < cache->texCount; i++) {
         BtTexEntry *e = &cache->tex[i];
         if (e->addr == off && e->fmt == (int)fmt && e->siz == k->siz &&
             e->w == w && e->h == h && e->tlutAddr == tlutOff &&
             e->tlutCount == k->tlutCount && e->tlutMode == k->tlutMode &&
+            e->rowBytes == k->rowBytes &&
             (srcHash == 0 || e->srcHash == srcHash)) {
             *palOut = e->pal;
             *cutoutOut = e->cutoutMask;
@@ -445,7 +509,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
 
         srcBytes = (uint8_t *)malloc(texelBytes > 0 ? texelBytes : 1);
         if (srcBytes == NULL ||
-            read_at(src, off, srcBytes, texelBytes) != 0) {
+            read_texels(src, off, k, fmt, w, h, srcBytes, texelBytes) != 0) {
             haveKey = 0;   /* fall through: the normal path decides the reason */
         }
         if (haveKey && (fmt == TD_CI4 || fmt == TD_CI8)) {
@@ -528,7 +592,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
             goto done;
         }
         if (read_at(src, tlutOff, tlut, (size_t)tlutBytes) != 0 ||
-            read_at(src, off, srcBytes, srcBytesLen) != 0) {
+            read_texels(src, off, k, fmt, w, h, srcBytes, srcBytesLen) != 0) {
             free(tlut);
             free(index);
             free(srcBytes);
@@ -620,7 +684,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
             reason = BT_TEXREASON_CACHE;
             goto done;
         }
-        if (read_at(src, off, srcBytes, need) != 0) {
+        if (read_texels(src, off, k, fmt, w, h, srcBytes, need) != 0) {
             free(srcBytes);
             free(rgba);
             reason = BT_TEXREASON_READ;
@@ -657,6 +721,7 @@ cache:  /* both the pack-hit and the decoded path record their texture here */
     cache->tex[cache->texCount].cutoutMask = cutout;
     cache->tex[cache->texCount].palette = k->palette;
     cache->tex[cache->texCount].srcHash = srcHash;
+    cache->tex[cache->texCount].rowBytes = k->rowBytes;
     cache->tex[cache->texCount].tex = out;
     cache->tex[cache->texCount].pal = palTex;
     cache->texCount++;
@@ -732,7 +797,7 @@ int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int re
         srcBytes = (uint8_t *)malloc(idxLen > 0 ? idxLen : 1);
         if (!tlut || !index || !srcBytes ||
             read_at(s, tlutOff, tlut, (size_t)tlutLen) != 0 ||
-            read_at(s, off, srcBytes, idxLen) != 0 ||
+            read_texels(s, off, k, fmt, w, h, srcBytes, idxLen) != 0 ||
             td_decode_index(fmt, w, h, srcBytes, idxLen, index) != 0) {
             free(tlut); free(index); free(srcBytes);
             return -1;
@@ -756,7 +821,8 @@ int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int re
     texelBytes = td_size_bytes(fmt, w, h);
     rgba = (uint8_t *)malloc((size_t)w * (size_t)h * 4u);
     srcBytes = (uint8_t *)malloc(texelBytes > 0 ? texelBytes : 1);
-    if (!rgba || !srcBytes || read_at(s, off, srcBytes, texelBytes) != 0 ||
+    if (!rgba || !srcBytes ||
+        read_texels(s, off, k, fmt, w, h, srcBytes, texelBytes) != 0 ||
         td_decode(fmt, w, h, srcBytes, texelBytes, NULL, 0, rgba) != 0) {
         free(rgba);
         free(srcBytes);
