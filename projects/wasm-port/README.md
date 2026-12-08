@@ -95,6 +95,24 @@ not stop the run.
 
 With no `BT_PAD_SCRIPT`, the pad reports no button pressed, as before.
 
+## Skip the intros
+
+The page has a key help table. Two intros play before the game starts:
+
+| Intro | Key | What occurs |
+|---|---|---|
+| The title intro (map 0x18B) | `Enter` (Start) | The game goes to the file select. |
+| The new-game intro (maps 0xA1 to 0xAC) | `F8` | The game goes to Spiral Mountain (map 0xAF). |
+
+`F8` presses B for 200 ms. The original game skips the new-game intro when
+B goes down (`func_808005AC_chintroticker` reads pad button index 1, B).
+Thus `C`, the B key of the page, also skips the intro. `F8` does not change
+the game code.
+
+Node check: a pad script presses B at 55 s (`55000:16384,55100:0`, with
+`BT_PAD_FRAMES`). The map then changes from 0xA1 to 0xAF. The matching build
+and the NONMATCHING build give the same result.
+
 ## Renderer choice
 
 The page uses GLideN64 by default. Add `?render=bt` to select the bt renderer.

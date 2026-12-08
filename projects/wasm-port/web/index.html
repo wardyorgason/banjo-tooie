@@ -81,7 +81,8 @@
         <tr><td><kbd>C</kbd></td><td>B</td></tr>
         <tr><td><kbd>Z</kbd></td><td>Z trigger</td></tr>
         <tr><td><kbd>A</kbd> / <kbd>S</kbd></td><td>L / R</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>Start</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Start (on the title intro, goes to the file select)</td></tr>
+        <tr><td><kbd>F8</kbd></td><td>Skip the new-game intro (presses B for 200 ms)</td></tr>
         <tr><td><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd></td><td>C-up, C-left, C-down, C-right</td></tr>
         <tr><td><kbd>T</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></td><td>D-pad up, left, down, right</td></tr>
       </table>
@@ -922,6 +923,10 @@ self.onmessage = function (e) {
   };
   var stickKeys = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, ShiftLeft: 1, ShiftRight: 1 };
   var keys = {};
+  // F8 skips the new-game intro: the game skips it when B goes down (chintroticker
+  // reads pad button B, index 1). The key presses B for 200 ms and then releases it.
+  var skipUntil = 0;
+  var SKIP_MS = 200;
   function gameKey(code) { return keyMap[code] !== undefined || stickKeys[code] === 1; }
   window.addEventListener('keydown', function (e) {
     if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'file') return;
@@ -933,6 +938,11 @@ self.onmessage = function (e) {
         captureStatusEl.className = '';
         Atomics.store(new Int32Array(st.shared, st.info.stats + 28 * 4, 1), 0, 1);
       }
+      e.preventDefault();
+      return;
+    }
+    if (e.code === 'F8') {
+      if (!e.repeat) skipUntil = performance.now() + SKIP_MS;
       e.preventDefault();
       return;
     }
@@ -954,6 +964,7 @@ self.onmessage = function (e) {
     var b = [0, 0, 0, 0], x = [0, 0, 0, 0], y = [0, 0, 0, 0], conn = [1, 0, 0, 0];
     // Keyboard -> port 1.
     for (var code in keys) if (keys[code] && keyMap[code] !== undefined) b[0] |= keyMap[code];
+    if (performance.now() < skipUntil) b[0] |= BTN.B;
     var kx = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
     var ky = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     if (kx && ky) { kx *= Math.SQRT1_2; ky *= Math.SQRT1_2; }
