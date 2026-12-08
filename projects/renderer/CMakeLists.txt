@@ -600,6 +600,8 @@ endif()
 # split out of bt_view so a ctest can decode it without a ROM or a GPU.
 add_library(viewstate STATIC "${BT_ROOT}/src/view_state.c")
 target_include_directories(viewstate PUBLIC "${BT_ROOT}/include")
+# DEC-129: vs_texgen_view calls gbi_texgen_st.
+target_link_libraries(viewstate PUBLIC gbidecode)
 
 if(NOT EMSCRIPTEN)
     add_executable(test_view_state "${BT_ROOT}/tests/test_view_state.c")

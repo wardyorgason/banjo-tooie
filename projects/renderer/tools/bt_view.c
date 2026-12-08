@@ -61,6 +61,10 @@
 #include "cap_matrix.h"
 #endif
 
+/* DEC-129: the orbit angles a model is first drawn at (--angle az,el; the web
+ * page then orbits). 45/30 is the native contact sheet's 3/4 view. */
+static float g_viewAz = 45.0f, g_viewEl = 30.0f;
+
 #ifndef __EMSCRIPTEN__
 static int g_fromBtm;
 static const char *g_btmDir;
@@ -349,7 +353,8 @@ static void ortho(float p[16], float l, float r, float b, float t,
 /* Fit an ortho view of the box. azDeg/elDeg pick the direction: 45/30 is the
  * fixed 3/4 view the native contact sheet uses; the web page orbits it. */
 static void build_camera(const float bbMin[3], const float bbMax[3],
-                         float azDeg, float elDeg, float outVP[16])
+                         float azDeg, float elDeg, float outVP[16],
+                         float outView[16])
 {
     const float up[3] = { 0.0f, 1.0f, 0.0f };
     float dir[3];
@@ -376,6 +381,9 @@ static void build_camera(const float bbMin[3], const float bbMax[3],
     eye[1] = centre[1] + dir[1] * radius * 4.0f;
     eye[2] = centre[2] + dir[2] * radius * 4.0f;
     view_look_at(v, eye, centre, up);
+    if (outView != NULL) {
+        memcpy(outView, v, sizeof(v));
+    }
 
     l = 1e30f; r = -1e30f; b = 1e30f; t = -1e30f;
     zn = 1e30f; zf = -1e30f;
@@ -440,6 +448,18 @@ typedef struct {
  * builds materials live in include/material.h and src/material.c, shared with
  * the frame path (A2). The viewer keeps the groups and the texture cache in
  * its Scene. */
+/* DEC-129: the decoder state G_TEXTURE_GEN reads for a vertex (the vertex's
+ * modelview, the LookAt, the geometry mode), kept so the viewer can generate
+ * st again for its own camera (vs_texgen_view) each time the view changes. */
+#define MAX_TEXGEN 256
+typedef struct {
+    float mv[16];
+    int hasMv;                   /* 0: no modelview (identity) */
+    float lookat[2][3];
+    uint8_t lookatEnable;
+    uint32_t geometryMode;
+} TexgenRec;
+
 typedef struct {
     BtMatGroup groups[MAX_GROUPS];
     int groupCount;
@@ -449,6 +469,8 @@ typedef struct {
     MbModel model;               /* DEC-87: the asset the keys were built from */
     int blockHasSettimg;         /* DEC-87: the DL block holds a real G_SETTIMG */
     int reachedSettimg;          /* DEC-87: a decoded DL ran a real G_SETTIMG */
+    TexgenRec texgen[MAX_TEXGEN]; /* DEC-129: distinct texgen states */
+    int texgenCount;
 } Scene;
 
 /* ------------------------------------------------------------- decode pass --- */
@@ -456,6 +478,7 @@ typedef struct {
 typedef struct {
     GbiVtx v[3];
     int group;
+    int16_t tg[3];               /* DEC-129: Scene.texgen index per corner, -1 none */
 } TriRec;
 
 typedef struct {
@@ -561,6 +584,33 @@ static void fill_group(BtMatGroup *g, const GbiState *st, GroupMat *gm)
     g->triCount = 0;
 }
 
+/* DEC-129: the Scene.texgen index of this texgen state, added when new; -1
+ * when the table is full (the vertex then keeps its decode-time st). */
+static int texgen_record(Scene *scene, const GbiState *st, const float *mv)
+{
+    TexgenRec rec;
+    int i;
+
+    memset(&rec, 0, sizeof(rec));
+    if (mv != NULL) {
+        memcpy(rec.mv, mv, sizeof(rec.mv));
+        rec.hasMv = 1;
+    }
+    memcpy(rec.lookat, st->lookat, sizeof(rec.lookat));
+    rec.lookatEnable = st->lookatEnable;
+    rec.geometryMode = st->geometryMode;
+    for (i = 0; i < scene->texgenCount; i++) {
+        if (memcmp(&scene->texgen[i], &rec, sizeof(rec)) == 0) {
+            return i;
+        }
+    }
+    if (scene->texgenCount >= MAX_TEXGEN) {
+        return -1;
+    }
+    scene->texgen[scene->texgenCount] = rec;
+    return scene->texgenCount++;
+}
+
 static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
 {
     Collect *c = (Collect *)user;
@@ -607,6 +657,9 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
     c->tris[c->triCount].v[1] = v[(rot + 1) % 3];
     c->tris[c->triCount].v[2] = v[(rot + 2) % 3];
     c->tris[c->triCount].group = i;
+    c->tris[c->triCount].tg[0] = -1;
+    c->tris[c->triCount].tg[1] = -1;
+    c->tris[c->triCount].tg[2] = -1;
     /* DEC-96: G_TEXTURE_GEN (frame path: src/frame_geom.c) replaces the loaded
      * st with coordinates generated from the normal and the LookAt. This must
      * run here, not in build_resident: the LookAt state only exists on the
@@ -625,6 +678,7 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
 
             if (!mv && c->decoder) mv = gbi_modelview(c->decoder);
             gbi_texgen_st(st, mv, src, c->tris[c->triCount].v[k].st);
+            c->tris[c->triCount].tg[k] = (int16_t)texgen_record(c->scene, st, mv);
         }
     }
     c->triCount++;
@@ -1241,6 +1295,14 @@ typedef struct {
     BtMaterialDesc *mats;
     int groupCount;
     int *groupTri;
+    int runCount;                /* DEC-129: submeshes = runs in DL order */
+    int *runGroup;               /* the group (material) of each run */
+    float *runLevel;             /* its depth level (vs_run_levels) */
+    int *runFirst;               /* its first triangle; runFirst[runCount] = all */
+    const Scene *scene;          /* DEC-129: the decode the mesh is built from */
+    const TriRec *tris;          /* (kept until free_resident) */
+    int texgen;                  /* some vertex has G_TEXTURE_GEN st */
+    float meshAz, meshEl;        /* the view the mesh's texgen st were made for */
     float bbMin[3], bbMax[3];
     float az, el;
 #ifndef __EMSCRIPTEN__
@@ -1269,7 +1331,100 @@ static void free_resident(Resident *r, Scene *scene)
 #endif
     free(r->mats);
     free(r->groupTri);
+    free(r->runGroup);
+    free(r->runLevel);
+    free(r->runFirst);
     memset(r, 0, sizeof(*r));
+}
+
+/* DEC-129: (re)build the resident mesh: one submesh per draw run, in
+ * display-list order. Texgen vertices get st generated for the current view
+ * (r->az, r->el; vs_texgen_view), so the mesh is rebuilt when the view
+ * changes (draw_resident). Returns 0, or -1 with reason filled. */
+static int resident_mesh(Resident *r, char *reason, size_t reasonLen)
+{
+    const Scene *scene = r->scene;
+    MeshBuild mb;
+    BtVertex *verts;
+    uint16_t *idx, *subFirst;
+    float view[16], vp[16];
+    GbiState tgState;
+    int run, i, k, rc = -1;
+    int totalTris = r->runFirst[r->runCount];
+
+    memset(&mb, 0, sizeof(mb));
+    verts = (BtVertex *)calloc(MAX_VERTICES, sizeof(BtVertex));
+    idx = (uint16_t *)calloc((size_t)totalTris * 3, sizeof(uint16_t));
+    subFirst = (uint16_t *)calloc((size_t)r->runCount + 1, sizeof(uint16_t));
+    mb.v = verts;
+    mb.idx = idx;
+    mb.hashMask = 131071;
+    mb.hash = (uint32_t *)calloc((size_t)mb.hashMask + 1, sizeof(uint32_t));
+    if (!verts || !idx || !subFirst || !mb.hash) {
+        snprintf(reason, reasonLen, "out of memory");
+        goto done;
+    }
+    if (r->texgen) {
+        build_camera(r->bbMin, r->bbMax, r->az, r->el, vp, view);
+        memset(&tgState, 0, sizeof(tgState));
+    }
+    for (run = 0; run < r->runCount; run++) {
+        int g = r->runGroup[run];
+        int lit = (scene->groups[g].key.geomode & G_LIGHTING) != 0;
+
+        subFirst[run] = (uint16_t)mb.ni;
+        for (i = r->runFirst[run]; i < r->runFirst[run + 1]; i++) {
+            const TriRec *t = &r->tris[i];
+            for (k = 0; k < 3; k++) {
+                BtVertex v;
+                GbiVtx gv = t->v[k];
+                int vi;
+
+                if (r->texgen && t->tg[k] >= 0) {
+                    const TexgenRec *tr = &scene->texgen[t->tg[k]];
+                    tgState.geometryMode = tr->geometryMode;
+                    tgState.lookatEnable = tr->lookatEnable;
+                    memcpy(tgState.lookat, tr->lookat, sizeof(tgState.lookat));
+                    vs_texgen_view(&tgState, tr->hasMv ? tr->mv : NULL, view,
+                                   &t->v[k], gv.st);
+                }
+                /* DEC-129: vertex alpha kept (vs_mesh_vertex). */
+                vs_mesh_vertex(&gv, lit, &v);
+                vi = mesh_add_vertex(&mb, &v);
+                if (vi < 0) {
+                    snprintf(reason, reasonLen, "more than %d distinct vertices",
+                             MAX_VERTICES);
+                    goto done;
+                }
+#ifndef __EMSCRIPTEN__
+                if (g_dumpVerts) {
+                    dump_vert("gbi", g_dumpId, g, mb.ni, &v);
+                }
+#endif
+                idx[mb.ni++] = (uint16_t)vi;
+            }
+        }
+    }
+    subFirst[r->runCount] = (uint16_t)mb.ni;
+    if (r->mesh.id != 0) {
+        bt_mesh_destroy(r->mesh);
+        r->mesh.id = 0;
+    }
+    r->mesh = bt_mesh_create(verts, mb.nv, idx, mb.ni, subFirst, NULL,
+                             r->runCount);
+    if (r->mesh.id == 0) {
+        snprintf(reason, reasonLen, "mesh creation failed");
+        goto done;
+    }
+    r->meshAz = r->az;
+    r->meshEl = r->el;
+    rc = 0;
+done:
+    free(verts);
+    free(idx);
+    free(subFirst);
+    free(mb.hash);
+    return rc;
 }
 
 /* Decode is already done: turn the collected triangles into one mesh with one
@@ -1277,16 +1432,12 @@ static void free_resident(Resident *r, Scene *scene)
 static int build_resident(const MbModel *m, Scene *scene, Collect *col,
                           TriRec *tris, Resident *r, ModelResult *res, int id)
 {
-    MeshBuild mb;
-    uint16_t *idx = NULL;
-    uint16_t *subFirst = NULL;
-    BtVertex *verts = NULL;
+    int *triGroup = NULL, *runFirst = NULL;
     BtTex *texs = NULL, *pals = NULL;
     int i, g, k;
     int totalTris = col->triCount;
     int censusHit = 0;
 
-    memset(&mb, 0, sizeof(mb));
     memset(r, 0, sizeof(*r));
     memset(res, 0, sizeof(*res));
     res->decoderTriangles = col->decoderTriangles;
@@ -1306,19 +1457,18 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
         return 0;
     }
 
-    verts = (BtVertex *)calloc(MAX_VERTICES, sizeof(BtVertex));
-    idx = (uint16_t *)calloc((size_t)totalTris * 3, sizeof(uint16_t));
-    subFirst = (uint16_t *)calloc((size_t)scene->groupCount + 1, sizeof(uint16_t));
+    triGroup = (int *)calloc((size_t)totalTris, sizeof(int));
+    /* runFirst is the resident's (free_resident frees it). */
+    runFirst = r->runFirst = (int *)calloc((size_t)totalTris + 1, sizeof(int));
+    r->runGroup = (int *)calloc((size_t)totalTris, sizeof(int));
+    r->runLevel = (float *)calloc((size_t)totalTris, sizeof(float));
     r->mats = (BtMaterialDesc *)calloc((size_t)scene->groupCount, sizeof(BtMaterialDesc));
     r->groupTri = (int *)calloc((size_t)scene->groupCount, sizeof(int));
     texs = (BtTex *)calloc((size_t)scene->groupCount, sizeof(BtTex));
     pals = (BtTex *)calloc((size_t)scene->groupCount, sizeof(BtTex));
-    mb.v = verts;
-    mb.idx = idx;
-    mb.hashMask = 131071;
-    mb.hash = (uint32_t *)calloc((size_t)mb.hashMask + 1, sizeof(uint32_t));
-    if (!verts || !idx || !subFirst || !r->mats || !r->groupTri ||
-        !texs || !pals || !mb.hash) {
+    if (!r->mats || !r->groupTri ||
+        !texs || !pals || !triGroup || !runFirst || !r->runGroup ||
+        !r->runLevel) {
         snprintf(res->reason, sizeof(res->reason), "out of memory");
         goto fail;
     }
@@ -1442,70 +1592,82 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
         free(posHash);
     }
     for (g = 0; g < scene->groupCount; g++) {
-        subFirst[g] = (uint16_t)mb.ni;
-        for (i = 0; i < totalTris; i++) {
-            TriRec *t = &tris[i];
-            if (t->group != g) {
-                continue;
-            }
-            for (k = 0; k < 3; k++) {
-                BtVertex v;
-                int vi;
-                const GbiVtx *gv = &t->v[k];
-
-                /* DEC-129: vertex alpha kept (vs_mesh_vertex). */
-                vs_mesh_vertex(gv, (scene->groups[g].key.geomode & G_LIGHTING) != 0, &v);
-                vi = mesh_add_vertex(&mb, &v);
-                if (vi < 0) {
-                    snprintf(res->reason, sizeof(res->reason),
-                             "more than %d distinct vertices", MAX_VERTICES);
-                    goto fail;
-                }
-#ifndef __EMSCRIPTEN__
-                if (g_dumpVerts) {
-                    dump_vert("gbi", g_dumpId, g, mb.ni, &v);
-                }
-#endif
-                idx[mb.ni++] = (uint16_t)vi;
-
-                if (v.pos[0] < r->bbMin[0]) r->bbMin[0] = (float)v.pos[0];
-                if (v.pos[1] < r->bbMin[1]) r->bbMin[1] = (float)v.pos[1];
-                if (v.pos[2] < r->bbMin[2]) r->bbMin[2] = (float)v.pos[2];
-                if (v.pos[0] > r->bbMax[0]) r->bbMax[0] = (float)v.pos[0];
-                if (v.pos[1] > r->bbMax[1]) r->bbMax[1] = (float)v.pos[1];
-                if (v.pos[2] > r->bbMax[2]) r->bbMax[2] = (float)v.pos[2];
-            }
-        }
         r->groupTri[g] = scene->groups[g].triCount;
     }
-    subFirst[scene->groupCount] = (uint16_t)mb.ni;
-
-    r->mesh = bt_mesh_create(verts, mb.nv, idx, mb.ni, subFirst, NULL,
-                             scene->groupCount);
-    if (r->mesh.id == 0) {
-        snprintf(res->reason, sizeof(res->reason), "mesh creation failed");
+    /* DEC-129: one submesh per run of one group, in display-list order (see
+     * vs_draw_runs). The material pass order (opaque, decal, alpha) lost the
+     * order the game draws coplanar surfaces in: 1893's wall and slats
+     * z-fought and its ghost decal landed on the wrong surface. */
+    for (i = 0; i < totalTris; i++) {
+        triGroup[i] = tris[i].group;
+    }
+    r->runCount = vs_draw_runs(triGroup, totalTris, runFirst, r->runGroup,
+                               totalTris);
+    if (r->runCount <= 0) {
+        snprintf(res->reason, sizeof(res->reason), "draw runs failed");
         goto fail;
     }
-    r->groupCount = scene->groupCount;
-    r->az = 45.0f;
-    r->el = 30.0f;
+    /* The depth level of each run (vs_run_levels, vs_run_rule): how a run
+     * settles a tie with a coplanar surface drawn before it. */
+    {
+        int16_t *pos = (int16_t *)malloc((size_t)totalTris * 9 * sizeof(int16_t));
+        int *rule = (int *)malloc((size_t)r->runCount * sizeof(int));
+        unsigned char *drawn = (unsigned char *)calloc((size_t)scene->groupCount + 1, 1);
 
-    free(verts);
-    free(idx);
-    free(subFirst);
+        if (pos != NULL) {
+            for (i = 0; i < totalTris; i++) {
+                for (k = 0; k < 3; k++) {
+                    memcpy(pos + (size_t)i * 9 + k * 3, tris[i].v[k].pos,
+                           3 * sizeof(int16_t));
+                }
+            }
+        }
+        if (rule != NULL && drawn != NULL) {
+            for (i = 0; i < r->runCount; i++) {
+                g = r->runGroup[i];
+                rule[i] = vs_run_rule(scene->groups[g].key.omL, drawn[g]);
+                drawn[g] = 1;
+            }
+        }
+        vs_run_levels(pos, runFirst, (rule != NULL && drawn != NULL) ? rule : NULL,
+                      r->runCount, r->runLevel);
+        free(drawn);
+        free(rule);
+        free(pos);
+    }
+    /* The box (the camera fits it) over every drawn corner. */
+    for (i = 0; i < totalTris; i++) {
+        for (k = 0; k < 3; k++) {
+            const int16_t *p = tris[i].v[k].pos;
+            int a;
+            for (a = 0; a < 3; a++) {
+                if ((float)p[a] < r->bbMin[a]) r->bbMin[a] = (float)p[a];
+                if ((float)p[a] > r->bbMax[a]) r->bbMax[a] = (float)p[a];
+            }
+            if (tris[i].tg[k] >= 0) {
+                r->texgen = 1;
+            }
+        }
+    }
+    r->groupCount = scene->groupCount;
+    r->az = g_viewAz;
+    r->el = g_viewEl;
+    r->scene = scene;
+    r->tris = tris;
+    if (resident_mesh(r, res->reason, sizeof(res->reason)) != 0) {
+        goto fail;
+    }
+
+    free(triGroup);
     free(texs);
     free(pals);
-    free(mb.hash);
     return 1;
 
 fail:
     free_resident(r, scene);
-    free(verts);
-    free(idx);
-    free(subFirst);
+    free(triGroup);
     free(texs);
     free(pals);
-    free(mb.hash);
     return -1;
 }
 
@@ -1579,7 +1741,7 @@ static void account_model(const MbModel *m, const Resident *r, const TriRec *tri
     int i, g;
 
     memset(&s, 0, sizeof(s));
-    build_camera(r->bbMin, r->bbMax, r->az, r->el, vp);
+    build_camera(r->bbMin, r->bbMax, r->az, r->el, vp, NULL);
 
     /* Per group: the cut-out share of its texture (once per group, not per tri). */
     for (g = 0; g < scene->groupCount && g < MAX_GROUPS; g++) {
@@ -1688,19 +1850,47 @@ static int account_enabled(void)
     return on;
 }
 
-/* Draw the resident model with its current orbit angles. Draw order follows the
- * N64: opaque and cut-out first (they write depth), then decal, then
- * translucent last, so a blended plane always lands on top of the solid
- * surfaces behind it. Within a pass the group order is unchanged. */
+/* Draw the resident model with its current orbit angles.
+ *
+ * DEC-129: a model decoded from its display lists (build_resident) draws its
+ * runs in display-list order, as the game and the frame path do: each run is
+ * one submesh drawn with its group's material, shifted in depth by its level
+ * (vs_run_levels), so a coplanar surface settles its tie with an earlier one
+ * cleanly instead of z-fighting with it (1893's slats over its wall; see
+ * view_state.h for the rule). A BTMESH file (view_btm_one)
+ * keeps no display-list order and draws by material pass: opaque and
+ * cut-out first (they write depth), then decal, then translucent last. */
 static void draw_resident(Resident *r)
 {
     float vp[16];
     int g, pass;
 
-    build_camera(r->bbMin, r->bbMax, r->az, r->el, vp);
+    /* DEC-129: texgen st follow the view, so a new view needs new st. */
+    if (r->texgen && r->tris != NULL &&
+        (r->az != r->meshAz || r->el != r->meshEl)) {
+        char reason[128];
+        if (resident_mesh(r, reason, sizeof(reason)) != 0) {
+            fprintf(stderr, "bt_view: %s\n", reason);
+        }
+    }
+    build_camera(r->bbMin, r->bbMax, r->az, r->el, vp, NULL);
     bt_frame_begin(VIEW_W, VIEW_H, 0);
     bt_clear(BG, 1, 1);
     bt_camera(vp, 1.0f);
+    if (r->runGroup != NULL) {
+        int run;
+        for (run = 0; run < r->runCount; run++) {
+            g = r->runGroup[run];
+            /* Coplanar ties settled per run (view_state.h); the ortho
+             * camera has w = 1, so this is a constant NDC z shift. */
+            bt_depth_uniform(1.0f, vs_run_depth_bias(r->runLevel[run], r->runCount),
+                             0.0f, 0);
+            bt_draw_mesh_override(r->mesh, run, NULL, &r->mats[g], WHITE, WHITE);
+        }
+        bt_depth_uniform(1.0f, 0.0f, 0.0f, 0);
+        bt_frame_end();
+        return;
+    }
     for (pass = 0; pass < 3; pass++) {
         for (g = 0; g < r->groupCount; g++) {
             BtBlend b = r->mats[g].blend;
@@ -2639,7 +2829,7 @@ int main(int argc, char **argv)
 
     int arg;
     if (argc < 4) {
-        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir> [WxH] [--from-btm <dir>]\n");
+        fprintf(stderr, "usage: bt_view <rom> <assetId|all> <outdir> [WxH] [--from-btm <dir>] [--angle az,el]\n");
         return 2;
     }
     romPath = argv[1];
@@ -2651,6 +2841,12 @@ int main(int argc, char **argv)
             g_btmDir = argv[++arg];
         } else if (strcmp(argv[arg], "--capture") == 0 && arg + 1 < argc) {
             g_captureDir = argv[++arg];
+        } else if (strcmp(argv[arg], "--angle") == 0 && arg + 1 < argc) {
+            /* DEC-129: draw at another orbit angle (degrees). */
+            if (sscanf(argv[++arg], "%f,%f", &g_viewAz, &g_viewEl) != 2) {
+                fprintf(stderr, "bt_view: --angle wants az,el\n");
+                return 2;
+            }
         } else {
             int w = 0, h = 0;
             if (sscanf(argv[arg], "%dx%d", &w, &h) != 2 || w < 16 || h < 16 ||
