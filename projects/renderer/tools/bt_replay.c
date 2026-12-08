@@ -148,6 +148,8 @@ typedef struct {
     uint32_t snap;
     uint32_t colorImage;
     uint32_t fbReads;
+    uint32_t viOrigin;
+    int viFound;
 } TaskRec;
 
 static int read_file(const char *path, void *dst, size_t n)
@@ -356,6 +358,10 @@ int main(int argc, char **argv)
             }
             tasks[nTasks].dl = f[12];
             tasks[nTasks].snap = snap;
+            tasks[nTasks].colorImage = 0;
+            tasks[nTasks].fbReads = 0;
+            tasks[nTasks].viOrigin = 0;
+            tasks[nTasks].viFound = 0;
             nTasks++;
         } else if (type == 2) {
             uint32_t viCount;
@@ -367,6 +373,13 @@ int main(int argc, char **argv)
             viOrigin = le32(events + pos + 4 + 1 * 4);
             viFound = 1;
             viEvent = (int)viCount;
+            /* A VI event after a graphics task is its presentation boundary.
+             * Multiple VI updates before the next task leave the latest origin
+             * on that task. */
+            if (nTasks > 0) {
+                tasks[nTasks - 1].viOrigin = viOrigin;
+                tasks[nTasks - 1].viFound = 1;
+            }
             pos += 4 + 14 * 4;
         } else {
             fprintf(stderr, "bt_replay: bad event type %u at byte %lu\n",
@@ -516,9 +529,14 @@ int main(int argc, char **argv)
                     "fillrects=%u cmds=%u lastimg=0x%08X\n",
                     i, st.fbReads, st.tris, st.texrects, st.fillrects,
                     st.commands, (unsigned)st.lastColorImage);
-        if (viFound && viOrigin >= 0x260u &&
-            tasks[i].colorImage == viOrigin - 0x260u) {
+        if (tasks[i].viFound && tasks[i].viOrigin >= 0x260u &&
+            tasks[i].colorImage == tasks[i].viOrigin - 0x260u) {
             showTask = i; /* last matching SETCIMG task wins */
+        }
+        /* Replay this task's recorded VI boundary, not the final event's VI. */
+        if (tasks[i].viFound) {
+            bt_frame_set_vi_origin(tasks[i].viOrigin);
+            bt_frame_present_task();
         }
     }
     /* DEC-95: present the way GLideN64 does - the drawn target whose range

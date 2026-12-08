@@ -486,6 +486,25 @@ void frame_rdp_mark_draw(FrameCtx *f)
         }
 }
 
+/* GLideN64 advances a colour buffer's usable end address through
+ * setBufferChanged from triangles, screen-space glyphs, texrects and fills.
+ * DEC-127's observed VI case (0x003BC6E0 inside the HUD image's nominal rows)
+ * must nevertheless keep the buffer that was already on screen when a
+ * TEXRECT/fill-only overlay target covers the VI origin. Track scene triangles
+ * separately so presentation can distinguish that auxiliary overlay case. */
+void frame_rdp_mark_scene_draw(FrameCtx *f)
+{
+    int i;
+    frame_rdp_mark_draw(f);
+    if (!f) return;
+    for (i = 0; i < f->rdpTargetCount; i++)
+        if (f->rdpTargetAddrs[i] == f->colorImageAddr) {
+            f->rdpTargetLastTriangleDraw[i] = f->drawSerial;
+            if (frame_rdp_is_screen(f->colorImageAddr))
+                f->rdpTargetScene[i] = 1;
+        }
+}
+
 /* DEC-109: a draw reached pixel row `row` (0 = top). Grow the target's
  * GLideN64-style m_height: FrameBufferList::setBufferChanged
  * (FrameBuffer.cpp:668-680) does m_height = max(m_height,
@@ -540,6 +559,51 @@ static int rdram_rgba16_to_rgba8(FrameCtx *f, uint32_t addr, int w, int h,
         p[1] = (uint8_t)(((v >> 6) & 0x1Fu) << 3 | ((v >> 8) & 0x7u));
         p[2] = (uint8_t)(((v >> 1) & 0x1Fu) << 3 | ((v >> 3) & 0x7u));
         p[3] = (v & 1u) ? 255 : 0;
+    }
+    return 0;
+}
+
+static int frame_rdp_present_target(FrameCtx *f, int target, const char *trace)
+{
+    if (target < 0 || target >= f->rdpTargetCount) return 0;
+    if (trace)
+        fprintf(stderr, "FBTRACE PRESENT picked target=%d addr=0x%08X\n",
+                target, (unsigned)f->rdpTargetAddrs[target]);
+    bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)target);
+    bt_target_present(f->rdpTargets[target]);
+    f->lastPresentedDrawSerial = f->drawSerial;
+    if (f->rdpTargetScene[target]) {
+        f->lastPresentedSceneTarget = (int)f->rdpTargetAddrs[target];
+        f->hasPresentedScene = 1;
+    }
+    return 1;
+}
+
+/* DEC-127 guess: when a VI-range match is an overlay-only screen buffer, keep
+ * the prior presented scene if one exists. This interpretation is based on the
+ * observed capture, not a proven GLideN64 exclusion: findBuffer accepts the
+ * inclusive range (FrameBuffer.cpp:700-707), renderBuffer returns without
+ * presenting only when findBuffer returns null (FrameBuffer.cpp:1499-1502), and
+ * fills/texrects do advance m_height via setBufferChanged (gDP.cpp:848,944;
+ * FrameBuffer.cpp:668-680). Triangle scene draws remain eligible to replace it.
+ * With no earlier presented scene, preserve DEC-109's original selection. */
+static int frame_rdp_present_overlay_guess(FrameCtx *f, int target,
+                                            const char *trace)
+{
+    int j;
+    const char *enabled = getenv("BT_RDP_OVERLAY_GUESS");
+    if (enabled && enabled[0] == '0') return 0;
+    if (!f->hasPresentedScene || !frame_rdp_is_screen(f->rdpTargetAddrs[target]) ||
+        f->rdpTargetLastTriangleDraw[target] > f->lastPresentedDrawSerial)
+        return 0;
+    for (j = 0; j < f->rdpTargetCount; j++) {
+        if (f->rdpTargetAddrs[j] == (uint32_t)f->lastPresentedSceneTarget &&
+            f->rdpTargetDrawn[j]) {
+            if (trace)
+                fprintf(stderr, "FBTRACE PRESENT guessed overlay target=%d; kept scene=%d\n",
+                        target, j);
+            return frame_rdp_present_target(f, j, NULL);
+        }
     }
     return 0;
 }
@@ -611,11 +675,10 @@ void frame_rdp_present(FrameCtx *f)
                              (uint64_t)f->rdpTargetHeights[i] * 2u;
             if (f->rdpTargetDrawn[i] && f->viOrigin >= base &&
                 (uint64_t)f->viOrigin < (uint64_t)base + bytes) {
-                if (tr)
-                    fprintf(stderr, "FBTRACE PRESENT picked target=%d addr=0x%08X\n",
-                            i, (unsigned)base);
-                bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)i);
-                bt_target_present(f->rdpTargets[i]);
+                /* DEC-127 guessed overlay behavior: only overlay-only targets
+                 * are skipped, and only after a scene has been presented. */
+                if (!frame_rdp_present_overlay_guess(f, i, tr))
+                    frame_rdp_present_target(f, i, tr);
                 return;
             }
         }

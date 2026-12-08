@@ -50,7 +50,13 @@ typedef struct {
      * drawn target, the way GLideN64 keeps showing its previous buffer. */
     int rdpTargetHeights[8];
     int rdpTargetLastDraw[8];
+    int rdpTargetLastTriangleDraw[8];
+    int rdpTargetScene[8];
     int drawSerial;
+    int lastPresentedDrawSerial;
+    int lastPresentedSceneTarget;
+    int hasPresentedScene;
+    int taskPresented;
     int screenDirty;
     int rdpTargetCount;
     uint32_t viOrigin, lastScreenAddr;   /* DEC-95: raw VI origin, not a buffer base */
@@ -111,6 +117,7 @@ int frame_rdp_read_image(FrameCtx *f, uint32_t addr);
 void frame_rdp_write_rgba(FrameCtx *f, uint32_t addr, int width, int h,
                           const uint8_t *rgba, int siz);
 void frame_rdp_mark_draw(FrameCtx *f);
+void frame_rdp_mark_scene_draw(FrameCtx *f);
 /* DEC-109: record that a draw wrote through pixel row `row` of the current
  * colour image (0 = top), growing the target's m_height-style row count. */
 void frame_rdp_draw_rows(FrameCtx *f, int row);

@@ -41,6 +41,7 @@
 
 #include "bt_gfx.h"
 #include "bt_frame.h"
+#include "frame_internal.h"
 
 #define SCENE_W 320
 #define SCENE_H 240
@@ -710,6 +711,63 @@ int main(void)
                viAddr, r, g, bl);
         check(r < 8 && g > 240 && bl < 8,
               "nothing drawn: the RDRAM pattern is presented");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-127 guessed rule: present a real triangle scene in A, draw a
+     * texrect glyph into B, and present at B+608. The origin is inside B's
+     * drawn byte range. The rule keeps A; without it, normal range selection
+     * presents B's green fill. */
+    {
+        BtFrameDesc frameDesc;
+        FrameCtx *f;
+        BtTex tex;
+        BtMaterialDesc md;
+        BtMaterial mat;
+        uint8_t texel[4] = {255,255,255,255};
+        int texSize[2] = {1,1};
+        int r, g, bl;
+        memset(ram, 0, sizeof ram);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "DEC-127 overlay present test init");
+        f = frame_ctx();
+        build(0, BUILD_LEGACY);
+        memmove(ram + DL_AT + 8, ram + DL_AT, 64);
+        cmd(DL_AT, 0xFF10013Fu, 0x003DE240u);
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "DEC-127 A scene triangle task runs");
+        bt_frame_set_vi_origin(0x003DE240u);
+        bt_frame_present_task();
+
+        frame_rdp_setcimg(f, 0x003BC480u, 0, 2, 304);
+        bt_draw_fill(0, 0, 304, SCENE_H, (const uint8_t[4]){0,255,0,255});
+        frame_rdp_mark_draw(f);
+        frame_rdp_draw_rows(f, SCENE_H - 1);
+        tex = bt_tex_create(1, 1, BT_FMT_RGBA8, texel, 1);
+        memset(&md, 0, sizeof md);
+        md.combiner = BT_CC_TEX_PRIM_ENV;
+        md.blend = BT_BLEND_OPAQUE;
+        md.tex0 = tex;
+        md.wrapS = md.wrapT = BT_WRAP_CLAMP;
+        mat = bt_material_create(&md);
+        frame_rdp_mark_draw(f);
+        frame_rdp_texrect(f, 0, 0, 32, 32, 0, 0, 0, 1024, 1024, 0,
+                          NULL, mat, texSize);
+        bt_frame_set_vi_origin(0x003BC480u + 608u);
+        bt_frame_present_task();
+        bt_target_bind((BtTarget){0});
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "DEC-127 overlay scene readback");
+        r = px[((size_t)140 * SCENE_W + 190) * 4];
+        g = px[((size_t)140 * SCENE_W + 190) * 4 + 1];
+        bl = px[((size_t)140 * SCENE_W + 190) * 4 + 2];
+        check(r > 240 && g > 240 && bl > 240,
+              "VI B+608 with overlay-only B keeps mesh scene A (white)");
         bt_frame_shutdown();
     }
 

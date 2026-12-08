@@ -43,7 +43,7 @@ static void cb_tri(void *user, const GbiVtx v[3], const GbiState *st)
     if (frame_geom_skip_color(v)) {
         return;                 /* DEC-126: BT_GEOM_COLOR attribution filter */
     }
-    frame_rdp_mark_draw(f);
+    frame_rdp_mark_scene_draw(f);
     f->stats.tris++;
     /* The material is looked up once per draw; A5 caches it. */
     m = frame_material_get(f, st, texSize);
@@ -329,6 +329,10 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
     if (!f->initialised) {
         return -1;
     }
+    if (f->taskPresented) {
+        frame_geom_begin(f);
+        f->taskPresented = 0;
+    }
     memset(&cb, 0, sizeof(cb));
     cb.user = f;
     cb.tri = cb_tri;
@@ -371,6 +375,16 @@ int bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats)
 void bt_frame_set_vi_origin(uint32_t addr)
 {
     g_frame.viOrigin = addr;
+}
+
+void bt_frame_present_task(void)
+{
+    FrameCtx *f = &g_frame;
+
+    if (!f->initialised) return;
+    frame_geom_flush();
+    frame_rdp_present(f);
+    f->taskPresented = 1;
 }
 
 void bt_frame_end_frame(void)

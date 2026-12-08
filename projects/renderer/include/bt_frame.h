@@ -49,6 +49,8 @@ int  bt_frame_draw_task(uint32_t dlAddr, BtFrameStats *stats);  /* one graphics 
  * screen target whose [addr, addr + width*height*2) range contains it
  * (GLideN64 findBuffer, FrameBuffer.cpp:700-707), else RDRAM at that address. */
 void bt_frame_set_vi_origin(uint32_t addr);
+/* Replay a VI/task presentation checkpoint without ending the bt_frame. */
+void bt_frame_present_task(void);
 void bt_frame_end_frame(void);             /* at VI: finish and present the selected buffer */
 void bt_frame_shutdown(void);
 
