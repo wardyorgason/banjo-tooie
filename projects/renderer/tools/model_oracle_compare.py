@@ -115,6 +115,18 @@ def vi_rect(regs):
     return (dstX0, int(dstY0 * dstScaleY), dstX1, int(dstY1 * dstScaleY))
 
 
+def _row_aligned(vi_origin, start, width, size):
+    """Is vi_origin a row boundary of a buffer at start (a display start)?
+
+    The same offset GLideN64 uses in renderBuffer (FrameBuffer.cpp:1521):
+    addrOffset = (origin - start) << 1 >> size, divided by m_width for srcY0.
+    A display buffer's VI origin sits on a row; an address that does not is a
+    sub-buffer offset (FrameBuffer.cpp:867-877 keeps the old buffer and sets
+    originX/originY), so that SETCIMG is not the displayed image."""
+    addr_offset = ((vi_origin - start) << 1) >> (size if size else 2)
+    return width > 0 and addr_offset % width == 0
+
+
 def capture_color_image(cap, vi_origin):
     """The colour image the VI displays: (startAddress, width, size).
 
@@ -126,9 +138,18 @@ def capture_color_image(cap, vi_origin):
     SETCIMG's). This walks each task's display list in its own rdram_<snap>.bin
     (word-swapped, the layout bt_replay loads) and returns the last SETCIMG
     whose buffer range contains vi_origin, or None when no capture file or no
-    SETCIMG matches (the caller then keeps the full frame, as before)."""
+    SETCIMG matches (the caller then keeps the full frame, as before).
+
+    DEC-131: of the buffers containing vi_origin, only those whose VI origin
+    lands on one of their rows are display starts (see _row_aligned). A capture
+    that alternates two colour images (the ward set's cap_255 and cap_1765
+    switch between 0x3de240 and 0x3bc480 every task) leaves the last-written
+    one misaligned: taking it put the source rect at row 228 of a 240-row
+    frame, so Bsrc compared the top of the picture against the bottom of it.
+    The last *aligned* candidate is used instead; when none is aligned the old
+    rule (last candidate) still applies, so no capture loses its rect."""
     tasks, _ = _parse_events_for_color_image(os.path.join(cap, "events.bin"))
-    best = None
+    best, fallback = None, None
     for snap, entry in tasks:
         path = os.path.join(cap, "rdram_%d.bin" % snap)
         if not os.path.exists(path):
@@ -138,8 +159,10 @@ def capture_color_image(cap, vi_origin):
                 bpp = 1 << size if size else 2
                 height = 240                       # VI height (m_height grows to it)
                 if vi_origin < start + width * height * bpp:
-                    best = (start, width, size)
-    return best
+                    fallback = (start, width, size)
+                    if _row_aligned(vi_origin, start, width, size):
+                        best = fallback
+    return best if best is not None else fallback
 
 
 def _parse_events_for_color_image(path):

@@ -5,8 +5,10 @@
 #   bash tools/model_oracle.sh [id ...]
 #   bash tools/model_oracle.sh --set ward [id ...]
 #
-# With no ids it runs the named set (the models DEC-113 is about) plus 20
-# controls taken evenly from the ids bt_view can list (the gate: ok=34).
+# With no ids it runs the named set (the models DEC-113 is about) plus the 24
+# pinned controls in CONTROLS (the gate: ok=34). The controls used to be picked
+# from the ids bt_view can list at run time; DEC-131 pins them so the gate's
+# model set cannot drift (see CONTROLS).
 #
 # --set ward (DEC-131) runs Ward's problem list from DEC-129 instead, in its own
 # root ($ROOT defaults to .../model-oracle-ward) with its own side-A frames
@@ -61,7 +63,16 @@ fi
 # The models DEC-113 names: 2163, 2172, 2178 stretched and 2212 missing, with
 # 1666, 1686, 1702, 1724, 2170 and 2190 as the brief's other ids.
 NAMED="1666 1686 1702 1724 2163 2170 2172 2178 2190 2212"
-NCONTROLS=20
+# DEC-131: the controls are pinned, not picked from the model list at run time.
+# They used to be every Nth id of `bt_view --list-models`, which made the gate's
+# model set follow whatever order that list happened to have: when the list
+# shifted, 1517, 1547, 1549 and 2196 (still in the shared root, B images dated
+# 2026-12-07) dropped out of ids.txt and were never re-rendered again, so ok=34
+# was really 30 models. A gate whose models change without anyone editing it is
+# not a gate. Adding a model here is a deliberate edit; the 24 below are the 20
+# the derived rule had been selecting plus those four.
+CONTROLS="1500 1517 1547 1549 1569 1632 1697 1755 1819 1887 1946 2006 2068 2126
+2185 2196 2245 2304 2361 2420 2542 7451 7510 7569"
 
 mkdir -p "$ROOT"/{A,B,log}
 
@@ -70,29 +81,7 @@ if [ "$#" -gt 0 ]; then
 elif [ "$SET" = ward ]; then
     IDS=" $(echo $WARD_SET)"
 else
-    # 20 controls, evenly spaced through the id list, skipping the named set.
-    MAP=$(mktemp)
-    "$BT" "$ROM" --list-models x 2>/dev/null > "$MAP"
-    N=$(wc -l < "$MAP")
-    CTRL=""
-    NCTRL=0
-    if [ "$N" -gt 0 ]; then
-        STEP=$(( N / NCONTROLS ))
-        [ "$STEP" -lt 1 ] && STEP=1
-        i=0
-        while read -r id; do
-            [ "$NCTRL" -ge "$NCONTROLS" ] && break
-            if [ $(( i % STEP )) -eq 0 ]; then
-                case " $NAMED " in
-                    *" $id "*) ;;
-                    *) CTRL="$CTRL $id"; NCTRL=$(( NCTRL + 1 )) ;;
-                esac
-            fi
-            i=$(( i + 1 ))
-        done < "$MAP"
-    fi
-    rm -f "$MAP"
-    IDS="$NAMED$CTRL"
+    IDS="$NAMED $CONTROLS"
 fi
 
 echo "model oracle: root $ROOT"

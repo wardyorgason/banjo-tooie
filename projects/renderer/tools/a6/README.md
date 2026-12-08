@@ -21,7 +21,7 @@ A whole-frame mean hides a small wrong region. The last four columns of the tabl
 - `worst32`: the highest mean absolute difference of any 32x32 tile (tiles step by 16 px), with the tile's top-left corner.
 - `band170`: the mean absolute difference of rows 170 to 227, where the title and file-select text is.
 
-Text needs the two sides aligned to the pixel. Bcrop is a few pixels off, so read the Bsrc region scores. When a capture's Bsrc mean is far above its Bcrop mean, its VI source rect is wrong and its Bsrc scores do not mean anything (cap_255 and cap_1765 of the `ward` set, at the time of writing).
+Text needs the two sides aligned to the pixel. Bcrop is a few pixels off, so read the Bsrc region scores. When a capture's Bsrc mean is far above its Bcrop mean, its VI source rect is wrong and its Bsrc scores do not mean anything. That happened for `cap_255` and `cap_1765` of the `ward` set: those captures alternate two colour images, and the source rect was taken from the last-written one, whose VI origin falls in its bottom row (Bsrc mean about 128 against Bcrop 5 and 16). `capture_color_image` now keeps only candidates whose VI origin lands on a row of the buffer, which gives both the same `(4, 1, 301, 227)` rect as the rest of the set.
 
 The earlier columns keep their position and meaning, so old tables stay comparable.
 
