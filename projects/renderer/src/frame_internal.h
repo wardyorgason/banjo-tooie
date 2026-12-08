@@ -39,12 +39,14 @@ typedef struct {
     BtTarget rdpTargets[8];
     uint32_t rdpTargetAddrs[8];
     int rdpTargetWidths[8];
+    int rdpTargetBytesPerPixel[8];
     int rdpTargetDirty[8];
     int rdpTargetDrawn[8];      /* DEC-95: drew at least once (survives readback) */
     /* DEC-109: rows written, GLideN64-style (m_height): starts at 1 when the
      * target is created and grows to the highest row a triangle, fill or
-     * texrect wrote plus one. The present range is start..start+width*height*2
-     * instead of the whole colour image. rdpTargetLastDraw is a serial of the
+     * texrect wrote plus one. The present range is start..start+width*height*bpp
+     * using each target's colour-image size, instead of the whole colour image.
+     * rdpTargetLastDraw is a serial of the
      * most recent draw into the target (0 = never drawn), for the DEC-109
      * fallback: no range contains the VI origin -> show the most recently
      * drawn target, the way GLideN64 keeps showing its previous buffer. */

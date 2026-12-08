@@ -77,7 +77,9 @@ int frame_rdp_rect_bounds(const FrameCtx *f, int ulx, int uly, int lrx, int lry,
     return *w > 0 && *h > 0;
 }
 
-static void bind_target(FrameCtx *f, uint32_t addr, int width)
+static int image_bpp(int siz);
+
+static void bind_target(FrameCtx *f, uint32_t addr, int width, int siz)
 {
     int i;
     if (!f || addr == 0) {
@@ -86,6 +88,7 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width)
     }
     for (i = 0; i < f->rdpTargetCount; i++) {
         if (f->rdpTargetAddrs[i] == addr) {
+            f->rdpTargetBytesPerPixel[i] = image_bpp(siz);
             bt_target_bind(f->rdpTargets[i]);
             return;
         }
@@ -97,6 +100,7 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width)
         f->rdpTargets[index] = bt_target_create(w, h, 1);
         f->rdpTargetAddrs[index] = addr;
         f->rdpTargetWidths[index] = w;
+        f->rdpTargetBytesPerPixel[index] = image_bpp(siz);
         f->rdpTargetDirty[index] = 0;
         /* DEC-109: GLideN64's FrameBuffer::init sets m_height to 1 for a new
          * colour buffer (FrameBuffer.cpp:163); it grows only with draws. */
@@ -129,7 +133,7 @@ int frame_rdp_bind_color(FrameCtx *f, uint32_t addr)
 void frame_rdp_bind_current(FrameCtx *f)
 {
     if (!f) return;
-    bind_target(f, f->colorImageAddr, f->colorImageWidth);
+    bind_target(f, f->colorImageAddr, f->colorImageWidth, f->colorImageSize);
 }
 
 /* DEC-95: G_SETFILLCOLOR's word is a texel in the colour image's format, not
@@ -498,7 +502,6 @@ static int frame_rdp_is_screen(uint32_t addr)
 void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
 {
     (void)fmt;
-    (void)siz;
     if (!f) return;
     if (addr != f->colorImageAddr)
         frame_rdp_read_image(f, f->colorImageAddr);
@@ -509,7 +512,7 @@ void frame_rdp_setcimg(FrameCtx *f, uint32_t addr, int fmt, int siz, int width)
         f->lastScreenAddr = addr;
     f->colorImageAddr = addr;
     f->colorImageDirty = 0;
-    bind_target(f, addr, width);
+    bind_target(f, addr, width, siz);
 }
 
 void frame_rdp_mark_draw(FrameCtx *f)
@@ -699,7 +702,8 @@ void frame_rdp_present(FrameCtx *f)
                     (unsigned)f->viOrigin, f->rdpTargetCount);
             for (i = 0; i < f->rdpTargetCount; i++) {
                 uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] *
-                                 (uint64_t)f->rdpTargetHeights[i] * 2u;
+                                 (uint64_t)f->rdpTargetHeights[i] *
+                                 (uint64_t)f->rdpTargetBytesPerPixel[i];
                 fprintf(stderr, "FBTRACE PRESENT target=%d addr=0x%08X w=%d rows=%d "
                         "drawn=%d lastDraw=%d range=[0x%08X,0x%08llX) contains=%d\n",
                         i, (unsigned)f->rdpTargetAddrs[i], f->rdpTargetWidths[i],
@@ -714,7 +718,8 @@ void frame_rdp_present(FrameCtx *f)
         for (i = f->rdpTargetCount - 1; i >= 0; i--) {
             uint32_t base = f->rdpTargetAddrs[i];
             uint64_t bytes = (uint64_t)f->rdpTargetWidths[i] *
-                             (uint64_t)f->rdpTargetHeights[i] * 2u;
+                             (uint64_t)f->rdpTargetHeights[i] *
+                             (uint64_t)f->rdpTargetBytesPerPixel[i];
             if (f->rdpTargetDrawn[i] && f->viOrigin >= base &&
                 (uint64_t)f->viOrigin < (uint64_t)base + bytes) {
                 /* DEC-127 guessed overlay behavior: only overlay-only targets

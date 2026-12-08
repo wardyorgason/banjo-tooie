@@ -327,6 +327,46 @@ static int run(void (*build)(void), BtFrameStats *st,
     return 0;
 }
 
+/* Exercise VI range selection with an 8-bit target placed immediately before
+ * the 16-bit screen image. The screen image is created first so the newer I8
+ * mask wins under the old hard-coded two-byte range calculation. */
+static int run_i8_mask_present(uint8_t *out)
+{
+    const uint32_t maskAddr = 0x80000800u;
+    const uint32_t screenAddr = maskAddr + 304u * 228u;
+    BtFrameDesc desc;
+    FrameCtx *f;
+    int rc = 0;
+
+    memset(&desc, 0, sizeof desc);
+    desc.rdram = ram;
+    desc.rdramSize = sizeof ram;
+    desc.width = SCENE_W;
+    desc.height = SCENE_H;
+    if (bt_frame_init(&desc) != 0) return -1;
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+
+    f = frame_ctx();
+    if (!f) return -1;
+    frame_rdp_setcimg(f, screenAddr, 0, 2, 304);
+    bt_draw_fill(0, 0, SCENE_W, SCENE_H, (const uint8_t[]){0,255,0,255});
+    frame_rdp_draw_rows(f, 10);
+    frame_rdp_mark_draw(f);
+    frame_rdp_setcimg(f, maskAddr, 0, 1, 304);
+    bt_draw_fill(0, 0, SCENE_W, SCENE_H, (const uint8_t[]){255,0,0,255});
+    frame_rdp_draw_rows(f, 227);
+    frame_rdp_mark_draw(f);
+
+    f->viOrigin = screenAddr + 304u * 10u * 2u + 1u;
+    frame_rdp_present(f);
+    bt_frame_end_frame();
+    bt_target_bind((BtTarget){ 0 });
+    if (bt_read_screen_rgba8(out, SCENE_W, SCENE_H) != 0) rc = -1;
+    bt_frame_end();
+    return rc;
+}
+
 /* ------------------------------------------------------------------- main --- */
 
 int main(void)
@@ -402,6 +442,12 @@ int main(void)
           "the fill drew into the current colour image B(10,10) green");
     check(is_red(pixel(tgtB, 170, 115)) == 0,
           "the triangle did not leak into B (B(170,115) not red)");
+
+    printf("DEC-123 mask: I8 target range does not claim the VI origin\\n");
+    rc = run_i8_mask_present(screen);
+    check(rc == 0, "the I8 mask presentation list runs");
+    check(is_green(pixel(screen, 10, 10)),
+          "the 16-bit screen target is presented instead of the I8 mask");
 
     free(screen);
     free(tgtA);
