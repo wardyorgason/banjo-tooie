@@ -739,6 +739,9 @@ self.onmessage = function (e) {
   function launch(buffer, pack) {
     setStatus('Starting (' + (buffer.byteLength / 1048576).toFixed(1) + ' MB ROM)...');
     st.startTime = performance.now();
+    // A new tag per launch, so a normal reload gets the newest bt_web.js and
+    // bt_web.wasm instead of a cached copy from an older build.
+    var cacheTag = String(Date.now());
 
     function out(t, isErr) {
       // DEC-120: every game line goes to the page log, which also sends it to
@@ -779,10 +782,11 @@ self.onmessage = function (e) {
       btCaptureFile: captureFile,
       btCaptureCanvas: captureCanvas,
       btCaptureCanvasSave: captureCanvasSave,
-      btCaptureComplete: captureComplete
+      btCaptureComplete: captureComplete,
+      locateFile: function (path) { return path + '?v=' + cacheTag; }
     };
     var script = document.createElement('script');
-    script.src = 'bt_web.js';
+    script.src = 'bt_web.js?v=' + cacheTag;
     script.onerror = function () {
       setStatus('Could not load bt_web.js (build it, then run serve.py).');
       addError('Could not load bt_web.js');
