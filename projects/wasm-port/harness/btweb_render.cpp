@@ -26,13 +26,9 @@ extern "C" {
 #include "texpack.h"
 }
 
-#ifndef BT_WEB
-// DEC-112: the Node-only capture hooks (main.cpp), so a run under the bt
-// renderer can save the display lists and VI updates of a window - the only
-// display lists that carry phase B markers.
+// DEC-112/122: capture hooks save display lists and VI updates for replay.
 extern "C" void bt_capture_dl(const OSTask* task);
 extern "C" void bt_capture_vi(uint64_t vi);
-#endif
 
 namespace btweb {
 namespace {
@@ -158,9 +154,7 @@ public:
          * decode is the work. */
         const double t0 = now_ms();
         if (task != nullptr && task->t.type == 1 && frame_ready_) {
-#ifndef BT_WEB
-            bt_capture_dl(task);          /* DEC-112: save the list with its markers */
-#endif
+            bt_capture_dl(task);          /* DEC-112/122: save the list with its markers */
             /* DEC-117: the frame-open check moved inside draw_task. update_screen
              * is asynchronous now, so a present queued at the previous VI may
              * still be waiting on the main thread when this runs; only the main
@@ -253,9 +247,7 @@ public:
             bt_frame_end_frame();
 #endif
         }
-#ifndef BT_WEB
-        bt_capture_vi(frame);          /* DEC-112: same count as the stub's */
-#endif
+        bt_capture_vi(frame);          /* DEC-112/122: same count as the stub's */
         ++frames_;
         if ((frames_ % 60) == 0) {
             uint64_t tasks, tris, errors, fillrects, hostFills;

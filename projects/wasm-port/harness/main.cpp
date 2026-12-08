@@ -18,6 +18,7 @@
 #include <cmath>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <filesystem>
 
 #include "ultramodern/ultra64.h"
 #include "ultramodern/ultramodern.hpp"
@@ -44,13 +45,92 @@ static std::atomic<uint32_t> game_thread_count{ 0 };
 
 #ifdef BT_WEB
 #include "web_io.hpp"
+#include <emscripten/console.h>
 #endif
+
+extern "C" uint8_t* bt_get_rdram(void);
 
 // Node only: `node bt.js --pad` reports a controller in port 1 with nothing
 // pressed (the browser build always has one), to test that path headless.
 static bool node_pad_connected = false;
 
 // ---------------------------------------------------------------- renderer --
+
+#ifdef BT_WEB
+namespace web_capture {
+static bool active = false;
+static uint64_t start_vi = 0;
+static uint32_t snapshot_index = 0;
+static std::vector<uint8_t> events;
+static char cap_name[64];
+static std::atomic<uint32_t> capture_state{ 0 }; // 0 idle, 1 recording, 2 finalizing
+extern "C" uint32_t bt_web_capture_status(void) { return capture_state.load(std::memory_order_acquire); }
+static void append32(uint32_t value) {
+    for (unsigned i = 0; i < 4; ++i) events.push_back((uint8_t)(value >> (i * 8)));
+}
+static void start(uint64_t vi) {
+    active = true;
+    capture_state.store(1, std::memory_order_release);
+    btweb::stats.capture_request.store(0, std::memory_order_release);
+    start_vi = vi;
+    snapshot_index = 0;
+    events.clear();
+    emscripten_out("[capture] started at VI");
+}
+static void on_dl(const OSTask* task) {
+    if (capture_state.load(std::memory_order_acquire) != 1 || task == nullptr) return;
+    uint8_t* rdram = bt_get_rdram();
+    if (rdram == nullptr) return;
+    append32(1);
+    const uint32_t fields[16] = {
+        (uint32_t)task->t.type, (uint32_t)task->t.flags,
+        (uint32_t)task->t.ucode_boot, (uint32_t)task->t.ucode_boot_size,
+        (uint32_t)task->t.ucode, (uint32_t)task->t.ucode_size,
+        (uint32_t)task->t.ucode_data, (uint32_t)task->t.ucode_data_size,
+        (uint32_t)task->t.dram_stack, (uint32_t)task->t.dram_stack_size,
+        (uint32_t)task->t.output_buff, (uint32_t)task->t.output_buff_size,
+        (uint32_t)task->t.data_ptr, (uint32_t)task->t.data_size,
+        (uint32_t)task->t.yield_data_ptr, (uint32_t)task->t.yield_data_size };
+    for (uint32_t field : fields) append32(field);
+    const uint32_t index = snapshot_index++;
+    append32(index);
+    char name[64], cap[64];
+    snprintf(cap_name, sizeof(cap_name), "cap_%llu", (unsigned long long)start_vi);
+    snprintf(cap, sizeof(cap), "%s", cap_name);
+    snprintf(name, sizeof(name), "rdram_%u.bin", index);
+    btweb::capture_file(cap, name, rdram, 0x800000);
+    if (const char* phaseb = getenv("BT_PHASEB")) {
+        if (phaseb[0] != '\0') {
+            static std::vector<uint8_t> records(4u + (size_t)BT_REC_MAX * (sizeof(BtRecord) + sizeof(uint32_t)));
+            const size_t bytes = bt_record_export(records.data(), records.size());
+            snprintf(name, sizeof(name), "records_%u.bin", index);
+            if (bytes) btweb::capture_file(cap, name, records.data(), bytes);
+        }
+    }
+}
+static void on_vi(uint64_t vi) {
+    if (!active && btweb::take_capture_request()) {
+        start(vi);
+        snprintf(cap_name, sizeof(cap_name), "cap_%llu", (unsigned long long)start_vi);
+    }
+    if (!active) return;
+    if (vi >= start_vi + 30) {
+        btweb::capture_file(cap_name, "events.bin", events.data(), events.size());
+        btweb::finish_capture_file(cap_name);
+        active = false;
+        capture_state.store(2, std::memory_order_release);
+        return;
+    }
+    append32(2);
+    append32((uint32_t)vi);
+    const auto* regs = ultramodern::renderer::get_vi_regs();
+    const auto* words = reinterpret_cast<const uint32_t*>(regs);
+    for (unsigned i = 0; i < 14; ++i) append32(words[i]);
+}
+}
+extern "C" void bt_capture_dl(const OSTask* task) { web_capture::on_dl(task); }
+extern "C" void bt_capture_vi(uint64_t vi) { web_capture::on_vi(vi); }
+#endif
 
 #ifndef BT_WEB
 // Node probe: BT_CAPTURE="vi:count[,vi:count...]" records, for each window of
@@ -64,12 +144,23 @@ struct Window { uint64_t start, count; };
 static std::vector<Window> windows;
 static bool parsed = false;
 static FILE* events = nullptr;
+static bool memory_sink = false;
+static std::vector<uint8_t> memory_events;
+static std::vector<std::pair<std::string, std::vector<uint8_t>>> memory_files;
 static uint64_t cur_start = 0;
 static int snapshot_index = 0;
 
 static void parse() {
     if (parsed) return;
     parsed = true;
+    memory_sink = getenv("BT_CAPTURE_MEMORY") != nullptr;
+    if (memory_sink) {
+        const char* sink_path = getenv("BT_CAPTURE_SINK");
+        if (sink_path == nullptr || sink_path[0] != '/') {
+            fprintf(stderr, "[capture] BT_CAPTURE_MEMORY requires an absolute BT_CAPTURE_SINK path in the mounted /dump filesystem\n");
+            memory_sink = false;
+        }
+    }
     if (const char* s = getenv("BT_CAPTURE")) {
         const char* q = s;
         while (*q) {
@@ -85,12 +176,30 @@ static void parse() {
 }
 
 // Called with the VI count before the screen update at that count.
+static void put32(uint32_t value);
 static void on_vi(uint64_t vi) {
     parse();
     if (events != nullptr && vi >= cur_start + windows[0].count) {
         // window ended
-        fclose(events);
-        events = nullptr;
+        printf("[capture] finalizing VI %llu (%d snapshots)\n", (unsigned long long)cur_start, snapshot_index);
+        if (memory_sink) {
+            std::filesystem::path cap_dir = std::filesystem::path(getenv("BT_CAPTURE_SINK")) /
+                (std::string("cap_") + std::to_string(cur_start));
+            std::error_code ec;
+            std::filesystem::create_directories(cap_dir, ec);
+            if (ec) fprintf(stderr, "[capture] sink directory: %s\n", ec.message().c_str());
+            auto write = [&](const std::filesystem::path& path, const uint8_t* data, size_t size) {
+                FILE* output = fopen(path.string().c_str(), "wb");
+                if (output) { fwrite(data, 1, size, output); fclose(output); }
+                else fprintf(stderr, "[capture] sink open failed: %s\n", path.string().c_str());
+            };
+            for (const auto& item : memory_files) write(cap_dir / item.first, item.second.data(), item.second.size());
+            write(cap_dir / "events.bin", memory_events.data(), memory_events.size());
+            events = nullptr;
+        } else {
+            fclose(events);
+            events = nullptr;
+        }
         printf("[capture] window at VI %llu done (%d snapshots)\n", (unsigned long long)cur_start, snapshot_index);
         windows.erase(windows.begin());
     }
@@ -102,12 +211,20 @@ static void on_vi(uint64_t vi) {
         mkdir(dir, 0755);
         char name[96];
         snprintf(name, sizeof(name), "%s/events.bin", dir);
+        memory_events.clear();
+        memory_files.clear();
         events = fopen(name, "wb");
-        printf("[capture] window at VI %llu started: %s\n", (unsigned long long)vi, events ? name : "(open failed)");
+        printf("[capture] window at VI %llu started: %s\n", (unsigned long long)vi,
+               events ? name : "(open failed)");
     }
 }
 
-static void put32(uint32_t v) { fwrite(&v, 4, 1, events); }
+static void put32(uint32_t v) {
+    fwrite(&v, 4, 1, events);
+    if (memory_sink) {
+        for (unsigned i = 0; i < 4; ++i) memory_events.push_back((uint8_t)(v >> (i * 8)));
+    }
+}
 
 static void on_dl(const OSTask* task) {
     if (events == nullptr) return;
@@ -124,10 +241,24 @@ static void on_dl(const OSTask* task) {
         (uint32_t)task->t.data_ptr, (uint32_t)task->t.data_size,
         (uint32_t)task->t.yield_data_ptr, (uint32_t)task->t.yield_data_size };
     fwrite(f, 4, 16, events);
+    if (memory_sink) {
+        for (uint32_t field : f) {
+            const auto* bytes = reinterpret_cast<const uint8_t*>(&field);
+            memory_events.insert(memory_events.end(), bytes, bytes + sizeof(field));
+        }
+    }
     put32((uint32_t)snapshot_index);
     char name[96];
     snprintf(name, sizeof(name), "/dump/cap_%llu/rdram_%d.bin", (unsigned long long)cur_start, snapshot_index++);
-    if (FILE* r = fopen(name, "wb")) {
+    if (memory_sink) {
+        char rel[64];
+        snprintf(rel, sizeof(rel), "rdram_%d.bin", snapshot_index - 1);
+        memory_files.push_back({ rel, std::vector<uint8_t>(rdram, rdram + 0x800000) });
+        if (FILE* r = fopen(name, "wb")) {
+            fwrite(memory_files.back().second.data(), 1, memory_files.back().second.size(), r);
+            fclose(r);
+        }
+    } else if (FILE* r = fopen(name, "wb")) {
         fwrite(rdram, 1, 0x800000, r);
         fclose(r);
     }
@@ -143,15 +274,17 @@ static void on_dl(const OSTask* task) {
             if (recBuf.empty()) recBuf.resize(cap);
             snprintf(name, sizeof(name), "/dump/cap_%llu/records_%d.bin",
                      (unsigned long long)cur_start, snapshot_index - 1);
+            const size_t n = bt_record_export(recBuf.data(), recBuf.size());
+            if (memory_sink && n > 0) memory_files.push_back({ std::string("records_") + std::to_string(snapshot_index - 1) + ".bin",
+                std::vector<uint8_t>(recBuf.begin(), recBuf.begin() + n) });
             if (FILE* r = fopen(name, "wb")) {
-                const size_t n = bt_record_export(recBuf.data(), recBuf.size());
                 if (n > 0) fwrite(recBuf.data(), 1, n, r);
                 fclose(r);
-                printf("[capture] wrote %s (%zu bytes of records)\n", name, n);
             }
+            printf("[capture] wrote %s (%zu bytes of records)\n", name, n);
         }
     }
-    fflush(events);
+    if (!memory_sink) fflush(events);
 }
 
 static void on_screen(uint64_t vi) {
@@ -160,6 +293,10 @@ static void on_screen(uint64_t vi) {
     put32(2);
     put32((uint32_t)vi);
     fwrite(regs, sizeof(*regs), 1, events);
+    if (memory_sink) {
+        const auto* bytes = reinterpret_cast<const uint8_t*>(regs);
+        memory_events.insert(memory_events.end(), bytes, bytes + sizeof(*regs));
+    }
     fflush(events);
 }
 } // namespace capture
