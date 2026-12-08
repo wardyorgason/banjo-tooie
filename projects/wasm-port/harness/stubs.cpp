@@ -16,6 +16,7 @@
 #include <mutex>
 #include <vector>
 #include <algorithm>
+#include <chrono>
 
 #include "ultramodern/ultra64.h"
 #include "ultramodern/ultramodern.hpp"
@@ -219,6 +220,68 @@ extern "C" void __cyg_profile_func_exit(void* this_fn, void*) {
     }
 }
 
+// Stall profiler (Node, BT_STALL_MS): main.cpp's watchdog calls
+// bt_trace_profile_sample while no audio arrives, and bt_trace_profile_flush
+// when audio comes back.  Each sample counts the deepest game frame of each
+// thread (self) and every frame on its stack (inclusive).
+namespace {
+    std::mutex prof_mutex;
+    std::vector<std::pair<uint64_t, uint32_t>> prof_self, prof_incl; // key = thread<<32 | vram
+    uint32_t prof_samples = 0;
+    void prof_add(std::vector<std::pair<uint64_t, uint32_t>>& v, uint64_t key) {
+        for (auto& e : v) {
+            if (e.first == key) { e.second++; return; }
+        }
+        v.push_back({ key, 1 });
+    }
+}
+
+extern "C" void bt_trace_profile_sample(void) {
+    std::lock_guard lock{ prof_mutex };
+    prof_samples++;
+    size_t threads = trace_thread_count.load();
+    if (threads > max_traced_threads) threads = max_traced_threads;
+    for (size_t t = 0; t < threads; t++) {
+        int depth = trace_threads[t].depth.load(std::memory_order_relaxed);
+        if (depth <= 0) continue;
+        if (depth > (int)max_traced_frames) depth = (int)max_traced_frames;
+        uint32_t frames[max_traced_frames];
+        int n = 0;
+        for (int f = 0; f < depth; f++) {
+            uint32_t v = trace_threads[t].frames[f].load(std::memory_order_relaxed);
+            if (v != 0) frames[n++] = v;
+        }
+        if (n == 0) continue;
+        prof_add(prof_self, ((uint64_t)t << 32) | frames[n - 1]);
+        for (int f = 0; f < n; f++) {
+            bool seen = false;
+            for (int g = 0; g < f; g++) seen |= frames[g] == frames[f];
+            if (!seen) prof_add(prof_incl, ((uint64_t)t << 32) | frames[f]);
+        }
+    }
+}
+
+extern "C" void bt_trace_profile_flush(void) {
+    std::lock_guard lock{ prof_mutex };
+    auto print = [](const char* what, std::vector<std::pair<uint64_t, uint32_t>>& v) {
+        std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.second > b.second; });
+        for (size_t i = 0; i < v.size() && i < 24; i++) {
+            printf("[stall]   %s t%u 0x%08X %u (%.0f%%)\n", what, (unsigned)(v[i].first >> 32),
+                (uint32_t)v[i].first, v[i].second, prof_samples ? 100.0 * v[i].second / prof_samples : 0.0);
+        }
+    };
+    printf("[stall] profile: %u samples\n", prof_samples);
+    print("self", prof_self);
+    print("incl", prof_incl);
+    fflush(stdout);
+    prof_self.clear();
+    prof_incl.clear();
+    prof_samples = 0;
+}
+
+#else
+extern "C" void bt_trace_profile_sample(void) {}
+extern "C" void bt_trace_profile_flush(void) {}
 #endif // BT_TRACE
 
 // Prints the scheduler globals and, with BT_TRACE, each game thread's current
@@ -777,7 +840,99 @@ extern "C" void recomp_syscall_handler(uint8_t* rdram, recomp_context* ctx, int3
     // $t0 = entry*4 and $t3 = target.  Mirror that for any code that looks.
     ctx->r8 = stub.entry * 4u;
     ctx->r11 = target;
+
+    // Slow-call log: an overlay entry call that runs longer than
+    // BT_SLOW_CALL_MS (default 40 ms) is printed with its time and first two
+    // arguments.  A long call blocks the game thread, and the audio stops.
+    static double slow_ms = -1.0;
+    if (slow_ms < 0.0) {
+        const char* s = getenv("BT_SLOW_CALL_MS");
+        slow_ms = s ? atof(s) : 40.0;
+    }
+    const gpr a0 = ctx->r4, a1 = ctx->r5;
+    const auto t0 = std::chrono::steady_clock::now();
     func(rdram, ctx);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    if (ms > slow_ms) {
+        printf("[slowcall] overlay %u entry %u took %.1f ms (a0 0x%08X a1 %d)\n",
+            stub.overlay_id, stub.entry, ms, (uint32_t)a0, (int32_t)a1);
+        fflush(stdout);
+    }
+}
+
+// ------------------------------------------------- osGetCount busy-waits -
+//
+// The game waits in loops that only read the CPU count.  An example is
+// glintrosyncDll_entrypoint_1, which spins until the intro reaches the music
+// time of the next scene.  On the console, interrupts stop the loop and the
+// audio thread runs.  The runtime switches threads only in OS calls, so the
+// loop blocks all other game threads and the audio stops.
+//
+// The link wraps osGetCount_recomp (-Wl,--wrap).  When a game thread reads the
+// count many times in a short loop, each further read gives the external
+// messages (VI, AI, SP, DP, SI) to their queues and lets a thread with a
+// higher priority run.  This is what an interrupt does on the console.
+extern "C" void __real_osGetCount_recomp(uint8_t* rdram, recomp_context* ctx);
+
+extern "C" void __wrap_osGetCount_recomp(uint8_t* rdram, recomp_context* ctx) {
+    __real_osGetCount_recomp(rdram, ctx);
+
+    constexpr uint32_t tight_counts = 46875 / 10; // 100 us at 46.875 MHz
+    constexpr uint32_t spin_reads = 64;           // reads before a loop counts as a spin
+    thread_local uint32_t last = 0;
+    thread_local uint32_t start = 0;
+    thread_local uint32_t reads = 0;
+    thread_local uint32_t yields = 0;
+
+    const uint32_t now = (uint32_t)ctx->r2;
+    if (now - last < tight_counts) {
+        reads++;
+    }
+    else {
+        if (yields != 0) {
+            const double ms = (double)(last - start) / 46875.0;
+            if (ms > 20.0) {
+                printf("[busywait] a game thread spun %.1f ms on osGetCount (%u yields)\n", ms, yields);
+                fflush(stdout);
+            }
+        }
+        reads = 1;
+        yields = 0;
+        start = now;
+    }
+    last = now;
+
+    // BT_SPIN_YIELD=0 turns the yield off (to measure without it).
+    static const bool yield_on = [] {
+        const char* s = getenv("BT_SPIN_YIELD");
+        return s == nullptr || atoi(s) != 0;
+    }();
+    if (!yield_on) {
+        if (reads == spin_reads) yields = 1; // still log the spin
+        return;
+    }
+    if (reads >= spin_reads && ultramodern::is_game_thread()) {
+        ultramodern::wait_for_external_message_timed(rdram, 0);
+        ultramodern::check_running_queue(rdram);
+        yields++;
+        static const bool diag = getenv("BT_SPIN_DIAG") != nullptr;
+        thread_local uint32_t diag_last = 0;
+        if (diag && now - diag_last > 46875u * 50u) {
+            diag_last = now;
+            const OSThread* self = TO_PTR(OSThread, ultramodern::this_thread());
+            if (ultramodern::thread_queue_empty(rdram, ultramodern::running_queue)) {
+                printf("[spindiag] thread %d pri %d, running queue empty\n", (int)self->id, (int)self->priority);
+            } else {
+                const OSThread* next = TO_PTR(OSThread, ultramodern::thread_queue_peek(rdram, ultramodern::running_queue));
+                printf("[spindiag] thread %d pri %d, queue head thread %d pri %d\n",
+                    (int)self->id, (int)self->priority, (int)next->id, (int)next->priority);
+            }
+            fflush(stdout);
+        }
+        // Measure the next gap from here, so that the time other threads ran
+        // does not end the spin.
+        last = osGetCount();
+    }
 }
 
 // Overlay entrypoint calls dispatched so far (page statistics).
