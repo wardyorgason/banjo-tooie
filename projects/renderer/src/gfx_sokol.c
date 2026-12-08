@@ -2130,7 +2130,7 @@ static void replay(void) {
         key.zTest = m->zTest;
         key.zWrite = m->zWrite;
         key.cull = m->cull;
-        key.decal = (m->blend == BT_BLEND_DECAL) ? 1 : 0;
+        key.decal = (m->blend == BT_BLEND_DECAL || m->zDecal) ? 1 : 0;
         pip = pipelineFor(&key);
         if (!pip.id) {
             continue;

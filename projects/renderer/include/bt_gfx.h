@@ -52,6 +52,12 @@ typedef struct {
      * A6 cull 17.10 -> 17.22, play 8.88 -> 8.89), so the linear sampler stays.
      * tests/test_wrap.c checks the rule this flag encodes. */
     uint8_t pointFilter;
+    /* DEC-129: othermode L ZMODE_DEC, whatever the blend class. A decal with
+     * FORCE_BL and an alpha blender (render mode 0x0C184DD8, the game's
+     * segment-3 entry 0x1A0) is classed translucent, which lost the depth
+     * bias: the decal z-fought the face it lies on (model 1893). GLideN64
+     * applies the polygon offset for ZMODE_DEC in every blend mode. */
+    uint8_t zDecal;
     float uvScale[2], uvOffset[2];
     /* DEC-107: the N64 tile's texel size (0 = derive from the texture, as
      * before). A replacement texture from a pack is larger than its tile, and

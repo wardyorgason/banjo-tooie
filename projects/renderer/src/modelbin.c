@@ -190,7 +190,12 @@ static void walk_dl_list(Walk *w, uint32_t at)
             return;
         }
         index = be16s(w->m->asset + p);
-        if (index == 0) {
+        /* DEC-129: the 0 ends the list but the first entry is always drawn,
+         * even when it is display list 0: the game's handlers are do-while
+         * loops (func_800DDB38 for 0x16, func_800DD998 for 0x18 emit
+         * G_DL(list[0]) and only then test the next entry). Stopping on a
+         * leading 0 dropped DL 0, e.g. model 1745's torso. */
+        if (index == 0 && p != at) {
             return;
         }
         visit_dl(w, index);
@@ -327,4 +332,22 @@ int mb_walk(const MbModel *m, const MbVisitor *v,
         return -1;
     }
     return 0;
+}
+
+int mb_ext_texture_ids(const MbModel *m, int *ids, int maxIds)
+{
+    int i;
+
+    if (m == NULL || m->asset == NULL || m->texCount <= 0 ||
+        (uint64_t)m->tex + 8 + (uint64_t)m->texCount * 8 > m->size) {
+        return 0;
+    }
+    if ((be16(m->asset + m->tex + 6) & MB_EXT_TEX_FLAG) == 0) {
+        return 0;
+    }
+    for (i = 0; i < m->texCount && i < maxIds; i++) {
+        ids[i] = (int)be32s(m->asset + m->tex + 8 + (uint32_t)i * 8) +
+                 MB_EXT_TEX_BASE;
+    }
+    return m->texCount;
 }

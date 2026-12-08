@@ -572,10 +572,25 @@ if(NOT EMSCRIPTEN)
     add_test(NAME cap_matrix COMMAND test_cap_matrix)
 endif()
 
+# --- view_state (DEC-129): the RDP state the game sets before a model ------
+# The viewer's preamble (texture filter, cycle type, colours, render mode),
+# split out of bt_view so a ctest can decode it without a ROM or a GPU.
+add_library(viewstate STATIC "${BT_ROOT}/src/view_state.c")
+target_include_directories(viewstate PUBLIC "${BT_ROOT}/include")
+
+if(NOT EMSCRIPTEN)
+    add_executable(test_view_state "${BT_ROOT}/tests/test_view_state.c")
+    target_link_libraries(test_view_state PRIVATE viewstate gbidecode)
+    target_include_directories(test_view_state PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_view_state PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME view_state COMMAND test_view_state)
+endif()
+
 # --- bt_view (T7): the model viewer -----------------------------------------
 if(NOT EMSCRIPTEN)
     add_executable(bt_view "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec btmesh cap_matrix)
+    target_link_libraries(bt_view PRIVATE btgfx material modelbin gbidecode btasset texdec btmesh cap_matrix viewstate)
     target_include_directories(bt_view PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"
@@ -607,7 +622,7 @@ else()
     # The same source, built for the page: bt_viewer_start/load/render are the
     # entry points web/viewer.html calls.
     add_executable(bt_viewer "${BT_ROOT}/tools/bt_view.c")
-    target_link_libraries(bt_viewer PRIVATE btgfx material modelbin gbidecode btasset texdec)
+    target_link_libraries(bt_viewer PRIVATE btgfx material modelbin gbidecode btasset texdec viewstate)
     target_include_directories(bt_viewer PRIVATE
         "${BT_ROOT}/include"
         "${BT_ROOT}/src"

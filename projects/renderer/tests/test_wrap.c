@@ -167,6 +167,20 @@ int main(void)
         material_build(&d, &key, none, none, 0);
         printf("  material: omH=%08X pointFilter=%d\n", key.omH, d.pointFilter);
         check(d.pointFilter == 0, "material_build: omH filter 2 (G_TF_BILERP) clears pointFilter");
+
+        /* DEC-129: a blended decal (ZMODE_DEC + FORCE_BL, alpha blender in
+         * cycle 2: the game's 0x0C184DD8) is classed translucent but must
+         * keep the decal depth bias; an opaque z-buffered mode must not. */
+        key.omH = 0x00100000u | (2u << 12);   /* 2-cycle, bilerp */
+        key.omL = 0x0C184DD8u;
+        material_build(&d, &key, none, none, 0);
+        printf("  material: omL=%08X blend=%d zDecal=%d\n", key.omL,
+               (int)d.blend, d.zDecal);
+        check(d.blend == BT_BLEND_ALPHA && d.zDecal == 1,
+              "material_build: blended ZMODE_DEC keeps the decal bias");
+        key.omL = 0x0C192078u;
+        material_build(&d, &key, none, none, 0);
+        check(d.zDecal == 0, "material_build: ZMODE_OPA has no decal bias");
     }
 
     if (failures) {

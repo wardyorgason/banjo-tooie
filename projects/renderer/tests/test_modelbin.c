@@ -214,10 +214,89 @@ static void check_walk(void)
     }
 }
 
+/* DEC-129: a multi-DL list whose first entry is display list 0 still draws
+ * it (the game's 0x16/0x18 handlers are do-while loops, func_800DDB38 and
+ * func_800DD998); the 0 only ends the list after the first entry. Model
+ * 1745's root 0x18 list starts with 0, its torso. */
+static void check_walk_leading_zero(void)
+{
+    static const int expected[] = { 3, 4, 7, 0, 6 };
+    uint8_t a[ASSET_SIZE];
+    MbModel m;
+    MbVisitor v;
+    Visit visit;
+    char err[128];
+    int rc, i, ok;
+
+    build_asset(a);
+    put16(a + 0x130 + 0x08, 0);   /* list: 0, 6, 0 */
+    if (mb_parse(a, ASSET_SIZE, &m, err, sizeof(err)) != 0) {
+        printf("FAIL leading-zero setup: %s\n", err);
+        g_failures++;
+        return;
+    }
+    memset(&visit, 0, sizeof(visit));
+    memset(&v, 0, sizeof(v));
+    v.user = &visit;
+    v.dl = on_dl;
+    rc = mb_walk(&m, &v, NULL, err, sizeof(err));
+    ok = rc == 0 && visit.count == 5;
+    for (i = 0; ok && i < 5; i++) {
+        if (visit.indices[i] != expected[i]) {
+            ok = 0;
+        }
+    }
+    printf("CHECK multi-DL list starting with DL 0 visits 3,4,7,0,6 "
+           "(visited=%d) %s\n", visit.count, ok ? "PASS" : "FAIL");
+    if (!ok) {
+        g_failures++;
+    }
+}
+
+/* DEC-129: external textures. With the texture header's 0x100 flag the
+ * entries' offset fields are texture asset ids minus 0x1EF6 (dbtex). */
+static void check_ext_textures(void)
+{
+    uint8_t a[ASSET_SIZE];
+    MbModel m;
+    char err[128];
+    int ids[4];
+    int n, ok;
+
+    build_asset(a);
+    put16(a + 0x08, 0x3A0);              /* texture setup at 0x3A0 */
+    put32(a + 0x3A0, 0x820);             /* data size */
+    put16(a + 0x3A4, 2);                 /* count */
+    put16(a + 0x3A6, 0x0100);            /* external */
+    put32(a + 0x3A8, 392);  put16(a + 0x3AC, 1);
+    put32(a + 0x3B0, 191);  put16(a + 0x3B4, 1);
+    if (mb_parse(a, ASSET_SIZE, &m, err, sizeof(err)) != 0) {
+        printf("FAIL ext-tex setup: %s\n", err);
+        g_failures++;
+        return;
+    }
+    n = mb_ext_texture_ids(&m, ids, 4);
+    ok = n == 2 && ids[0] == 392 + 0x1EF6 && ids[1] == 191 + 0x1EF6;
+    printf("CHECK external texture ids n=%d %s\n", n, ok ? "PASS" : "FAIL");
+    if (!ok) {
+        g_failures++;
+    }
+    put16(a + 0x3A6, 0);                 /* inline textures */
+    mb_parse(a, ASSET_SIZE, &m, err, sizeof(err));
+    n = mb_ext_texture_ids(&m, ids, 4);
+    printf("CHECK inline textures report none n=%d %s\n", n,
+           n == 0 ? "PASS" : "FAIL");
+    if (n != 0) {
+        g_failures++;
+    }
+}
+
 int main(void)
 {
+    check_ext_textures();
     check_parse();
     check_walk();
+    check_walk_leading_zero();
     printf("test_modelbin: %d failure(s)\n", g_failures);
     return g_failures == 0 ? 0 : 1;
 }

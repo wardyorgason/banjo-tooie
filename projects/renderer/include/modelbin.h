@@ -63,4 +63,15 @@ typedef struct {
 int mb_walk(const MbModel *m, const MbVisitor *v,
             int *visitedCount, char *err, size_t errlen);
 
+/* DEC-129: external textures. When the texture header's flags (u16 at
+ * tex + 6) have 0x100, the entries' offset fields are texture asset ids
+ * minus MB_EXT_TEX_BASE and the model file holds no texture data: the game
+ * (dbtex_entrypoint_0) allocates header + entries + dataSize, copies the
+ * header, and loads each asset (offset + 0x1EF6) back to back after the
+ * entries; segment 2 points there. Writes up to maxIds ids to ids and returns
+ * the entry count, or 0 when the model has no external textures. */
+#define MB_EXT_TEX_FLAG 0x0100u
+#define MB_EXT_TEX_BASE 0x1EF6
+int mb_ext_texture_ids(const MbModel *m, int *ids, int maxIds);
+
 #endif /* BTREND_MODELBIN_H */

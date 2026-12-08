@@ -1166,6 +1166,7 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
      * flag; the backend still samples linearly, because a NEAREST sampler
      * measured worse on every set (see BtMaterialDesc.pointFilter). */
     d->pointFilter = (uint8_t)(((k->omH >> 12) & 3u) == 0u ? 1 : 0);
+    d->zDecal = (uint8_t)((k->omL & OM_ZMODE_MASK) == OM_ZMODE_DEC ? 1 : 0);
     /* DEC-124: per-axis window, clamp, mirror and mask, applied in the shader
      * in raw texel units (GLideN64 glsl_CombinerProgramBuilderFast.cpp:1290-1310). */
     material_tile_wrap(k, d->texWindow, d->uvClamp, d->uvMirror, d->uvMask);

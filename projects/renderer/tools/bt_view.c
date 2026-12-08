@@ -55,6 +55,7 @@
 #include "modelbin.h"
 #include "texdec.h"
 #include "texpack.h"
+#include "view_state.h"
 
 #ifndef __EMSCRIPTEN__
 #include "cap_matrix.h"
@@ -892,35 +893,14 @@ static void on_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
  *     (func_800DF830, 1EB5E70.c:1664) from a runtime flag not stored in the
  *     asset, so this uses the normal opaque entry for every model.
  *
- * Preamble, run through the public decoder API. */
-#define SEED_OM_L 0x0C192078u   /* Z_CMP|Z_UPD|ALPHA_CVG_SEL (no CVG_X_ALPHA: opaque) */
-
-static void put_be32(uint8_t *p, uint32_t v)
-{
-    p[0] = (uint8_t)(v >> 24);
-    p[1] = (uint8_t)(v >> 16);
-    p[2] = (uint8_t)(v >> 8);
-    p[3] = (uint8_t)v;
-}
-
+ * Preamble (vs_seed_dl, src/view_state.c), run through the public decoder
+ * API. */
 static void seed_defaults(uint8_t *ram, size_t at, GbiDecoder *dec,
                           const GbiMemory *mem)
 {
-    put_be32(ram + at + 0, 0xFA000000u);   /* G_SETPRIMCOLOR */
-    put_be32(ram + at + 4, 0xFFFFFFFFu);
-    put_be32(ram + at + 8, 0xFB000000u);   /* G_SETENVCOLOR */
-    put_be32(ram + at + 12, 0xFFFFFFFFu);
-    put_be32(ram + at + 16, 0xF9000000u);  /* G_SETBLENDCOLOR */
-    put_be32(ram + at + 20, 0x00000080u);  /* threshold alpha 0x80 */
-    /* G_SETOTHERMODE_H, 2-bit cycle type (G_MDSFT_CYCLETYPE = 20) = 1
-     * (G_CYC_2CYCLE), as 1EB5E70.c:1242 does: len-1 = 1, 32-sft-len = 10. */
-    put_be32(ram + at + 24, 0xE300010Au);
-    put_be32(ram + at + 28, 0x00100000u);
-    /* G_SETOTHERMODE_L, 29-bit render-mode field: len-1 = 28, 32-sft-len = 0 */
-    put_be32(ram + at + 32, 0xE200001Cu);
-    put_be32(ram + at + 36, SEED_OM_L);
-    put_be32(ram + at + 40, 0xDF000000u);  /* G_ENDDL */
-    put_be32(ram + at + 44, 0x00000000u);
+    if (vs_seed_dl(ram + at, 64) == 0) {
+        return;
+    }
     (void)gbi_run(dec, mem, (uint32_t)at, NULL);
 }
 
@@ -1023,6 +1003,20 @@ static int decode_model(const MbModel *m, Scene *scene, Collect *col,
     mem.segment[1] = m->vtx + 0x18;
     mem.segment[2] = m->texBase;
     mem.segment[3] = (uint32_t)m->size;
+    /* DEC-129: segment 3 is the game's render-mode block (D_8011C830, see
+     * include/view_state.h); the model DLs call 0x030000XX to pick their
+     * render mode (opaque, alpha blended, decal, ...). Copy it from the ROM
+     * into the filler region, below the mip template and the seed. Without
+     * a ROM image (or for another ROM) segment 3 stays on the G_ENDDL filler
+     * and every draw keeps the seed's default render mode. */
+    {
+        size_t rmAt = m->size + SYNTHETIC_RAM - 64 - 0x400 - 0x1000;
+        if (m->romImage != NULL &&
+            vs_render_modes(m->romImage, m->romSize, ram + rmAt,
+                            VS_RM_BLOCK_SIZE) == VS_RM_BLOCK_SIZE) {
+            mem.segment[3] = (uint32_t)rmAt;
+        }
+    }
     mem.segment[6] = (uint32_t)m->size;
     mem.segment[7] = (uint32_t)m->size;
 
@@ -1809,6 +1803,65 @@ static int load_asset(BtAssetRom *rom, int id, uint8_t **asset, size_t *size,
     return 0;
 }
 
+/* DEC-129: a model whose texture header has the external flag (0x100) has
+ * no texture data of its own (models 1831-1848): the game's dbtex loads
+ * each entry's texture asset (id + 0x1EF6) back to back after the header
+ * and points segment 2 there. Do the same: append the textures to the asset
+ * buffer, re-parse, and point texBase at them. Without this, segment 2
+ * pointed into the display lists and their bytes drew as garbled texels.
+ * Returns 0 (also when there is nothing to do), or -1 with a message. */
+static int load_ext_textures(BtAssetRom *rom, uint8_t **asset, size_t *size,
+                             MbModel *model, char *err, size_t errlen)
+{
+    int ids[4096];
+    int n, i;
+    size_t base, total;
+    uint8_t *buf;
+
+    n = mb_ext_texture_ids(model, ids, 4096);
+    if (n <= 0 || n > 4096) {
+        return 0;
+    }
+    base = (*size + 7u) & ~(size_t)7u;
+    total = base;
+    buf = (uint8_t *)realloc(*asset, base);
+    if (buf == NULL) {
+        snprintf(err, errlen, "out of memory for external textures");
+        return -1;
+    }
+    memset(buf + *size, 0, base - *size);
+    *asset = buf;
+    for (i = 0; i < n; i++) {
+        size_t tsize = 0;
+        uint8_t *tex;
+
+        if (ids[i] < 0 || ids[i] >= bta_count(rom)) {
+            continue;
+        }
+        tex = bta_load(rom, ids[i], &tsize);
+        if (tex == NULL || tsize == 0) {
+            free(tex);
+            continue;
+        }
+        buf = (uint8_t *)realloc(*asset, total + tsize);
+        if (buf == NULL) {
+            free(tex);
+            snprintf(err, errlen, "out of memory for external textures");
+            return -1;
+        }
+        memcpy(buf + total, tex, tsize);
+        free(tex);
+        *asset = buf;
+        total += tsize;
+    }
+    *size = total;
+    if (mb_parse(*asset, *size, model, err, errlen) != 0) {
+        return -1;
+    }
+    model->texBase = (uint32_t)base;
+    return 0;
+}
+
 #ifndef __EMSCRIPTEN__
 /* Render a BTMESH file using only mesh records for geometry and material state. */
 static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult *res)
@@ -2143,6 +2196,7 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     float camScale;
     int clamped = 0;
     int i;
+    uint32_t capRm = 0;   /* DEC-129: segment 3 render-mode block, or 0 */
 
     romBytes = bta_rom_bytes(rom, &romSize);
     ram = (uint8_t *)calloc(1, CAP_RDRAM_SIZE);
@@ -2174,6 +2228,19 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
             w.at = at;
             cap_word(&w, 0xDF000000u);
             cap_word(&w, 0x00000000u);
+        }
+    }
+    /* DEC-129: segment 3 = the game's render-mode block, as decode_model. */
+    {
+        uint8_t rm[VS_RM_BLOCK_SIZE];
+        uint32_t at = (CAP_ASSET_BASE + (uint32_t)model->size + 0x1000u) &
+                      ~0xFu;
+        if (romBytes != NULL &&
+            (uint64_t)at + VS_RM_BLOCK_SIZE <= CAP_RDRAM_SIZE &&
+            vs_render_modes(romBytes, romSize, rm, sizeof(rm)) ==
+                VS_RM_BLOCK_SIZE) {
+            cap_bytes(&w, at, rm, sizeof(rm));
+            capRm = at;
         }
     }
 
@@ -2224,6 +2291,19 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     /* Fill the colour image: cycle type FILL (3), G_SETFILLCOLOR, G_FILLRECT
      * over the whole image, then cycle type back to 2. */
     cap_word(&w, 0xE300010Au); cap_word(&w, 0x00300000u);
+    /* DEC-129: clear the depth image first, as the game does each frame
+     * (colour image = the z-buffer, fill 0xFFFC = G_MAXFBZ, fill rect).
+     * GLideN64 takes a fill into the depth image as its depth clear. The
+     * preamble now sets G_ZBUFFER, so an uncleared depth buffer would make
+     * the reference's depth test meaningless. */
+    cap_word(&w, 0xFF100000u | (320u - 1u));
+    cap_word(&w, CAP_DEPTH_IMAGE);
+    cap_word(&w, 0xF7000000u);
+    cap_word(&w, 0xFFFCFFFCu);
+    cap_word(&w, 0xF6000000u | ((320u - 1u) << 14) | ((240u - 1u) << 2));
+    cap_word(&w, 0x00000000u);
+    cap_word(&w, 0xFF100000u | (320u - 1u));
+    cap_word(&w, CAP_COLOR_IMAGE);
     cap_word(&w, 0xF7000000u);
     cap_word(&w, (CAP_FILL_5551 << 16) | CAP_FILL_5551);
     cap_word(&w, 0xF6000000u | ((320u - 1u) << 14) | ((240u - 1u) << 2));
@@ -2266,6 +2346,10 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
             case 1: base = CAP_ASSET_BASE + model->vtx + 0x18u; break;
             case 2: case 13: case 14: case 15:
                 base = CAP_ASSET_BASE + model->texBase; break;
+            case 3:
+                base = capRm != 0 ? capRm
+                                  : CAP_ASSET_BASE + (uint32_t)model->size;
+                break;
             default: base = CAP_ASSET_BASE + (uint32_t)model->size; break;
             }
             cap_word(&w, 0xDB000000u | (0x06u << 16) | (segs[i] * 4u));
@@ -2290,14 +2374,25 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
     cap_word(&w, 0xDA000000u | 0x03u);
     cap_word(&w, CAP_MTX_MV);
 
-    /* The bt_view seeds (seed_defaults): prim/env white, blend 0x80, cycle 2,
-     * render mode 0x0C192078 (ALPHA_CVG_SEL, no CVG_X_ALPHA: not cut-out,
-     * DEC-118). */
-    cap_word(&w, 0xFA000000u); cap_word(&w, 0xFFFFFFFFu);   /* prim */
-    cap_word(&w, 0xFB000000u); cap_word(&w, 0xFFFFFFFFu);   /* env */
-    cap_word(&w, 0xF9000000u); cap_word(&w, 0x00000080u);   /* blend */
-    cap_word(&w, 0xE300010Au); cap_word(&w, 0x00100000u);   /* cycle 2 */
-    cap_word(&w, 0xE200001Cu); cap_word(&w, 0x0C192078u);   /* render mode */
+    /* The bt_view seeds (seed_defaults, vs_seed_dl in src/view_state.c):
+     * prim/env white, blend 0x80, cycle 2, render mode 0x0C192078
+     * (ALPHA_CVG_SEL, no CVG_X_ALPHA: not cut-out, DEC-118), texture filter
+     * G_TF_BILERP (DEC-129). The same words as the viewer's own draw, minus
+     * the preamble's G_ENDDL, so both replays see the viewer's state. */
+    {
+        uint8_t seed[64];
+        size_t n = vs_seed_dl(seed, sizeof(seed));
+        size_t k;
+        for (k = 0; k + 8 <= n; k += 8) {
+            if (seed[k] == 0xDF) {
+                break;
+            }
+            cap_word(&w, ((uint32_t)seed[k] << 24) | ((uint32_t)seed[k + 1] << 16) |
+                         ((uint32_t)seed[k + 2] << 8) | seed[k + 3]);
+            cap_word(&w, ((uint32_t)seed[k + 4] << 24) | ((uint32_t)seed[k + 5] << 16) |
+                         ((uint32_t)seed[k + 6] << 8) | seed[k + 7]);
+        }
+    }
 
     /* Call each display list the geo walk reached. F3DEX2 G_DL (0xDE), no
      * push. */
@@ -2322,6 +2417,12 @@ static int capture_one(BtAssetRom *rom, int id, const char *capRoot,
             uint32_t at = CAP_COLOR_IMAGE + a;
             ram[at ^ 3u] = (uint8_t)(CAP_FILL_5551 >> 8);
             ram[(at + 1u) ^ 3u] = (uint8_t)CAP_FILL_5551;
+        }
+        /* DEC-129: and the depth image to 0xFFFC, as the fill above. */
+        for (a = 0; a < (uint32_t)VIEW_W * (uint32_t)VIEW_H * 2u; a += 2u) {
+            uint32_t at = CAP_DEPTH_IMAGE + a;
+            ram[at ^ 3u] = 0xFFu;
+            ram[(at + 1u) ^ 3u] = 0xFCu;
         }
     }
 
@@ -2472,7 +2573,8 @@ static int view_one(BtAssetRom *rom, int id, const char *outdir,
         snprintf(res->reason, sizeof(res->reason), "%s", err);
         return -1;
     }
-    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0) {
+    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0 ||
+        load_ext_textures(rom, &asset, &size, &model, err, sizeof(err)) != 0) {
         snprintf(res->reason, sizeof(res->reason), "%s", err);
         goto done;
     }
@@ -2983,7 +3085,8 @@ EMSCRIPTEN_KEEPALIVE int bt_viewer_load(int id)
         snprintf(g_status, sizeof(g_status), "%s", err);
         return -1;
     }
-    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0) {
+    if (mb_parse(asset, size, &model, err, sizeof(err)) != 0 ||
+        load_ext_textures(g_rom, &asset, &size, &model, err, sizeof(err)) != 0) {
         snprintf(g_status, sizeof(g_status), "%s", err);
         free(asset);
         return -1;
