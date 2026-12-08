@@ -851,6 +851,45 @@ int main(void) {
         }
     }
 
+    /* DEC-130: offscreen readback, the path the browser now shares. A target
+     * keeps its read framebuffer between reads, so a second read must see the
+     * second fill, and a target made after the first is destroyed (another size)
+     * must read its own image, not the old framebuffer. */
+    {
+        static const uint8_t RED[4] = { 255, 0, 0, 255 };
+        static const uint8_t BLUE[4] = { 0, 0, 255, 255 };
+        static const uint8_t GREEN[4] = { 0, 255, 0, 255 };
+        struct { int w, h; const uint8_t *c; int recreate; } steps[3] = {
+            { 32, 16, RED, 1 }, { 32, 16, BLUE, 0 }, { 24, 40, GREEN, 1 },
+        };
+        uint8_t *rb = (uint8_t *)malloc((size_t)24 * 40 * 4);
+        BtTarget tgt = { 0 };
+        int s;
+        for (s = 0; rb && s < 3; s++) {
+            int w = steps[s].w, h = steps[s].h, rc, bad = 0, k;
+            if (steps[s].recreate) {
+                if (tgt.id) bt_target_destroy(tgt);
+                tgt = bt_target_create(w, h, 1);
+            }
+            bt_frame_begin(SCENE_W, SCENE_H, 0);
+            bt_target_bind(tgt);
+            bt_draw_fill(0, 0, w, h, steps[s].c);
+            bt_frame_flush();
+            rc = tgt.id ? bt_target_read_rgba8(tgt, rb, w, h) : -9;
+            bt_target_bind((BtTarget){ 0 });
+            bt_frame_end();
+            for (k = 0; rc == 0 && k < w * h; k++)
+                if (memcmp(rb + (size_t)k * 4, steps[s].c, 4) != 0) { bad++; }
+            printf("readback step %d (%dx%d): rc=%d mismatched=%d first=%u,%u,%u,%u %s\n",
+                   s, w, h, rc, bad, rb[0], rb[1], rb[2], rb[3],
+                   (rc == 0 && bad == 0) ? "PASS" : "FAIL");
+            if (rc != 0 || bad != 0) g_failures++;
+        }
+        if (tgt.id) bt_target_destroy(tgt);
+        if (!rb) g_failures++;
+        free(rb);
+    }
+
     ensure_parent_dir(PNG_PATH);
     if (!stbi_write_png(PNG_PATH, SCENE_W, SCENE_H, 4, pixels, SCENE_W * 4)) {
         fprintf(stderr, "test_gfx_render: stbi_write_png failed for %s (errno %d)\n",

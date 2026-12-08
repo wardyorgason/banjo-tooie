@@ -66,14 +66,14 @@ add_custom_target(bt_uber_shader DEPENDS "${BT_GEN}/uber_shader.h")
 # --- btgfx (T6): the bt_gfx static library ---------------------------------
 # sokol_impl.c is the only SOKOL_IMPL in the library; executables that use
 # sokol directly must not link it twice (bt_smoke compiles its own).
-# gl_readback.c needs a GL context to read pixels back, so the native build
-# only; the web path has no offscreen readback in T6.
+# gl_readback.c: offscreen targets read back with glReadPixels (GL core,
+# GLES3 and WebGL2 alike).
 set(BTGFX_SOURCES
     "${BT_ROOT}/src/gfx_sokol.c"
     "${BT_ROOT}/src/sokol_impl.c")
 if(EMSCRIPTEN)
-    # No GL readback on the web: the page sees the frame through bt_present(),
-    # and this file provides the same BtGlTarget API for the offscreen screen.
+    # DEC-130: the web reads back too; gl_readback_web.c is a shim over
+    # gl_readback.c that the wasm-port harness compiles by name.
     list(APPEND BTGFX_SOURCES "${BT_ROOT}/src/gl_readback_web.c")
 else()
     list(APPEND BTGFX_SOURCES "${BT_ROOT}/src/gl_readback.c")

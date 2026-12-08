@@ -108,6 +108,33 @@ static TdFormat map_format(int fmt, int siz, int *ok)
     return TD_RGBA16;
 }
 
+/* DEC-130: the format a key's texels decode as. With the TLUT off (othermode_H
+ * G_TT_NONE) the RDP has no palette to look an 8-bit CI index up in: GLideN64
+ * picks its loader from tlp[textureLUT][size][format] (Textures.cpp:1627), and
+ * the G_TT_NONE row reads 8-bit CI as intensity, GetI8_RGBA8888 ("CI without
+ * palette", Textures.cpp:533). The intro's silhouette mask is such a texture:
+ * a CI8 colour image (0x003AB540) filled with 0xFF, drawn back by TEXRECTs with
+ * the TLUT off and alpha (1 - TEXEL0) * PRIM. Decoded through whatever palette
+ * was last loaded, the 0xFF texels came out with alpha 0 and the panel drew a
+ * dark box; as I8 they are alpha 1 and the panel is clear.
+ * 4-bit CI without a TLUT is (palette << 4 | index) as intensity
+ * (GetCI4_RGBA8888, Textures.cpp:39), which no TdFormat expresses; it keeps
+ * the palette decode. */
+static TdFormat key_format(const BtMatKey *k, int *ok)
+{
+    TdFormat fmt = map_format(k->fmt, k->siz, ok);
+    if (*ok && fmt == TD_CI8 && k->tlutMode == 0) {
+        return TD_I8;
+    }
+    return fmt;
+}
+
+/* DEC-130: exposed for the ctests (material.h). */
+int material_key_format(const BtMatKey *k, int *ok)
+{
+    return (int)key_format(k, ok);
+}
+
 /* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
 int material_texel_dim(int lo, int hi)
 {
@@ -281,7 +308,7 @@ uint32_t material_texture_offset(const BtMatSource *s, const BtMatKey *k)
     if (!k->texOn || k->texAddr == 0) {
         return 0;
     }
-    fmt = map_format(k->fmt, k->siz, &ok);
+    fmt = key_format(k, &ok);
     if (!ok) {
         return 0;
     }
@@ -303,7 +330,7 @@ uint32_t material_texture_hash(const BtMatSource *s, const BtMatKey *k)
     if (off == 0) {
         return 0;
     }
-    fmt = map_format(k->fmt, k->siz, &ok);
+    fmt = key_format(k, &ok);
     if (!ok) {
         return 0;
     }
@@ -669,7 +696,7 @@ static int decode_rgba(const BtMatSource *src, const BtMatKey *k, int w, int h,
     int rc;
 
     off = mat_offset(src, k->texAddr);
-    fmt = map_format(k->fmt, k->siz, &ok);
+    fmt = key_format(k, &ok);
     if (off == 0 || !ok) {
         return -1;
     }
@@ -787,7 +814,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         reason = BT_TEXREASON_ADDR;
         goto done;
     }
-    fmt = map_format(k->fmt, k->siz, &ok);
+    fmt = key_format(k, &ok);
     if (!ok) {
         reason = BT_TEXREASON_FORMAT;
         goto done;
@@ -1142,7 +1169,7 @@ int material_texture_alpha_stats(const BtMatSource *s, const BtMatKey *k, int re
     if (off == 0) {
         return -1;
     }
-    fmt = map_format(k->fmt, k->siz, &ok);
+    fmt = key_format(k, &ok);
     if (!ok) {
         return -1;
     }

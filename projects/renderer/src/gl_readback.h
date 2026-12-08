@@ -8,7 +8,9 @@
  * reliable across drivers. Rendering into our own texture and reading that
  * texture through our own GL framebuffer is deterministic.
  *
- * Only the GL backend is supported (SOKOL_GLCORE / SOKOL_GLES3).
+ * Only the GL backend is supported (SOKOL_GLCORE / SOKOL_GLES3); that includes
+ * the browser build (WebGL2), which compiles gl_readback_web.c, a shim over
+ * gl_readback.c (DEC-130).
  */
 #ifndef BTREND_GL_READBACK_H
 #define BTREND_GL_READBACK_H
@@ -24,6 +26,7 @@ typedef struct {
     sg_view  depth_att;
     int w, h;
     int ready;
+    unsigned read_fbo;   /* GL framebuffer for readback, made on first read */
 } BtGlTarget;
 
 /* Create a w x h RGBA8 colour image plus a depth image and the views for them. */

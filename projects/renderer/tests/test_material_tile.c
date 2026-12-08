@@ -11,6 +11,7 @@
  */
 #include "gbi_decode.h"
 #include "material.h"
+#include "texdec.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -235,11 +236,66 @@ static void test_seg2_offsets(void)
           "a zeroed addrMode behaves as segment-2");
 }
 
+/* DEC-130: 8-bit CI with the TLUT off reads as I8 (GLideN64 Textures.cpp:533,
+ * tlp[G_TT_NONE][8b][CI] = GetI8_RGBA8888). The intro's mask is a CI8 colour
+ * image filled with 0xFF and drawn back with alpha (1 - TEXEL0) * PRIM; the
+ * palette RAM below holds alpha-0 entries, so a palette decode makes every
+ * texel transparent (the dark panel) while I8 makes it alpha 255. */
+static void test_ci8_without_tlut(void)
+{
+    static uint8_t ram[1024];
+    GbiMemory mem;
+    BtMatSource src;
+    BtMatKey k;
+    int ok = 0, below = -1, total = -1, rc;
+
+    memset(ram, 0, sizeof(ram));
+    memset(ram + 0x100, 0xFF, 16 * 4);   /* 16x4 CI8 texels, all index 0xFF */
+    /* ram + 0x200: a 256-entry RGBA16 TLUT of zeros (alpha bit clear). */
+    memset(&mem, 0, sizeof(mem));
+    mem.ram = ram;
+    mem.ramBase = 0x80000000u;
+    mem.ramSize = sizeof(ram);
+    memset(&src, 0, sizeof(src));
+    src.mem = &mem;
+    src.dataSize = sizeof(ram);
+    src.addrMode = BT_MAT_ADDR_ABSOLUTE;
+
+    memset(&k, 0, sizeof(k));
+    k.texOn = 1;
+    k.fmt = 2;                 /* G_IM_FMT_CI */
+    k.siz = 1;                 /* G_IM_SIZ_8b */
+    k.texAddr = 0x00000100u;
+    k.tlutAddr = 0x00000200u;
+    k.lrs = (16 - 1) << 2;
+    k.lrt = (4 - 1) << 2;
+
+    k.tlutMode = 0;            /* G_TT_NONE */
+    check(material_key_format(&k, &ok) == (int)TD_I8 && ok,
+          "CI8 with the TLUT off decodes as I8");
+    rc = material_texture_alpha_stats(&src, &k, 128, &below, &total);
+    check(rc == 0 && total == 64 && below == 0,
+          "CI8 0xFF with the TLUT off is opaque (I8), not the palette's alpha");
+
+    k.tlutMode = 2;            /* G_TT_RGBA16 */
+    check(material_key_format(&k, &ok) == (int)TD_CI8 && ok,
+          "CI8 with an RGBA16 TLUT keeps the palette");
+    rc = material_texture_alpha_stats(&src, &k, 128, &below, &total);
+    check(rc == 0 && total == 64 && below == 64,
+          "CI8 with the TLUT on reads the palette's alpha");
+
+    k.siz = 0;                 /* CI4 without TLUT keeps its palette decode */
+    k.tlutMode = 0;
+    check(material_key_format(&k, &ok) == (int)TD_CI4 && ok,
+          "CI4 keeps the CI4 decode");
+}
+
 int main(void)
 {
     test_resolve_tile();
     test_loadblock_line();
     test_seg2_offsets();
+    test_ci8_without_tlut();
 
     printf("%s: %d check(s), %d failure(s)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_checks, g_failures);

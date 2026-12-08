@@ -147,6 +147,11 @@ int material_resolve_tile(const GbiState *st, int *tileOut, int *srcOut, int *fa
 /* Tile bounds are 10.2 fixed point texel coordinates: (hi - lo) >> 2 + 1. */
 int material_texel_dim(int lo, int hi);
 
+/* DEC-130: the TdFormat (texdec.h) a key's texels decode as: its G_IM_FMT /
+ * G_IM_SIZ, except 8-bit CI with the TLUT off (tlutMode 0), which the RDP reads
+ * as I8. Sets *ok to 0 for a format bt cannot decode. */
+int material_key_format(const BtMatKey *k, int *ok);
+
 /* Does the decoded texture use alpha as a cut-out mask? */
 int material_texture_is_cutout_mask(const uint8_t *rgba, int w, int h);
 
