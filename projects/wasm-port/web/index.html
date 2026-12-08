@@ -381,6 +381,29 @@ self.onmessage = function (e) {
       captureInFlight = false;
     });
   }
+  // DEC-130: page.png is what the canvas showed at the capture's last VI (the
+  // frame bt_replay draws from it). The renderer calls this right after that
+  // present, in the same task, so toBlob copies the drawn WebGL buffer. The
+  // upload joins captureQueue now, so it goes before captureComplete.
+  function captureCanvas(cap) {
+    if (!session || captureFailed) return;
+    var blob = new Promise(function (resolve) {
+      try { document.getElementById('canvas').toBlob(resolve, 'image/png'); } catch (e) { resolve(null); }
+    });
+    var url = location.origin + '/capture?s=' + encodeURIComponent(session) +
+      '&cap=' + encodeURIComponent(cap) + '&file=page.png';
+    captureQueue = captureQueue.then(function () {
+      if (captureFailed) return;
+      return blob.then(function (png) {
+        if (!png) { log('[capture] page.png: the canvas gave no image'); return; }
+        return fetch(url, { method: 'POST', body: png }).then(function (response) {
+          if (!response.ok) log('[capture] page.png: HTTP ' + response.status);
+        });
+      });
+    }).catch(function (error) {
+      log('[capture] page.png failed: ' + (error && error.message ? error.message : error));
+    });
+  }
   function captureComplete(cap) {
     captureQueue = captureQueue.then(function () {
       if (captureFailed) return;
@@ -743,6 +766,7 @@ self.onmessage = function (e) {
       },
       btAttach: attach,
       btCaptureFile: captureFile,
+      btCaptureCanvas: captureCanvas,
       btCaptureComplete: captureComplete
     };
     var script = document.createElement('script');

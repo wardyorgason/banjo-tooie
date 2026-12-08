@@ -46,6 +46,15 @@ class CaptureEndpointTests(unittest.TestCase):
         self.assertIn(('response', 204), h.responses)
         print('PASS valid capture writes to session/cap/file and returns 204')
 
+    def test_page_png_is_saved_next_to_the_capture(self):
+        # DEC-130: the page uploads what its canvas showed as page.png.
+        png = b'\x89PNG\r\n\x1a\n' + b'\x00' * 64
+        h = self.call('s=session_1&cap=cap_3297&file=page.png', png)
+        with open(os.path.join(self.tmp.name, 'session_1', 'cap_3297', 'page.png'), 'rb') as shot:
+            self.assertEqual(shot.read(), png)
+        self.assertIn(('response', 204), h.responses)
+        print('PASS page.png is accepted and written to session/cap/page.png')
+
     def test_rejects_invalid_names_and_traversal(self):
         for query in ('s=../x&cap=cap_1&file=a', 's=session&cap=..&file=a',
                       's=session&cap=cap_1&file=../a', 's=bad%2Fpath&cap=cap_1&file=a'):

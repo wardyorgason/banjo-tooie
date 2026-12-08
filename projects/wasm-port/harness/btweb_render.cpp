@@ -14,6 +14,7 @@
 
 #ifdef BT_WEB
 #include <emscripten/console.h>
+#include <emscripten/em_asm.h>
 #include <emscripten/html5.h>
 #include <emscripten/proxying.h>
 #include <emscripten/threading.h>
@@ -29,6 +30,11 @@ extern "C" {
 // DEC-112/122: capture hooks save display lists and VI updates for replay.
 extern "C" void bt_capture_dl(const OSTask* task);
 extern "C" void bt_capture_vi(uint64_t vi);
+#ifdef BT_WEB
+/* DEC-130: main.cpp's web capture; 1 and the capture name when the present at
+ * this VI is the one to save as page.png. */
+extern "C" int bt_web_capture_shot(uint64_t vi, char* cap, size_t size);
+#endif
 
 namespace btweb {
 namespace {
@@ -206,6 +212,9 @@ public:
         const uint64_t frame = frames_ + 1;
         if (backend_ready_ && gfx_frame_open_.load(std::memory_order_relaxed)) {
 #ifdef BT_WEB
+            /* DEC-130: is this the present an F9 capture's replay shows? */
+            char shot_cap[64];
+            const bool shot = bt_web_capture_shot(frame, shot_cap, sizeof(shot_cap)) != 0;
             on_main_thread([&] {
                 if (frame_ready_) {
                     btlog_set_phase(BTPH_FRAME_END_FRAME, (uint32_t)frame);
@@ -221,6 +230,13 @@ public:
                 int cw = 640, ch = 480;
                 emscripten_get_canvas_element_size("#canvas", &cw, &ch);
                 bt_present(cw > 0 ? cw : 640, ch > 0 ? ch : 480);
+                /* DEC-130: save what the canvas shows now. The WebGL drawing
+                 * buffer is only readable in the task that drew it, and
+                 * toBlob copies the canvas when it is called. */
+                if (shot) {
+                    EM_ASM({ if (Module['btCaptureCanvas']) Module['btCaptureCanvas'](UTF8ToString($0)); },
+                           shot_cap);
+                }
                 btlog_set_phase(BTPH_PRESENT_END, (uint32_t)frame);
                 gfx_frame_open_.store(false, std::memory_order_relaxed);
             });
