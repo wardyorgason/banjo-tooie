@@ -74,7 +74,7 @@ layout(binding=1) uniform fs_params {
     vec4 fs_b;    // pack1..pack4
     vec4 fs_c;    // pack5..pack7, unused
     vec4 fog;     // legacy fog.rgb, fog enable (a)
-    vec4 fogNF;   // legacy fog near, far
+    vec4 fogNF;   // legacy fog near, far; zw = DEC-54 half-texel uv shift
     vec4 f3FogColor; // F3DEX2 fog RGB, enabled in .a
     vec4 fs_d;    // DEC-124: tile window lo.xy, hi.xy in tile-texel units
     vec4 fs_e;    // DEC-124: clamp S, clamp T, mirror S, mirror T
@@ -287,6 +287,10 @@ void main() {
     vec2 uv = v_uv;
     uv.x = wrap_axis(v_uv.x / fs_f.z, fs_d.x, fs_d.z, fs_e.x, fs_e.z, fs_f.x) * fs_f.z;
     uv.y = wrap_axis(v_uv.y / fs_f.w, fs_d.y, fs_d.w, fs_e.y, fs_e.w, fs_f.y) * fs_f.w;
+    /* DEC-54: half a texel (uv units) for a bilinear triangle, else 0, so the
+     * linear sample puts texel n's centre on whole S/T as GLideN64's Accurate
+     * texture engine does (see buildFsParams fs[26..27]). */
+    uv += fogNF.zw;
     vec4 t0 = ci != 0
         ? texture(sampler2D(tex0, smp_index), uv)
         : texture(sampler2D(tex0, smp_linear), uv);
@@ -304,7 +308,8 @@ void main() {
         l1.x = wrap_axis(l1.x, 0.0, fs_h.x - 1.0, fs_i.x, fs_i.z, m1s);
         l1.y = wrap_axis(l1.y, 0.0, fs_h.y - 1.0, fs_i.y, fs_i.w, m1t);
         /* Same texel convention as tex0 (uv = texel / size). */
-        uv1 = l1 / fs_h.xy;
+        /* DEC-54: the same half-texel shift as tex0 (textureEngine1). */
+        uv1 = (l1 + (fogNF.z > 0.0 ? 0.5 : 0.0)) / fs_h.xy;
         t1 = textureLod(sampler2D(tex1, smp_tex1), uv1, 0.0);
     } else {
         t1 = texture(sampler2D(tex1, smp_linear), uv);

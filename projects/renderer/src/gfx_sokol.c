@@ -556,6 +556,25 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
 
         if (tw < 1.0f) tw = 1.0f;
         if (th < 1.0f) th = 1.0f;
+        /* DEC-54: a bilinear triangle's texel centres sit on whole S/T, as in
+         * GLideN64's Accurate textureEngine0/1 (glsl_CombinerProgramBuilder-
+         * Accurate.cpp:1142-1150: intPart = floor(st - uls), the fraction
+         * st - intPart weights texel intPart against intPart + 1, each read
+         * at its centre, :659-662), evaluated at the GL fragment centre (no
+         * vertex offset above native resolution,
+         * glsl_CombinerProgramUniformFactoryAccurate.cpp:32; uBilinearOffset
+         * cancels with hdRatio 1, :242 / :1143). GL_LINEAR puts texel n's
+         * centre at n + 0.5, so the same ST showed every textured triangle
+         * half a texel ahead of side A. fogNF.zw (fs[26], fs[27]) shifts the
+         * sample by that half texel, in uv units (uv = texel / tw). A
+         * G_TF_POINT draw reads texel floor(st) on both sides, and a TEXRECT
+         * quad already matches (GLideN64 moves bilinear rects back by -0.5,
+         * UniformFactoryAccurate.cpp:53-55 with Config.cpp:81
+         * nativeResFactor = 0), so neither shifts. */
+        if (!c->isQuad && !m->pointFilter) {
+            fs[26] = 0.5f / tw;
+            fs[27] = 0.5f / th;
+        }
         kx = 1.0f / tw;
         ky = 1.0f / th;
         if (kx < 1e-6f) kx = 1e-6f;

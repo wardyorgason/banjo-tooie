@@ -344,6 +344,25 @@ static const BtVertex WRAPT_V[4] = {
     { { 310, 196, 0 }, 0, 0, { 256, 0 },   { 255, 255, 255, 255 } },
     { { 250, 196, 0 }, 0, 0, { 0, 0 },     { 255, 255, 255, 255 } },
 };
+/* DEC-54: texel centres of a bilinear triangle. A 2x1 texture (black, white),
+ * S = 1 texel per pixel starting at x = 160 (raw S10.5 32 per texel). GLideN64
+ * (Accurate texture engine, above native resolution) reads pixel 160 at its
+ * centre, S = 0.5, and blends texel 0 and texel 1 half and half: grey 127.
+ * GL_LINEAR's own convention (texel centre at n + 0.5) read pure black there.
+ * The G_TF_POINT twin at x = 180 must stay black (texel floor(0.5) = 0). */
+static const BtVertex HALF_V[4] = {
+    { { 160, 90, 0 }, 0, 0, { 0, 0 },     { 255, 255, 255, 255 } },
+    { { 168, 90, 0 }, 0, 0, { 256, 0 },   { 255, 255, 255, 255 } },
+    { { 168, 98, 0 }, 0, 0, { 256, 256 }, { 255, 255, 255, 255 } },
+    { { 160, 98, 0 }, 0, 0, { 0, 256 },   { 255, 255, 255, 255 } },
+};
+static const BtVertex HALF_POINT_V[4] = {
+    { { 180, 90, 0 }, 0, 0, { 0, 0 },     { 255, 255, 255, 255 } },
+    { { 188, 90, 0 }, 0, 0, { 256, 0 },   { 255, 255, 255, 255 } },
+    { { 188, 98, 0 }, 0, 0, { 256, 256 }, { 255, 255, 255, 255 } },
+    { { 180, 98, 0 }, 0, 0, { 0, 256 },   { 255, 255, 255, 255 } },
+};
+
 static void base_material(BtMaterialDesc *m) {
     memset(m, 0, sizeof(*m));
     m->combiner = BT_CC_TEX_PRIM_ENV;
@@ -391,6 +410,9 @@ int main(void) {
     BtMaterialDesc dAlpha, dFog, dSkin, dCiWrap, dCiBlend, dWrapT;
     BtMaterial mWrapT;
     BtMesh meshWrapT;
+    BtMaterialDesc dHalf, dHalfPoint;
+    BtMaterial mHalf, mHalfPoint;
+    BtMesh meshHalf, meshHalfPoint;
     BtMaterial mAlpha, mFog, mSkin, mCiWrap, mCiBlend;
     BtMesh meshAlpha, meshFog, meshSkin, meshDead;
     BtMesh meshFoldGreen, meshFoldRed;
@@ -628,6 +650,26 @@ int main(void) {
     dWrapT.wrapT = BT_WRAP_REPEAT;
     mWrapT = bt_material_create(&dWrapT);
     meshWrapT = bt_mesh_create(WRAPT_V, 4, QUAD_I, 6, subFirst, &mWrapT, 1);
+    {
+        static const uint8_t blackWhite[2 * 4] = { 0, 0, 0, 255, 255, 255, 255, 255 };
+        BtTex texHalf = bt_tex_create(2, 1, BT_FMT_RGBA8, blackWhite, 1);
+
+        base_material(&dHalf);
+        dHalf.tex0 = texHalf;
+        dHalf.wrapS = BT_WRAP_CLAMP;
+        dHalf.wrapT = BT_WRAP_CLAMP;
+        dHalfPoint = dHalf;
+        dHalfPoint.pointFilter = 1;
+        mHalf = bt_material_create(&dHalf);
+        mHalfPoint = bt_material_create(&dHalfPoint);
+        meshHalf = bt_mesh_create(HALF_V, 4, QUAD_I, 6, subFirst, &mHalf, 1);
+        meshHalfPoint = bt_mesh_create(HALF_POINT_V, 4, QUAD_I, 6, subFirst,
+                                       &mHalfPoint, 1);
+        if (texHalf.id == 0 || meshHalf.id == 0 || meshHalfPoint.id == 0) {
+            fprintf(stderr, "test_gfx_render: DEC-54 resource creation failed\n");
+            return 5;
+        }
+    }
     meshAlpha = bt_mesh_create(QUAD_V, 4, QUAD_I, 6, subFirst, &mAlpha, 1);
     meshFog = bt_mesh_create(FOG_V, 4, QUAD_I, 6, subFirst, &mFog, 1);
     meshSkin = bt_mesh_create(SKIN_V, 8, SKIN_I, 12, subFirstSkin, &mSkin, 1);
@@ -693,6 +735,9 @@ int main(void) {
     bt_draw_mesh_checked(meshSkin, 0, NULL, &bones[0][0], 2, WHITE, WHITE);
     /* DEC-130: per-axis sampler wrap (WRAPT_V). */
     bt_draw_mesh_checked(meshWrapT, 0, NULL, NULL, 0, WHITE, WHITE);
+    /* DEC-54: bilinear texel centres on whole S/T (HALF_V, HALF_POINT_V). */
+    bt_draw_mesh_checked(meshHalf, 0, NULL, NULL, 0, WHITE, WHITE);
+    bt_draw_mesh_checked(meshHalfPoint, 0, NULL, NULL, 0, WHITE, WHITE);
 
     /* 7 and 8: the material-quad path treats the uv span as raw N64 S10.5 and
      * multiplies it by 32 (applyUniforms quad branch: vs_b = uvScale/32, and
@@ -809,6 +854,11 @@ int main(void) {
     expect("material quad uses PRIM/ENV", 260, 216, 200, 150, 40, 255);
     /* DEC-130: S clamps but T repeats: T = -4 texels wraps to row 12. */
     expect("mesh T repeats while S clamps", 280, 166, 0, 255, 0, 255);
+    /* DEC-54: S = 0.5 at pixel 160 blends texels 0 and 1 (GLideN64); S = 1.5
+     * at pixel 161 is texel 1 against the clamped texel 1. */
+    expect("bilinear tri: texel centre on S=0", 160, 94, 127, 127, 127, 255);
+    expect("bilinear tri: S=1.5 is texel 1", 161, 94, 255, 255, 255, 255);
+    expect("point tri: S=0.5 is texel 0", 180, 94, 0, 0, 0, 255);
 
     printf("edge: destroyed mesh handle logged %d time(s) (want 1), "
            "zero handle logged %d time(s) (want 1), other messages %d\n",
