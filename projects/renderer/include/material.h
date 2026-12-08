@@ -63,6 +63,31 @@ typedef struct {
      * gDP.textureImage.bpl per row, gDP.cpp:552-583); the frame path sets
      * this to that bpl. */
     int rowBytes;
+    /* DEC-132: 1 decodes a CI texture to RGBA8 on the CPU (palette applied)
+     * instead of an R8 index texture plus a palette texture. The TEXEL1 unit
+     * uses it, so tex1 needs no palette binding of its own. */
+    int ciRgba;
+    /* DEC-132: the TEXEL1 tile, (render tile + 1) & 7 as GLideN64 picks it
+     * (gSP.cpp:1807-1808, gDP.cpp:899-900). tex1On is 0 when the combiner
+     * reads no TEXEL1 or no TMEM load covers the tile (tex1 then falls back
+     * to tex0, as before). Part of the frame cache key; every key-fill path
+     * memsets the key, so the viewers leave all of it 0. */
+    int tex1On;
+    uint32_t tex1Addr;
+    int tex1Fmt, tex1Siz, tex1Palette, tex1RowBytes;
+    int tex1Uls, tex1Ult, tex1Lrs, tex1Lrt;
+    int tex1Cms, tex1Cmt, tex1MaskS, tex1MaskT, tex1ShiftS, tex1ShiftT;
+    /* DEC-132: LOD. tex1Lod is 1 when the combiner reads LOD_FRACTION in a
+     * cycle it runs (GLideN64 then builds mipmap(),
+     * glsl_CombinerProgramBuilderAccurate.cpp:738-790); tex1MaxTile is
+     * gSP.texture.level (uMaxTile) and tex1TileLod is 1 for G_TL_LOD with
+     * G_TD_CLAMP, which selects TEXEL0/TEXEL1 by LOD. tex1Levels is how many
+     * tiles tex1 chains (tile+1, tile+2, ...; GLideN64's mip atlas,
+     * Textures.cpp:1607-1740), as GL mip levels; tex1LvAddr/tex1LvRow hold
+     * levels 1.. (level 0 is tex1Addr/tex1RowBytes). */
+    int tex1Lod, tex1MaxTile, tex1TileLod, tex1Levels;
+    uint32_t tex1LvAddr[7];
+    int tex1LvRow[7];
 } BtMatKey;
 
 /* A material group: its key plus how many triangles it holds. */
@@ -82,6 +107,8 @@ typedef struct {
     int palette;               /* tile palette bank */
     uint32_t srcHash;          /* A5: hash of the source texel bytes when decoded */
     int rowBytes;              /* DEC-128: the key's row stride (0 = packed) */
+    int ciRgba;                /* DEC-132: CI decoded to RGBA8 (no palette texture) */
+    int levels;                /* DEC-132: mip levels (tex1 chain); 0/1 = one */
     BtTex tex;
     BtTex pal;
 } BtTexEntry;
@@ -160,6 +187,50 @@ uint32_t material_palette_offset(const BtMatSource *s, const BtMatKey *k);
  * alpha field)? A group with this set expects a texture even when G_TEXTURE
  * is off, which is the class the viewer census counts. */
 int material_combiner_uses_texel(const uint32_t combine[2]);
+
+/* DEC-132: does the combiner read TEXEL1 (colour or alpha, in a cycle the
+ * cycle type runs)? cycleType is othermode_H bits 20-21: 1-cycle runs the
+ * second cycle's fields only (GLideN64 Combiner.cpp:214-216), 2-cycle runs
+ * both, COPY/FILL none. */
+int material_combiner_uses_texel1(const uint32_t combine[2], unsigned cycleType);
+
+/* DEC-132: does the combiner read LOD_FRACTION (colour C 13, alpha C 0) in a
+ * cycle the cycle type runs? */
+int material_combiner_uses_lod(const uint32_t combine[2], unsigned cycleType);
+
+/* DEC-132: the TEXEL1 key for a draw whose render tile is `tile`: tile
+ * (tile + 1) & 7, resolved through the decoder's TMEM load map
+ * (gbi_tmem_source). Fills the tex1* fields of *k and returns 1, or clears
+ * them and returns 0 when the combiner reads no TEXEL1 or nothing loaded the
+ * tile. */
+int material_tex1_key(const GbiState *st, int tile, BtMatKey *k);
+
+/* DEC-132: the key that decodes k's TEXEL1 texture with
+ * material_get_texture (k's tex1* fields moved into the tex0 slots, CI
+ * decoded to RGBA8). */
+void material_tex1_decode_key(const BtMatKey *k, BtMatKey *out);
+
+/* DEC-132: GLideN64's per-tile shift scale (calcShiftScale,
+ * glsl_CombinerProgramUniformFactoryAccurate.cpp): shift 1..10 halves the
+ * coordinate per step, 11..15 doubles it by 2^(16 - shift), 0 is 1. */
+float material_shift_scale(int shift);
+
+/* DEC-132: put the TEXEL1 texture tex1 and k's tile-1 mapping into *d
+ * (tex1Scale/Offset/Size, clamp/mirror/mask and the sampler wrap), after
+ * material_build filled *d from k. size0 is the tile-0 window, which is what
+ * the backend divides v_uv by (texSizeN64), so v_uv * size0 is the texel S/T
+ * both tiles start from (GLideN64 texCoord). */
+void material_tex1_desc(BtMaterialDesc *d, const BtMatKey *k, BtTex tex1);
+
+/* DEC-132: decode k's TEXEL1 texture: one RGBA8 level (material_get_texture
+ * on material_tex1_decode_key), or, when k->tex1Levels > 1, an RGBA8 mip
+ * chain of tex1Levels levels, cached like any other texture. */
+BtTex material_get_tex1(BtTexCache *cache, const BtMatSource *src,
+                        const BtMatKey *k);
+
+/* DEC-132: the content hash of k's TEXEL1 bytes (every chained level); 0
+ * when a level is unusable. */
+uint32_t material_tex1_hash(const BtMatSource *src, const BtMatKey *k);
 
 /* Hash every source texel and palette byte consumed by a texture. Returns 0 on
  * a bad read. The frame cache keys on it so changed pixels at a fixed address

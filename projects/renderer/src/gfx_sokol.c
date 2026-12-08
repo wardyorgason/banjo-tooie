@@ -575,6 +575,43 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
             fs[40] = fs[41] = -1.0f;
             fs[42] = fs[43] = 1.0f;
         }
+        /* DEC-132: the TEXEL1 tile's own mapping (fs_g, fs_h, fs_i; see
+         * BtMaterialDesc.tex1Scale). Flag 16 tells the shader tex1 is a tile
+         * of its own; without it t1 samples tex0's uv as before. */
+        if (m->tex1.id != 0 && m->tex1Size[0] > 0 && m->tex1Size[1] > 0) {
+            fsa[2] += 16.0f;
+            fs[44] = m->tex1Scale[0];
+            fs[45] = m->tex1Scale[1];
+            fs[46] = m->tex1Offset[0];
+            fs[47] = m->tex1Offset[1];
+            fs[48] = (float)m->tex1Size[0];
+            fs[49] = (float)m->tex1Size[1];
+            fs[50] = (float)m->tex1Mask[0];
+            fs[51] = (float)m->tex1Mask[1];
+            fs[52] = (float)m->tex1Clamp[0];
+            fs[53] = (float)m->tex1Clamp[1];
+            fs[54] = (float)m->tex1Mirror[0];
+            fs[55] = (float)m->tex1Mirror[1];
+            /* DEC-132 LOD (fs_j): tile-0 size (v_uv * size = texel S/T), the
+             * render scale (dFdx runs per output pixel and one N64 pixel
+             * spans `scale` of them, so dFdx * scale is texels per N64
+             * pixel, as GLideN64's uScreenScale factor gives), uMaxTile.
+             * Flags 32 = LOD fraction, 64 = G_TL_LOD tile selection. */
+            if (m->tex1Lod) {
+                float tw = (float)((m->texSizeN64[0] > 0) ? m->texSizeN64[0]
+                                                          : (int)texWidthOf(m->tex0.id));
+                float th = (float)((m->texSizeN64[1] > 0) ? m->texSizeN64[1]
+                                                          : (int)texHeightOf(m->tex0.id));
+                fsa[2] += 32.0f;
+                if (m->tex1TileLod) {
+                    fsa[2] += 64.0f;
+                }
+                fs[56] = tw;
+                fs[57] = th;
+                fs[58] = (float)bt_gfx_scale();
+                fs[59] = (float)m->tex1MaxTile;
+            }
+        }
         /* DEC-124: the per-axis clamp/wrap/mirror is OFF by default; set
          * BT_UV_CLAMP=1 to turn it on. It follows GLideN64's Accurate
          * clampWrapMirror exactly (tile-relative coordinate, clamp when the
@@ -876,6 +913,7 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
         .samplers[SMP_smp_linear] = G.smpClamp,
         .samplers[SMP_smp_point] = G.smpPoint,
         .samplers[SMP_smp_index] = G.smpPointWrap[2][2],
+        .samplers[SMP_smp_tex1] = G.smpClamp,
     }));
     applyUniforms(&c, &m);
     BT_PHASE_CALL(BT_PHASE_SG_DRAW, BT_PHASE_SG_DRAW_OK, sg_draw(0, 6, 1));
@@ -1044,18 +1082,33 @@ BtTex bt_tex_create(int w, int h, BtTexFormat fmt, const void *pixels, int mipLe
         btlog("bt_gfx: bt_tex_create rejected (state, args or limit)");
         return t;
     }
-    if (mipLevels != 1) {
-        mipLevels = 1;   /* T6 uses one level; chains can come later */
+    /* DEC-132: an RGBA8 texture may carry a mip chain (the TEXEL1 unit's
+     * tiles tile+1, tile+2, ... of the game's mip template), packed level
+     * after level, each max(1, size >> level). Anything else is one level. */
+    if (mipLevels < 1 || fmt != BT_FMT_RGBA8) {
+        mipLevels = 1;
+    }
+    if (mipLevels > 7) {
+        mipLevels = 7;
     }
     pf = (fmt == BT_FMT_R8_INDEX) ? SG_PIXELFORMAT_R8 : SG_PIXELFORMAT_RGBA8;
     memset(&d, 0, sizeof(d));
     d.width = w;
     d.height = h;
-    d.num_mipmaps = 1;
+    d.num_mipmaps = mipLevels;
     d.pixel_format = pf;
     d.sample_count = 1;
-    d.data = (sg_range){ pixels,
-                         (size_t)w * (size_t)h * (fmt == BT_FMT_R8_INDEX ? 1u : 4u) };
+    {
+        size_t bytes = 0;
+        int l;
+
+        for (l = 0; l < mipLevels; l++) {
+            size_t lw = (size_t)((w >> l) > 0 ? (w >> l) : 1);
+            size_t lh = (size_t)((h >> l) > 0 ? (h >> l) : 1);
+            bytes += lw * lh * (fmt == BT_FMT_R8_INDEX ? 1u : 4u);
+        }
+        d.data = (sg_range){ pixels, bytes };
+    }
     d.label = "bt_tex";
     img = sg_make_image(&d);
     if (sg_query_image_state(img) != SG_RESOURCESTATE_VALID) {
@@ -1864,6 +1917,7 @@ void bt_present(int width, int height) {
         .samplers[SMP_smp_linear] = G.smpClamp,
         .samplers[SMP_smp_point] = G.smpPoint,
         .samplers[SMP_smp_index] = G.smpPointWrap[2][2],
+        .samplers[SMP_smp_tex1] = G.smpClamp,
     });
     applyUniforms(&c, &m);
     sg_draw(0, 6, 1);
@@ -2165,11 +2219,12 @@ static void replay(void) {
                 .vertex_buffers[0] = G.dynVbuf,
                 .index_buffer = G.dynIbuf,
                 .views[VIEW_tex0] = texView(m->tex0.id),
-                .views[VIEW_tex1] = texView(m->tex0.id),
+                .views[VIEW_tex1] = texView(m->tex1.id != 0 ? m->tex1.id : m->tex0.id),
                 .views[VIEW_pal] = texView(m->palette.id),
                 .samplers[SMP_smp_linear] = G.smpRepeat,
                 .samplers[SMP_smp_point] = G.smpPoint,
                 .samplers[SMP_smp_index] = pointWrapSampler(m->wrapS, m->wrapT),
+                .samplers[SMP_smp_tex1] = linearWrapSampler(m->tex1WrapS, m->tex1WrapT),
             }));
         } else {
             MeshSlot *s = &G.mesh[c->mesh - 1];
@@ -2188,6 +2243,7 @@ static void replay(void) {
                 .samplers[SMP_smp_linear] = wrap,
                 .samplers[SMP_smp_point] = G.smpPoint,
                 .samplers[SMP_smp_index] = indexSmp,
+                .samplers[SMP_smp_tex1] = linearWrapSampler(m->tex1WrapS, m->tex1WrapT),
             }));
         }
         applyUniforms(c, m);

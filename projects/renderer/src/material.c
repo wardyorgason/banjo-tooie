@@ -405,6 +405,360 @@ int material_combiner_uses_texel(const uint32_t combine[2])
     return 0;
 }
 
+/* DEC-132: field layout as material_combiner_uses_texel documents it. Cycle 1
+ * fields come first (index 0..3 colour, 4..7 alpha), then cycle 2. In a
+ * colour C field TEXEL1_ALPHA (9) also reads TEXEL1. */
+int material_combiner_uses_texel1(const uint32_t combine[2], unsigned cycleType)
+{
+    static const struct { unsigned char word, shift, bits, c, cyc; } f[] = {
+        { 0, 20, 4, 0, 0 }, { 1, 28, 4, 0, 0 }, { 0, 15, 5, 1, 0 }, { 1, 15, 3, 0, 0 },
+        { 0, 12, 3, 0, 0 }, { 1, 12, 3, 0, 0 }, { 0,  9, 3, 0, 0 }, { 1,  9, 3, 0, 0 },
+        { 0,  5, 4, 0, 1 }, { 1, 24, 4, 0, 1 }, { 0,  0, 5, 1, 1 }, { 1,  6, 3, 0, 1 },
+        { 1, 21, 3, 0, 1 }, { 1, 18, 3, 0, 1 }, { 1,  3, 3, 0, 1 }, { 1,  0, 3, 0, 1 }
+    };
+    size_t i;
+
+    if (cycleType > 1u) {
+        return 0;
+    }
+    for (i = 0; i < sizeof(f) / sizeof(f[0]); i++) {
+        unsigned v = (combine[f[i].word] >> f[i].shift) & ((1u << f[i].bits) - 1u);
+        if (cycleType == 0u && f[i].cyc == 0) {
+            continue;       /* 1-cycle: only the second cycle's fields run */
+        }
+        if (v == 2u || (f[i].c && v == 9u)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int material_combiner_uses_lod(const uint32_t combine[2], unsigned cycleType)
+{
+    unsigned c0 = (combine[0] >> 15) & 31u, c1 = combine[0] & 31u;
+    unsigned ac0 = (combine[0] >> 9) & 7u, ac1 = (combine[1] >> 18) & 7u;
+
+    if (cycleType > 1u) {
+        return 0;
+    }
+    if (c1 == 13u || ac1 == 0u) {
+        return 1;
+    }
+    return cycleType == 1u && (c0 == 13u || ac0 == 0u);
+}
+
+float material_shift_scale(int shift)
+{
+    shift &= 15;
+    if (shift == 0) return 1.0f;
+    if (shift <= 10) return 1.0f / (float)(1 << shift);
+    return (float)(1 << (16 - shift));
+}
+
+int material_tex1_key(const GbiState *st, int tile, BtMatKey *k)
+{
+    int t1, rowBytes = 0;
+    uint32_t phys = 0, raw = 0;
+
+    k->tex1On = 0;
+    k->tex1Addr = 0;
+    k->tex1Fmt = k->tex1Siz = k->tex1Palette = k->tex1RowBytes = 0;
+    k->tex1Uls = k->tex1Ult = k->tex1Lrs = k->tex1Lrt = 0;
+    k->tex1Cms = k->tex1Cmt = k->tex1MaskS = k->tex1MaskT = 0;
+    k->tex1ShiftS = k->tex1ShiftT = 0;
+    k->tex1Lod = k->tex1MaxTile = k->tex1TileLod = k->tex1Levels = 0;
+    memset(k->tex1LvAddr, 0, sizeof(k->tex1LvAddr));
+    memset(k->tex1LvRow, 0, sizeof(k->tex1LvRow));
+    if (!st || !k->texOn ||
+        !material_combiner_uses_texel1(k->combine, (k->omH >> 20) & 3u)) {
+        return 0;
+    }
+    t1 = (tile + 1) & 7;
+    if (!gbi_tmem_source(st, t1, &phys, &raw, &rowBytes) || phys == 0) {
+        return 0;
+    }
+    (void)raw;
+    k->tex1On = 1;
+    k->tex1Addr = phys;
+    k->tex1Fmt = st->tile[t1].fmt;
+    k->tex1Siz = st->tile[t1].siz;
+    k->tex1Palette = st->tile[t1].palette;
+    k->tex1Uls = st->tile[t1].uls;
+    k->tex1Ult = st->tile[t1].ult;
+    k->tex1Lrs = st->tile[t1].lrs;
+    k->tex1Lrt = st->tile[t1].lrt;
+    k->tex1Cms = st->tile[t1].cms;
+    k->tex1Cmt = st->tile[t1].cmt;
+    k->tex1MaskS = st->tile[t1].maskS;
+    k->tex1MaskT = st->tile[t1].maskT;
+    k->tex1ShiftS = st->tile[t1].shiftS;
+    k->tex1ShiftT = st->tile[t1].shiftT;
+    /* A row stride equal to the packed row is no stride (DEC-128 keys use 0
+     * for packed rows, so the texture cache shares the entry). */
+    {
+        int w = material_texel_dim(k->tex1Uls, k->tex1Lrs);
+        int bytes = (w << k->tex1Siz) >> 1;
+        k->tex1RowBytes = (rowBytes == bytes) ? 0 : rowBytes;
+    }
+    k->tex1Levels = 1;
+    /* LOD (GLideN64 mipmap()): uMaxTile = gSP.texture.level; tile selection
+     * needs G_TL_LOD (othermode_H bit 16). Only G_TD_CLAMP (bits 17-18 = 0)
+     * is modelled: sharpen and detail need uMinLod (prim LOD min), which bt
+     * does not track. */
+    if (material_combiner_uses_lod(k->combine, (k->omH >> 20) & 3u) &&
+        ((k->omH >> 17) & 3u) == 0u) {
+        int levels = st->texLevels, l;
+        int w0 = material_texel_dim(k->tex1Uls, k->tex1Lrs);
+        int h0 = material_texel_dim(k->tex1Ult, k->tex1Lrt);
+
+        k->tex1Lod = 1;
+        k->tex1MaxTile = levels;
+        k->tex1TileLod = (k->omH >> 16) & 1u ? 1 : 0;
+        /* The atlas holds tiles tile+1 .. tile+level when level > 1
+         * (Textures.cpp:1607-1740: max_level = level - 1). bt keeps the
+         * levels that halve exactly, so GL can sample them as mip levels. */
+        for (l = 1; k->tex1TileLod && l < levels && l < 7; l++) {
+            int tl = (t1 + l) & 7, rb = 0;
+            uint32_t p = 0, r = 0;
+            int w = material_texel_dim(st->tile[tl].uls, st->tile[tl].lrs);
+            int h = material_texel_dim(st->tile[tl].ult, st->tile[tl].lrt);
+            int ew = (w0 >> l) > 0 ? (w0 >> l) : 1;
+            int eh = (h0 >> l) > 0 ? (h0 >> l) : 1;
+
+            if (st->tile[tl].fmt != k->tex1Fmt || st->tile[tl].siz != k->tex1Siz ||
+                w != ew || h != eh ||
+                !gbi_tmem_source(st, tl, &p, &r, &rb) || p == 0) {
+                break;
+            }
+            k->tex1LvAddr[l - 1] = p;
+            k->tex1LvRow[l - 1] = (rb == ((w << k->tex1Siz) >> 1)) ? 0 : rb;
+            k->tex1Levels = l + 1;
+        }
+    }
+    return 1;
+}
+
+/* Level l (0 = the tex1 tile itself) of k's TEXEL1 chain as a decode key. */
+static void tex1_level_key(const BtMatKey *k, int l, BtMatKey *out)
+{
+    material_tex1_decode_key(k, out);
+    if (l > 0) {
+        int w = material_texel_dim(k->tex1Uls, k->tex1Lrs) >> l;
+        int h = material_texel_dim(k->tex1Ult, k->tex1Lrt) >> l;
+
+        out->texAddr = k->tex1LvAddr[l - 1];
+        out->rowBytes = k->tex1LvRow[l - 1];
+        out->uls = 0;
+        out->ult = 0;
+        out->lrs = ((w > 0 ? w : 1) - 1) << 2;
+        out->lrt = ((h > 0 ? h : 1) - 1) << 2;
+    }
+}
+
+static int decode_rgba(const BtMatSource *src, const BtMatKey *k, int w, int h,
+                       uint8_t *rgba);
+
+uint32_t material_tex1_hash(const BtMatSource *src, const BtMatKey *k)
+{
+    uint32_t h = 0;
+    int l;
+
+    for (l = 0; l < (k->tex1Levels > 1 ? k->tex1Levels : 1); l++) {
+        BtMatKey kl;
+        uint32_t hl;
+
+        tex1_level_key(k, l, &kl);
+        if (material_texture_offset(src, &kl) == 0) {
+            return 0;
+        }
+        hl = material_texture_hash(src, &kl);
+        if (hl == 0) {
+            return 0;
+        }
+        h = (h ^ hl) * 16777619u + (uint32_t)l;
+    }
+    return h ? h : 1u;
+}
+
+BtTex material_get_tex1(BtTexCache *cache, const BtMatSource *src,
+                        const BtMatKey *k)
+{
+    BtMatKey k1;
+    BtTex pal, out = { 0 };
+    int cut = 0, l, w, h, i;
+    size_t total = 0, at = 0;
+    uint32_t off, hash;
+    uint8_t *px;
+
+    tex1_level_key(k, 0, &k1);
+    if (k->tex1Levels <= 1) {
+        return material_get_texture(cache, src, &k1, &pal, &cut);
+    }
+    off = material_texture_offset(src, &k1);
+    hash = material_tex1_hash(src, k);
+    if (off == 0 || hash == 0) {
+        return out;
+    }
+    w = material_texel_dim(k1.uls, k1.lrs);
+    h = material_texel_dim(k1.ult, k1.lrt);
+    for (i = 0; i < cache->texCount; i++) {
+        BtTexEntry *e = &cache->tex[i];
+        if (e->levels == k->tex1Levels && e->addr == off && e->siz == k1.siz &&
+            e->w == w && e->h == h && e->ciRgba == 1 &&
+            e->tlutAddr == material_palette_offset(src, &k1) &&
+            e->tlutCount == k1.tlutCount && e->tlutMode == k1.tlutMode &&
+            e->srcHash == hash) {
+            return e->tex;
+        }
+    }
+    if (cache->texCount >= BT_MAT_MAX_TEXTURES) {
+        cache->droppedTextures++;
+        return out;
+    }
+    for (l = 0; l < k->tex1Levels; l++) {
+        int lw = (w >> l) > 0 ? (w >> l) : 1, lh = (h >> l) > 0 ? (h >> l) : 1;
+        total += (size_t)lw * (size_t)lh * 4u;
+    }
+    px = (uint8_t *)malloc(total);
+    if (!px) {
+        return out;
+    }
+    for (l = 0; l < k->tex1Levels; l++) {
+        BtMatKey kl;
+        int lw = (w >> l) > 0 ? (w >> l) : 1, lh = (h >> l) > 0 ? (h >> l) : 1;
+
+        tex1_level_key(k, l, &kl);
+        if (decode_rgba(src, &kl, lw, lh, px + at) != 0) {
+            free(px);
+            return out;
+        }
+        at += (size_t)lw * (size_t)lh * 4u;
+    }
+    out = bt_tex_create(w, h, BT_FMT_RGBA8, px, k->tex1Levels);
+    free(px);
+    if (out.id == 0) {
+        return out;
+    }
+    memset(&cache->tex[cache->texCount], 0, sizeof(cache->tex[0]));
+    cache->tex[cache->texCount].addr = off;
+    cache->tex[cache->texCount].fmt = -1;      /* never matches a one-level lookup */
+    cache->tex[cache->texCount].siz = k1.siz;
+    cache->tex[cache->texCount].w = w;
+    cache->tex[cache->texCount].h = h;
+    cache->tex[cache->texCount].tlutAddr = material_palette_offset(src, &k1);
+    cache->tex[cache->texCount].tlutCount = k1.tlutCount;
+    cache->tex[cache->texCount].tlutMode = k1.tlutMode;
+    cache->tex[cache->texCount].srcHash = hash;
+    cache->tex[cache->texCount].ciRgba = 1;
+    cache->tex[cache->texCount].levels = k->tex1Levels;
+    cache->tex[cache->texCount].tex = out;
+    cache->texCount++;
+    return out;
+}
+
+/* DEC-132: decode one texture to RGBA8 on the CPU (CI through its palette). */
+static int decode_rgba(const BtMatSource *src, const BtMatKey *k, int w, int h,
+                       uint8_t *rgba)
+{
+    TdFormat fmt;
+    int ok;
+    uint32_t off;
+    size_t need;
+    uint8_t *bytes;
+    uint8_t tlut[256 * 2];
+    int rc;
+
+    off = mat_offset(src, k->texAddr);
+    fmt = map_format(k->fmt, k->siz, &ok);
+    if (off == 0 || !ok) {
+        return -1;
+    }
+    memset(tlut, 0, sizeof(tlut));
+    if (fmt == TD_CI4 || fmt == TD_CI8) {
+        int n = (fmt == TD_CI4) ? 16 : 256;
+        int tb = (k->tlutCount > 0 ? k->tlutCount : n) * 2;
+        uint32_t toff = k->tlutAddr ? mat_offset(src, k->tlutAddr) : 0;
+
+        if (toff == 0) {
+            return -1;
+        }
+        if (tb > (int)sizeof(tlut)) tb = (int)sizeof(tlut);
+        if ((uint64_t)toff + (uint64_t)tb > src->dataSize) {
+            tb = (int)(src->dataSize - toff);
+        }
+        if (tb <= 0 || read_at(src, toff, tlut, (size_t)tb) != 0) {
+            return -1;
+        }
+    }
+    need = td_size_bytes(fmt, w, h);
+    bytes = (uint8_t *)malloc(need > 0 ? need : 1);
+    if (!bytes) {
+        return -1;
+    }
+    if (read_texels(src, off, k, fmt, w, h, bytes, need) != 0) {
+        free(bytes);
+        return -1;
+    }
+    rc = td_decode(fmt, w, h, bytes, need, tlut, k->tlutMode == 3, rgba);
+    free(bytes);
+    return rc;
+}
+
+void material_tex1_decode_key(const BtMatKey *k, BtMatKey *out)
+{
+    *out = *k;
+    out->tex1On = 0;
+    out->texAddr = k->tex1Addr;
+    out->fmt = k->tex1Fmt;
+    out->siz = k->tex1Siz;
+    out->palette = k->tex1Palette;
+    out->rowBytes = k->tex1RowBytes;
+    out->uls = k->tex1Uls;
+    out->ult = k->tex1Ult;
+    out->lrs = k->tex1Lrs;
+    out->lrt = k->tex1Lrt;
+    out->cms = k->tex1Cms;
+    out->cmt = k->tex1Cmt;
+    out->maskS = k->tex1MaskS;
+    out->maskT = k->tex1MaskT;
+    out->ciRgba = 1;
+}
+
+void material_tex1_desc(BtMaterialDesc *d, const BtMatKey *k, BtTex tex1)
+{
+    int size0[2], cm[2], mask[2], i;
+
+    size0[0] = material_texel_dim(k->uls, k->lrs);
+    size0[1] = material_texel_dim(k->ult, k->lrt);
+    d->tex1 = tex1;
+    d->tex1Size[0] = material_texel_dim(k->tex1Uls, k->tex1Lrs);
+    d->tex1Size[1] = material_texel_dim(k->tex1Ult, k->tex1Lrt);
+    d->tex1Scale[0] = (float)size0[0] * material_shift_scale(k->tex1ShiftS);
+    d->tex1Scale[1] = (float)size0[1] * material_shift_scale(k->tex1ShiftT);
+    d->tex1Offset[0] = -(float)k->tex1Uls / 4.0f;
+    d->tex1Offset[1] = -(float)k->tex1Ult / 4.0f;
+    cm[0] = k->tex1Cms; cm[1] = k->tex1Cmt;
+    mask[0] = k->tex1MaskS; mask[1] = k->tex1MaskT;
+    for (i = 0; i < 2; i++) {
+        BtWrap w;
+
+        /* GLideN64 UTextureEngine (UniformFactoryAccurate.cpp:296-302):
+         * clamp = mask == 0 ? 1 : clamp bit (G_TX_CLAMP = 2); mirror needs a
+         * mask (G_TX_MIRROR = 1); wrap at 1 << mask. */
+        d->tex1Mask[i] = (uint8_t)(mask[i] & 15);
+        d->tex1Clamp[i] = (uint8_t)((mask[i] == 0 || (cm[i] & 2)) ? 1 : 0);
+        d->tex1Mirror[i] = (uint8_t)((mask[i] != 0 && (cm[i] & 1)) ? 1 : 0);
+        /* The shader has mapped the coordinate into the tile already; the
+         * sampler only decides what the bilinear taps at its edge read. */
+        w = d->tex1Clamp[i] ? BT_WRAP_CLAMP
+                            : (d->tex1Mirror[i] ? BT_WRAP_MIRROR : BT_WRAP_REPEAT);
+        if (i == 0) d->tex1WrapS = w; else d->tex1WrapT = w;
+    }
+    d->tex1Lod = (uint8_t)(k->tex1Lod ? 1 : 0);
+    d->tex1TileLod = (uint8_t)(k->tex1TileLod ? 1 : 0);
+    d->tex1MaxTile = (uint8_t)k->tex1MaxTile;
+}
+
 BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
                                   const BtMatKey *k, BtTex *palOut,
                                   int *cutoutOut, int *reasonOut)
@@ -478,7 +832,8 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         if (e->addr == off && e->fmt == (int)fmt && e->siz == k->siz &&
             e->w == w && e->h == h && e->tlutAddr == tlutOff &&
             e->tlutCount == k->tlutCount && e->tlutMode == k->tlutMode &&
-            e->rowBytes == k->rowBytes &&
+            e->rowBytes == k->rowBytes && e->ciRgba == k->ciRgba &&
+            e->levels <= 1 &&
             (srcHash == 0 || e->srcHash == srcHash)) {
             *palOut = e->pal;
             *cutoutOut = e->cutoutMask;
@@ -600,6 +955,28 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
             reason = BT_TEXREASON_READ;
             goto done;
         }
+        /* DEC-132: the TEXEL1 unit has no palette binding, so its CI texture
+         * is decoded to RGBA8 here with the same palette tex0 uses. */
+        if (k->ciRgba) {
+            uint8_t tlutFull[256 * 2];
+
+            memset(tlutFull, 0, sizeof(tlutFull));
+            memcpy(tlutFull, tlut, (size_t)(tlutBytes < (int)sizeof(tlutFull)
+                                            ? tlutBytes : (int)sizeof(tlutFull)));
+            free(tlut);
+            free(index);
+            if (td_decode(fmt, w, h, srcBytes, srcBytesLen, tlutFull,
+                          k->tlutMode == 3, rgba) != 0) {
+                free(srcBytes);
+                free(rgba);
+                reason = BT_TEXREASON_DECODE;
+                goto done;
+            }
+            free(srcBytes);
+            cutout = material_texture_is_cutout_mask(rgba, w, h);
+            out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
+            goto made;
+        }
         /* T7 fix: the CI texture is the index stream, one byte per texel. It
          * used to upload the decoded RGBA buffer as R8, so the shader read the
          * red channel of each palette colour as an index. */
@@ -700,6 +1077,7 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         cutout = material_texture_is_cutout_mask(rgba, w, h);
         out = bt_tex_create(w, h, BT_FMT_RGBA8, rgba, 1);
     }
+made:
     free(rgba);
     rgba = NULL;
     if (out.id == 0) {
@@ -722,6 +1100,8 @@ cache:  /* both the pack-hit and the decoded path record their texture here */
     cache->tex[cache->texCount].palette = k->palette;
     cache->tex[cache->texCount].srcHash = srcHash;
     cache->tex[cache->texCount].rowBytes = k->rowBytes;
+    cache->tex[cache->texCount].ciRgba = k->ciRgba;
+    cache->tex[cache->texCount].levels = 0;
     cache->tex[cache->texCount].tex = out;
     cache->tex[cache->texCount].pal = palTex;
     cache->texCount++;
@@ -1143,7 +1523,13 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
      * alpha, and for the intro's lattice (combiner FC269804/1F14FFFF) that is
      * TEXEL1 alpha, the next mip tile, which bt does not bind. Writing depth
      * from TEXEL0 alpha instead hid the bushes side A shows through the
-     * lattice (cap_1500 Bcrop 15.99 -> 16.03). */
+     * lattice (cap_1500 Bcrop 15.99 -> 16.03).
+     * DEC-132: the cycle-1 alpha of FC269804/1F14FFFF is TEXEL0 * SHADE, not
+     * TEXEL1; under G_TL_LOD GLideN64's TEXEL0 is the LOD-selected tile, which
+     * bt now models. With that in place, dropping this rule is still mixed
+     * (cap_1500 Bcrop G/B +0.04, play cap_11600 R/G +0.37/+0.46; ward
+     * cap_44068 R -0.60, play cap_12200 R -0.29; medians unchanged), so it
+     * stays. */
     if (cls == RM_XLU && (k->omL & 3u) != 0u) {
         d->zWrite = 0;
     }

@@ -191,6 +191,73 @@ static uint32_t othermode_merge(uint32_t cur,uint32_t w0,uint32_t w1) {
     mask=len>=32?0xffffffffu:(((1u<<len)-1u)<<shift);
     return (cur&~mask)|(w1&mask);
 }
+/* DEC-132: record a TMEM write (see GbiState.tmemLoad). Every older record
+ * whose words overlap [tmem, tmem + words) is dropped; kind 0 only drops
+ * (G_LOADTLUT). The newest record goes in a free slot, else replaces the
+ * oldest (the array is kept oldest first). */
+static void tmem_record(GbiState *st, unsigned tmem, unsigned words, int kind,
+                        uint32_t addr, uint32_t phys, unsigned uls, unsigned ult,
+                        unsigned imageWidth, unsigned imageSize, unsigned line) {
+    int i, n = 0;
+    unsigned lo = tmem & 0x1ffu, hi;
+    if (words == 0) words = 1;
+    hi = lo + words;
+    for (i = 0; i < 8; i++) {
+        unsigned a, b;
+        if (!st->tmemLoad[i].kind) continue;
+        a = st->tmemLoad[i].tmem; b = a + st->tmemLoad[i].words;
+        if (a < hi && lo < b) continue;              /* overwritten: drop */
+        if (n != i) st->tmemLoad[n] = st->tmemLoad[i];
+        n++;
+    }
+    for (i = n; i < 8; i++) memset(&st->tmemLoad[i], 0, sizeof st->tmemLoad[i]);
+    if (!kind) return;
+    if (n == 8) {                                      /* full: drop the oldest */
+        memmove(&st->tmemLoad[0], &st->tmemLoad[1], 7 * sizeof st->tmemLoad[0]);
+        n = 7;
+    }
+    st->tmemLoad[n].addr = addr; st->tmemLoad[n].phys = phys;
+    st->tmemLoad[n].tmem = (uint16_t)lo; st->tmemLoad[n].words = (uint16_t)words;
+    st->tmemLoad[n].uls = (uint16_t)uls; st->tmemLoad[n].ult = (uint16_t)ult;
+    st->tmemLoad[n].imageWidth = (uint16_t)imageWidth;
+    st->tmemLoad[n].imageSize = (uint8_t)imageSize;
+    st->tmemLoad[n].kind = (uint8_t)kind;
+    st->tmemLoad[n].line = (uint8_t)line;
+}
+
+int gbi_tmem_source(const GbiState *st, int t, uint32_t *phys, uint32_t *raw,
+                    int *rowBytes) {
+    int i;
+    unsigned tm;
+    if (!st || t < 0 || t > 7) return 0;
+    tm = st->tile[t].tmem;
+    for (i = 7; i >= 0; i--) {                       /* newest first */
+        unsigned a = st->tmemLoad[i].tmem, off;
+        if (!st->tmemLoad[i].kind || tm < a || tm >= a + st->tmemLoad[i].words) continue;
+        off = (tm - a) * 8u;
+        if (st->tmemLoad[i].kind == 1) {
+            /* G_LOADBLOCK: TMEM holds the image bytes in order. */
+            *phys = st->tmemLoad[i].phys + off;
+            *raw = st->tmemLoad[i].addr + off;
+            *rowBytes = (int)st->tile[t].line * 8;
+        } else {
+            /* G_LOADTILE: each TMEM row of `line` words is one image row of
+             * bpl bytes, starting at the load's (uls, ult). */
+            unsigned sz = st->tmemLoad[i].imageSize;
+            uint32_t bpl = ((uint32_t)st->tmemLoad[i].imageWidth << sz) >> 1;
+            unsigned rowW = (unsigned)st->tmemLoad[i].line * 8u;
+            uint32_t base = (uint32_t)(st->tmemLoad[i].ult >> 2) * bpl +
+                            ((((uint32_t)st->tmemLoad[i].uls >> 2) << sz) >> 1);
+            uint32_t rel = rowW ? (off / rowW) * bpl + off % rowW : off;
+            *phys = st->tmemLoad[i].phys + base + rel;
+            *raw = st->tmemLoad[i].addr + base + rel;
+            *rowBytes = (int)bpl;
+        }
+        return 1;
+    }
+    return 0;
+}
+
 static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const GbiCallbacks *cb) {
     DlFrame stack[CALL_LIMIT]; int sp=0,steps=0; uint32_t pc=addr; size_t cmdOff; GbiMemory work;
     if(!d||!mem)return -1;
@@ -306,6 +373,8 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
                 d->st.tlutAddr=d->imageAddr;
                 d->st.tlutPhys=d->imagePhys;
                 d->st.tlutCount=(uint16_t)(((w1>>14)&0x3ff)+1);
+                /* DEC-132: the palette overwrites whatever TMEM held there. */
+                tmem_record(&d->st,d->st.tile[t].tmem,d->st.tlutCount,0,0,0,0,0,0,0,0);
             } else if(t<8) {
                 d->st.texImageAddr[t]=d->imageAddr;
                 d->st.texImagePhys[t]=d->imagePhys;
@@ -322,6 +391,23 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
                  * 0-11), inverse CALC_DXT: line = 2048 / dxt 64-bit words. */
                 if(op==0xF3 && (w1&0xfffu)!=0)
                     d->st.tile[t].line=(uint8_t)((2048u/(w1&0xfffu))&0x1ffu);
+                /* DEC-132: remember which image this TMEM range now holds.
+                 * G_LOADBLOCK's lrs counts texels (lrs + 1 of them, of the load
+                 * tile's size); G_LOADTILE writes one `line`-word row per image
+                 * row from ult to lrt. */
+                if(op==0xF3) {
+                    unsigned n=((w1>>12)&0xfffu)+1u;
+                    unsigned bytes=(n<<d->st.tile[t].siz)>>1;
+                    tmem_record(&d->st,d->st.tile[t].tmem,(bytes+7u)/8u,1,
+                                d->imageAddr,d->imagePhys,(w0>>12)&0xfffu,w0&0xfffu,
+                                d->st.imageWidth,d->imageSiz,d->st.tile[t].line);
+                } else {
+                    unsigned ult=(w0&0xfffu)>>2, lrt=(w1&0xfffu)>>2;
+                    unsigned rows=lrt>=ult?lrt-ult+1u:1u;
+                    tmem_record(&d->st,d->st.tile[t].tmem,rows*(unsigned)d->st.tile[t].line,2,
+                                d->imageAddr,d->imagePhys,(w0>>12)&0xfffu,w0&0xfffu,
+                                d->st.imageWidth,d->imageSiz,d->st.tile[t].line);
+                }
             }
             break;
         }

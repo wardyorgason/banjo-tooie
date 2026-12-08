@@ -466,6 +466,17 @@ if(NOT EMSCRIPTEN)
         RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
     add_test(NAME material_tile COMMAND test_material_tile)
 
+    # DEC-132: the TEXEL1 tile. tile + 1 must resolve through the decoder's
+    # TMEM load map (the intro text loads a gradient and a glyph through the
+    # same load tile), and the mip template must chain tiles 3 and 4 for the
+    # LOD combiner.
+    add_executable(test_tex1 "${BT_ROOT}/tests/test_tex1.c")
+    target_link_libraries(test_tex1 PRIVATE material gbidecode)
+    target_include_directories(test_tex1 PRIVATE "${BT_ROOT}/include")
+    set_target_properties(test_tex1 PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_ROOT}/build/native")
+    add_test(NAME tex1 COMMAND test_tex1)
+
     # DEC-124: per-axis tile wrap (clamp / mask-wrap / mirror). Checks the CPU
     # twin of the shader's clampWrapMirror and the per-axis state material_build
     # carries, for a cms=0/cmt=2 key (S repeat, T clamp) - the case bt used to

@@ -209,6 +209,22 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
         f->stats.fogMul = st->fogMul; f->stats.fogOff = st->fogOff;
     }
     if (opcode == 0xF8) memcpy(f->stats.fogColor, st->fog, 4);
+    {
+        /* DEC-132: BT_TEX_CMD_TRACE=1 prints the texture-state commands
+         * (G_TEXTURE, SETTIMG, SETTILE, SETTILESIZE, LOADBLOCK/LOADTILE,
+         * TEXRECT, SETCOMBINE, SETOTHERMODE), so the tile+1 setup a TEXEL1
+         * combiner reads can be followed. Diagnostic only. */
+        static int texCmd = -1;
+
+        if (texCmd < 0) texCmd = getenv("BT_TEX_CMD_TRACE") != NULL;
+        if (texCmd && (opcode == 0xD7 || opcode == 0xFD || opcode == 0xF5 ||
+                       opcode == 0xF2 || opcode == 0xF3 || opcode == 0xF4 ||
+                       opcode == 0xE4 || opcode == 0xFC || opcode == 0xE2 ||
+                       opcode == 0xE3 || opcode == 0xF0)) {
+            fprintf(stderr, "TEXCMD op=%02X w0=%08X w1=%08X\n",
+                    (unsigned)opcode, (unsigned)w0, (unsigned)w1);
+        }
+    }
     if (!f->traceEnabled) return;
     if (opcode == 0xFF) {
         unsigned fmt = (w0 >> 21) & 7u, siz = (w0 >> 19) & 3u;

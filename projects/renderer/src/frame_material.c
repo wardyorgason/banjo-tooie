@@ -215,6 +215,9 @@ static uint32_t key_hash(const BtMatKey *k, uint32_t texHash)
     h = mix(h, (uint32_t)k->cmt);
     h = mix(h, (uint32_t)k->maskS);
     h = mix(h, (uint32_t)k->maskT);
+    h = mix(h, k->tex1Addr);                  /* DEC-132 */
+    h = mix(h, (uint32_t)(k->tex1Fmt | (k->tex1Siz << 4) | (k->tex1On << 8) |
+                          (k->tex1Levels << 12)));
     for (i = 0; i < 4; i++) {
         h = mix(h, k->blend[i]);
     }
@@ -1161,6 +1164,22 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
     if (!key.texOn) {
         C.untextured++;
     }
+    /* DEC-132: TEXEL1 is tile (render tile + 1) & 7, as GLideN64 binds it
+     * (gSP.textureTile[1] = &gDP.tiles[(tile + 1) & 7], gSP.cpp:1807-1808;
+     * the rect's tile for TEXRECT, gDP.cpp:899-900). Its source comes from
+     * the decoder's TMEM load map, and its bytes join the content hash so a
+     * changed TEXEL1 image is not served from the cache. */
+    if (key.texOn && key.texAddr != 0 &&
+        material_tex1_key(st, forceTexture ? (texrectTile & 7) : (st->texTile & 7),
+                          &key)) {
+        uint32_t h1 = material_tex1_hash(&src, &key);
+
+        if (h1 == 0u) {
+            material_tex1_key(NULL, 0, &key);     /* unusable: clear tex1 */
+        } else {
+            texHash = mix(texHash ^ 0x9E3779B9u, h1);
+        }
+    }
 
     index = cache_find(&key, texHash);
     if (index >= 0) {
@@ -1178,6 +1197,15 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
 
     tex = material_get_texture(&f->textures, &src, &key, &pal, &cutout);
     material_build(&desc, &key, tex, pal, cutout);
+    /* DEC-132: decode TEXEL1 (CI expanded to RGBA8) and give it its own
+     * coordinate mapping (BtMaterialDesc.tex1Scale). */
+    if (key.tex1On && tex.id != 0) {
+        BtTex t1 = material_get_tex1(&f->textures, &src, &key);
+
+        if (t1.id != 0) {
+            material_tex1_desc(&desc, &key, t1);
+        }
+    }
     desc.combiner = material_combiner(&key);
     desc.fog = (key.geomode & G_FOG) ? 1 : 0;
 

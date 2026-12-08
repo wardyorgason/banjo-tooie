@@ -77,6 +77,10 @@ layout(binding=1) uniform fs_params {
     vec4 fs_d;    // DEC-124: tile window lo.xy, hi.xy in tile-texel units
     vec4 fs_e;    // DEC-124: clamp S, clamp T, mirror S, mirror T
     vec4 fs_f;    // DEC-124: mask S, mask T, 1/kS, 1/kT
+    vec4 fs_g;    // DEC-132: TEXEL1 tile: scale S, T, offset S, T (v_uv -> tile-1 texels)
+    vec4 fs_h;    // DEC-132: TEXEL1 tile: size S, T (texels), mask S, T
+    vec4 fs_i;    // DEC-132: TEXEL1 tile: clamp S, T, mirror S, T
+    vec4 fs_j;    // DEC-132: LOD: tile-0 size S, T (texels), render scale, max tile
 };
 
 /* DEC-124: GLideN64's per-axis tile mapping, as the reference build runs it
@@ -126,7 +130,10 @@ float wrap_axis(float t, float lo, float hi, float doClamp, float doMirror, floa
 
 // flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2
 // (BT_CC_CUSTOM only; the named combiners spell their cycle 2 out directly),
-// 8 = point-filtered CI draw (RDP G_TF_POINT), so CI stays nearest.
+// 8 = point-filtered CI draw (RDP G_TF_POINT), so CI stays nearest,
+// 16 = tex1 is the TEXEL1 tile (DEC-132), mapped through fs_g/fs_h/fs_i,
+// 32 = compute LOD_FRACTION per pixel (fs_j), 64 = G_TL_LOD: pick
+// TEXEL0/TEXEL1 by LOD from tex0 and tex1's mip levels.
 // BT_CC_CUSTOM mux fields are packed two per float: value = lo + hi * 64,
 // decoded on the CPU from the raw G_SETCOMBINE words.
 
@@ -141,6 +148,9 @@ layout(binding=2) uniform sampler smp_point;    // palette lookup (nearest, clam
  * the tile showed the edge row over its whole surface (cap_1134 seq 1872,
  * T = 73.5..88 on a 64-row texture: every texel clamped to row 63). */
 layout(binding=3) uniform sampler smp_index;    // CI index texels (nearest, material wrap)
+/* DEC-132: the TEXEL1 tile's own wrap (its cms/cmt), when flags bit 16 says
+ * tex1 is a tile of its own. */
+layout(binding=4) uniform sampler smp_tex1;
 
 in vec4 v_rgba;
 in vec2 v_uv;
@@ -277,7 +287,25 @@ void main() {
     vec4 t0 = ci != 0
         ? texture(sampler2D(tex0, smp_index), uv)
         : texture(sampler2D(tex0, smp_linear), uv);
-    vec4 t1 = texture(sampler2D(tex1, smp_linear), uv);
+    vec4 t1;
+    vec2 uv1 = uv;
+    float lodF = v_lodFrac;
+    if ((flags & 16) != 0) {
+        /* DEC-132: GLideN64 textureEngine1: tile-1 texels = texCoord *
+         * shiftScale1 - offset1, then clampWrapMirror with tile 1's own
+         * enables (glsl_CombinerProgramBuilderAccurate.cpp:1115-1172). The
+         * clamp keeps the coordinate inside 0..size-1 (span = size - 1). */
+        vec2 l1 = v_uv * fs_g.xy + fs_g.zw;
+        float m1s = fs_h.z > 0.5 ? fs_h.z : 0.0;
+        float m1t = fs_h.w > 0.5 ? fs_h.w : 0.0;
+        l1.x = wrap_axis(l1.x, 0.0, fs_h.x - 1.0, fs_i.x, fs_i.z, m1s);
+        l1.y = wrap_axis(l1.y, 0.0, fs_h.y - 1.0, fs_i.y, fs_i.w, m1t);
+        /* Same texel convention as tex0 (uv = texel / size). */
+        uv1 = l1 / fs_h.xy;
+        t1 = textureLod(sampler2D(tex1, smp_tex1), uv1, 0.0);
+    } else {
+        t1 = texture(sampler2D(tex1, smp_linear), uv);
+    }
 
     /* CI palette lookup: tex0 holds 8-bit indices, pal is a 256x1 RGBA8
      * palette. Applies before the combiner, so any combiner can be a CI one.
@@ -294,13 +322,37 @@ void main() {
         }
     }
 
+    /* DEC-132: GLideN64 mipmap() with G_TD_CLAMP
+     * (glsl_CombinerProgramBuilderAccurate.cpp:738-790): lod is the larger
+     * screen-space texel rate in N64 pixels, clamped to [1, 2^maxTile - 1/32];
+     * lod_tile = floor(log2(lod)); G_TL_LOD reads TEXEL0 from tile lod_tile
+     * and TEXEL1 from lod_tile + 1 (tile n > 0 is tex1 mip level n - 1);
+     * LOD_FRACTION = lod / 2^lod_tile - 1. */
+    if ((flags & 32) != 0) {
+        vec2 tc = v_uv * fs_j.xy;
+        vec2 ddx = abs(dFdx(tc)) * fs_j.z;
+        vec2 ddy = abs(dFdy(tc)) * fs_j.z;
+        float lod = max(max(ddx.x, ddx.y), max(ddy.x, ddy.y));
+        int maxTile = min(7, int(fs_j.w + 0.5));
+        float maxLod = exp2(float(maxTile)) - 1.0 / 32.0;
+        float lodc = min(max(lod, 1.0), maxLod);
+        int lodTile = clamp(int(log2(lodc)), 0, maxTile);
+        lodF = clamp(lodc / exp2(float(lodTile)) - 1.0, -1.0, 1.0);
+        if ((flags & 64) != 0 && (flags & 16) != 0) {
+            if (lodTile > 0) {
+                t0 = textureLod(sampler2D(tex1, smp_tex1), uv1, float(lodTile - 1));
+            }
+            t1 = textureLod(sampler2D(tex1, smp_tex1), uv1, float(lodTile));
+        }
+    }
+
     Ctx x;
     x.prim = prim;
     x.env = env;
     x.shade = v_rgba;
     x.t0 = t0;
     x.t1 = t1;
-    x.lod = v_lodFrac;
+    x.lod = lodF;
     x.comb = vec3(0.0);
     x.combA = 0.0;
 
@@ -327,7 +379,7 @@ void main() {
         aTest = (mode == CC_SHADE_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a;
         a = aTest * env.a;
     } else if (mode == CC_MIP_LERP || mode == CC_MIP_LERP_PRIM_A) {
-        c = mix(t0.rgb, t1.rgb, v_lodFrac) * v_rgba.rgb;
+        c = mix(t0.rgb, t1.rgb, lodF) * v_rgba.rgb;
         aTest = t0.a * ((mode == CC_MIP_LERP_PRIM_A) ? prim.a : v_rgba.a);
         a = aTest * env.a;
     } else if (mode == CC_TEX1_PRIM_LERP) {

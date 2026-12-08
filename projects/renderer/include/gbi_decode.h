@@ -85,7 +85,39 @@ typedef struct {               /* material state at the time of a draw */
      * 169-173); the default is 0.0 (gDPInfo zero-init). It is the fragment depth
      * when othermodeL bit 2 (G_MDSFT_ZSRCSEL) selects G_ZS_PRIM. */
     float primDepth;
+    /* DEC-132: which RDRAM image each TMEM range holds. texImageAddr[] keeps
+     * one address per LOAD tile, so two loads through tile 7 (the game loads
+     * a glyph and its colour gradient that way) leave only the last one, and
+     * a tile+1 the combiner reads as TEXEL1 cannot find its data. Each
+     * G_LOADBLOCK / G_LOADTILE records the words it writes here (a newer load
+     * drops every older record it overlaps; G_LOADTLUT drops them too), the
+     * way GLideN64 reads tile+1 straight out of TMEM (gSP.textureTile[1] =
+     * &gDP.tiles[(tile + 1) & 7], gSP.cpp:1807-1808, gDP.cpp:900).
+     * gbi_tmem_source() resolves a tile through it. */
+    struct {
+        uint32_t addr, phys;       /* SETTIMG address (raw / segment-resolved) */
+        uint16_t tmem, words;      /* TMEM range written, in 64-bit words */
+        uint16_t uls, ult;         /* the load's origin (10.2 texels) */
+        uint16_t imageWidth;       /* SETTIMG width in texels */
+        uint8_t imageSize;         /* SETTIMG G_IM_SIZ_* */
+        uint8_t kind;              /* 1 G_LOADBLOCK, 2 G_LOADTILE, 0 unused */
+        uint8_t line;              /* the load tile's line (words per row) */
+    } tmemLoad[8];
 } GbiState;
+
+/* DEC-132: where tile t's texels come from, by TMEM address (see
+ * GbiState.tmemLoad). Returns 1 and fills *phys (the RDRAM address of the
+ * tile's first texel, segment-resolved), *raw (the same before segment
+ * resolution) and *rowBytes (RDRAM bytes from one texel row to the next; 0 =
+ * packed rows of the tile's width) when a recorded load covers the tile's
+ * tmem; 0 when none does. A G_LOADBLOCK writes TMEM linearly, so a tile at
+ * tmem T inside it starts (T - load tmem) * 8 bytes after the load's image
+ * address and its rows are line * 8 bytes apart (the game's mip template packs
+ * levels 1..4 into the 2-word rows of one 32x32 CI4 block). A G_LOADTILE
+ * copies one image row (SETTIMG width) per TMEM row (GLideN64 gDPLoadTile,
+ * gDP.cpp:552-583). */
+int gbi_tmem_source(const GbiState *st, int t, uint32_t *phys, uint32_t *raw,
+                    int *rowBytes);
 
 /* DEC-96: N64 texture-coordinate generation (G_TEXTURE_GEN), following
  * GLideN64 gSPProcessVertex (src/gSP.cpp:888-916): the normal dotted with

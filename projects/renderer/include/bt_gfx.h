@@ -78,6 +78,26 @@ typedef struct {
      * from wrapS and used it for both axes, so T followed S. */
     float texWindow[4];
     uint8_t uvClamp[2], uvMirror[2], uvMask[2];
+    /* DEC-132: the TEXEL1 tile's own coordinate mapping, used when tex1.id is
+     * set. GLideN64 gives each tile its own offset, shift scale and
+     * clamp/wrap/mirror (UTextureEngine,
+     * glsl_CombinerProgramUniformFactoryAccurate.cpp:192-330, applied per
+     * tile in glsl_CombinerProgramBuilderAccurate.cpp:1115-1172):
+     *   local1 = v_uv * tex1Scale + tex1Offset   (tile-1 texels, from uls1)
+     *   local1 = clampWrapMirror(local1)         (tex1Clamp/Mirror/Mask)
+     *   uv1    = local1 / tex1Size
+     * v_uv * size0 is the draw's texel S/T, so tex1Scale = size0 * shift
+     * scale of tile 1 and tex1Offset = -uls1. tex1Mask 0 = no mask. */
+    float tex1Scale[2], tex1Offset[2];
+    int tex1Size[2];
+    uint8_t tex1Clamp[2], tex1Mirror[2], tex1Mask[2];
+    BtWrap tex1WrapS, tex1WrapT;
+    /* DEC-132: GLideN64 mipmap() (glsl_CombinerProgramBuilderAccurate.cpp
+     * :738-790). tex1Lod: the combiner reads LOD_FRACTION, so the fragment
+     * stage computes it from the screen-space texel rate; tex1TileLod: G_TL_LOD
+     * also picks TEXEL0/TEXEL1 by LOD from tex0 and tex1's mip levels (tex1
+     * level n is tile + 1 + n); tex1MaxTile: gSP.texture.level. */
+    uint8_t tex1Lod, tex1TileLod, tex1MaxTile;
 } BtMaterialDesc;
 
 typedef struct {               /* one vertex, host order */
