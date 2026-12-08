@@ -20,6 +20,10 @@ Module.preRun.push(function () {
   if (typeof process !== "undefined" && process.env.BT_PAD_SCRIPT) ENV.BT_PAD_SCRIPT = process.env.BT_PAD_SCRIPT;
   if (typeof process !== "undefined" && process.env.BT_RENDER) ENV.BT_RENDER = process.env.BT_RENDER;
   if (typeof process !== "undefined" && process.env.BT_SCALE) ENV.BT_SCALE = process.env.BT_SCALE;
+  if (typeof process !== "undefined" && process.env.BT_STALL_MS) ENV.BT_STALL_MS = process.env.BT_STALL_MS;
+  if (typeof process !== "undefined" && process.env.BT_SPIN_YIELD) ENV.BT_SPIN_YIELD = process.env.BT_SPIN_YIELD;
+  if (typeof process !== "undefined" && process.env.BT_SPIN_DIAG) ENV.BT_SPIN_DIAG = process.env.BT_SPIN_DIAG;
+  if (typeof process !== "undefined" && process.env.BT_SLOW_CALL_MS) ENV.BT_SLOW_CALL_MS = process.env.BT_SLOW_CALL_MS;
   // DEC-112: the phase B group list (phaseb.cpp reads it once at startup).
   if (typeof process !== "undefined" && process.env.BT_PHASEB) ENV.BT_PHASEB = process.env.BT_PHASEB;
   // DEC-115: a replacement texture pack, mounted like /rom so the renderer can

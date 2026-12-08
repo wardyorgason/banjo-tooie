@@ -193,6 +193,8 @@ target_link_options(bt PRIVATE
     -sMAX_WEBGL_VERSION=2
     -sFULL_ES3=1
     -sGL_ENABLE_GET_PROC_ADDRESS=1
+    # stubs.cpp: osGetCount busy-waits let other game threads run.
+    -Wl,--wrap=osGetCount_recomp
     -lnodefs.js
     --pre-js "${CMAKE_CURRENT_SOURCE_DIR}/pre.js"
 )
@@ -268,6 +270,8 @@ target_link_options(bt_web PRIVATE
     -sDISABLE_EXCEPTION_CATCHING=0
     -sASSERTIONS=1
     -sENVIRONMENT=web,worker
+    # stubs.cpp: osGetCount busy-waits let other game threads run.
+    -Wl,--wrap=osGetCount_recomp
     -sMIN_WEBGL_VERSION=2
     -sMAX_WEBGL_VERSION=2
     -sFULL_ES3=1

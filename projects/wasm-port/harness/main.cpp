@@ -19,6 +19,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <filesystem>
+#include <thread>
 
 #include "ultramodern/ultra64.h"
 #include "ultramodern/ultramodern.hpp"
@@ -533,7 +534,49 @@ static void write_wav(const char* path) {
     printf("[audio-probe] wrote %s: %u frames at %u Hz\n", path, (unsigned)(wav_samples.size() / 2), (unsigned)wav_rate);
 }
 
+// Node stall watchdog (BT_STALL_MS=<ms>): reports each gap between audio
+// buffers longer than the limit, with a profile of the game threads during the
+// gap when the build has BT_TRACE.
+extern "C" void bt_trace_profile_sample(void);
+extern "C" void bt_trace_profile_flush(void);
+static std::atomic<double> stall_last_audio_ms{ 0.0 };
+static double stall_now_ms() {
+    using clock = std::chrono::steady_clock;
+    return std::chrono::duration<double, std::milli>(clock::now().time_since_epoch()).count();
+}
+static void stall_watchdog_start() {
+    const char* s = getenv("BT_STALL_MS");
+    if (s == nullptr) return;
+    const double limit = atof(s);
+    static double t0 = stall_now_ms();
+    std::thread([limit] {
+        bool stalled = false;
+        for (;;) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            const double last = stall_last_audio_ms.load();
+            if (last == 0.0) continue;
+            const double gap = stall_now_ms() - last;
+            if (gap > limit) {
+                stalled = true;
+                bt_trace_profile_sample();
+            } else if (stalled) {
+                stalled = false;
+                printf("[stall] audio gap ended at t=%.3f s\n", (stall_now_ms() - t0) / 1000.0);
+                bt_trace_profile_flush();
+            }
+        }
+    }).detach();
+}
+
 static void queue_samples(int16_t* samples, size_t sample_count) {
+    {
+        const double now = stall_now_ms();
+        const double last = stall_last_audio_ms.exchange(now);
+        static const double limit = getenv("BT_STALL_MS") ? atof(getenv("BT_STALL_MS")) : 1e30;
+        if (last != 0.0 && now - last > limit) {
+            printf("[stall] audio gap %.0f ms\n", now - last);
+        }
+    }
     audio_sample_count += sample_count;
     // Same order as btweb::queue_samples: each 32-bit frame reads back as (R, L).
     const char* wav_path = getenv("BT_WAV_PATH");
@@ -956,6 +999,9 @@ int main(int argc, char** argv) {
     config.error_handling_callbacks = error_handling_callbacks;
     config.threads_callbacks = threads_callbacks;
 
+#ifndef BT_WEB
+    stall_watchdog_start();
+#endif
     recomp::start(config);
 
     printf("bt-wasm: recomp::start returned: %" PRIu64 " display lists, %" PRIu64 " VI frames\n",
