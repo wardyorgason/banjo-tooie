@@ -25,6 +25,7 @@
 #ifndef BTREND_CAP_MATRIX_H
 #define BTREND_CAP_MATRIX_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /* The largest magnitude an entry may hold; cap_camera_build targets half the
@@ -48,5 +49,14 @@ void cap_matrix_decode(const uint8_t buf[64], float out[16]);
  * unchanged by the scale. Returns s (1.0 when no scaling was needed). */
 float cap_camera_build(const float bbMin[3], const float bbMax[3],
                        int viewW, int viewH, float P[16], float MV[16]);
+
+/* DEC-129: the box cap_camera_build frames, over every corner of every
+ * triangle: corner j of triangle i is the int16_t[3] at byte offset
+ * i*triStride + j*vtxStride from pos. An axis with no vertex
+ * gets -1..1. (bt_view's capture used tris[i].v[k].pos[k], which took axis k
+ * from corner k only, so 2361, 2542 and 7569 were framed on a box a few
+ * units wide and both replays clipped the model away.) */
+void cap_bbox(const int16_t *pos, int triCount, size_t triStride, size_t vtxStride,
+              float bbMin[3], float bbMax[3]);
 
 #endif /* BTREND_CAP_MATRIX_H */

@@ -354,6 +354,43 @@ static void test_z_compare_gate(void)
           "FILL cycle runs no depth test (cycleType > G_CYC_2CYCLE)");
 }
 
+/* DEC-129: the depth compare function follows GLideN64's _updateDepthCompare
+ * (GraphicsDrawer.cpp:118-138): ZMODE_OPA and ZMODE_XLU test LESS, ZMODE_INTER
+ * and ZMODE_DEC test LEQUAL. Model 1819's two-sided billboard draws its front
+ * and then its back face over the same three vertices with 0x0C184270
+ * (ZMODE_OPA); with LEQUAL the darker back face won. */
+static void test_z_less(void)
+{
+    BtMatKey k;
+    BtMaterialDesc d;
+    BtTex noTex = { 0 };
+
+    memset(&k, 0, sizeof(k));
+    k.omH = 0x00100000u;
+    k.geomode = 0x00200005u;         /* 1819: G_ZBUFFER|G_SHADE|G_CLIPPING */
+    k.omL = 0x0C184270u;             /* 1819: ZMODE_OPA, Z_CMP|Z_UPD, FORCE_BL */
+    check(material_z_less(&k) == 1, "ZMODE_OPA tests LESS (1819)");
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.zTest == 1 && d.zLess == 1, "1819 builds zTest=1 zLess=1");
+
+    k.omL = (0x0C184270u & ~0x00000C00u) | 0x00000800u;   /* ZMODE_XLU */
+    check(material_z_less(&k) == 1, "ZMODE_XLU tests LESS");
+    k.omL = (0x0C184270u & ~0x00000C00u) | 0x00000400u;   /* ZMODE_INTER */
+    check(material_z_less(&k) == 0, "ZMODE_INTER tests LEQUAL");
+    k.omL = 0x0C184270u | 0x00000C00u;                    /* ZMODE_DEC */
+    check(material_z_less(&k) == 0, "ZMODE_DEC tests LEQUAL");
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.zLess == 0, "a decal builds zLess=0");
+
+    k.omL = 0x0C184270u | 0x00000004u;                    /* G_ZS_PRIM */
+    k.primDepth = 1.0f;
+    check(material_z_less(&k) == 0, "ZS_PRIM at depth 1.0 tests LEQUAL (\"Max\")");
+    k.primDepth = 0.5f;
+    check(material_z_less(&k) == 1, "ZS_PRIM below 1.0 tests LESS");
+}
+
 /* DEC-125: the fading N64 logo draws with othermodeL 0x0C1841F8 (FORCE_BL,
  * IM_RD, Z_CMP|Z_UPD, AA, cycle 2 = IN*A + MEM*(1-A)) and G_ZBUFFER set.
  * GLideN64 writes depth for it (GraphicsDrawer.cpp:106-109: depth mask =
@@ -402,6 +439,7 @@ int main(void)
     test_texture_segments();
     test_cvg_alpha_cutout();
     test_z_compare_gate();
+    test_z_less();
     test_xlu_depth_update();
 
     printf("%s: %d check(s), %d failure(s)\n",

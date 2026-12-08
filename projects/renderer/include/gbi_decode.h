@@ -185,4 +185,15 @@ const float *gbi_modelview(const GbiDecoder *d);
 const float *gbi_matrix(const GbiDecoder *d, int index);
 const float *gbi_projection(const GbiDecoder *d);
 
+/* DEC-129: the corner (0-2) a triangle is drawn from: its lowest vertex by
+ * object x, then y, then z, then matrix index. The same three vertices in any
+ * order start at the same one, so a face drawn twice (the front and back of a
+ * two-sided billboard, 1819 and 1946) gets bit-identical depth both times and
+ * the second draw fails a strict depth test everywhere. The RSP gets the same
+ * effect by sorting each triangle's vertices by y before the RDP edge setup;
+ * the RDP's ZMODE_OPA and ZMODE_XLU compares are strict (sz < oz) on a fully
+ * covered pixel (angrylion n64video/rdp/zbuffer.c, z_compare). Rotating keeps
+ * the winding. */
+int gbi_tri_first_corner(const GbiVtx v[3]);
+
 #endif /* BTREND_GBI_DECODE_H */

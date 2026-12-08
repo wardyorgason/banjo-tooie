@@ -50,6 +50,27 @@ static void on_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
 
 static uint8_t ram[0x1000];
 
+/* DEC-129: the viewer keeps the vertex alpha (1859's beam tip 0x00, lamp
+ * 0x99), lit or not. */
+static void test_mesh_vertex(void)
+{
+    GbiVtx gv;
+    BtVertex v;
+
+    memset(&gv, 0, sizeof(gv));
+    gv.pos[0] = 43; gv.pos[1] = 25; gv.pos[2] = 74;
+    gv.st[0] = 2016; gv.st[1] = 1570;
+    gv.rgba[0] = 0xFF; gv.rgba[1] = 0xFF; gv.rgba[2] = 0xFF; gv.rgba[3] = 0x00;
+    vs_mesh_vertex(&gv, 0, &v);
+    check(v.rgbaOrNormal[3] == 0x00, "an unlit vertex keeps alpha 0x00 (1859 beam tip)");
+    check(v.pos[0] == 43 && v.uv[1] == 1570 && v.rgbaOrNormal[0] == 0xFF,
+          "position, st and colour are copied");
+    gv.rgba[0] = 0x10; gv.rgba[3] = 0x99;
+    vs_mesh_vertex(&gv, 1, &v);
+    check(v.rgbaOrNormal[3] == 0x99 && v.rgbaOrNormal[0] == 255,
+          "a lit vertex is white with its own alpha 0x99");
+}
+
 int main(void)
 {
     GbiDecoder *dec = gbi_create();
@@ -59,6 +80,7 @@ int main(void)
     size_t n;
 
     printf("test_view_state:\n");
+    test_mesh_vertex();
     memset(ram, 0, sizeof(ram));
     n = vs_seed_dl(ram + 0x100, 64);
     check(n > 0 && n <= 64, "preamble fits the viewer's 64-byte seed slot");

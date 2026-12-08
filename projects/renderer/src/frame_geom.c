@@ -558,6 +558,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx vin[3], const GbiState *st, BtMate
                     const int texSize[2])
 {
     GbiVtx v[3];
+    int corner[3];
     const float *vtxModelview[3];
     float model[16];
     uint8_t prim[4], env[4];
@@ -574,7 +575,23 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx vin[3], const GbiState *st, BtMate
     if (!f || !st || !vin) {
         return;
     }
-    memcpy(v, vin, sizeof(v));
+    /* DEC-129: start the triangle at its lowest vertex (x, then y, then z),
+     * keeping the winding. A face drawn twice over the same three vertices in
+     * another order (the front and back face of a two-sided billboard, model
+     * 1819) then reaches the rasteriser with the same first vertex, so both
+     * draws interpolate a bit-identical depth plane and the second one fails
+     * GLideN64's GL_LESS test everywhere, as on side A. In any other order the
+     * plane setup rounds differently per triangle and the back face won on
+     * half the quad. corner[] keeps each vertex's original slot for the
+     * per-corner ambient choice in frame_geom_light_rgb. */
+    {
+        int rot = gbi_tri_first_corner(vin);
+
+        for (i = 0; i < 3; i++) {
+            v[i] = vin[(i + rot) % 3];
+            corner[i] = (i + rot) % 3;
+        }
+    }
     /* DEC-126 trace (BT_COLOR_TRACE): the colours this triangle draws with. */
     {
         static int colTrace = -1;
@@ -725,7 +742,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx vin[3], const GbiState *st, BtMate
             gbi_texgen_st(st, mv, &v[i], o->uv);
         }
         if (st->geometryMode & G_LIGHTING) {
-            frame_geom_light_rgb(st, &v[i], i,
+            frame_geom_light_rgb(st, &v[i], corner[i],
                                  vtxModelview[i] ? vtxModelview[i] : lightModelview,
                                  o->rgbaOrNormal);
         } else {

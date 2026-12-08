@@ -169,6 +169,7 @@ typedef struct {
     int zTest, zWrite;      /* cull: 0 none, 1 front, 2 back (guess, see report) */
     int cull;
     int decal;              /* 1 = ZMODE_DEC: polygon offset, depth test LEQUAL */
+    int zLess;              /* DEC-129: 1 = depth test LESS (ZMODE_OPA/XLU) */
 } PipKey;
 
 /* ------------------------------------------------------------ frame state --- */
@@ -648,7 +649,8 @@ static sg_pipeline makePipeline(const PipKey *k) {
     d.color_count = 1;
     d.colors[0].pixel_format = SG_PIXELFORMAT_RGBA8;
     d.depth.pixel_format = SG_PIXELFORMAT_DEPTH;
-    d.depth.compare = k->zTest ? SG_COMPAREFUNC_LESS_EQUAL : SG_COMPAREFUNC_ALWAYS;
+    d.depth.compare = !k->zTest ? SG_COMPAREFUNC_ALWAYS
+                    : k->zLess ? SG_COMPAREFUNC_LESS : SG_COMPAREFUNC_LESS_EQUAL;
     d.depth.write_enabled = k->zWrite != 0;
     if (k->decal) {
         /* N64 ZMODE_DEC: test the depth buffer with LEQUAL and pull the polygon
@@ -700,7 +702,8 @@ static sg_pipeline pipelineFor(const PipKey *k) {
             G.pipKeys[i].zTest == k->zTest &&
             G.pipKeys[i].zWrite == k->zWrite &&
             G.pipKeys[i].cull == k->cull &&
-            G.pipKeys[i].decal == k->decal) {
+            G.pipKeys[i].decal == k->decal &&
+            G.pipKeys[i].zLess == k->zLess) {
             return G.pips[i];
         }
     }
@@ -2208,6 +2211,7 @@ static void replay(void) {
         key.zWrite = m->zWrite;
         key.cull = m->cull;
         key.decal = (m->blend == BT_BLEND_DECAL || m->zDecal) ? 1 : 0;
+        key.zLess = (!key.decal && m->zLess) ? 1 : 0;
         pip = pipelineFor(&key);
         if (!pip.id) {
             continue;

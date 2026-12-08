@@ -77,3 +77,27 @@ size_t vs_render_modes(const uint8_t *rom, size_t romSize,
     memcpy(out, rom + off, VS_RM_BLOCK_SIZE);
     return VS_RM_BLOCK_SIZE;
 }
+
+void vs_mesh_vertex(const GbiVtx *gv, int lit, BtVertex *out)
+{
+    memset(out, 0, sizeof(*out));
+    out->pos[0] = gv->pos[0];
+    out->pos[1] = gv->pos[1];
+    out->pos[2] = gv->pos[2];
+    out->uv[0] = gv->st[0];
+    out->uv[1] = gv->st[1];
+    if (lit) {
+        out->rgbaOrNormal[0] = 255;
+        out->rgbaOrNormal[1] = 255;
+        out->rgbaOrNormal[2] = 255;
+    } else {
+        out->rgbaOrNormal[0] = gv->rgba[0];
+        out->rgbaOrNormal[1] = gv->rgba[1];
+        out->rgbaOrNormal[2] = gv->rgba[2];
+    }
+    /* It was forced to 255, so 1859's and 1860's light beams (shade alpha
+     * 0x00 at the tips, 0x99 at the lamp; combiner alpha TEX0 * SHADE * ENV)
+     * drew as solid white blades in the viewer while the frame path faded
+     * them as GLideN64 does. */
+    out->rgbaOrNormal[3] = gv->rgba[3];
+}

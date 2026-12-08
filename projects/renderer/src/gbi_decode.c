@@ -559,3 +559,28 @@ void gbi_texgen_st(const GbiState *st, const float *modelview,
         out[k] = (int16_t)lrintf(val);
     }
 }
+
+/* DEC-129: see gbi_decode.h. */
+static int vtx_less(const GbiVtx *a, const GbiVtx *b)
+{
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        if (a->pos[k] != b->pos[k]) {
+            return a->pos[k] < b->pos[k];
+        }
+    }
+    return a->mtx < b->mtx;
+}
+
+int gbi_tri_first_corner(const GbiVtx v[3])
+{
+    int best = 0, i;
+
+    for (i = 1; i < 3; i++) {
+        if (vtx_less(&v[i], &v[best])) {
+            best = i;
+        }
+    }
+    return best;
+}

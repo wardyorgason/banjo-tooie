@@ -161,4 +161,15 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
     check(r==0&&tris==1&&receivedState.primDepth==0.5f,"DEC-125 G_SETPRIMDEPTH z=0x4000 decodes as 0.5");
     tris=0;gbi_reset_task(d);r=gbi_run(d,&m,256,&cb);
     check(r==0&&tris==1&&receivedState.primDepth==0.5f,"DEC-125 primDepth survives gbi_reset_task (gDP state)");
+    /* DEC-129: 1819's / 1946's front and back face: the same three vertices,
+     * the back face in reverse order. Both start at the same (lowest) vertex,
+     * and every rotation of a triangle picks the same vertex. */
+    {GbiVtx f[3],b[3];int i,k,j;memset(f,0,sizeof f);memset(b,0,sizeof b);
+     f[0].pos[0]=-163;f[0].pos[1]=-80;f[1].pos[0]=77;f[1].pos[1]=-80;f[2].pos[0]=77;f[2].pos[1]=160;
+     b[0]=f[0];b[1]=f[2];b[2]=f[1];
+     check(gbi_tri_first_corner(f)==0&&gbi_tri_first_corner(b)==0,"DEC-129 a face and its reverse start at the same vertex");
+     for(i=0;i<3;i++){GbiVtx r3[3];for(k=0;k<3;k++)r3[k]=b[(k+i)%3];j=gbi_tri_first_corner(r3);
+      check(r3[j].pos[0]==-163&&r3[j].pos[1]==-80,"DEC-129 every rotation starts at the lowest vertex");}
+     f[1].pos[0]=-163;f[1].pos[1]=-80;f[1].pos[2]=-5;   /* tie on x and y: z decides */
+     check(gbi_tri_first_corner(f)==1,"DEC-129 a tie on x and y goes to the lower z");}
     gbi_destroy(d);if(failures){fprintf(stderr,"%d tests failed\n",failures);return 1;}puts("test_gbi: all checks passed");return 0;}

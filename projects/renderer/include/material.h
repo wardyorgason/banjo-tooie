@@ -271,6 +271,11 @@ int material_render_class(const BtMatKey *k, int *alphaRef, int *blender);
  * derives zTest/zWrite from this. */
 int material_z_compare(const BtMatKey *k);
 
+/* DEC-129: 1 when the depth test is GL_LESS (ZMODE_OPA/XLU), 0 for GL_LEQUAL
+ * (ZMODE_INTER/DEC, or G_ZS_PRIM at prim depth 1.0), as GLideN64's
+ * _updateDepthCompare (GraphicsDrawer.cpp:118-138). */
+int material_z_less(const BtMatKey *k);
+
 /* Fill a BtMaterialDesc from a key and its decoded textures. */
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask);

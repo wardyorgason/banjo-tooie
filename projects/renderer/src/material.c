@@ -1456,6 +1456,32 @@ int material_z_compare(const BtMatKey *k)
     return (k->geomode & G_ZBUFFER) || (k->omL & OM_ZSRCSEL) ? 1 : 0;
 }
 
+/* DEC-129: the depth compare function, as GLideN64's _updateDepthCompare
+ * (GraphicsDrawer.cpp:118-138) picks it:
+ *
+ *   ZMODE_INTER, ZMODE_DEC        GL_LEQUAL
+ *   ZMODE_OPA, ZMODE_XLU          GL_LESS ("Infront"), except GL_LEQUAL
+ *                                 ("Max") when the depth source is G_ZS_PRIM
+ *                                 and the prim depth is exactly 1.0
+ *
+ * 1 = LESS. Only meaningful when material_z_compare() holds. */
+int material_z_less(const BtMatKey *k)
+{
+    unsigned zmode;
+
+    if (!k) {
+        return 0;
+    }
+    zmode = k->omL & OM_ZMODE_MASK;
+    if (zmode == 0x00000400u || zmode == OM_ZMODE_DEC) {
+        return 0;
+    }
+    if ((k->omL & OM_ZSRCSEL) && k->primDepth == 1.0f) {
+        return 0;
+    }
+    return 1;
+}
+
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask)
 {
@@ -1553,6 +1579,7 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
      * measured worse on every set (see BtMaterialDesc.pointFilter). */
     d->pointFilter = (uint8_t)(((k->omH >> 12) & 3u) == 0u ? 1 : 0);
     d->zDecal = (uint8_t)((k->omL & OM_ZMODE_MASK) == OM_ZMODE_DEC ? 1 : 0);
+    d->zLess = (uint8_t)material_z_less(k);
     /* DEC-124: per-axis window, clamp, mirror and mask, applied in the shader
      * in raw texel units (GLideN64 glsl_CombinerProgramBuilderFast.cpp:1290-1310). */
     material_tile_wrap(k, d->texWindow, d->uvClamp, d->uvMirror, d->uvMask);

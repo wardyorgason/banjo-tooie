@@ -220,6 +220,30 @@ int main(void)
         check(inside, "every bounding-box corner is inside the NDC depth range");
     }
 
+    /* 5. DEC-129: cap_bbox spans every corner of every triangle. The two
+     * triangles of model 2361 (x = 0, y -28..122, z -38..187): taking axis k
+     * from corner k only gave z = -38..-38. The records carry an extra field
+     * after the three corners, as bt_view's TriRec does. */
+    {
+        typedef struct { int16_t pos[3]; uint8_t pad[10]; } Vtx;
+        typedef struct { Vtx v[3]; int group; } Tri;
+        static const Tri tris[2] = {
+            { { { { 0, -28, 187 } }, { { 0, 122, 187 } }, { { 0, 122, -38 } } }, 0 },
+            { { { { 0, -28, -38 } }, { { 0, -28, 187 } }, { { 0, 122, -38 } } }, 0 },
+        };
+        float mn[3], mx[3];
+
+        cap_bbox(tris[0].v[0].pos, 2, sizeof(Tri), sizeof(Vtx), mn, mx);
+        printf("  bbox: (%g,%g,%g)-(%g,%g,%g)\n", (double)mn[0], (double)mn[1],
+               (double)mn[2], (double)mx[0], (double)mx[1], (double)mx[2]);
+        check(mn[0] == 0.0f && mx[0] == 0.0f, "cap_bbox: x spans 0..0");
+        check(mn[1] == -28.0f && mx[1] == 122.0f, "cap_bbox: y spans -28..122");
+        check(mn[2] == -38.0f && mx[2] == 187.0f,
+              "cap_bbox: z spans -38..187 (every corner, not corner k for axis k)");
+        cap_bbox(NULL, 0, sizeof(Tri), sizeof(Vtx), mn, mx);
+        check(mn[0] == -1.0f && mx[2] == 1.0f, "cap_bbox: no triangles gives -1..1");
+    }
+
     if (failures) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

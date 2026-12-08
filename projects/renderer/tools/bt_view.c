@@ -564,7 +564,7 @@ static void fill_group(BtMatGroup *g, const GbiState *st, GroupMat *gm)
 static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
 {
     Collect *c = (Collect *)user;
-    int i;
+    int i, rot;
 
     c->decoderTriangles++;
     if (c->triCount >= MAX_TRIANGLES) {
@@ -599,9 +599,13 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
         }
     }
     c->scene->groups[i].triCount++;
-    c->tris[c->triCount].v[0] = v[0];
-    c->tris[c->triCount].v[1] = v[1];
-    c->tris[c->triCount].v[2] = v[2];
+    /* DEC-129: store the triangle from its lowest vertex, as the frame path
+     * does (gbi_tri_first_corner), so a face drawn twice over the same three
+     * vertices in another order rasterises the same depth both times. */
+    rot = gbi_tri_first_corner(v);
+    c->tris[c->triCount].v[0] = v[rot];
+    c->tris[c->triCount].v[1] = v[(rot + 1) % 3];
+    c->tris[c->triCount].v[2] = v[(rot + 2) % 3];
     c->tris[c->triCount].group = i;
     /* DEC-96: G_TEXTURE_GEN (frame path: src/frame_geom.c) replaces the loaded
      * st with coordinates generated from the normal and the LookAt. This must
@@ -615,11 +619,12 @@ static void on_triangle(void *user, const GbiVtx v[3], const GbiState *st)
         int k;
 
         for (k = 0; k < 3; k++) {
+            const GbiVtx *src = &v[(rot + k) % 3];
             const float *mv = c->decoder ?
-                gbi_matrix_modelview(c->decoder, (int)v[k].mtx) : NULL;
+                gbi_matrix_modelview(c->decoder, (int)src->mtx) : NULL;
 
             if (!mv && c->decoder) mv = gbi_modelview(c->decoder);
-            gbi_texgen_st(st, mv, &v[k], c->tris[c->triCount].v[k].st);
+            gbi_texgen_st(st, mv, src, c->tris[c->triCount].v[k].st);
         }
     }
     c->triCount++;
@@ -1448,22 +1453,8 @@ static int build_resident(const MbModel *m, Scene *scene, Collect *col,
                 int vi;
                 const GbiVtx *gv = &t->v[k];
 
-                memset(&v, 0, sizeof(v));
-                v.pos[0] = gv->pos[0];
-                v.pos[1] = gv->pos[1];
-                v.pos[2] = gv->pos[2];
-                v.uv[0] = gv->st[0];
-                v.uv[1] = gv->st[1];
-                if (scene->groups[g].key.geomode & G_LIGHTING) {
-                    v.rgbaOrNormal[0] = 255;
-                    v.rgbaOrNormal[1] = 255;
-                    v.rgbaOrNormal[2] = 255;
-                } else {
-                    v.rgbaOrNormal[0] = gv->rgba[0];
-                    v.rgbaOrNormal[1] = gv->rgba[1];
-                    v.rgbaOrNormal[2] = gv->rgba[2];
-                }
-                v.rgbaOrNormal[3] = 255;
+                /* DEC-129: vertex alpha kept (vs_mesh_vertex). */
+                vs_mesh_vertex(gv, (scene->groups[g].key.geomode & G_LIGHTING) != 0, &v);
                 vi = mesh_add_vertex(&mb, &v);
                 if (vi < 0) {
                     snprintf(res->reason, sizeof(res->reason),
@@ -1945,11 +1936,9 @@ static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult
         v->pos[0] = in->position[0];
         v->pos[1] = in->position[1];
         v->pos[2] = in->position[2];
+        /* DEC-129: keep the stored vertex alpha, as the gbi path now does
+         * (vs_mesh_vertex), so the two paths shade identically. */
         memcpy(v->rgbaOrNormal, in->rgbaOrNormal, 4);
-        /* The gbi path forces vertex alpha to 255 (the game writes the drawn
-         * alpha at run time and the stored alpha is not it; see build_resident
-         * above). Do the same here so the two paths shade identically. */
-        v->rgbaOrNormal[3] = 255;
         for (g = 0; g < 3; g++) {
             if (v->pos[g] < r.bbMin[g]) r.bbMin[g] = (float)v->pos[g];
             if (v->pos[g] > r.bbMax[g]) r.bbMax[g] = (float)v->pos[g];
@@ -2516,7 +2505,6 @@ static int capture_model(BtAssetRom *rom, int id, const char *capRoot,
     DlList *dls = NULL;
     MbVisitor vis;
     float bbMin[3], bbMax[3];
-    int i, k;
     int rc;
 
     dls = (DlList *)calloc(1, sizeof(DlList));
@@ -2532,20 +2520,9 @@ static int capture_model(BtAssetRom *rom, int id, const char *capRoot,
         free(dls);
         return -1;
     }
-    for (k = 0; k < 3; k++) {
-        bbMin[k] = 1e30f;
-        bbMax[k] = -1e30f;
-    }
-    for (i = 0; i < triCount; i++) {
-        for (k = 0; k < 3; k++) {
-            float v = (float)tris[i].v[k].pos[k];
-            if (v < bbMin[k]) bbMin[k] = v;
-            if (v > bbMax[k]) bbMax[k] = v;
-        }
-    }
-    for (k = 0; k < 3; k++) {
-        if (bbMin[k] > bbMax[k]) { bbMin[k] = -1.0f; bbMax[k] = 1.0f; }
-    }
+    /* DEC-129: every corner of every triangle (cap_bbox). */
+    cap_bbox(triCount > 0 ? tris[0].v[0].pos : NULL, triCount, sizeof(TriRec),
+             sizeof(GbiVtx), bbMin, bbMax);
     rc = capture_one(rom, id, capRoot, bbMin, bbMax, dls, model, err, errlen);
     free(dls);
     return rc;

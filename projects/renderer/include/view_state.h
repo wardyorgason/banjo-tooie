@@ -14,6 +14,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "bt_gfx.h"
+#include "gbi_decode.h"
+
 /* The ROM is mapped 1:1 to KSEG0 for core2's data: ROM offset = RAM address
  * - VS_ROM_BASE (D_8011B9B0 is at ROM 0x1EF52A0 in asm/data/core2/
  * 1EF5290.data.s). bt_view's MIP_ROM_BASE is the same value. */
@@ -41,5 +44,11 @@ size_t vs_seed_dl(uint8_t *out, size_t cap);
  * G_SETOTHERMODE_L (not this ROM). */
 size_t vs_render_modes(const uint8_t *rom, size_t romSize,
                        uint8_t *out, size_t cap);
+
+/* DEC-129: the viewer's mesh vertex for a decoded one: position, raw st, the
+ * vertex colour (white when lit: the rgb bytes are a normal then) and the
+ * vertex alpha in both cases, as F3DEX2 keeps the loaded alpha after
+ * lighting. */
+void vs_mesh_vertex(const GbiVtx *gv, int lit, BtVertex *out);
 
 #endif

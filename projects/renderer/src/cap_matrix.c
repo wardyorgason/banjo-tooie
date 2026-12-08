@@ -158,6 +158,35 @@ static float choose_scale(const float P[16], const float MV[16])
     return 1.0f;
 }
 
+void cap_bbox(const int16_t *pos, int triCount, size_t triStride, size_t vtxStride,
+              float bbMin[3], float bbMax[3])
+{
+    int i, k;
+
+    for (k = 0; k < 3; k++) {
+        bbMin[k] = 1e30f;
+        bbMax[k] = -1e30f;
+    }
+    for (i = 0; i < triCount * 3; i++) {
+        const int16_t *p = (const int16_t *)((const uint8_t *)pos +
+                                             (size_t)(i / 3) * triStride +
+                                             (size_t)(i % 3) * vtxStride);
+
+        for (k = 0; k < 3; k++) {
+            float v = (float)p[k];
+
+            if (v < bbMin[k]) bbMin[k] = v;
+            if (v > bbMax[k]) bbMax[k] = v;
+        }
+    }
+    for (k = 0; k < 3; k++) {
+        if (bbMin[k] > bbMax[k]) {
+            bbMin[k] = -1.0f;
+            bbMax[k] = 1.0f;
+        }
+    }
+}
+
 float cap_camera_build(const float bbMin[3], const float bbMax[3],
                        int viewW, int viewH, float P[16], float MV[16])
 {

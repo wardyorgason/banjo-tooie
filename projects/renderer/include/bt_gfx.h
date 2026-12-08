@@ -58,6 +58,13 @@ typedef struct {
      * bias: the decal z-fought the face it lies on (model 1893). GLideN64
      * applies the polygon offset for ZMODE_DEC in every blend mode. */
     uint8_t zDecal;
+    /* DEC-129: depth test LESS instead of LEQUAL. GLideN64 compares
+     * ZMODE_OPA and ZMODE_XLU with GL_LESS ("Infront") and only ZMODE_INTER
+     * and ZMODE_DEC with GL_LEQUAL (GraphicsDrawer.cpp:118-138). A face drawn
+     * twice at the same depth (a two-sided billboard: front and back face
+     * share their vertices, model 1819) keeps its first draw there; with
+     * LEQUAL the second, darker face replaced it. 0 keeps LEQUAL. */
+    uint8_t zLess;
     float uvScale[2], uvOffset[2];
     /* DEC-107: the N64 tile's texel size (0 = derive from the texture, as
      * before). A replacement texture from a pack is larger than its tile, and
