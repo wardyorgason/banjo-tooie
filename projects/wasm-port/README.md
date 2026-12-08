@@ -160,6 +160,15 @@ totals line:
 
 Without a pack, neither line appears and the run is as it was before.
 
+## Converted-model pack (phase C)
+
+`?phasec=1` loads the converted-model pack from the site folder `meshpack/`.
+`tools/meshpack_manifest.py <dir>` writes the pack's `manifest.json` from its
+`.btm` files. The page fetches the manifest and its files, writes them into
+MEMFS at `/meshpack`, and passes `--phasec` and `--meshpack=/meshpack`. A
+missing pack or a fetch error logs one `[page] meshpack:` warning, and the
+game starts without the pack and without `--phasec`.
+
 ## Server log (DEC-120)
 
 The page sends its log to the server that serves it (port 8082). Ward does not

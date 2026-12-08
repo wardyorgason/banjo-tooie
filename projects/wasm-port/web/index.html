@@ -312,6 +312,10 @@ self.onmessage = function (e) {
   //   ?texpack=packs/test   a replacement texture pack (DEC-115) at that
   //   site-relative path; fetched into MEMFS at /texpack before the game starts
   var texpackParam = params.get('texpack');
+  //   ?phasec=1             load the converted-model pack from the site folder
+  //   meshpack/ (phase C, RENDERER-PHASEC.md); fetched into MEMFS at
+  //   /meshpack before the game starts, with the --phasec and --meshpack args
+  var phasecParam = params.get('phasec');
   //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
   //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
   //   every VI / VI origin change (default) / color image change; depth to RDRAM off/VRAM/software)
@@ -564,13 +568,22 @@ self.onmessage = function (e) {
   var errorPattern = /\[error\]|abort|Assertion|FAILED|failed|exception|RuntimeError|\[lookup-fail\]|cannot decode|outside section|no recompiled function|Incorrect|unreachable|out of memory|Cannot enlarge/i;
   function setStatus(text) { statusEl.textContent = text; }
 
-  // -------------------------------------------------------------- texpack --
-  // One warning, mirrored into the log (DEC-115): a rejected path, a missing
-  // pack or a fetch error never stops the game; it runs with the originals.
-  function warnTexpack(text) {
-    var line = '[page] texpack: ' + text;
+  // ------------------------------------------------------------ pack files --
+  // One warning per pack, mirrored into the log (DEC-115): a rejected path,
+  // a missing pack or a fetch error never stops the game; it runs without the
+  // pack.
+  function warnPack(pack, text) {
+    var line = '[page] ' + pack + ': ' + text;
     console.warn(line);
     log(line);
+  }
+  // The texpack warning stays on the texpack label (DEC-115).
+  function warnTexpack(text) {
+    warnPack('texpack', text);
+  }
+  // The meshpack warning stays on the meshpack label (phase C).
+  function warnMeshpack(text) {
+    warnPack('meshpack', text);
   }
 
   // DEC-115: accept only a simple site-relative path, and never "..".
@@ -583,9 +596,11 @@ self.onmessage = function (e) {
   }
 
   // Fetch manifest.json, then every "file" it names, 8 at a time, into a map
-  // of path -> bytes. Progress goes to the status line. Resolves with
-  // {files, count}; rejects on the first error.
-  function fetchTexpack(dir) {
+  // of path -> bytes, from the folder `dir` with the status label `label`
+  // (the texture pack and the mesh pack share this fetch). Progress goes to
+  // the status line. Resolves with {files, count}; rejects on the first
+  // error.
+  function fetchPackFiles(dir, label) {
     var files = {};
     var done = 0, total = 0, failed = null;
 
@@ -597,7 +612,7 @@ self.onmessage = function (e) {
         files[rel] = new Uint8Array(buf);
         done++;
         if (done === total || (done % 25) === 0) {
-          setStatus('Texture pack ' + dir + ': ' + done + '/' + total + ' files');
+          setStatus(label + ' ' + dir + ': ' + done + '/' + total + ' files');
         }
       });
     }
@@ -625,7 +640,7 @@ self.onmessage = function (e) {
       for (var w = 0; w < 8; w++) workers.push(step());
       return Promise.all(workers).then(function () {
         if (failed) throw failed;
-        setStatus('Texture pack ' + dir + ': ' + total + ' files fetched');
+        setStatus(label + ' ' + dir + ': ' + total + ' files fetched');
         return { files: files, count: total };
       });
     });
@@ -724,24 +739,62 @@ self.onmessage = function (e) {
     if (texpackParam && !dir) {
       warnTexpack('rejected "' + texpackParam + '" (letters, digits, "_", ".", "-", "/", and no ".."; using the original textures)');
     }
-    if (!dir) { launch(buffer, null); return; }
-    setStatus('Fetching texture pack ' + dir + '...');
-    fetchTexpack(dir).then(function (pack) {
-      launch(buffer, { dir: dir, files: pack.files, count: pack.count });
-    }, function (err) {
-      warnTexpack(String(err && err.message ? err.message : err) + ' (using the original textures)');
-      launch(buffer, null);
-    });
+    var texPack = null;
+    if (dir) {
+      setStatus('Fetching texture pack ' + dir + '...');
+      texPack = { dir: dir };
+    }
+    // Phase C: ?phasec=1 loads the converted-model pack from the site folder
+    // meshpack/. A missing pack or a fetch error logs one warning and the game
+    // starts without the pack and without --phasec.
+    var meshPack = phasecParam === '1' ? { dir: 'meshpack' } : null;
+    var queue = Promise.resolve();
+    function launchPacks() {
+      // Packs stay null when both flags are missing, so the argument list and
+      // the Module stay as they were before (DEC-115).
+      launch(buffer, { texpack: texPack, meshpack: meshPack });
+    }
+    if (texPack) {
+      queue = queue.then(function () {
+        return fetchPackFiles(texPack.dir, 'Texture pack').then(function (pack) {
+          texPack.files = pack.files;
+          texPack.count = pack.count;
+        }, function (err) {
+          warnTexpack(String(err && err.message ? err.message : err) + ' (using the original textures)');
+          texPack = null;
+        });
+      });
+    }
+    if (meshPack) {
+      queue = queue.then(function () {
+        setStatus('Fetching mesh pack meshpack...');
+        return fetchPackFiles(meshPack.dir, 'Mesh pack').then(function (pack) {
+          meshPack.files = pack.files;
+          meshPack.count = pack.count;
+        }, function (err) {
+          warnMeshpack(String(err && err.message ? err.message : err) + ' (starting without the mesh pack)');
+          meshPack = null;
+        });
+      });
+    }
+    queue.then(launchPacks);
   }
 
-  // Loads the game. `pack` is null without ?texpack=, so nothing about packs
-  // is passed on and the run is as it was before (DEC-115).
-  function launch(buffer, pack) {
+  // Loads the game. Each pack in `packs` is null without its flag, so nothing
+  // about it is passed on and the run is as it was before (DEC-115, phase C).
+  function launch(buffer, packs) {
     setStatus('Starting (' + (buffer.byteLength / 1048576).toFixed(1) + ' MB ROM)...');
     st.startTime = performance.now();
     // A new tag per launch, so a normal reload gets the newest bt_web.js and
     // bt_web.wasm instead of a cached copy from an older build.
     var cacheTag = String(Date.now());
+    var texPack = packs ? packs.texpack : null;
+    var meshPack = packs ? packs.meshpack : null;
+    var packArgs = [];
+    if (texPack) packArgs.push('--texpack=/texpack');
+    // Phase C: the mesh pack path and the phase switch, passed only when the
+    // pack loaded (see start()).
+    if (meshPack) packArgs.push('--phasec', '--meshpack=/meshpack');
 
     function out(t, isErr) {
       // DEC-120: every game line goes to the page log, which also sends it to
@@ -755,11 +808,13 @@ self.onmessage = function (e) {
     window.Module = {
       romData: new Uint8Array(buffer),
       canvas: document.getElementById('canvas'),
-      arguments: ['--render=' + renderMode].concat(glArgs)
-          .concat(pack ? ['--texpack=/texpack'] : []),
+      arguments: ['--render=' + renderMode].concat(glArgs).concat(packArgs),
       // DEC-115: the fetched pack, written into MEMFS at /texpack in
       // web_pre.js's preRun (the same way romData becomes /rom/...).
-      texpackFiles: pack ? pack.files : null,
+      texpackFiles: texPack ? texPack.files : null,
+      // Phase C: the converted-model pack, written into MEMFS at /meshpack in
+      // web_pre.js's preRun the same way.
+      meshpackFiles: meshPack ? meshPack.files : null,
       print: function (t) { out(t, false); },
       printErr: function (t) { out(t, true); },
       setStatus: function (t) { if (t) st.wasm = t; },
