@@ -1441,6 +1441,51 @@ int material_rect_combine(unsigned cycleType, uint32_t words[2])
     return 0;
 }
 
+/* The intro's lightning flash is a full-screen TEXRECT whose combiner outputs
+ * 0 and whose blender (othermodeL 0xF5504340, FORCE_BL) is
+ * FOG_RGB * FOG_A + MEM * (1 - FOG_A): the fog colour laid over the frame at
+ * the fog colour's alpha. GLideN64 draws it with src ONE and dst
+ * ONE_MINUS_CONSTANT_ALPHA (fog alpha) and the shader's blender writes
+ * FOG_RGB * FOG_A (_ordinaryBlending, GraphicsDrawer.cpp:430-510, muxA 1 =
+ * fog alpha). bt has no blender stage, so it drew the combiner's black,
+ * opaque, over the whole sky. The same result is an alpha blend of the
+ * constant (FOG_RGB, FOG_A). This returns 1 for that blender in the cycle
+ * that runs (1-cycle reads the cycle-1 fields, 2-cycle the cycle-2 fields):
+ * P = G_BL_CLR_FOG (3), A = G_BL_A_FOG (1), M = G_BL_CLR_MEM (1),
+ * B = G_BL_1MA (0), with FORCE_BL and a cycle type below COPY. It then fills
+ * words[] with the combine words (0-0)*0+PRIM / PRIM_A for both cycles and
+ * *omL with the render mode rewritten to the standard blend
+ * (CLR_IN * A_IN + CLR_MEM * (1-A), 0x0050), which material_render_class
+ * reads as translucent. The caller draws with PRIM = the fog colour. */
+int material_rect_fog_blend(uint32_t omH, uint32_t omL, uint32_t words[2],
+                            uint32_t *omLOut)
+{
+    unsigned cyc = (unsigned)((omH >> 20) & 3u);
+    unsigned p, a, m, b;
+
+    if (cyc > 1u || !(omL & OM_FORCE_BL)) {
+        return 0;
+    }
+    if (cyc == 1u) {
+        p = (omL >> 28) & 3u; a = (omL >> 24) & 3u;
+        m = (omL >> 20) & 3u; b = (omL >> 16) & 3u;
+    } else {
+        p = (omL >> 30) & 3u; a = (omL >> 26) & 3u;
+        m = (omL >> 22) & 3u; b = (omL >> 18) & 3u;
+    }
+    if (p != 3u || a != 1u || m != 1u || b != 0u) {
+        return 0;
+    }
+    if (words) {
+        words[0] = 0xFCFFFFFFu;
+        words[1] = 0xFFFDF6FBu;
+    }
+    if (omLOut) {
+        *omLOut = (omL & 0x0000FFFFu) | 0x00500000u;
+    }
+    return 1;
+}
+
 /* The render class after the cut-out demotion: ALPHA_CVG_SEL only cuts where
  * the texture has holes. A fully opaque texture is left opaque, and a fully
  * transparent one is opaque art with the 5551 alpha bit cleared. */

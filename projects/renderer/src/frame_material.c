@@ -948,6 +948,18 @@ static BtMaterial frame_material_get_impl(FrameCtx *f, const GbiState *st,
         }
     }
     if (forceTexture) {
+        uint32_t fogWords[2], fogOmL;
+
+        /* The fog-colour flash blender (material_rect_fog_blend): draw the
+         * rect as an alpha blend of PRIM, which frame_rdp_texrect sets to the
+         * fog colour. */
+        if (material_rect_fog_blend(key.omH, key.omL, fogWords, &fogOmL)) {
+            key.combine[0] = fogWords[0];
+            key.combine[1] = fogWords[1];
+            key.omL = fogOmL;
+        }
+    }
+    if (forceTexture) {
         GbiState rectState = *st;
         int sourceTile = -1;
         int loadTile = -1;

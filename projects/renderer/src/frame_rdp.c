@@ -106,6 +106,7 @@ static void bind_target(FrameCtx *f, uint32_t addr, int width, int siz)
          * colour buffer (FrameBuffer.cpp:163); it grows only with draws. */
         f->rdpTargetHeights[index] = 1;
         f->rdpTargetLastDraw[index] = 0;
+        f->rdpTargetLastPresented[index] = 0;
         bt_target_bind(f->rdpTargets[index]);
     }
 }
@@ -372,6 +373,15 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
         bt_draw_fill(x, y, w, h, (const uint8_t[]){255,0,0,255});
     } else {
         float u0, v0, u1, v1;
+        const uint8_t *prim = st ? st->prim : NULL;
+
+        /* The fog-colour flash blender: frame_material_get_texrect built the
+         * rect as an alpha blend of PRIM (material_rect_fog_blend), so PRIM
+         * carries the fog colour and alpha. */
+        if (st && material_rect_fog_blend(st->othermodeH, st->othermodeL,
+                                          NULL, NULL)) {
+            prim = st->fog;
+        }
         frame_rdp_texrect_quad_uv(s0, t0, s1, t1, texSize, &u0, &v0, &u1, &v1);
         /* DEC-130: a TEXRECT's combiner reads the current PRIM and ENV like a
          * triangle's (GLideN64 drawTexturedRect draws with the same combiner
@@ -381,7 +391,7 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
         bt_draw_material_quad_pe(m, (float)x, (float)y, (float)w, (float)h,
                                  u0, v0, u1, v1,
                                  (const uint8_t[]){255,255,255,255},
-                                 st ? st->prim : (const uint8_t[]){255,255,255,255},
+                                 prim ? prim : (const uint8_t[]){255,255,255,255},
                                  st ? st->env : (const uint8_t[]){255,255,255,255});
     }
     /* DEC-124: a rectangle whose S or T span is under one texel of a larger
@@ -696,6 +706,7 @@ static int frame_rdp_present_target(FrameCtx *f, int target, const char *trace)
     bt_phase(BT_PHASE_TARGET_PRESENT, (uint32_t)target);
     bt_target_present(f->rdpTargets[target]);
     f->lastPresentedDrawSerial = f->drawSerial;
+    f->rdpTargetLastPresented[target] = f->drawSerial;
     if (f->rdpTargetScene[target]) {
         f->lastPresentedSceneTarget = (int)f->rdpTargetAddrs[target];
         f->hasPresentedScene = 1;
@@ -710,7 +721,15 @@ static int frame_rdp_present_target(FrameCtx *f, int target, const char *trace)
  * presenting only when findBuffer returns null (FrameBuffer.cpp:1499-1502), and
  * fills/texrects do advance m_height via setBufferChanged (gDP.cpp:848,944;
  * FrameBuffer.cpp:668-680). Triangle scene draws remain eligible to replace it.
- * With no earlier presented scene, preserve DEC-109's original selection. */
+ * With no earlier presented scene, preserve DEC-109's original selection.
+ *
+ * "Overlay-only" means no triangles since this target was itself last
+ * presented. Comparing with the last present of any target (as first written)
+ * misread a double-buffered scene (the intro text fade, Ward's 4h1f
+ * cap_3297): task 1 draws B, the VI then shows A (drawn by task 0), task 2
+ * redraws A, and the VI shows B. B's triangles predate A's present, so B
+ * counted as an overlay and A (task 2's frame) was shown instead; every other
+ * frame was dropped and the fade advanced in steps of two. */
 static int frame_rdp_present_overlay_guess(FrameCtx *f, int target,
                                             const char *trace)
 {
@@ -718,7 +737,7 @@ static int frame_rdp_present_overlay_guess(FrameCtx *f, int target,
     const char *enabled = getenv("BT_RDP_OVERLAY_GUESS");
     if (enabled && enabled[0] == '0') return 0;
     if (!f->hasPresentedScene || !frame_rdp_is_screen(f->rdpTargetAddrs[target]) ||
-        f->rdpTargetLastTriangleDraw[target] > f->lastPresentedDrawSerial)
+        f->rdpTargetLastTriangleDraw[target] > f->rdpTargetLastPresented[target])
         return 0;
     for (j = 0; j < f->rdpTargetCount; j++) {
         if (f->rdpTargetAddrs[j] == (uint32_t)f->lastPresentedSceneTarget &&

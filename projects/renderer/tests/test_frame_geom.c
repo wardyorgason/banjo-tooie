@@ -564,6 +564,58 @@ int main(void)
         bt_frame_shutdown();
     }
 
+    /* The intro's lightning flash (pn cap_2700): a TEXRECT with a combiner
+     * that outputs 0 and the blender FOG_RGB * FOG_A + MEM * (1 - FOG_A)
+     * (othermodeL 0xF5504340, FORCE_BL, 1-cycle). GLideN64 lays the fog colour
+     * over the frame at the fog alpha. Here: a green screen, fog white at
+     * alpha 0x80, so the rect gives about (128,251,128). bt drew the
+     * combiner's 0 opaque and left the screen black. */
+    {
+        unsigned at = DL_AT;
+        int r, g, b;
+        BtFrameDesc frameDesc;
+        memset(ram, 0, sizeof ram);
+        cmd(at, 0xFF10003Fu, 0x003DE240u); at += 8; /* screen, width 64 */
+        cmd(at, 0xEF300000u, 0x00000000u); at += 8; /* fill cycle */
+        cmd(at, 0xF7000000u, 0x07C107C1u); at += 8; /* fill colour green */
+        cmd(at, 0xF60FC0FCu, 0x00000000u); at += 8; /* FILLRECT 0,0..63,63 */
+        cmd(at, 0xEF082C00u, 0xF5504340u); at += 8; /* 1-cycle, fog blender */
+        cmd(at, 0xF8000000u, 0xFFFFFF80u); at += 8; /* fog colour white, a 0x80 */
+        cmd(at, 0xFD10001Fu, 0x80000800u); at += 8; /* SETTIMG */
+        cmd(at, 0xF5100000u, 0x00000000u); at += 8; /* SETTILE tile 0 RGBA16 */
+        cmd(at, 0xF3000000u, 0x00000000u); at += 8; /* LOADBLOCK tile 0 */
+        cmd(at, 0xF2000000u, 0x00000000u); at += 8; /* SETTILESIZE 1x1 */
+        cmd(at, 0xFCFFFFFFu, 0xFFFFFFFFu); at += 8; /* combiner: 0, alpha 0 */
+        cmd(at, 0xE4080080u, 0x00000000u); at += 8; /* TEXRECT 0,0..32,32 */
+        cmd(at, 0xE1000000u, 0x00000000u); at += 8; /* S/T origin 0,0 */
+        cmd(at, 0xF1000000u, 0x04000400u); at += 8; /* 1 texel per pixel */
+        cmd(at, 0xDF000000u, 0x00000000u); at += 8; /* ENDDL */
+
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        check(bt_frame_init(&frameDesc) == 0, "fog flash test init");
+        check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+              "fog flash display list runs");
+        check(st.fillrects == 1 && st.texrects == 1,
+              "fog flash list draws one FILLRECT and one TEXRECT");
+        bt_frame_end_frame();
+        bt_target_bind((BtTarget){ 0 });
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "fog flash screen read succeeds");
+        r = px[((size_t)14 * SCENE_W + 14) * 4 + 0];
+        g = px[((size_t)14 * SCENE_W + 14) * 4 + 1];
+        b = px[((size_t)14 * SCENE_W + 14) * 4 + 2];
+        printf("  fog flash (14,14) -> (%d,%d,%d), want about (128,251,128)\n",
+               r, g, b);
+        check(r > 100 && r < 160 && g > 220 && b > 100 && b < 160,
+              "the fog flash blends the fog colour over the frame at fog alpha");
+        bt_frame_shutdown();
+    }
+
     /* Distinct VI screen-buffer addresses must retain independent colour
      * targets. Draw red to buffer A (0x003DE240) and green to buffer B
      * (0x003BC480), then point the VI at A's start: A contains it, B does
@@ -791,6 +843,51 @@ int main(void)
         bl = px[((size_t)140 * SCENE_W + 190) * 4 + 2];
         check(r > 240 && g > 240 && bl > 240,
               "VI B+608 with overlay-only B keeps mesh scene A (white)");
+        bt_frame_shutdown();
+    }
+
+    /* DEC-127 rule, double-buffered scene (Ward's 4h1f cap_3297, the intro
+     * text at 20 frames a second): task 0 draws A, the VI shows A; task 1
+     * draws B while the VI still shows A; task 2 redraws A and the VI shows
+     * B. B has triangles newer than its own last present (never), so it is a
+     * scene, not an overlay: B (green) is shown. The first rule compared B's
+     * triangles with the last present of any target, called B an overlay and
+     * showed A (task 2's red) again, which dropped every other frame. */
+    {
+        static const uint32_t prim[3] = { 0xFFFFFFFFu, 0x00FF00FFu, 0xFF0000FFu };
+        static const uint32_t cimg[3] = { 0x003BC480u, 0x003DE240u, 0x003BC480u };
+        static const uint32_t vi[3] = { 0x003BC480u + 608u, 0x003BC480u + 608u,
+                                        0x003DE240u + 608u };
+        BtFrameDesc frameDesc;
+        int k, r, g, bl;
+        memset(&frameDesc, 0, sizeof frameDesc);
+        frameDesc.rdram = ram; frameDesc.rdramSize = sizeof ram;
+        frameDesc.width = SCENE_W; frameDesc.height = SCENE_H;
+        bt_frame_begin(SCENE_W, SCENE_H, 0);
+        bt_clear((const uint8_t[4]){0,0,0,255}, 1, 1);
+        check(bt_frame_init(&frameDesc) == 0, "double-buffer present test init");
+        for (k = 0; k < 3; k++) {
+            build(0, BUILD_LEGACY);
+            memmove(ram + DL_AT + 8, ram + DL_AT, 64);
+            cmd(DL_AT, 0xFF10012Fu, cimg[k]);
+            cmd(DL_AT + 16, 0xFA000000u, prim[k]);   /* PRIMCOLOR */
+            cmd(DL_AT + 24, 0xFB000000u, prim[k]);   /* ENVCOLOR */
+            check(bt_frame_draw_task(0x80000000u + DL_AT, &st) == 0,
+                  "double-buffer scene task runs");
+            bt_frame_set_vi_origin(vi[k]);
+            bt_frame_present_task();
+        }
+        bt_target_bind((BtTarget){0});
+        bt_frame_end();
+        check(bt_read_screen_rgba8(px, SCENE_W, SCENE_H) == 0,
+              "double-buffer present readback");
+        r = px[((size_t)140 * SCENE_W + 190) * 4];
+        g = px[((size_t)140 * SCENE_W + 190) * 4 + 1];
+        bl = px[((size_t)140 * SCENE_W + 190) * 4 + 2];
+        printf("  double buffer: VI at B after A was redrawn -> (%d,%d,%d), want green\n",
+               r, g, bl);
+        check(r < 16 && g > 240 && bl < 16,
+              "VI at B shows B's scene, not A redrawn after A's present");
         bt_frame_shutdown();
     }
 

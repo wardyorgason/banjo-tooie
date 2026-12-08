@@ -54,6 +54,10 @@ typedef struct {
     int rdpTargetLastDraw[8];
     int rdpTargetLastTriangleDraw[8];
     int rdpTargetScene[8];
+    /* drawSerial when the target was last presented (0 = never): the DEC-127
+     * overlay guess skips only a target with no new triangles since it was
+     * itself last shown, not since any present. */
+    int rdpTargetLastPresented[8];
     int drawSerial;
     int lastPresentedDrawSerial;
     int lastPresentedSceneTarget;

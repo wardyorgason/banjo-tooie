@@ -262,6 +262,13 @@ BtCombiner material_combiner(const BtMatKey *k);
  * fills words[] for those two cycle types, 0 (words[] cleared) for any other. */
 int material_rect_combine(unsigned cycleType, uint32_t words[2]);
 
+/* A TEXRECT whose blender lays the fog colour over the frame at the fog alpha
+ * (FOG_RGB * FOG_A + MEM * (1 - FOG_A), the intro's lightning flash). Returns 1
+ * and fills the combine words and render mode that draw it as an alpha blend
+ * of PRIM; the caller passes the fog colour as PRIM. 0 otherwise. */
+int material_rect_fog_blend(uint32_t omH, uint32_t omL, uint32_t words[2],
+                            uint32_t *omLOut);
+
 /* A5: the render-mode class for a state, using the texture's cut-out mask
  * (a cut-out class with a texture that has no holes is demoted to opaque).
  * *alphaRef and *blender are filled in. */
