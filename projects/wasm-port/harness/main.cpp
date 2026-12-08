@@ -110,14 +110,22 @@ static void on_dl(const OSTask* task) {
 }
 static constexpr uint64_t kCaptureVis = 30;
 /* DEC-130: the capture's last VI event is start_vi + 29, and bt_replay shows
- * the frame presented at that VI. update_screen asks this (on the gfx thread,
- * before the present) and, when it returns 1, saves the canvas as page.png
- * right after the present, so the capture holds what the page showed. */
+ * the frame presented at that VI. update_screen asks this on the gfx thread,
+ * before the present, for every VI.
+ *
+ * The canvas changes only at a VI that has a new frame. At 20 or 30 frames a
+ * second the last VI of the capture often has no new frame, and the canvas
+ * then still shows an earlier present. So the result is:
+ *   0  not in a capture;
+ *   1  in the capture: if this VI presents, keep a copy of the canvas;
+ *   2  the capture's last VI: keep a copy if this VI presents, then save the
+ *      newest copy as page.png.
+ * The cap name is written for 1 and 2. */
 extern "C" int bt_web_capture_shot(uint64_t vi, char* cap, size_t size) {
     if (!active || capture_state.load(std::memory_order_acquire) != 1 ||
-        vi != start_vi + kCaptureVis - 1) return 0;
+        vi < start_vi || vi > start_vi + kCaptureVis - 1) return 0;
     snprintf(cap, size, "cap_%llu", (unsigned long long)start_vi);
-    return 1;
+    return vi == start_vi + kCaptureVis - 1 ? 2 : 1;
 }
 static void on_vi(uint64_t vi) {
     if (!active && btweb::take_capture_request()) {
