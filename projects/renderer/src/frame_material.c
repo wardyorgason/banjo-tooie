@@ -575,6 +575,7 @@ void frame_material_census_dump(FILE *fp)
 
 static struct {
     int on;
+    int drawTrace;              /* BT_DRAW_TRACE: one line per textured draw */
     uint32_t maxPrints;         /* BT_STRETCH_MAX, default STRETCH_MAX_PRINTS */
     uint32_t draws, prints;
     uint32_t cause[6];          /* s, t, texS, texT, tgen, notex */
@@ -595,7 +596,8 @@ static void stretch_reset(void)
     const char *max = getenv("BT_STRETCH_MAX");
 
     memset(&S, 0, sizeof(S));
-    S.on = getenv("BT_STRETCH_TRACE") != NULL;
+    S.on = getenv("BT_STRETCH_TRACE") != NULL || getenv("BT_DRAW_TRACE") != NULL;
+    S.drawTrace = getenv("BT_DRAW_TRACE") != NULL;
     S.maxPrints = STRETCH_MAX_PRINTS;
     if (max) {
         long v = strtol(max, NULL, 10);
@@ -634,6 +636,42 @@ void frame_material_stretch_draw(FrameCtx *f, const GbiState *st, BtMaterial m,
     }
     kind = info->kind;
     extent = info->extent;
+    /* DEC-124: BT_DRAW_TRACE=1 prints one line per textured draw with its
+     * screen box, so a bad capture region can be traced back to the draws
+     * that cover it. Diagnostic only. */
+    if (S.drawTrace) {
+        int tIdx = 0, tSrc = 0, tFb = 0;
+        int sz[2] = { 0, 0 };
+
+        material_resolve_tile(st, &tIdx, &tSrc, &tFb);
+        stretch_tex_size(st, texSize, sz);
+        fprintf(stderr, "DRAW %s mat=%u box=%.1f,%.1f-%.1f,%.1f "
+                "sSpan=%.3f tSpan=%.3f texOn=%d texd=%d tile=%d src=%d "
+                "fmt=%d siz=%d tex=%dx%d uls=%d ult=%d lrs=%d lrt=%d "
+                "cms=%d cmt=%d maskS=%d maskT=%d shiftS=%d shiftT=%d "
+                "line=%d load=%d imageW=%d texScaleS=%d texScaleT=%d "
+                "comb=%08X/%08X omH=%08X omL=%08X addr=%08X phys=%08X "
+                "st=%d,%d %d,%d %d,%d\n",
+                kind == 1 ? "TEXRECT" : "TRI", (unsigned)m.id,
+                info->x0, info->y0, info->x1, info->y1,
+                info->sSpan, info->tSpan, st->texOn,
+                frame_material_textured(m), tIdx, tSrc,
+                st->tile[tIdx].fmt, st->tile[tIdx].siz, sz[0], sz[1],
+                st->tile[tIdx].uls, st->tile[tIdx].ult,
+                st->tile[tIdx].lrs, st->tile[tIdx].lrt,
+                st->tile[tIdx].cms, st->tile[tIdx].cmt,
+                st->tile[tIdx].maskS, st->tile[tIdx].maskT,
+                st->tile[tIdx].shiftS, st->tile[tIdx].shiftT,
+                (int)st->tile[tSrc].line, (int)st->loadKind[tSrc],
+                (int)st->imageWidth,
+                st->texScaleS, st->texScaleT,
+                (unsigned)st->combine[0], (unsigned)st->combine[1],
+                (unsigned)st->othermodeH, (unsigned)st->othermodeL,
+                (unsigned)st->texImageAddr[tSrc], (unsigned)st->texImagePhys[tSrc],
+                info->stOut ? info->stOut[0] : 0, info->stOut ? info->stOut[1] : 0,
+                info->stOut ? info->stOut[2] : 0, info->stOut ? info->stOut[3] : 0,
+                info->stOut ? info->stOut[4] : 0, info->stOut ? info->stOut[5] : 0);
+    }
     /* A draw whose combiner reads no texel and whose G_TEXTURE is off samples
      * nothing, so a zero span is not a stretch. Same test as the viewer's
      * group_expects_texture (tools/bt_view.c). */
@@ -665,29 +703,30 @@ void frame_material_stretch_draw(FrameCtx *f, const GbiState *st, BtMaterial m,
         }
         return;
     }
-    /* DEC-124: does the draw's S/T range leave the tile window? GLideN64 clamps
-     * at [uls..lrs]/[ult..lrt] (in texels, after the tile's size scaling:
-     * glsl_CombinerProgramUniformFactoryFast.cpp:306-336) before it wraps by
-     * mask and mirrors by cms/cmt (glsl_CombinerProgramBuilderFast.cpp:1290-1310).
-     * bt binds a plain sampler over the whole image with wrapS on both axes,
-     * so a draw that runs past the window samples the neighbouring texels
-     * instead of the edge one - the "row smeared across the surface" symptom.
-     * The span is in texels (already after the G_TEXTURE scale); the window
-     * is (lrs-uls)/4+1 texels from the origin, and the vertex ST origin is
-     * uls/ult*8 in S10.5, so compare both as raw S10.5 / 32. */
+    /* DEC-124: does the draw's S/T range leave the tile window? GLideN64
+     * clamps at [uls..lrs]/[ult..lrt] in tile-relative texels (Accurate
+     * factory:290-292, vClamp = tileWidth - 1) before it wraps by mask and
+     * mirrors by cms/cmt (glsl_CombinerProgramBuilderAccurate.cpp:1119-1134).
+     * The vertex S/T is raw S10.5 and the shader's texel is
+     * (rawST / 32) * texScale / 65536, so the comparison must apply that
+     * scale; comparing raw/32 against the window (as this trace used to)
+     * reports every draw as out of window because texScale is 0.5. */
     if (info->stOut != NULL) {
         int wS = material_texel_dim(st->tile[tile].uls, st->tile[tile].lrs);
         int wT = material_texel_dim(st->tile[tile].ult, st->tile[tile].lrt);
         int i2;
-        float loS = (float)st->tile[tile].uls * 8.0f / 32.0f;
-        float loT = (float)st->tile[tile].ult * 8.0f / 32.0f;
-        float hiS = loS + (float)wS;
-        float hiT = loT + (float)wT;
-        float s0 = (float)info->stOut[0] / 32.0f, s1 = s0, t0 = (float)info->stOut[1] / 32.0f, t1 = t0;
+        float kS = (st->texScaleS ? (float)st->texScaleS / 65536.0f : 1.0f) / 32.0f;
+        float kT = (st->texScaleT ? (float)st->texScaleT / 65536.0f : 1.0f) / 32.0f;
+        float loS = (float)st->tile[tile].uls / 4.0f;
+        float loT = (float)st->tile[tile].ult / 4.0f;
+        float hiS = loS + (float)(wS > 0 ? wS - 1 : 0);
+        float hiT = loT + (float)(wT > 0 ? wT - 1 : 0);
+        float s0 = (float)info->stOut[0] * kS, s1 = s0;
+        float t0 = (float)info->stOut[1] * kT, t1 = t0;
 
         for (i2 = 1; i2 < 3; i2++) {
-            float sv = (float)info->stOut[i2 * 2] / 32.0f;
-            float tv = (float)info->stOut[i2 * 2 + 1] / 32.0f;
+            float sv = (float)info->stOut[i2 * 2] * kS;
+            float tv = (float)info->stOut[i2 * 2 + 1] * kT;
 
             if (sv < s0) s0 = sv;
             if (sv > s1) s1 = sv;

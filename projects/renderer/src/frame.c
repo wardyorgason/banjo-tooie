@@ -37,6 +37,12 @@ static void cb_tri(void *user, const GbiVtx v[3], const GbiState *st)
     BtMaterial m;
     int texSize[2];
 
+    if (frame_geom_skip_group(st)) {
+        return;                 /* DEC-126: BT_GEOM_GROUP attribution filter */
+    }
+    if (frame_geom_skip_color(v)) {
+        return;                 /* DEC-126: BT_GEOM_COLOR attribution filter */
+    }
     frame_rdp_mark_draw(f);
     f->stats.tris++;
     /* The material is looked up once per draw; A5 caches it. */

@@ -546,21 +546,21 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
         if (c->isQuad) {
             fs[36] = fs[37] = 0.0f;
             fs[38] = fs[39] = 0.0f;
-            fs[40] = fs[41] = 0.0f;
+            fs[40] = fs[41] = -1.0f;
             fs[42] = fs[43] = 1.0f;
         }
-        /* DEC-124: the per-axis clamp/mirror is OFF by default, set
-         * BT_UV_CLAMP=1 to turn it on. It is measurably worse with the right
-         * units: A6 cull/matching 17.52 -> 17.88 (play 8.98 -> 8.75, so the
-         * two sets disagree). The shader's unconditional mask wrap is the
-         * likely remainder: GLideN64 only wraps where the coordinate is at or
-         * past the window high bound (ShaderClampWrapMirror, wrapped =
-         * step(vWrap, texCoord)), while bt's wrap_axis wraps everywhere on a
-         * non-clamp axis. Not resolved in this run; see the report. */
-        if (getenv("BT_UV_CLAMP") == NULL || getenv("BT_UV_CLAMP")[0] == '0') {
+        /* DEC-124: the per-axis clamp/wrap/mirror is OFF by default; set
+         * BT_UV_CLAMP=1 to turn it on. It follows GLideN64's Accurate
+         * clampWrapMirror exactly (tile-relative coordinate, clamp when the
+         * tile has no mask, mirror mod(-x-1, size)), but it is still worse on
+         * the cull/matching set: A6 17.10 off -> 17.27 on, while play and the
+         * F9 Grunty-head capture improve (play 8.88 -> 8.69, F9 22.42 ->
+         * 22.21). The masked tiles are the whole regression (cap_3000
+         * +1.13); see the DEC-124 report. */
+        if (getenv("BT_UV_CLAMP") == NULL || getenv("BT_UV_CLAMP")[0] != '1') {
             fs[36] = fs[37] = 0.0f;
             fs[38] = fs[39] = 0.0f;
-            fs[40] = fs[41] = 0.0f;
+            fs[40] = fs[41] = -1.0f;
             fs[42] = fs[43] = 1.0f;
         }
     }

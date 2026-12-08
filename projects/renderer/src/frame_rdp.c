@@ -284,6 +284,8 @@ void frame_rdp_texrect(FrameCtx *f, int ulx, int uly, int lrx, int lry, int tile
         info.sSpan = s1 - s0;
         info.tSpan = t1 - t0;
         info.extent = (float)(w > h ? w : h);
+        info.x0 = (float)x; info.y0 = (float)y;
+        info.x1 = (float)(x + w); info.y1 = (float)(y + h);
         /* DEC-124: the corners as S10.5 (s0..s1 walked in texels, so *32), so
          * the window check in frame_material_stretch_draw sees this draw. */
         stOut[0] = (int16_t)(s0 * 32.0f); stOut[1] = (int16_t)(t0 * 32.0f);

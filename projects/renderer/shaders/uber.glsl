@@ -68,30 +68,49 @@ layout(binding=1) uniform fs_params {
     vec4 fs_f;    // DEC-124: mask S, mask T, 1/kS, 1/kT
 };
 
-/* DEC-124: GLideN64's per-axis tile mapping
- * (glsl_CombinerProgramBuilderFast.cpp:1153-1181, ShaderClampWrapMirror), in
- * TEXELS: clamp to the window on a clamp axis, else wrap by 1 << mask, then
- * mirror over a 2*size period. GLideN64 only wraps/mirrors when the tile has
- * a mask (glsl_CombinerProgramUniformFactoryFast.cpp:336); with none, the
- * sampler's own repeat does the work, so t is left alone. bt bound one
- * sampler from wrapS to both axes, so T followed S; this does each axis on
- * its own. The caller passes the texel coordinate.
+/* DEC-124: GLideN64's per-axis tile mapping, as the reference build runs it
+ * (glsl_CombinerProgramBuilderAccurate.cpp:1119-1134, clampWrapMirror, with
+ * the enables from glsl_CombinerProgramUniformFactoryAccurate.cpp:296-302;
+ * the replay keeps enableInaccurateTextureCoordinates = 0, Config.cpp:52, so
+ * the Accurate builder is the one side A draws with).
  *
- * Known difference from GLideN64, and why this is off by default: GLideN64
- * wraps only where the coordinate is at or past the window high bound
- * (wrapped = step(vWrap, texCoord)), so an in-window coordinate is left
- * alone; this wraps everywhere on a non-clamp axis. For tiles whose mask
- * equals the window and shift is 0 (every DEC-124 capture) the two agree. */
+ * The coordinate is TILE-RELATIVE texels: GLideN64 subtracts the tile origin
+ * uTexOffset = fuls before the mapping (glsl_CombinerProgramUniformFactoryFast
+ * .cpp:214-227, Accurate factory:241-251), so the wrap and the mirror are
+ * anchored at uls/ult, not at the image origin. bt used to wrap absolute
+ * texels, which shifts every masked tile whose origin is not a multiple of
+ * the mask size.
+ *
+ *   local = t - lo
+ *   if (clamp || mask == 0) local = clamp(local, 0, hi - lo)  // span = w-1
+ *   if (mask > 0) {
+ *       if (mirror && mod(local, 2*size) >= size) local = mod(-local - 1, size)
+ *       local = mod(local, size)
+ *   }
+ * The clamp is on when the tile has NO mask at all (aTexClampEn = masks == 0
+ * ? 1 : clamps) and the wrap and the mirror need a mask (aTexWrapEn = masks
+ * != 0, aTexMirrorEn = masks != 0 ? mirrors : 0). Everything is continuous
+ * (not floored): the mirror is mod(-x - 1, size), which reflects about the
+ * texel grid centre, so it is one texel off from the 2*size - p form bt had.
+ * A negative mask means the mapping is off for that axis (BT_UV_CLAMP=0), so
+ * the raw coordinate is returned untouched. */
 float wrap_axis(float t, float lo, float hi, float doClamp, float doMirror, float mask) {
-    if (doClamp > 0.5) return clamp(t, lo, hi);
-    if (mask < 0.5) return t;
-    float size = exp2(mask);
-    if (doMirror > 0.5) {
-        float period = 2.0 * size;
-        float p = t - period * floor(t / period);
-        return (p < size) ? p : (period - p);
+    float local, span, w;
+
+    if (mask < 0.0) return t;
+    local = t - lo;
+    span = max(hi - lo, 0.0);
+    if (doClamp > 0.5 || mask < 0.5) {
+        local = clamp(local, 0.0, span);
     }
-    return t - size * floor(t / size);
+    if (mask >= 0.5) {
+        w = exp2(mask);
+        if (doMirror > 0.5 && mod(local, 2.0 * w) >= w) {
+            local = mod(-local - 1.0, w);
+        }
+        local = mod(local, w);
+    }
+    return lo + local;
 }
 
 // flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2

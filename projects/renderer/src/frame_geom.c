@@ -428,6 +428,83 @@ static int triangle_last_row(FrameCtx *f, const float model[16],
     return row;
 }
 
+/* DEC-126: BT_GEOM_GROUP=<n> draws only the triangles whose combiner/tile
+ * signature matches bt_view's group n (tools/bt_view.c group_equal/fill_group),
+ * so the model oracle can attribute a difference to one group. Absent, or any
+ * value outside the table, draws everything. Returns 1 when the triangle is
+ * *not* in the selected group and must be skipped. frame.c's cb_tri drops the
+ * triangle before it is counted, so a filtered run's tris= is the group's. */
+static int have_group_filter = -1;
+static int group_filter = -1;
+
+int frame_geom_skip_group(const GbiState *st)
+{
+    int tile, src, fb;
+
+    if (have_group_filter < 0) {
+        const char *s = getenv("BT_GEOM_GROUP");
+        have_group_filter = (s != NULL);
+        group_filter = have_group_filter ? atoi(s) : -1;
+    }
+    if (have_group_filter < 1 || group_filter < 0 || !st) {
+        return 0;
+    }
+    if (!material_resolve_tile(st, &tile, &src, &fb)) {
+        /* No usable tile: an untextured triangle, i.e. the untextured group
+         * (1702 group 0, which also matches on its shade combiner below). */
+        return group_filter != 0;
+    }
+    switch (group_filter) {
+    case 0:
+        /* 1702 group 0: untextured, shade combiner. */
+        return (st->texOn != 0 || st->combine[0] != 0xFC62FE04u ||
+                st->combine[1] != 0x3F15F9FFu);
+    case 1:
+        return (st->texOn != 1 || st->combine[0] != 0xFC1299FFu ||
+                st->combine[1] != 0x3F15FE3Fu);
+    case 2:
+        return !(st->texOn == 1 && st->combine[0] == 0xFC129804u &&
+                 st->combine[1] == 0x3F15FFFFu &&
+                 material_texel_dim(st->tile[tile].ult, st->tile[tile].lrt) == 32);
+    case 3:
+        return !(st->texOn == 1 && st->combine[0] == 0xFC129804u &&
+                 st->combine[1] == 0x3F15FFFFu &&
+                 material_texel_dim(st->tile[tile].ult, st->tile[tile].lrt) == 16);
+    default:
+        return 1;
+    }
+}
+
+/* DEC-126: BT_GEOM_COLOR=RRGGBB draws only triangles with at least one vertex
+ * carrying that shade colour (the 1702 group-0 classes: the FFFFFF faces and
+ * the yellow/orange gradient FFFF00/FF7F00/FFAA00 ones), so each colour class
+ * can be rendered and counted alone. Absent or unparsable: draw everything.
+ * Returns 1 = skip. */
+static int have_color_filter = -1;
+static uint32_t color_filter = 0;
+
+int frame_geom_skip_color(const GbiVtx v[3])
+{
+    int i;
+
+    if (have_color_filter < 0) {
+        const char *s = getenv("BT_GEOM_COLOR");
+        have_color_filter = (s != NULL && strlen(s) == 6);
+        color_filter = have_color_filter ? (uint32_t)strtoul(s, NULL, 16) : 0;
+    }
+    if (have_color_filter < 1 || !v) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        uint32_t rgb = ((uint32_t)v[i].rgba[0] << 16) |
+                       ((uint32_t)v[i].rgba[1] << 8) | v[i].rgba[2];
+        if (rgb == color_filter) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
                     const int texSize[2])
 {
@@ -443,6 +520,30 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
 
     if (!f || !st) {
         return;
+    }
+    /* DEC-126 trace (BT_COLOR_TRACE): the colours this triangle draws with. */
+    {
+        static int colTrace = -1;
+        if (colTrace < 0) colTrace = getenv("BT_COLOR_TRACE") != NULL;
+        if (colTrace) {
+            fprintf(stderr, "COLTRACE comb=%08X/%08X prim=%02X%02X%02X%02X "
+                    "env=%02X%02X%02X%02X texOn=%d geomode=%08X omH=%08X omL=%08X "
+                    "vpSet=%d vscale=%d,%d vtrans=%d,%d tgt=%dx%d "
+                    "vtx:",
+                    (unsigned)st->combine[0], (unsigned)st->combine[1],
+                    st->prim[0], st->prim[1], st->prim[2], st->prim[3],
+                    st->env[0], st->env[1], st->env[2], st->env[3],
+                    st->texOn, (unsigned)st->geometryMode,
+                    (unsigned)st->othermodeH, (unsigned)st->othermodeL,
+                    G.viewportSet, G.vscale[0], G.vscale[1],
+                    G.vtrans[0], G.vtrans[1], f->width, f->height);
+            for (i = 0; i < 3; i++) {
+                fprintf(stderr, " %02X%02X%02X%02X/%d,%d,%d", v[i].rgba[0],
+                        v[i].rgba[1], v[i].rgba[2], v[i].rgba[3],
+                        v[i].pos[0], v[i].pos[1], v[i].pos[2]);
+            }
+            fprintf(stderr, "\n");
+        }
     }
     /* DEC-85: the triangle's matrix is the one its vertices were loaded under.
      * The three can disagree (the game moved the matrix between the loads);
@@ -589,6 +690,7 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         info.tSpan = (float)(tmax - tmin) * tScale / 32.0f;
         info.extent = (xmax >= xmin && ymax >= ymin) ?
                       (xmax - xmin > ymax - ymin ? xmax - xmin : ymax - ymin) : 0.0f;
+        info.x0 = xmin; info.y0 = ymin; info.x1 = xmax; info.y1 = ymax;
         frame_material_stretch_draw(f, st, m, texSize, &info);
     }
 }

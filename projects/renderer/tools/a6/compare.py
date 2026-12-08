@@ -40,6 +40,15 @@ Side-A rect -> 304x228 with BOX (area average). Two side-B variants:
 All 4 flip options (none/vert/horiz/both) tried on side A per variant; the
 lowest mean-diff one is kept and reported. Flipping is x-uniform per y row,
 so cropping the rect first does not change the outcome.
+
+DEC-126 adds a third variant as new columns (Bcrop/Bstretch keep their
+meaning, so the history stays comparable):
+  Bsrc     : side B cropped to GLideN64's VI SOURCE rect -- the pixels
+             renderBuffer actually reads from the colour image
+             (FrameBuffer.cpp:1546-1578), computed from the capture's VI
+             registers plus its SETCIMG by model_oracle_compare.vi_source_rect,
+             then resized to 304x228 with BOX. The same crop the model oracle
+             applies to side B.
 """
 import os
 import struct
@@ -47,6 +56,13 @@ import sys
 import glob
 import numpy as np
 from PIL import Image
+
+# DEC-126: the VI source rect (side B's crop) needs the same derivation as the
+# oracle, so share it rather than fork it. dont_write_bytecode keeps the import
+# from leaving an untracked tools/__pycache__/ behind.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from model_oracle_compare import capture_color_image, vi_source_rect  # noqa: E402
 
 CAPROOT = os.environ.get(
     "CAPROOT", "/home/ward/source/bt-bench/tmp/webnm/frames/cull/matching")
@@ -193,7 +209,8 @@ def fmt3(per):
 
 
 def err_row(name):
-    return [name] + ["-"] * 5 + ["ERR"] * 6
+    # name, VI, rect, fA, fB, scale, variants, 6 legacy metric cells, 4 Bsrc
+    return [name] + ["-"] * 6 + ["ERR"] * 6 + ["-"] * 4
 
 
 def main():
@@ -244,22 +261,34 @@ def main():
         b = np.asarray(b_img)
         b_crop = b[:DST_H, :DST_W]
         b_stretch = np.asarray(b_img.resize((DST_W, DST_H), Image.BOX))
+        # DEC-126: side B cropped to GLideN64's VI source rect (new variant).
+        src_rect = vi_source_rect(regs, capture_color_image(cap, regs[1]))
+        if src_rect is not None:
+            x0b, y0b, x1b, y1b = src_rect
+            b_src = np.asarray(b_img.crop((x0b, y0b, x1b, y1b))
+                               .resize((DST_W, DST_H), Image.BOX))
+        else:
+            b_src = b_stretch
 
         fA, _, perA, p16A, covA = best_flip(a_rect, b_crop)
         fB, _, perB, p16B, covB = best_flip(a_rect, b_stretch)
+        fS, _, perS, p16S, covS = best_flip(a_rect, b_src)
         rows.append([name,
                      "%s (VI %d, %s)" % (os.path.basename(apath), vi, note),
                      "(%d,%d,%d,%d)" % rect,
                      fA, fB,
                      "%dx%d rect -> 304x228 BOX" % (x1 - x0, y1 - y0),
-                     "crop 304x228; stretch 320x240->304x228",
+                     "crop 304x228; stretch 320x240->304x228"
+                     + ("; Bsrc %s" % (src_rect,)),
                      fmt3(perA), "%.2f" % p16A, "%.2f" % covA,
-                     fmt3(perB), "%.2f" % p16B, "%.2f" % covB])
+                     fmt3(perB), "%.2f" % p16B, "%.2f" % covB,
+                     fS, fmt3(perS), "%.2f" % p16S, "%.2f" % covS])
 
     hdr = ("capture | side-A frame (file, VI, match) | VI rect | "
            "flip Bcrop | flip Bstretch | side-A scale | variants | "
            "Bcrop mean R/G/B | Bcrop %>16 | Bcrop %cov | "
-           "Bstretch mean R/G/B | Bstretch %>16 | Bstretch %cov")
+           "Bstretch mean R/G/B | Bstretch %>16 | Bstretch %cov | "
+           "flip Bsrc | Bsrc mean R/G/B | Bsrc %>16 | Bsrc %cov")
     lines = [hdr, "-" * len(hdr)]
     for r in rows:
         lines.append(" | ".join(str(x) for x in r))
@@ -278,6 +307,12 @@ def main():
                      "Bstretch=%.2f  -> better variant: %s"
                      % (med_c, med_s,
                         "Bcrop" if med_c <= med_s else "Bstretch"))
+    # DEC-126: the new Bsrc variant's median (columns 13-16 are new; the two
+    # medians above keep their indices 7 and 10 and their meaning).
+    msrc = col(14)
+    if msrc:
+        lines.append("median mean-abs-diff (channel mean): Bsrc=%.2f "
+                     "(VI source rect crop)" % float(np.median(msrc)))
     if errs:
         lines.append("")
         lines.append("ERRORS:")

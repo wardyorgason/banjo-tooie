@@ -178,6 +178,12 @@ int material_class_for(const BtMatKey *k, int cutoutMask, int *alphaRef, int *bl
 /* Render-mode class from othermode_L; *alphaRef and *blender are filled in. */
 int material_render_class(const BtMatKey *k, int *alphaRef, int *blender);
 
+/* DEC-126: does this draw run the depth test, exactly as GLideN64's
+ * isDepthCompareEnabled (gDP.cpp:41-45) decides it: cycle type 1-2 cycles,
+ * Z_CMP set, and G_ZBUFFER or a G_ZS_PRIM depth source. material_build
+ * derives zTest/zWrite from this. */
+int material_z_compare(const BtMatKey *k);
+
 /* Fill a BtMaterialDesc from a key and its decoded textures. */
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask);

@@ -304,12 +304,63 @@ static void test_cvg_alpha_cutout(void)
     }
 }
 
+/* DEC-126: material_z_compare mirrors GLideN64's isDepthCompareEnabled
+ * (gDP.cpp:41-45). Model 1702's group 0 draws with Z_CMP set but G_ZBUFFER
+ * clear (geometryMode 0x00200004, othermodeL 0x0C192078, othermodeH
+ * 0x00100000 = 2 cycles): side A runs no depth test and keeps the display
+ * list's draw order; bt used to depth-arbitrate anyway, so later-drawn white
+ * faces held pixels side A painted over. */
+static void test_z_compare_gate(void)
+{
+    BtMatKey k;
+    BtMaterialDesc d;
+    BtTex noTex = { 0 };
+
+    memset(&k, 0, sizeof(k));
+    k.omH = 0x00100000u;             /* cycle type 1 = G_CYC_2CYCLE */
+    k.omL = 0x0C192078u;             /* Z_CMP|Z_UPD, ZSRCSEL = ZS_PIXEL */
+    k.geomode = 0x00200004u;         /* G_SHADE|G_CLIPPING, no G_ZBUFFER */
+    check(material_z_compare(&k) == 0,
+          "Z_CMP without G_ZBUFFER runs no depth test (GLideN64 gDP.cpp:41-45)");
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.zTest == 0 && d.zWrite == 0,
+          "1702 group 0 (no G_ZBUFFER) builds zTest=0 zWrite=0");
+
+    k.geomode |= 1u;                 /* G_ZBUFFER set */
+    check(material_z_compare(&k) == 1,
+          "Z_CMP with G_ZBUFFER runs the depth test");
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.zTest == 1 && d.zWrite == 1,
+          "G_ZBUFFER with Z_CMP|Z_UPD builds zTest=1 zWrite=1");
+
+    k.geomode &= ~1u;
+    k.omL |= 0x00000004u;            /* G_MDSFT_ZSRCSEL = G_ZS_PRIM */
+    check(material_z_compare(&k) == 1,
+          "ZS_PRIM depth source runs the depth test without G_ZBUFFER");
+
+    k.omL = 0x0C192070u;             /* Z_UPD but no Z_CMP */
+    check(material_z_compare(&k) == 0,
+          "Z_UPD without Z_CMP runs no depth test");
+
+    k.omL = 0x0C192078u;
+    k.geomode |= 1u;
+    k.omH = 0x00200000u;             /* cycle type 2 = G_CYC_COPY */
+    check(material_z_compare(&k) == 0,
+          "COPY cycle runs no depth test (cycleType > G_CYC_2CYCLE)");
+    k.omH = 0x00300000u;             /* cycle type 3 = G_CYC_FILL */
+    check(material_z_compare(&k) == 0,
+          "FILL cycle runs no depth test (cycleType > G_CYC_2CYCLE)");
+}
+
 int main(void)
 {
     test_combiner_uses_texel();
     test_reasons();
     test_texture_segments();
     test_cvg_alpha_cutout();
+    test_z_compare_gate();
 
     printf("%s: %d check(s), %d failure(s)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_checks, g_failures);

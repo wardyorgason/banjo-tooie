@@ -115,6 +115,197 @@ def vi_rect(regs):
     return (dstX0, int(dstY0 * dstScaleY), dstX1, int(dstY1 * dstScaleY))
 
 
+def capture_color_image(cap, vi_origin):
+    """The colour image the VI displays: (startAddress, width, size).
+
+    GLideN64's renderBuffer looks the buffer up by VI_ORIGIN in the frame
+    buffer list (FrameBuffer.cpp:1500 findBuffer), and every buffer there was
+    created by a G_SETCIMG (0xFF) in some task's display list
+    (gDP.cpp:168-180 gDPSetColorImage -> FrameBufferList::saveBuffer,
+    FrameBuffer.cpp:782, init :159-163: m_startAddress/m_width/m_size are the
+    SETCIMG's). This walks each task's display list in its own rdram_<snap>.bin
+    (word-swapped, the layout bt_replay loads) and returns the last SETCIMG
+    whose buffer range contains vi_origin, or None when no capture file or no
+    SETCIMG matches (the caller then keeps the full frame, as before)."""
+    tasks, _ = _parse_events_for_color_image(os.path.join(cap, "events.bin"))
+    best = None
+    for snap, entry in tasks:
+        path = os.path.join(cap, "rdram_%d.bin" % snap)
+        if not os.path.exists(path):
+            continue
+        for start, width, size in _walk_setcimg(open(path, "rb").read(), entry):
+            if start <= vi_origin:
+                bpp = 1 << size if size else 2
+                height = 240                       # VI height (m_height grows to it)
+                if vi_origin < start + width * height * bpp:
+                    best = (start, width, size)
+    return best
+
+
+def _parse_events_for_color_image(path):
+    """-> ([(snap, dlEntry)], []) of the type-1 tasks in events.bin."""
+    data = open(path, "rb").read()
+    p = 0
+    tasks = []
+    while p + 4 <= len(data):
+        (t,) = struct.unpack_from("<I", data, p)
+        p += 4
+        if t == 1:
+            if p + 68 > len(data):
+                break
+            words = struct.unpack_from("<16I", data, p)
+            p += 64
+            (snap,) = struct.unpack_from("<I", data, p)
+            p += 4
+            tasks.append((snap, words[12]))        # word 12 = display list
+        elif t == 2:
+            p += 4 + 56
+        else:
+            break
+    return tasks, []
+
+
+def _walk_setcimg(ram, entry):
+    """G_SETCIMG (0xFF) commands of one display list -> [(start, width, size)].
+
+    Straight F3DEX2 interpretation: segments via G_MOVEWORD 0xDB index 6,
+    G_DL (0xDE) jumps, G_ENDDL (0xDF) returns. Addresses are resolved the way
+    the capture stores them: word-swapped bytes, KSEG0 (0x80..) to physical."""
+    n = len(ram)
+
+    def phys(a):
+        return a - 0x80000000 if 0x80000000 <= a < 0xC0000000 else a
+
+    def rd(off):
+        b = [ram[(off + i) ^ 3] for i in range(4)]
+        return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]
+
+    out = []
+    seg = [0] * 16
+    stack = [phys(entry)]
+    steps = 0
+    try:
+        while stack and steps < 400000:
+            pc = stack.pop()
+            guard = 0
+            while guard < 300000:
+                guard += 1
+                steps += 1
+                if pc < 0 or pc + 8 > n:
+                    break
+                w0 = rd(pc)
+                w1 = rd(pc + 4)
+                pc += 8
+                op = w0 >> 24
+                if op == 0xFF:
+                    width = (w0 & 0xFFF) + 1
+                    if width <= 640:
+                        out.append((phys(w1), width, (w0 >> 19) & 3))
+                elif op == 0xDB:
+                    idx, off = (w0 >> 16) & 0xFF, w0 & 0xFFFF
+                    if idx == 0x06 and off < 64 and (off & 3) == 0:
+                        seg[off >> 2] = w1 & 0xFFFFFF
+                elif op == 0xDE:
+                    tgt = phys(w1)
+                    s = (tgt >> 24) & 0xF
+                    if 1 <= s <= 15:
+                        tgt = seg[s] + (tgt & 0xFFFFFF)
+                    if 0 <= tgt < n:
+                        stack.append(pc)
+                        pc = tgt
+                elif op == 0xDF:
+                    break
+    except IndexError:
+        pass
+    return out
+
+
+def vi_source_rect(regs, color_image):
+    """Side B's source rect in the 320x240 frame, the rect GLideN64 reads out
+    of the colour image for this VI: RdpUpdate::update (FrameBuffer.cpp:1160)
+    supplies x_add/vres/minhpass/maxhpass/vi_width, renderBuffer (:1546-1578)
+    then cuts it:
+
+      addrOffset = ((origin - start) << 1) >> size   (:1547)
+      srcY0 = addrOffset / m_width                    (:1548, integer)
+           + srcY0=1 rule (:1549), + --srcY0 when m_width > 320 or
+             m_height > 240 (:1558-1560; never for <=320-wide captures)
+      XoffsetLeft/Right from addrOffset % vi_width    (:1527-1535)
+      srcWidth  = min(vi_width, (hres * x_add) >> 10) (:1559)
+      srcHeight = vi_width * ((vres*y_add + y_start) >> 10) / m_width (:1560)
+      cutleft  = (int)(minhpass * viScaleX)  cutright = (int)(maxhpass * viScaleX)
+      srcX0 = XoffsetLeft + cutleft,  srcX1 = srcWidth - cutright
+      srcY1 = min(srcY0 + srcHeight, buffer height)   (:1571-1577)
+
+    m_width/m_size/start come from the capture's SETCIMG (capture_color_image).
+    Returns (x0, y0, x1, y1), clamped to the frame, or None when the colour
+    image is unknown."""
+    if color_image is None:
+        return None
+    (status, origin, vi_width, _intr, _vcur, _timing, v_sync, _hsync, _leap,
+     h_start, v_start, _vb, xs, ys) = regs
+    start, m_width, size = color_image
+    x1 = (h_start >> 16) & 0x3FF
+    y1 = (v_start >> 16) & 0x3FF
+    x2 = h_start & 0x3FF
+    y2 = v_start & 0x3FF
+    ispal = (v_sync & 0x3FF) > 550
+    if y2 < y1:
+        y2 = 44 + 576 if ispal else 34 + 480
+    h0 = 128 if ispal else 108
+    v0 = 44 if ispal else 34
+    hres = x2 - x1
+    vres = (y2 - y1) >> 1
+    h_start_raw = x1 - h0
+    v_start_p = (y1 - v0) // 2
+    h_start_off = h_start_raw if h_start_raw >= 0 else 0
+    v_start_off = v_start_p if v_start_p >= 0 else 0
+    if v_start_off + vres > 625:
+        vres = 625 - v_start_off
+    hres_clamped = hres + h_start_off > 640
+    if hres_clamped:
+        hres = 640 - h_start_off
+    minhpass = 0 if h_start_raw < 0 else 8
+    maxhpass = 0 if hres_clamped else 7
+    x_add = xs & 0xFFF
+    y_add = ys & 0xFFF
+    y_start = (ys >> 16) & 0xFFF
+    if hres <= 0 or vres <= 0 or ((status & 3) & 2) == 0:
+        return None
+    vi_width &= 0xFFF
+    if vi_width <= 0:
+        return None
+
+    addr_offset = ((origin - start) << 1) >> (size if size else 2)
+    src_y0 = addr_offset // m_width
+    if addr_offset != 0 and m_width == addr_offset * 2:
+        src_y0 = 1
+    x_off_right = 0
+    x_off_left = 0
+    if vi_width != addr_offset * 2 and addr_offset % vi_width != 0:
+        x_off_right = vi_width - addr_offset % vi_width
+    if x_off_right == m_width:
+        x_off_right = 0
+    elif x_off_right > m_width // 2:
+        x_off_right = 0
+        x_off_left = addr_offset % vi_width
+    if src_y0 > 0 and m_width > 320:                # (:1558-1560, !lowerfield)
+        src_y0 -= 1
+    src_w = min(vi_width, (hres * x_add) >> 10)
+    src_h = vi_width * ((vres * y_add + y_start) >> 10) // m_width
+    vi_scale_x = x_add / 1024.0
+    cut_left = int(minhpass * vi_scale_x)
+    cut_right = int(maxhpass * vi_scale_x)
+    sx0 = x_off_left + cut_left
+    sx1 = int(src_w + x_off_left - x_off_right) - cut_right
+    sy0 = src_y0
+    sy1 = min(src_y0 + src_h, 240)
+    rect = (max(sx0, 0), max(sy0, 0), min(sx1, 320), min(sy1, 240))
+    if rect[2] <= rect[0] or rect[3] <= rect[1]:
+        return None
+    return rect
+
+
 def background(arr):
     """The most common colour of an HxWx3 uint8 image."""
     flat = arr.reshape(-1, 3)
@@ -204,6 +395,14 @@ def one(root, id):
         row["status"] = "no reference: capture has no VI event"
         return row
     rect = vi_rect(vis[-1][1])
+    # DEC-126: side B's VI source rect -- the pixels GLideN64 actually reads
+    # from the colour image (FrameBuffer.cpp:1546-1578). Cropping B to it
+    # before the resize removes the pure presentation offset between the two
+    # sides (GLideN64 scales the source rect into the dst rect; bt presents
+    # the whole frame). Computed from the capture's VI registers plus its
+    # SETCIMG, never hard-coded.
+    src_rect = vi_source_rect(vis[-1][1],
+                              capture_color_image(cap, vis[-1][1][1]))
     a_img = Image.open(a_path).convert("RGB")
     a_full = np.asarray(a_img)
     a_rect = a_full[rect[1]:rect[3], rect[0]:rect[2]]
@@ -218,6 +417,11 @@ def one(root, id):
         return row
 
     a304 = np.asarray(Image.fromarray(a_rect).resize((DST_W, DST_H), Image.BOX))
+    # Crop side B to the VI source rect first (DEC-126); when the colour image
+    # is unknown the full frame keeps the old behaviour.
+    if src_rect is not None:
+        x0, y0, x1, y1 = src_rect
+        b_img = b_img.crop((x0, y0, x1, y1))
     b304 = np.asarray(b_img.resize((DST_W, DST_H), Image.BOX))
     flip, mean, p16 = best_flip(a304, b304)
     row["mean"] = "%.2f" % mean

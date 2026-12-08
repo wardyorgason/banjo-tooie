@@ -44,6 +44,14 @@ typedef struct {
     uint8_t zTest, zWrite, cull, fog, lighting, texgen, alphaRef;
     BtTex tex0, tex1, palette;
     BtWrap wrapS, wrapT;
+    /* DEC-124: G_TF_POINT (otherModeH bits 12-13 == 0) means the RDP samples
+     * the nearest texel; GLideN64 binds FILTER_NEAREST for it
+     * (Textures.cpp:1888-1889). bt records the flag, but the backend does not
+     * yet sample with it: a NEAREST sampler measured worse on every set
+     * (cap_1134 whole 46.44 -> 46.54, R1 38.89 -> 39.16, R2 47.85 -> 48.26;
+     * A6 cull 17.10 -> 17.22, play 8.88 -> 8.89), so the linear sampler stays.
+     * tests/test_wrap.c checks the rule this flag encodes. */
+    uint8_t pointFilter;
     float uvScale[2], uvOffset[2];
     /* DEC-107: the N64 tile's texel size (0 = derive from the texture, as
      * before). A replacement texture from a pack is larger than its tile, and

@@ -82,6 +82,12 @@ void frame_geom_flush(void);
 float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
 void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
                           const float modelview[16], uint8_t rgb[3]);
+/* DEC-126: BT_GEOM_GROUP=<n> attribution filter (see frame_geom.c). Returns 1
+ * when this triangle is outside the selected group and must not be drawn. */
+int frame_geom_skip_group(const GbiState *st);
+/* DEC-126: BT_GEOM_COLOR=RRGGBB attribution filter: 1 when no vertex carries
+ * that shade colour. */
+int frame_geom_skip_color(const GbiVtx v[3]);
 
 /* --- frame_rdp.c (A4) ----------------------------------------------------- */
 void frame_rdp_fillrect(FrameCtx *f, int ulx, int uly, int lrx, int lry,
@@ -204,6 +210,8 @@ typedef struct {
     int texgen;
     float sSpan, tSpan;
     float extent;
+    /* DEC-124: the draw's screen box in frame pixels, for BT_DRAW_TRACE. */
+    float x0, y0, x1, y1;
     const int16_t *stOut;
     const int16_t *stRaw;
     const uint8_t *normal;

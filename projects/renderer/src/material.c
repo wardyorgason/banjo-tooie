@@ -19,6 +19,9 @@
 #define G_LIGHTING  0x00020000u
 #define G_CULL_BACK 0x00000400u
 #define G_CULL_FRONT 0x00000200u
+#define G_ZBUFFER   0x00000001u         /* GLideN64 GBI.h:78 */
+#define OM_ZSRCSEL  0x00000004u         /* othermodeL bit 2: G_MDSFT_ZSRCSEL,
+                                           G_ZS_PRIM when set (GBI.h:273,358) */
 
 /* othermode_L bits (gbi.h: G_MDSFT_RENDERMODE = 3, so these are absolute). */
 #define OM_Z_CMP         0x00000010u
@@ -554,6 +557,24 @@ BtTex material_get_texture_reason(BtTexCache *cache, const BtMatSource *src,
         td_palette_rgba8(tlut, n < tlutBytes / 2 ? n : tlutBytes / 2,
                          k->tlutMode == 3, palRGBA);
         free(tlut);
+        /* DEC-126 trace (BT_PAL_TRACE): the palette the shader will use. */
+        {
+            static int palTrace = -1;
+            int i3;
+            if (palTrace < 0) palTrace = getenv("BT_PAL_TRACE") != NULL;
+            if (palTrace) {
+                fprintf(stderr, "PALTRACE tex=0x%08x fmt=%d siz=%d %dx%d "
+                        "tlutMode=%d n=%d entries:",
+                        (unsigned)k->texAddr, k->fmt, k->siz, w, h,
+                        k->tlutMode, n);
+                for (i3 = 0; i3 < n && i3 < 256; i3++) {
+                    fprintf(stderr, " %02X%02X%02X%02X", palRGBA[i3 * 4],
+                            palRGBA[i3 * 4 + 1], palRGBA[i3 * 4 + 2],
+                            palRGBA[i3 * 4 + 3]);
+                }
+                fprintf(stderr, "\n");
+            }
+        }
         /* Decide the cut-out mask from the palette entries the texture uses. */
         {
             int i2, used[256];
@@ -760,48 +781,47 @@ static BtWrap map_wrap(int cm)
 }
 
 /* DEC-124: GLideN64's per-axis texel mapping, on one axis, in TEXELS. This is
- * the same arithmetic as the shader's clampWrapMirror
- * (glsl_CombinerProgramBuilderFast.cpp:1290-1310), written in texels so the
- * ctest can check it directly:
+ * the same arithmetic as the shader's clampWrapMirror, written in texels so
+ * the ctest can check it directly. The reference build runs the Accurate
+ * builder (Config.cpp:52 keeps enableInaccurateTextureCoordinates = 0), so
+ * this is glsl_CombinerProgramBuilderAccurate.cpp:1119-1134 with the enables
+ * from glsl_CombinerProgramUniformFactoryAccurate.cpp:296-302:
  *
- *   if (clamp)  t = clamp(coord, lo, hi)             // hi is the inclusive edge
- *   else        t = mod(coord, maskSize)             // maskSize = 1 << mask
- *   if (mirror) t = (floor(t) >= maskSize) ? 1 - fract(t) : fract(t)
+ *   local = coord - lo                            // tile-relative texels
+ *   if (clamp || mask == 0) local = clamp(local, 0, hi - lo)   // = width - 1
+ *   if (mask > 0) {
+ *       if (mirror && mod(local, 2*size) >= size) local = mod(-local - 1, size)
+ *       local = mod(local, size)
+ *   }
+ *   return lo + local
  *
- * The N64 clamps at the window only on a G_TX_CLAMP axis; otherwise it wraps
- * over the mask's power-of-two size. With no mask (mask 0) the wrap size is
- * the window size, so a masked and an unmasked tile agree on the captures
- * (mask always equals the window there: BT_STRETCH_WINDOW). shift is not
- * applied: every tile in the DEC-124 captures has shiftS/T = 0, and the N64
- * only shifts when a tile's shift is non-zero. */
+ * The clamp is on when the tile has no mask at all (aTexClampEn = masks == 0
+ * ? 1 : clamps) and the wrap and mirror need a mask (aTexWrapEn = masks != 0,
+ * aTexMirrorEn = masks != 0 ? mirrors : 0). The coordinate is relative to the
+ * tile origin (GLideN64 subtracts uTexOffset = fuls, factory:214-227), so a
+ * masked tile whose origin is not a multiple of the mask size wraps at its
+ * own origin, not at the image origin. */
 float material_wrap_texel(float coord, float lo, float hi, int clamp,
                           int mirror, int mask)
 {
-    float size, m;
+    float local = coord - lo;
+    float span = hi - lo;
 
-    if (clamp) {
-        if (coord < lo) return lo;
-        if (coord > hi) return hi;
-        return coord;
+    if (span < 0.0f) {
+        span = 0.0f;
     }
-    /* GLideN64 only wraps/mirrors when the tile has a mask (`if
-     * (pTexture->maskS)`, glsl_CombinerProgramUniformFactoryFast.cpp:336);
-     * with no mask the sampler's own repeat does the work. */
-    if (mask <= 0) return coord;
-    size = (float)(1 << (mask > 15 ? 15 : mask));
-    /* GLSL mod(x,y) = x - y*floor(x/y): the tile-local texel. */
-    m = coord - size * floorf(coord / size);
-    if (!mirror) return m;
-    /* Mirrored repeat over a 2*size period, in the continuous form GL's
-     * MIRRORED_REPEAT uses (and the shader mirrors with): the first half of
-     * each period is the tile, the second half is its reflection, so a point
-     * at period - p maps to p. */
-    {
-        float period = 2.0f * size;
-        float p = coord - period * floorf(coord / period);
+    if (clamp || mask <= 0) {
+        local = (local < 0.0f) ? 0.0f : (local > span) ? span : local;
+    }
+    if (mask > 0) {
+        float size = (float)(1 << (mask > 15 ? 15 : mask));
 
-        return (p < size) ? p : (period - p);
+        if (mirror && (local - 2.0f * size * floorf(local / (2.0f * size))) >= size) {
+            local = -local - 1.0f;
+        }
+        local = local - size * floorf(local / size);
     }
+    return lo + local;
 }
 
 /* DEC-124: the per-axis wrap state of a tile, from its cms/cmt, mask and 10.2
@@ -961,6 +981,35 @@ int material_class_for(const BtMatKey *k, int cutoutMask, int *alphaRef, int *bl
     return cls;
 }
 
+/* DEC-126: does this draw run the depth test, as GLideN64's
+ * isDepthCompareEnabled (gDP.cpp:41-45) decides it?
+ *
+ *   cycleType <= G_CYC_2CYCLE   othermodeH bits 20-21 != 3 (FILL) and != 2
+ *                               (COPY): G_CYC_1CYCLE(0)/G_CYC_2CYCLE(1) only
+ *   depthCompare                othermodeL Z_CMP
+ *   G_ZBUFFER || depthSource    geometryMode bit 0 set, or othermodeL bit 2
+ *                               (G_MDSFT_ZSRCSEL) = G_ZS_PRIM
+ *
+ * cycle type 3 (FILL) has its own path (frame_rdp fill), and COPY (2) is a
+ * 1:1 blit that never depth-tests either; GLideN64's <= G_CYC_2CYCLE covers
+ * both. Exposed through material.h so the ctest can check the gate directly. */
+int material_z_compare(const BtMatKey *k)
+{
+    unsigned cycle;
+
+    if (!k) {
+        return 0;
+    }
+    cycle = (k->omH >> 20) & 3u;
+    if (cycle > 1u) {
+        return 0;
+    }
+    if (!(k->omL & OM_Z_CMP)) {
+        return 0;
+    }
+    return (k->geomode & G_ZBUFFER) || (k->omL & OM_ZSRCSEL) ? 1 : 0;
+}
+
 void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
                     int cutoutMask)
 {
@@ -997,8 +1046,17 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
         }
         break;
     }
-    d->zTest = (k->omL & OM_Z_CMP) ? 1 : 0;
-    d->zWrite = (k->omL & OM_Z_UPD) ? 1 : 0;
+    /* DEC-126: GLideN64 runs the depth test only when isDepthCompareEnabled()
+     * (gDP.cpp:41-45) holds: cycleType <= G_CYC_2CYCLE, depthCompare
+     * (othermodeL Z_CMP), and G_ZBUFFER set or the depth source is G_ZS_PRIM.
+     * GraphicsDrawer.cpp:118-151 disables DEPTH_TEST entirely otherwise, so a
+     * draw with Z_CMP but G_ZBUFFER clear both tests and writes in pure draw
+     * order. Checking Z_CMP alone made every model group depth-arbitrate in bt
+     * while side A kept the display list's order (1702 group 0's white faces
+     * held pixels side A painted over). Z_UPD only matters when the test runs,
+     * so both flags carry the gate. */
+    d->zTest = material_z_compare(k);
+    d->zWrite = d->zTest && (k->omL & OM_Z_UPD) ? 1 : 0;
     if (cls == RM_XLU || cls == RM_DECAL) {
         d->zWrite = 0;      /* translucent/decal never write depth */
     }
@@ -1014,6 +1072,13 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
     d->palette = pal;
     d->wrapS = map_wrap(k->cms);
     d->wrapT = map_wrap(k->cmt);
+    /* DEC-124: the RDP filter field is otherModeH bits 12-13
+     * (G_MDSFT_TEXTFILT, GBI.h:286); G_TF_POINT (0) samples the nearest
+     * texel, G_TF_BILERP (2) the four around the sample. GLideN64 binds
+     * FILTER_NEAREST for G_TF_POINT (Textures.cpp:1888-1889). bt records the
+     * flag; the backend still samples linearly, because a NEAREST sampler
+     * measured worse on every set (see BtMaterialDesc.pointFilter). */
+    d->pointFilter = (uint8_t)(((k->omH >> 12) & 3u) == 0u ? 1 : 0);
     /* DEC-124: per-axis window, clamp, mirror and mask, applied in the shader
      * in raw texel units (GLideN64 glsl_CombinerProgramBuilderFast.cpp:1290-1310). */
     material_tile_wrap(k, d->texWindow, d->uvClamp, d->uvMirror, d->uvMask);
