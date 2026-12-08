@@ -160,14 +160,15 @@ extern u32 D_80800EAC_chstonedartgunhead[];
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800364_chstonedartgunhead.s")
 #else
-// NONMATCHING: frame 72 vs 80 / spill slots (sp4C at sp40), 0.0f for ml_mapRangeUnsafe_f in f8 not f14, jump table in .rodata, float regs
+// NONMATCHING: frame and spill slots, 0.0f for ml_mapRangeUnsafe_f in f8 not f14, jump table in .rodata, float regs
+// (sp44/sp3C have 2 floats: func_80016068 writes the stick X and Y)
 #define SDG_F(o) (*(f32*)((u8*)arg0 + (o)))
 
 void func_80800364_chstonedartgunhead(Actor* arg0)
 {
-    f32 sp44;
+    f32 sp44[2];
     s32 sp4C;
-    f32 sp3C;
+    f32 sp3C[2];
     s32 sp38;
     f32 sp34;
 
@@ -190,8 +191,8 @@ void func_80800364_chstonedartgunhead(Actor* arg0)
             } else {
                 sp4C = (s32)arg0->rotation[1];
                 if (arg0->unk64_29) {
-                    func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, &sp44);
-                    arg0->unk54 = sp44 * 4.0f + arg0->rotation[1];
+                    func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, sp44);
+                    arg0->unk54 = sp44[0] * 4.0f + arg0->rotation[1];
                 } else {
                     arg0->unk54 = func_8010CD28(arg0);
                 }
@@ -229,8 +230,8 @@ void func_80800364_chstonedartgunhead(Actor* arg0)
                         func_80800224_chstonedartgunhead(arg0, 4);
                     }
                 }
-                func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, &sp3C);
-                arg0->unk54 = sp3C * 4.0f + arg0->rotation[1];
+                func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, sp3C);
+                arg0->unk54 = sp3C[0] * 4.0f + arg0->rotation[1];
                 func_80102B2C(arg0, 4.0f);
                 if (sp38 != (s32)arg0->rotation[1]) {
                     SDG_F(0x34) = 0.2f;

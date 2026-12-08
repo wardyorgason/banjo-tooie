@@ -446,11 +446,11 @@ extern void func_80015ECC(s32, s32 *);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800800_chcredits.s")
 #else
-// NONMATCHING: frame 0x50 vs 0x40, float register choice, 0.0f hoisted once, jtbl label
+// NONMATCHING: stack slots, float register choice, 0.0f hoisted once, jtbl label (sp34 has 6 words: func_80015ECC writes 6)
 void func_80800800_chcredits(Actor *arg0)
 {
     f32 delta;
-    s32 sp34[2];
+    s32 sp34[6];
     MapId map;
 
     delta = time_getDelta();

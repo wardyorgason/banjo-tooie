@@ -38,10 +38,10 @@ void func_8080000C_changlerbossbubble(Actor* arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/bubble/func_80800054_changlerbossbubble.s")
 #else
-// NONMATCHING: register allocation, stack slots and frame size only
+// NONMATCHING: register allocation, stack slots and frame size only (buf has 6 words: func_80015E80 writes 6)
 void func_80800054_changlerbossbubble(Actor *arg0)
 {
-    s32 buf[2];
+    s32 buf[6];
     s32 ctrl;
     s32 t;
     u32 state;

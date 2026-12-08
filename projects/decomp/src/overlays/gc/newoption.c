@@ -86,13 +86,13 @@ s32 func_80801190_gcnewoption(OptionState*);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_0.s")
 #else
-// NONMATCHING: frame 0x50 vs 0x68 (stack slots differ), saved-register/temp numbering, a few delay slots, float constants and jump table via .rodata
+// NONMATCHING: frame 0x60 vs 0x68 (stack slots differ), saved-register/temp numbering, a few delay slots, float constants and jump table via .rodata (buf has 6 words: func_80015E80 writes 6)
 void gcnewoption_entrypoint_0(OptionState* arg0) {
 	u8 prev24;
 	s32 pad;
 	s32 i;
 	s32 idx;
-	s32 buf[2];
+	s32 buf[6];
 	f32 stick[2];
 
 	*(u8*)((u8*)arg0 + 0x1C) &= ~0x80;

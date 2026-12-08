@@ -3156,7 +3156,7 @@ void func_808062EC_chgameselect(OptionState*, s32, s32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080569C_chgameselect.s")
 #else
-// NONMATCHING: frame 128 vs 112, rodata labels, one li s8 placement, s7/s8 numbers
+// NONMATCHING: stack slots, rodata labels, one li s8 placement, s7/s8 numbers (sp60 has 6 words: func_80015E80 writes 6)
 void func_8080569C_chgameselect(Actor* arg0, OptionState* arg1)
 {
     s32 i;
@@ -3164,7 +3164,7 @@ void func_8080569C_chgameselect(Actor* arg0, OptionState* arg1)
     u8* mem;
     u8* p;
     f32 sp58[2];
-    s32 sp60[2];
+    s32 sp60[6];
 
     switch (arg0->actorData[0]) {
     case 0:
