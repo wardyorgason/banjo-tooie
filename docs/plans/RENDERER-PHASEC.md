@@ -64,7 +64,19 @@ Version 3 adds a table. For each display-list index, the table gives the first s
 
 ### The asset ID
 
-Step C2 decides the method. The preferred method is a map from the ModelBin address to the asset ID. The host fills the map when `asset_load` returns and clears an entry when the game frees the asset.
+Step C2 found that the game keeps a table of loaded assets, `D_8012B800[136]` at `0x8012B800` (`include/core2/1EAF950.h:31-45`). The count is the `s16` at `0x8012BE62`. Each entry has 12 bytes:
+
+- `+0x4`: the ModelBin address.
+- `+0x8`: the asset ID in bits 18-31.
+
+`func_800DE498` sets `D_8012C960` to the ModelBin address plus the word at ModelBin+`0x0C` (`1EB5E70.c:1197-1198`). Thus the host replacement finds the asset ID as follows:
+
+1. Read `D_8012C960`.
+2. For each table entry, read the ModelBin address `m` at `+0x4`.
+3. If `m` plus the word at `m+0x0C` equals `D_8012C960`, use the asset ID of that entry.
+4. If no entry agrees, write no marker. The original `G_DL` then draws.
+
+The game updates this table when the defragmenter moves an asset (`1EAF950.c:297-334`). If C6 shows entries that do not agree, wrap `asset_load` and the free function `func_800D56C4` with `--wrap`, as the port wraps `osGetCount_recomp`.
 
 ## Tasks
 
