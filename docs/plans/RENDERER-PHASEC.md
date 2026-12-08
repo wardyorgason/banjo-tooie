@@ -122,6 +122,13 @@ Find how the host can know the asset ID at a geo command. Answer these questions
 
 ### C3 Frame path
 
+C3 has two parts:
+
+- **C3a:** move the code that makes a BTMESH file drawable out of `view_btm_one` (`tools/bt_view.c`) into `src/btmesh_resident.c`. The viewer output must stay the same, byte for byte.
+- **C3b:** draw a resident mesh at a marker with the steps below. The model matrix comes from the same calculation as `frame_geom_tri` (`build_model`). `bt_gfx` keeps a maximum of 256 meshes (`BT_MAX_MESH`), so C3b keeps a small cache of resident meshes and destroys the oldest.
+
+Do these steps in C3b:
+
 1. Fill `gbi_skip_next_dl` in `src/gbi_decode.c`.
 2. Add the `BT_REC_MESH` case in `cb_command` (`src/frame.c`), as "The frame path" says.
 3. Add a test with a synthetic list of a marker and then a `G_DL`.
