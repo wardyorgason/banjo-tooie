@@ -50,6 +50,7 @@
 #include "bt_gfx.h"
 #include "btasset.h"
 #include "btmesh.h"
+#include "btmesh_resident.h"
 #include "gbi_decode.h"
 #include "material.h"
 #include "modelbin.h"
@@ -1308,6 +1309,7 @@ typedef struct {
 #ifndef __EMSCRIPTEN__
     int fileMesh;
     BtMeshFile *file;
+    BtMeshResident btmResident;
 #endif
 } Resident;
 
@@ -1315,6 +1317,11 @@ static void free_resident(Resident *r, Scene *scene)
 {
     int g;
 
+#ifndef __EMSCRIPTEN__
+    if (r->fileMesh) {
+        btmesh_resident_free(&r->btmResident);
+    } else
+#endif
     if (r->mesh.id != 0) {
         bt_mesh_destroy(r->mesh);
     }
@@ -1329,8 +1336,15 @@ static void free_resident(Resident *r, Scene *scene)
         free(r->file);
     }
 #endif
-    free(r->mats);
-    free(r->groupTri);
+#ifndef __EMSCRIPTEN__
+    if (r->fileMesh) {
+        /* Arrays are owned by btmResident and released above. */
+    } else
+#endif
+    {
+        free(r->mats);
+        free(r->groupTri);
+    }
     free(r->runGroup);
     free(r->runLevel);
     free(r->runFirst);
@@ -2044,6 +2058,19 @@ static int load_ext_textures(BtAssetRom *rom, uint8_t **asset, size_t *size,
 }
 
 #ifndef __EMSCRIPTEN__
+/* The library's optional traces keep the viewer's historical debug output. */
+static void btm_dump_key(void *u, int g, const BtMatKey *key, int tris)
+{
+    (void)u;
+    if (g_dumpMats) dump_key("btm", g_dumpId, g, key, tris);
+}
+
+static void btm_dump_vert(void *u, int g, int j, const BtVertex *v)
+{
+    (void)u;
+    if (g_dumpVerts) dump_vert("btm", g_dumpId, g, j, v);
+}
+
 /* Render a BTMESH file using only mesh records for geometry and material state. */
 static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult *res)
 {
@@ -2052,15 +2079,8 @@ static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult
     BtMeshFile *file;
     Resident r;
     Scene scene;
-    MbModel model;
-    GbiMemory mem;
-    BtMatSource source;
-    BtVertex *vertices = NULL;
-    uint16_t *indices = NULL;
-    uint16_t *first = NULL;
-    BtMaterial *subMat = NULL;
-    int g;
-    int k;
+    int g, k;
+    int built;
     int rc = -1;
 
     memset(&r, 0, sizeof(r));
@@ -2077,42 +2097,16 @@ static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult
         free(file);
         return -1;
     }
-    if (file->assetId != (uint32_t)id || file->geoOffset > file->geoDataSize ||
-        mb_parse(file->geoData, file->geoDataSize, &model, err, sizeof(err)) != 0) {
+    if (file->assetId != (uint32_t)id || file->geoOffset > file->geoDataSize) {
         snprintf(res->reason, sizeof(res->reason), "invalid source asset in BTMESH");
         btmesh_free(file);
         free(file);
         return -1;
     }
-
-    /* The embedded asset is only a texture-data source. The mesh arrays below
-     * provide every position, index and draw material. */
-    memset(&mem, 0, sizeof(mem));
-    mem.ram = model.asset;
-    mem.ramSize = (uint32_t)model.size;
-    source.mem = &mem;
-    source.segBase = model.texBase;
-    source.dataSize = (uint32_t)model.size;
-    source.addrMode = BT_MAT_ADDR_SEG2;
     if (file->vertexCount == 0 || file->indexCount == 0 || file->materialCount == 0) {
-        /* The gbi path's build_resident returns 0 with "no triangles" for a
-         * model whose display lists draw nothing, and view_scene writes no
-         * PNG then. Do the same so both paths produce the same file set. */
         snprintf(res->reason, sizeof(res->reason), "no triangles");
         res->nonEmpty = 0;
         rc = 0;
-        goto done;
-    }
-
-    vertices = (BtVertex *)calloc(file->vertexCount ? file->vertexCount : 1, sizeof(*vertices));
-    indices = (uint16_t *)calloc(file->indexCount ? file->indexCount : 1, sizeof(*indices));
-    first = (uint16_t *)calloc((size_t)file->materialCount + 1, sizeof(*first));
-    subMat = (BtMaterial *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*subMat));
-    r.mats = (BtMaterialDesc *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*r.mats));
-    r.groupTri = (int *)calloc(file->materialCount ? file->materialCount : 1, sizeof(*r.groupTri));
-    if (vertices == NULL || indices == NULL || first == NULL || subMat == NULL ||
-        r.mats == NULL || r.groupTri == NULL) {
-        snprintf(res->reason, sizeof(res->reason), "out of memory");
         goto done;
     }
 
@@ -2121,99 +2115,32 @@ static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult
         r.bbMax[g] = -1e30f;
     }
     for (k = 0; k < (int)file->vertexCount; k++) {
-        const BtMeshFileVertex *in = &file->vertices[k];
-        BtVertex *v = &vertices[k];
-        v->pos[0] = in->position[0];
-        v->pos[1] = in->position[1];
-        v->pos[2] = in->position[2];
-        /* DEC-129: keep the stored vertex alpha, as the gbi path now does
-         * (vs_mesh_vertex), so the two paths shade identically. */
-        memcpy(v->rgbaOrNormal, in->rgbaOrNormal, 4);
-        for (g = 0; g < 3; g++) {
-            if (v->pos[g] < r.bbMin[g]) r.bbMin[g] = (float)v->pos[g];
-            if (v->pos[g] > r.bbMax[g]) r.bbMax[g] = (float)v->pos[g];
+        int axis;
+        const BtMeshFileVertex *v = &file->vertices[k];
+        for (axis = 0; axis < 3; axis++) {
+            if (v->position[axis] < r.bbMin[axis]) r.bbMin[axis] = (float)v->position[axis];
+            if (v->position[axis] > r.bbMax[axis]) r.bbMax[axis] = (float)v->position[axis];
         }
-    }
-    for (k = 0; k < (int)file->indexCount; k++) {
-        if (file->indices[k] > 65535) {
-            snprintf(res->reason, sizeof(res->reason), "mesh index exceeds renderer capacity");
-            goto done;
-        }
-        indices[k] = (uint16_t)file->indices[k];
     }
 
-    for (g = 0; g < (int)file->materialCount; g++) {
-        const BtMeshFileMaterial *m = &file->materials[g];
-        BtMatKey key;
-        BtTex tex;
-        BtTex pal;
-        int cutmask = 0;
-        int tw = material_texel_dim(m->uls, m->lrs);
-        int th = material_texel_dim(m->ult, m->lrt);
-        int j;
-
-        memset(&key, 0, sizeof(key));
-        key.combine[0] = m->combine[0];
-        key.combine[1] = m->combine[1];
-        key.omH = m->othermodeH;
-        key.omL = m->othermodeL;
-        key.geomode = m->geometryMode;
-        key.texOn = m->texOn;
-        key.fmt = m->fmt;
-        key.siz = m->siz;
-        key.palette = m->palette;
-        key.tlutMode = m->tlutMode;
-        key.texAddr = (uint32_t)m->texAddrRaw;
-        key.tlutAddr = (uint32_t)m->tlutAddrRaw;
-        key.tlutCount = m->tlutCount;
-        key.uls = m->uls;
-        key.ult = m->ult;
-        key.lrs = m->lrs;
-        key.lrt = m->lrt;
-        key.texScaleS = (int)m->texScaleS32;
-        key.texScaleT = (int)m->texScaleT32;
-        key.cms = m->cms;
-        key.cmt = m->cmt;
-        key.fallbackTile = m->fallbackTile;
-        memcpy(key.prim, m->prim, 4);
-        memcpy(key.env, m->env, 4);
-        memcpy(key.blend, m->blend, 4);
-        tex = material_get_texture(&scene.textures, &source, &key, &pal, &cutmask);
-        material_build(&r.mats[g], &key, tex, pal, cutmask);
-        r.groupTri[g] = (int)m->indexCount / 3;
-        first[g] = (uint16_t)m->firstIndex;
-        if (g_dumpMats) {
-            dump_key("btm", id, g, &key, r.groupTri[g]);
-        }
-        for (j = 0; j < (int)m->indexCount; j++) {
-            uint32_t vi = file->indices[m->firstIndex + (uint32_t)j];
-            const BtMeshFileVertex *src = &file->vertices[vi];
-            BtVertex *dst = &vertices[vi];
-            if (m->geometryMode & G_LIGHTING) {
-                dst->rgbaOrNormal[0] = 255;
-                dst->rgbaOrNormal[1] = 255;
-                dst->rgbaOrNormal[2] = 255;
-            }
-            dst->uv[0] = (int16_t)(src->uv[0] * 32.0f * tw * 65536.0f /
-                                   (m->texScaleS32 ? m->texScaleS32 : 65536));
-            dst->uv[1] = (int16_t)(src->uv[1] * 32.0f * th * 65536.0f /
-                                   (m->texScaleT32 ? m->texScaleT32 : 65536));
-            if (g_dumpVerts) {
-                dump_vert("btm", id, g, j, dst);
-            }
-        }
-    }
-    first[file->materialCount] = (uint16_t)file->indexCount;
-    r.mesh = bt_mesh_create(vertices, (int)file->vertexCount, indices,
-                            (int)file->indexCount, first, subMat,
-                            (int)file->materialCount);
-    if (r.mesh.id == 0) {
-        snprintf(res->reason, sizeof(res->reason), "mesh creation failed");
+    built = btmesh_resident_build(file, &scene.textures, &r.btmResident,
+                                  btm_dump_key, btm_dump_vert, NULL,
+                                  err, sizeof(err));
+    if (built == 1) {
+        snprintf(res->reason, sizeof(res->reason), "no triangles");
+        rc = 0;
         goto done;
     }
+    if (built != 0) {
+        snprintf(res->reason, sizeof(res->reason), "%s", err[0] ? err : "resident build failed");
+        goto done;
+    }
+    r.mesh = r.btmResident.mesh;
+    r.mats = r.btmResident.mats;
+    r.groupTri = r.btmResident.groupTri;
     res->drawnTriangles = (int)file->indexCount / 3;
     res->decoderTriangles = res->drawnTriangles;   /* the file is the only geometry source */
-    r.groupCount = (int)file->materialCount;
+    r.groupCount = r.btmResident.materialCount;
     r.az = 45.0f;
     r.el = 30.0f;
     r.fileMesh = 1;
@@ -2236,10 +2163,6 @@ static int view_btm_one(int id, const char *outdir, uint8_t *pixels, ModelResult
     rc = 0;
 
 done:
-    free(vertices);
-    free(indices);
-    free(first);
-    free(subMat);
     if (file != NULL) {
         btmesh_free(file);
         free(file);

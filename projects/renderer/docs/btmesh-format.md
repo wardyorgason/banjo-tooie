@@ -1,4 +1,4 @@
-# BTMESH binary format, version 2
+# BTMESH binary format, version 3
 
 All integer fields and floating-point bit patterns are little-endian. Multi-byte
 fields are serialized individually; files do not depend on host struct padding.
@@ -11,7 +11,7 @@ bind a replacement texture of another size.
 | Offset | Type | Meaning |
 |---:|---|---|
 | 0 | 8 bytes | Magic `BTMESH\0\0` |
-| 8 | u32 | Format version, currently 2 |
+| 8 | u32 | Format version, currently 3 |
 | 12 | u32 | Header size, 44 |
 | 16 | u32 | Source asset ID |
 | 20 | u32 | Vertex count |
@@ -19,11 +19,30 @@ bind a replacement texture of another size.
 | 28 | u32 | Material count |
 | 32 | u32 | Preserved source model bytes count |
 | 36 | u32 | Geo-layout offset within the preserved source bytes |
-| 40 | u32 | Reserved, zero |
+| 40 | u32 | Display-list entry count (0 when there is no table) |
 
 Records follow in this order: vertices, u32 indices, materials, then opaque geo
-bytes. No offsets are needed because sections have fixed record sizes and are
-ordered. Current loader limit: 512 MiB total file size.
+bytes, then the display-list table (v3 only; nothing follows it). No offsets are
+needed because sections have fixed record sizes and are ordered. Current loader
+limit: 512 MiB total file size, 65536 display-list entries.
+
+## Display-list entry (12 bytes, version 3)
+
+| Offset | Type | Meaning |
+|---:|---|---|
+| 0 | i32 | Display-list index |
+| 4 | u32 | First submesh (material) index |
+| 8 | u32 | Submesh count |
+
+Entries are sorted by display-list index. Each entry names one run of
+submeshes: the groups (materials) of that display list, which sit together
+because the converter sees one list's triangles together. `firstSubmesh +
+submeshCount` must not exceed the material count. A triangle with an unknown
+display-list index gets no entry. Consumers use `btmesh_dl_range` to look up
+the submeshes to draw for a display-list index.
+
+Version 2 files are still accepted: their header word 40 is zero, they carry no
+table, and they load with `dlCount` 0.
 
 ## Vertex record (24 bytes)
 
@@ -72,7 +91,7 @@ all indices must reference an existing vertex.
 
 ## Geo-layout data
 
-Known limitation: v2 carries the source asset for texture decoding; a later version stores textures by bt_texkey. The render-from-BTMESH path obtains geometry only from the vertex/index records and material render state only from material records; it reads the embedded source asset only to decode textures and validate the asset ID/ModelBin header. `geoOffset` points to the preserved source geo-layout bytes within the asset. The BTMESH renderer does not interpret embedded display-list or vertex geometry.
+Known limitation: v3 (like v2) carries the source asset for texture decoding; a later version stores textures by bt_texkey. The render-from-BTMESH path obtains geometry only from the vertex/index records and material render state only from material records; it reads the embedded source asset only to decode textures and validate the asset ID/ModelBin header. `geoOffset` points to the preserved source geo-layout bytes within the asset. The BTMESH renderer does not interpret embedded display-list or vertex geometry.
 
 ## Grouping
 
@@ -99,9 +118,10 @@ must not treat it as corrupt.
 ## Versioning and validation
 
 Readers must reject unknown versions, bad magic/header sizes, oversized counts,
-truncated or trailing data, invalid material ranges, non-triangle index counts,
-reserved vertex bytes, and out-of-range indices. Incompatible changes require a
-new version. Version 2 carries the full per-material render state needed to
-re-draw a model without decoding its display lists; it still embeds the source
-asset for texture decoding (see the limitation above) and does not yet provide
-a bt_gfx replay adapter.
+truncated or trailing data, invalid material ranges, display-list entries past
+the material table, non-triangle index counts, reserved vertex bytes, and
+out-of-range indices. Incompatible changes require a new version. Version 3
+carries the full per-material render state needed to re-draw a model without
+decoding its display lists, plus the per-display-list submesh table; it still
+embeds the source asset for texture decoding (see the limitation above) and does
+not yet provide a bt_gfx replay adapter.

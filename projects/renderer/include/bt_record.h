@@ -14,7 +14,8 @@ typedef enum {
     BT_REC_QUAD,
     BT_REC_SCISSOR,
     BT_REC_TARGET,
-    BT_REC_STATE
+    BT_REC_STATE,
+    BT_REC_MESH   /* phase C: a[0]=asset id, a[1]=DL index, a[2]=geo opcode */
 } BtRecKind;
 
 typedef struct {

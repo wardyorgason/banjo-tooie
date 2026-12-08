@@ -64,6 +64,7 @@ static void on_tri(void *user, const GbiVtx v[3], const GbiState *st)
     memcpy(tris[triCount].v, v, sizeof(tris[triCount].v));
     states[triCount] = *st;
     tris[triCount].state = &states[triCount];
+    tris[triCount].dlIndex = 0;
     triCount++;
 }
 
@@ -117,6 +118,9 @@ int main(void)
     CHECK(r == 0, "btmesh_build accepts the triangle");
     CHECK(built.vertexCount == 3 && built.indexCount == 3, "three vertices and three indices");
     CHECK(built.materialCount == 1, "one material for one state");
+    CHECK(built.dlCount == 1 && built.dls[0].dlIndex == 0 &&
+          built.dls[0].firstSubmesh == 0 && built.dls[0].submeshCount == 1,
+          "one DL table entry covering the one material");
     CHECK(built.materials[0].combine[0] == 0xFC129804u &&
           built.materials[0].combine[1] == 0x3F15FFFFu,
           "material keeps the SETCOMBINE words");
@@ -155,6 +159,9 @@ int main(void)
     if (r == 0) {
         CHECK(loaded.assetId == 42 && loaded.vertexCount == 3 && loaded.indexCount == 3 &&
               loaded.materialCount == 1, "loaded header matches");
+        CHECK(loaded.dlCount == 1 && loaded.dls[0].dlIndex == 0 &&
+              loaded.dls[0].firstSubmesh == 0 && loaded.dls[0].submeshCount == 1,
+              "loaded DL table matches");
         CHECK(loaded.materials[0].combine[0] == 0xFC129804u &&
               loaded.materials[0].firstIndex == 0 &&
               loaded.materials[0].indexCount == 3,

@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define BTMESH_VERSION 2u
+#define BTMESH_VERSION 3u
 #define BTMESH_MAGIC "BTMESH\0\0"
 
 typedef struct {
@@ -38,6 +38,13 @@ typedef struct {
     uint32_t texScaleS32, texScaleT32;
 } BtMeshFileMaterial;
 
+/* One display list's run of submeshes (materials), sorted by dlIndex. */
+typedef struct {
+    int32_t dlIndex;
+    uint32_t firstSubmesh;
+    uint32_t submeshCount;
+} BtMeshDlEntry;
+
 typedef struct {
     uint32_t assetId;
     uint32_t vertexCount;
@@ -45,10 +52,12 @@ typedef struct {
     uint32_t materialCount;
     uint32_t geoDataSize;
     uint32_t geoOffset;
+    uint32_t dlCount;           /* entries in dls; 0 when version 2 or no table */
     BtMeshFileVertex *vertices;
     uint32_t *indices;
     BtMeshFileMaterial *materials;
     uint8_t *geoData;
+    BtMeshDlEntry *dls;
 } BtMeshFile;
 
 /* Owns every allocated array in mesh; safe on a zero-initialised object. */
@@ -56,5 +65,10 @@ void btmesh_free(BtMeshFile *mesh);
 /* Read/write complete files. Loader validates magic, version, bounds and indices. */
 int btmesh_load(const char *path, BtMeshFile *mesh, char *err, size_t errlen);
 int btmesh_write(const char *path, const BtMeshFile *mesh, char *err, size_t errlen);
+
+/* Phase C: the submeshes of one display-list index (BTMESH version 3).
+ * Returns 1 and sets *firstSubmesh and *count when found; 0 when the file
+ * has no table or no entry for dlIndex. */
+int btmesh_dl_range(const BtMeshFile *m, int dlIndex, int *firstSubmesh, int *count);
 
 #endif

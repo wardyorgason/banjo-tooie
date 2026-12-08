@@ -202,7 +202,7 @@ add_library(modelbin STATIC "${BT_ROOT}/src/modelbin.c")
 target_include_directories(modelbin PUBLIC "${BT_ROOT}/include")
 
 # --- btmesh (DEC-94): versioned offline mesh container ----------------------
-add_library(btmesh STATIC "${BT_ROOT}/src/btmesh.c")
+add_library(btmesh STATIC "${BT_ROOT}/src/btmesh.c" "${BT_ROOT}/src/btmesh_cache.c")
 target_include_directories(btmesh PUBLIC "${BT_ROOT}/include")
 
 # --- btmeshbuild (DEC-94): decoded triangles to BTMESH, viewer grouping -----
@@ -347,8 +347,8 @@ if(NOT EMSCRIPTEN)
 endif()
 
 # --- material (A2): shared material model for the viewer and bt_frame -------
-add_library(material STATIC "${BT_ROOT}/src/material.c")
-target_link_libraries(material PUBLIC btgfx texdec gbidecode texpack)
+add_library(material STATIC "${BT_ROOT}/src/material.c" "${BT_ROOT}/src/btmesh_resident.c")
+target_link_libraries(material PUBLIC btgfx texdec gbidecode texpack modelbin)
 target_include_directories(material PUBLIC "${BT_ROOT}/include")
 
 if(NOT EMSCRIPTEN)
@@ -356,6 +356,11 @@ if(NOT EMSCRIPTEN)
     target_link_libraries(test_btmesh PRIVATE btmesh)
     set_target_properties(test_btmesh PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME btmesh COMMAND test_btmesh)
+    # Phase C: the asset-id cache loads <assetId>.btm files from a folder.
+    add_executable(test_btmesh_cache "${BT_ROOT}/tests/test_btmesh_cache.c")
+    target_link_libraries(test_btmesh_cache PRIVATE btmesh)
+    set_target_properties(test_btmesh_cache PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
+    add_test(NAME btmesh_cache COMMAND test_btmesh_cache)
     add_executable(bt_convert "${BT_ROOT}/tools/bt_convert.c")
     target_link_libraries(bt_convert PRIVATE btmesh btmeshbuild btasset modelbin gbidecode material)
     target_include_directories(bt_convert PRIVATE "${BT_ROOT}/include")
@@ -368,6 +373,21 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_btmesh_convert PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME btmesh_convert COMMAND test_btmesh_convert)
+
+    add_executable(test_btmesh_resident "${BT_ROOT}/tests/test_btmesh_resident.c")
+    target_link_libraries(test_btmesh_resident PRIVATE material modelbin)
+    target_include_directories(test_btmesh_resident PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_btmesh_resident PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_btmesh_resident PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
+    add_test(NAME btmesh_resident COMMAND test_btmesh_resident)
 endif()
 
 # --- bt_frame (A2): the frame path between gbi_decode and bt_gfx -----------
