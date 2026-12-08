@@ -134,7 +134,8 @@ static void put_matrix(unsigned at, float s)
  *     out of range (0 while matrixCount is 0), so the live matrix is used and
  *     an error is counted.
  */
-enum { BUILD_LEGACY = 0, BUILD_SWAP, BUILD_REV, BUILD_NONE, BUILD_LIGHTING };
+enum { BUILD_LEGACY = 0, BUILD_SWAP, BUILD_REV, BUILD_NONE, BUILD_LIGHTING,
+       BUILD_MIXED };
 
 static void build(int two, int mode)
 {
@@ -201,6 +202,15 @@ static void build(int two, int mode)
         cmd(at, 0xDA000007u, 0x80000000u + first);  at += 8;  /* MTX proj load */
         cmd(at, 0x01003006u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 3 at v0 */
         cmd(at, 0xDA000007u, 0x80000000u + second); at += 8;  /* MTX proj load */
+        cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
+        cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
+    } else if (mode == BUILD_MIXED) {
+        /* DEC-123: vertices 0 and 1 load under A, vertex 2 under B (a skinned
+         * model joins bones like this); each keeps its own matrix. */
+        cmd(at, 0xDA000007u, 0x80000000u + MTX_AT);   at += 8;  /* MTX A */
+        cmd(at, 0x01002004u, 0x80000000u + VERT0_AT); at += 8;  /* VTX 2 at v0 */
+        cmd(at, 0xDA000007u, 0x80000000u + MTXB_AT);  at += 8;  /* MTX B */
+        cmd(at, 0x01001006u, 0x80000000u + VERT0_AT + 32); at += 8; /* VTX 1 at v2 */
         cmd(at, 0xDC000108u, 0x80000000u + VP_AT);    at += 8;  /* VIEWPORT */
         cmd(at, 0x05000204u, 0x00000000u); at += 8;   /* TRI1 (0,1,2) */
     } else {
@@ -448,6 +458,19 @@ int main(void)
     check(count_nonblack(px) > 24000,
           "G_MTX B, G_VTX, G_MTX A, TRI1 draws with B (saturates the viewport)");
     check(count_nonblack(px) != 3160, "rev is not drawn with A");
+
+    /* DEC-123: a triangle whose vertices loaded under different matrices.
+     * Vertex 2 (0,128) under B lands at NDC y = 2, so the triangle is
+     * (0,0), (0.5,0), (0,2) clipped at y = 1: about three times the 3160 px
+     * it covers when all three take vertex 0's matrix A. */
+    bt_frame_begin(SCENE_W, SCENE_H, 0);
+    bt_clear((const uint8_t[4]){ 0, 0, 0, 255 }, 1, 1);
+    rc = draw_and_read(0, BUILD_MIXED, &st, px);
+    check(rc == 0, "mixed-matrix frame draws and reads back");
+    printf("  mixed nonblack=%d (all-A: 3160, per-vertex: ~9500)\n", count_nonblack(px));
+    check(st.mixedMtxTris == 1, "mixed matrices are counted");
+    check(count_nonblack(px) > 8000 && count_nonblack(px) < 11000,
+          "each vertex is transformed by the matrix it was loaded under");
 
     /* DEC-85 edge case: no G_MTX before G_VTX, so the vertex's matrix index is
      * 0 while the table is empty. That is the identity, which is what the live

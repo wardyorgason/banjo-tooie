@@ -133,7 +133,8 @@ uint64_t gbi_opcode_count(const GbiDecoder *d, uint8_t opcode) { return d ? d->o
 uint64_t gbi_command_count(const GbiDecoder *d) { return d ? d->commandCount : 0; }
 /* Top of the modelview stack: what the next triangle would be transformed by. */
 const float *gbi_modelview(const GbiDecoder *d) { return d ? d->model[d->mdepth - 1] : NULL; }
-/* Matrix table: entry i is the modelview after the i-th non-projection G_MTX. */
+/* Matrix table: entry i is the matrix the i-th G_MTX changed (or, after a
+ * G_POPMTX, the modelview it popped back to); see record_matrix. */
 const float *gbi_matrix(const GbiDecoder *d, int i) {
     return d && i >= 0 && i < d->matrixCount ? d->matrixTable[i] : NULL;
 }
@@ -158,6 +159,18 @@ static int load_matrix(const GbiMemory *m,uint32_t a,float *out) {
         out[(i%4)*4+i/4]=(float)v/65536.0f;
     }
     return 0;
+}
+/* Append the matrix state after a G_MTX or G_POPMTX to the table: dst (the
+ * matrix that changed), the modelview top, and their combined MV*P for the
+ * per-vertex clip transform (MV kept separately for GLideN64-style light
+ * transforms). A G_VTX records the newest entry as its vertices' matrix. */
+static void record_matrix(GbiDecoder *d,const float *dst) {
+    int c2,r2,k2; const float *mvtop=d->model[d->mdepth-1];
+    if(d->matrixCount>=MATRIX_TABLE)return;
+    memcpy(d->matrixTable[d->matrixCount],dst,64);
+    memcpy(d->modelviewTable[d->matrixCount],mvtop,64);
+    for(c2=0;c2<4;c2++)for(r2=0;r2<4;r2++){float s2=0;for(k2=0;k2<4;k2++)s2+=mvtop[k2*4+r2]*d->projection[c2*4+k2];d->mvpTable[d->matrixCount][c2*4+r2]=s2;}
+    d->matrixCount++;
 }
 static void tri(GbiDecoder *d,const GbiCallbacks *cb,int a,int b,int c,int op) { GbiVtx v[3]; int i,ix[3]; if(!cb||!cb->tri)return; ix[0]=a&31;ix[1]=b&31;ix[2]=c&31; for(i=0;i<3;i++){ v[i]=d->vtx[ix[i]]; v[i].loaded=d->vtxValid[ix[i]]; v[i].v0off=d->vtxV0[ix[i]]; v[i].opcode=(uint8_t)op; } cb->tri(cb->user,v,&d->st); }
 /* F3DEX2 G_SETOTHERMODE_H/L: w0 bits 0-7 are len-1, bits 8-15 are 32-sft-len,
@@ -206,8 +219,19 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0xDA: { float m[16],*dst; unsigned flags=(w0&0xff)^1u; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
             if(load_matrix(&work,w1,m))return -1;
             if(proj)dst=d->projection; else { if(push){if(d->mdepth<MSTACK){memcpy(d->model[d->mdepth],d->model[d->mdepth-1],64);d->mdepth++;}else d->matrixOverflows++;}dst=d->model[d->mdepth-1]; }
-            if(load)memcpy(dst,m,64);else mul(dst,dst,m); if(d->matrixCount<MATRIX_TABLE){int c2,r2,k2;const float *mvtop=d->model[d->mdepth-1];memcpy(d->matrixTable[d->matrixCount],dst,64);memcpy(d->modelviewTable[d->matrixCount],mvtop,64);/* combined MV*P for per-vertex clip transform; retain MV separately for GLideN64-style light transform */for(c2=0;c2<4;c2++)for(r2=0;r2<4;r2++){float s2=0;for(k2=0;k2<4;k2++)s2+=mvtop[k2*4+r2]*d->projection[c2*4+k2];d->mvpTable[d->matrixCount][c2*4+r2]=s2;}d->matrixCount++;} break; }
-        case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n<d->mdepth)d->mdepth-=n;else d->matrixUnderflows++;break; }
+            /* DEC-123: G_MTX_MUL makes the new matrix the first factor,
+             * dst = m . dst (row vectors: the new transform applies before
+             * the current one), as GLideN64 MultMatrix2(dst, mtx) does
+             * (gSP.cpp:179,192; 3DMath.cpp:4-14 computes dest = m1 . m0).
+             * dst . m put the file-select overlay's projection translation
+             * outside its scale and threw the hand and icons off screen. */
+            if(load)memcpy(dst,m,64);else mul(dst,m,dst); record_matrix(d,dst); break; }
+        /* DEC-123: a pop changes the modelview later G_VTX loads use (GLideN64
+         * transforms each vertex with the combined matrix in force at G_VTX),
+         * so it gets a table entry too. Without it, the vertices a skinned
+         * model loads after G_POPMTX kept the child bone's matrix: the
+         * file-select hand drew its fingers apart from its palm. */
+        case 0xD8: { unsigned n=(w1>>6)&0xffff; if(n<d->mdepth){d->mdepth-=n;record_matrix(d,d->model[d->mdepth-1]);}else d->matrixUnderflows++;break; }
         case 0xD9: d->st.geometryMode=(d->st.geometryMode&(w0&0xffffffu))|w1;break;
         case 0xD7: d->st.texOn=(w0&0xff)!=0;d->st.texTile=(uint8_t)((w0>>8)&7);d->st.texLevels=(uint8_t)((w0>>11)&7);d->st.texScaleS=(uint16_t)(w1>>16);d->st.texScaleT=(uint16_t)w1;break;
         case 0xDB: { unsigned idx=(w0>>16)&255, offset=w0&0xffff;

@@ -554,9 +554,11 @@ int frame_geom_skip_color(const GbiVtx v[3])
     return 1;
 }
 
-void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMaterial m,
+void frame_geom_tri(FrameCtx *f, const GbiVtx vin[3], const GbiState *st, BtMaterial m,
                     const int texSize[2])
 {
+    GbiVtx v[3];
+    const float *vtxModelview[3];
     float model[16];
     uint8_t prim[4], env[4];
     uint8_t fogColor[4];
@@ -569,9 +571,10 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
     int i;
     int sx, sy, sw, sh;
 
-    if (!f || !st) {
+    if (!f || !st || !vin) {
         return;
     }
+    memcpy(v, vin, sizeof(v));
     /* DEC-126 trace (BT_COLOR_TRACE): the colours this triangle draws with. */
     {
         static int colTrace = -1;
@@ -597,12 +600,49 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
         }
     }
     /* DEC-85: the triangle's matrix is the one its vertices were loaded under.
-     * The three can disagree (the game moved the matrix between the loads);
-     * vertex 0's matrix is used and the case counted. */
-    if (v[0].mtx != v[1].mtx || v[0].mtx != v[2].mtx) {
-        f->stats.mixedMtxTris++;
-    }
+     * DEC-123: the three can disagree - a skinned model (the file-select hand)
+     * loads each bone's vertices under that bone's matrix and joins them in
+     * one triangle, and GLideN64 transforms every vertex at G_VTX with its own
+     * matrix. When the matrices really differ, each vertex's clip position is
+     * computed here with its own matrix and the triangle is drawn through a
+     * model matrix whose columns are those clip positions, with the vertices
+     * at the unit axes: model * (e_i, 1) = clip_i exactly. The case is
+     * counted (mixedMtxTris). */
     build_model(f, (int)v[0].mtx, model);
+    for (i = 0; i < 3; i++) {
+        vtxModelview[i] = f->decoder ?
+            gbi_matrix_modelview(f->decoder, (int)v[i].mtx) : NULL;
+    }
+    if (v[0].mtx != v[1].mtx || v[0].mtx != v[2].mtx) {
+        float mi[3][16], clip[3][4];
+        int same = 1, c, r;
+
+        for (i = 0; i < 3; i++) {
+            if (i == 0) memcpy(mi[0], model, sizeof(model));
+            else build_model(f, (int)v[i].mtx, mi[i]);
+            if (memcmp(mi[i], model, sizeof(model)) != 0) same = 0;
+        }
+        if (!same) {
+            f->stats.mixedMtxTris++;
+            for (i = 0; i < 3; i++) {
+                float p[4];
+
+                p[0] = v[i].pos[0]; p[1] = v[i].pos[1]; p[2] = v[i].pos[2];
+                p[3] = 1.0f;
+                for (r = 0; r < 4; r++) {
+                    clip[i][r] = 0.0f;
+                    for (c = 0; c < 4; c++) clip[i][r] += mi[i][c * 4 + r] * p[c];
+                }
+            }
+            memset(model, 0, sizeof(model));
+            for (i = 0; i < 3; i++) {
+                for (r = 0; r < 4; r++) model[i * 4 + r] = clip[i][r];
+                v[i].pos[0] = (int16_t)(i == 0);
+                v[i].pos[1] = (int16_t)(i == 1);
+                v[i].pos[2] = (int16_t)(i == 2);
+            }
+        }
+    }
     frame_rdp_draw_rows(f, triangle_last_row(f, model, v));   /* DEC-109 */
     lightModelview = f->decoder ? gbi_matrix_modelview(f->decoder, (int)v[0].mtx) : NULL;
     memcpy(prim, st->prim, 4);
@@ -679,14 +719,15 @@ void frame_geom_tri(FrameCtx *f, const GbiVtx v[3], const GbiState *st, BtMateri
          * vertex was loaded under, like the light transform above. */
         if ((st->geometryMode & (G_TEXTURE_GEN | G_LIGHTING)) ==
             (G_TEXTURE_GEN | G_LIGHTING)) {
-            const float *mv = f->decoder ?
-                gbi_matrix_modelview(f->decoder, (int)v[i].mtx) : NULL;
+            const float *mv = vtxModelview[i];
 
             if (!mv) mv = lightModelview;
             gbi_texgen_st(st, mv, &v[i], o->uv);
         }
         if (st->geometryMode & G_LIGHTING) {
-            frame_geom_light_rgb(st, &v[i], i, lightModelview, o->rgbaOrNormal);
+            frame_geom_light_rgb(st, &v[i], i,
+                                 vtxModelview[i] ? vtxModelview[i] : lightModelview,
+                                 o->rgbaOrNormal);
         } else {
             o->rgbaOrNormal[0] = v[i].rgba[0];
             o->rgbaOrNormal[1] = v[i].rgba[1];

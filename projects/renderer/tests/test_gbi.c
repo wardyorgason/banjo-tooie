@@ -26,6 +26,8 @@ static void fillrect(void *u,int ulx,int uly,int lrx,int lry,const GbiState *st)
 static GbiMemory memory(void){GbiMemory m;memset(&m,0,sizeof m);m.ram=ram;m.ramSize=sizeof ram;return m;}
 static void vtx(unsigned at,int x,int y,int z){ram[at]=x>>8;ram[at+1]=x;ram[at+2]=y>>8;ram[at+3]=y;ram[at+4]=z>>8;ram[at+5]=z;ram[at+8]=0;ram[at+9]=1;ram[at+10]=0;ram[at+11]=2;ram[at+12]=10;ram[at+13]=20;ram[at+14]=30;ram[at+15]=255;}
 static void matrix(unsigned at,int tx,int ty,int tz){int i;for(i=0;i<16;i++){int value=(i%5==0)?65536:0;if(i==3)value=tx*65536;if(i==7)value=ty*65536;if(i==11)value=tz*65536;ram[at+(i/4)*8+(i%4)*2]=(unsigned)value>>24;ram[at+(i/4)*8+(i%4)*2+1]=(unsigned)value>>16;ram[at+32+(i/4)*8+(i%4)*2]=(unsigned)value>>8;ram[at+32+(i/4)*8+(i%4)*2+1]=(unsigned)value;}}
+/* N64 matrix element i (row i/4, column i%4) = v[i], whole numbers (S15.16). */
+static void mat16(unsigned at,const int v[16]){int i;for(i=0;i<16;i++){unsigned value=(unsigned)(v[i]*65536);ram[at+(i/4)*8+(i%4)*2]=value>>24;ram[at+(i/4)*8+(i%4)*2+1]=value>>16;ram[at+32+(i/4)*8+(i%4)*2]=value>>8;ram[at+32+(i/4)*8+(i%4)*2+1]=value;}}
 static void reset(void){memset(ram,0,sizeof ram);tris=0;rectCalls=viewportCalls=cimgCalls=zimgCalls=scissorCalls=fillRectCalls=0;memset(received,0,sizeof received);memset(&receivedState,0,sizeof receivedState);memset(viewportScale,0,sizeof viewportScale);memset(viewportTrans,0,sizeof viewportTrans);memset(callbackBox,0,sizeof callbackBox);callbackAddr=0;callbackFmt=callbackSiz=callbackWidth=0;}
 static void put16(unsigned a,uint16_t x){ram[a]=(uint8_t)(x>>8);ram[a+1]=(uint8_t)x;}
 int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;memset(&cb,0,sizeof cb);cb.tri=triangle;cb.texrect=texrect;cb.viewport=viewport;cb.setcimg=setcimg;cb.setzimg=setzimg;cb.scissor=scissor;cb.fillrect=fillrect;
@@ -43,7 +45,7 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
     cmd(136,0xDA000002,576); /* gsSPMatrix(..., G_MTX_MODELVIEW|G_MTX_LOAD|G_MTX_PUSH): flags ^ G_MTX_PUSH */
     cmd(144,0xDA000001,640); /* gsSPMatrix(..., G_MTX_MODELVIEW|G_MTX_MUL|G_MTX_NOPUSH): flags ^ G_MTX_PUSH */
     cmd(152,0xD8380002,64);  /* gsSPPopMatrixN(MTX_MODELVIEW,1): gsDma2p idx=2 */
-    cmd(160,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0&&gbi_matrix_count(d)==3,"projection load and modelview push/multiply/pop");
+    cmd(160,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);/* DEC-123: the pop records a fourth entry (the modelview it returns to). */ check(r==0&&gbi_matrix_count(d)==4,"projection load and modelview push/multiply/pop");
     {const float *projection=gbi_projection(d),*loaded=gbi_matrix(d,1);check(projection&&projection[12]==2.0f&&projection[13]==3.0f&&projection[14]==4.0f,"projection/load flags come from low byte");check(loaded&&loaded[0]==1.0f&&loaded[12]==5.0f&&loaded[13]==7.0f&&loaded[14]==11.0f,"inverted PUSH bit pushes modelview on zero bit");}
     {const float *result=gbi_matrix(d,2),*base=gbi_modelview(d);check(result&&result[12]==18.0f&&result[13]==24.0f&&result[14]==30.0f,"modelview push multiply values");check(base&&base[12]==0.0f&&base[13]==0.0f&&base[14]==0.0f,"F3DEX2 pop restores pre-push modelview");}
     /* DEC-85: gbi_matrix_mvp is the combined MV*P in force after the i-th G_MTX.
@@ -52,7 +54,7 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
      * N64 M[r][c] = arr[c*4+r], so the translations sit at arr[12..14] and the
      * products at arr[12..14] too: (I*P)[12..14] = (2,3,4), (M1*P)[12..14] =
      * (7,10,15), (M2*P)[12..14] = (20,27,34). */
-    {const float *m0=gbi_matrix_mvp(d,0),*m1=gbi_matrix_mvp(d,1),*m2=gbi_matrix_mvp(d,2),*bad=gbi_matrix_mvp(d,3);
+    {const float *m0=gbi_matrix_mvp(d,0),*m1=gbi_matrix_mvp(d,1),*m2=gbi_matrix_mvp(d,2),*bad=gbi_matrix_mvp(d,4);
      printf("mvp translations: entry0=(%.1f,%.1f,%.1f) entry1=(%.1f,%.1f,%.1f) entry2=(%.1f,%.1f,%.1f)\n",
             m0?m0[12]:-999.0f,m0?m0[13]:-999.0f,m0?m0[14]:-999.0f,
             m1?m1[12]:-999.0f,m1?m1[13]:-999.0f,m1?m1[14]:-999.0f,
@@ -72,7 +74,28 @@ int main(void){GbiDecoder *d=gbi_create();GbiMemory m;GbiCallbacks cb;int r;mems
     reset();cmd(128,0xFC129804,0x3F15FFFF); /* gsDPSetCombine: opcode|muxs0, muxs1 */ cmd(136,0x05000204,0);cmd(144,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0,"setcombine accepted");check(receivedState.combine[0]==0xFC129804&&receivedState.combine[1]==0x3F15FFFF,"literal combiner words reach triangle material");
     reset();cmd(128,0xD9FFFBFF,0x00000004); /* gsSPGeometryMode(G_CULL_BACK, G_SHADE): keep-mask ~clear then set */ cmd(136,0x05000204,0);cmd(144,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0&&receivedState.geometryMode==0x00000004,"geometry mode applies keep-mask and set-mask");
     reset();cmd(128,0xD9000000,0x00000402); /* gsSPLoadGeometryMode(G_TEXTURE_ENABLE|G_CULL_BACK) */ cmd(136,0xD9FFFBFF,0x00020000); /* gsSPGeometryMode(G_CULL_BACK,G_LIGHTING) */ cmd(144,0x05000204,0);cmd(152,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,&cb);check(r==0&&receivedState.geometryMode==0x00020002,"geometry keep mask clears only requested bits");
-    reset();cmd(128,0xD8000000,64); /* F3DEX2 pop count 1: w1 >> 6 */ cmd(136,0xDA000002,512); /* gsSPMatrix(...,MODELVIEW|LOAD|PUSH), flags^PUSH */ cmd(144,0xD8380002,64); /* gsSPPopMatrixN(MODELVIEW,1): encoded num=64 */ cmd(152,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0&&gbi_matrix_underflows(d)==1&&gbi_matrix_count(d)==1,"initial POPMTX underflows, valid encoded pop decrements");
+    reset();cmd(128,0xD8000000,64); /* F3DEX2 pop count 1: w1 >> 6 */ cmd(136,0xDA000002,512); /* gsSPMatrix(...,MODELVIEW|LOAD|PUSH), flags^PUSH */ cmd(144,0xD8380002,64); /* gsSPPopMatrixN(MODELVIEW,1): encoded num=64 */ cmd(152,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0&&gbi_matrix_underflows(d)==1&&gbi_matrix_count(d)==2,"initial POPMTX underflows, valid encoded pop decrements and records");
+    /* DEC-123: G_MTX_MUL puts the new matrix first, P' = M . P (row vectors),
+     * as GLideN64 MultMatrix2(projection, mtx) does (gSP.cpp:179). P = scale
+     * 2, M = translate x by 5 in row 3: M . P translates by 10, P . M by 5. */
+    {static const int s2[16]={2,0,0,0, 0,2,0,0, 0,0,2,0, 0,0,0,1}, t5[16]={1,0,0,0, 0,1,0,0, 0,0,1,0, 5,0,0,1};
+     reset();mat16(512,s2);mat16(576,t5);
+     cmd(128,0xDA000007,512); /* gsSPMatrix(..., PROJECTION|LOAD) */
+     cmd(136,0xDA000005,576); /* gsSPMatrix(..., PROJECTION|MUL|NOPUSH) */
+     cmd(144,0xDF000000,0);m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);
+     {const float *p=gbi_projection(d);check(r==0&&p&&p[3]==10.0f&&p[0]==2.0f,"G_MTX_MUL multiplies the new matrix first (M . P)");}}
+    /* DEC-123: vertices loaded after G_POPMTX use the modelview the pop
+     * returned to: push A (x+7), push B (x+9), pop, G_VTX -> A. */
+    {static const int a7[16]={1,0,0,0, 0,1,0,0, 0,0,1,0, 7,0,0,1}, b9[16]={1,0,0,0, 0,1,0,0, 0,0,1,0, 9,0,0,1};
+     const float *mv;
+     reset();mat16(512,a7);mat16(576,b9);vtx(0,1,2,3);vtx(16,4,5,6);vtx(32,7,8,9);
+     cmd(128,0xDA000002,512); /* MODELVIEW|LOAD|PUSH */
+     cmd(136,0xDA000002,576); /* MODELVIEW|LOAD|PUSH */
+     cmd(144,0xD8380002,64);  /* gsSPPopMatrixN(MODELVIEW,1) */
+     cmd(152,0x01003006,0);cmd(160,0x05000204,0);cmd(168,0xDF000000,0);
+     m=memory();gbi_reset(d);tris=0;r=gbi_run(d,&m,128,&cb);
+     mv=tris==1?gbi_matrix_modelview(d,(int)received[0].mtx):NULL;
+     check(r==0&&mv&&mv[3]==7.0f,"G_VTX after G_POPMTX uses the popped-to modelview");}
     reset();matrix(512,1,2,3);{unsigned i;for(i=0;i<33;i++)cmd(128+i*8,0xDA000002,512);cmd(128+33*8,0xDF000000,0);}m=memory();gbi_reset(d);r=gbi_run(d,&m,128,NULL);check(r==0&&gbi_matrix_overflows(d)==1,"32-entry stack's next push is skipped and display list continues");
     reset();cmd(128,0xE4789ABC,0x07012345); /* gsDPTextureRectangle(0x123,0x456,0x789,0xabc,7,...): coords in upper w0, lower w1 */ cmd(136,0xE1000000,0xFEDCBA98); /* gsDPHalf1: texture S/T */ cmd(144,0xF1000000,0x89ABCDEF); /* gsDPHalf2: derivatives */ cmd(152,0xE5789ABC,0x07012345); /* gsDPTextureRectangleFlip(... same bounds ...) */ cmd(160,0xE1000000,0x12345678);cmd(168,0xF1000000,0x9ABCDEF0);cmd(176,0xDF000000,0);m=memory();gbi_reset(d);rectCalls=0;r=gbi_run(d,&m,128,&cb);check(r==0&&rectCalls==2,"TEXRECT and TEXRECTFLIP execute");check(rectValue[0][0]==0x012&&rectValue[0][1]==0x345&&rectValue[0][2]==0x789&&rectValue[0][3]==0xabc&&rectValue[0][4]==7&&rectValue[0][5]==-292&&rectValue[0][6]==-17768&&rectValue[0][7]==-30293&&rectValue[0][8]==-12817&&rectValue[0][9]==0,"TEXRECT coordinates, tile and signed S/T derivatives decode");check(rectValue[1][9]==1&&rectValue[1][5]==0x1234&&rectValue[1][6]==0x5678&&rectValue[1][7]==(int16_t)0x9abc&&rectValue[1][8]==(int16_t)0xdef0,"TEXRECTFLIP carries its own signed coordinates and flip flag");
     reset();m=memory();gbi_reset(d);r=gbi_run(d,&m,5000,NULL);check(r<0,"bad address is error");
