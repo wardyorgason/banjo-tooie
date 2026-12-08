@@ -306,24 +306,34 @@ void main() {
 
     vec3 c;
     float a;
+    // DEC-125: GLideN64 alpha-tests the cycle-1 alpha (alpha1,
+    // glsl_CombinerProgramBuilder.cpp:259-267), before cycle 2 runs. The named
+    // combiners below all end in cycle 2 = COMBINED * ENV_ALPHA, so their
+    // cycle-1 alpha is the product without env.a.
+    float aTest;
 
     if (mode == CC_TEX_PRIM_ENV || mode == CC_TEX_PRIM_ENV_PRIM_A) {
         // cyc1 lerp(PRIM, TEXEL0, ENV); cyc2 COMBINED*SHADE, alpha COMBINED*ENV_A
         c = mix(prim.rgb, t0.rgb, env.rgb) * v_rgba.rgb;
-        a = t0.a * ((mode == CC_TEX_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+        aTest = t0.a * ((mode == CC_TEX_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a);
+        a = aTest * env.a;
     } else if (mode == CC_TEX_PRIM_ENV_ALT) {
         // cyc2 colour is the identity for these words (3F15FE3F)
         c = mix(prim.rgb, t0.rgb, env.rgb);
-        a = t0.a * v_rgba.a * env.a;
+        aTest = t0.a * v_rgba.a;
+        a = aTest * env.a;
     } else if (mode == CC_SHADE_PRIM_ENV || mode == CC_SHADE_PRIM_ENV_PRIM_A) {
         c = mix(prim.rgb, vec3(1.0), env.rgb) * v_rgba.rgb;
-        a = ((mode == CC_SHADE_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+        aTest = (mode == CC_SHADE_PRIM_ENV_PRIM_A) ? prim.a : v_rgba.a;
+        a = aTest * env.a;
     } else if (mode == CC_MIP_LERP || mode == CC_MIP_LERP_PRIM_A) {
         c = mix(t0.rgb, t1.rgb, v_lodFrac) * v_rgba.rgb;
-        a = t0.a * ((mode == CC_MIP_LERP_PRIM_A) ? prim.a : v_rgba.a) * env.a;
+        aTest = t0.a * ((mode == CC_MIP_LERP_PRIM_A) ? prim.a : v_rgba.a);
+        a = aTest * env.a;
     } else if (mode == CC_TEX1_PRIM_LERP) {
         c = mix(t0.rgb, t1.rgb, prim.a) * v_rgba.rgb;
-        a = t0.a * v_rgba.a * env.a;
+        aTest = t0.a * v_rgba.a;
+        a = aTest * env.a;
     } else {
         // CC_CUSTOM: 16 mux fields packed two per float, cycle 1 then cycle 2,
         // each cycle (a - b) * m + d for colour and for alpha.
@@ -340,6 +350,7 @@ void main() {
         x.comb = c;
         float a1 = (alphaSrc(f4, x) - alphaSrc(f5, x)) * alphaSrc(f6, x) + alphaSrc(f7, x);
         x.combA = a1;
+        aTest = a1;
         if ((flags & 4) != 0) {
             c = (rgbSrc(f8, x) - rgbSrc(f9, x)) * rgbSrc(f10, x) + rgbSrc(f11, x);
             a = (alphaSrc(f12, x) - alphaSrc(f13, x)) * alphaSrc(f14, x) + alphaSrc(f15, x);
@@ -349,7 +360,7 @@ void main() {
     }
 
     // N64 alpha compare (G_E2001E01): discard below the reference.
-    if (fs_a.y > 0.0 && a * 255.0 < fs_a.y) {
+    if (fs_a.y > 0.0 && clamp(aTest, 0.0, 1.0) * 255.0 < fs_a.y) {
         discard;
     }
 

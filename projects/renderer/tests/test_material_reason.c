@@ -354,6 +354,47 @@ static void test_z_compare_gate(void)
           "FILL cycle runs no depth test (cycleType > G_CYC_2CYCLE)");
 }
 
+/* DEC-125: the fading N64 logo draws with othermodeL 0x0C1841F8 (FORCE_BL,
+ * IM_RD, Z_CMP|Z_UPD, AA, cycle 2 = IN*A + MEM*(1-A)) and G_ZBUFFER set.
+ * GLideN64 writes depth for it (GraphicsDrawer.cpp:106-109: depth mask =
+ * depthUpdate, blend not checked), so the nearer faces hide the farther ones
+ * drawn later. bt used to drop the write for every translucent draw. */
+static void test_xlu_depth_update(void)
+{
+    BtMatKey k;
+    BtMaterialDesc d;
+    BtTex noTex = { 0 };
+
+    memset(&k, 0, sizeof(k));
+    k.omH = 0x0098AC00u;             /* 2 cycles, as captured */
+    k.omL = 0x0C1841F8u;
+    k.geomode = 0x00000001u;         /* G_ZBUFFER */
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.blend == BT_BLEND_ALPHA,
+          "N64 logo fade 0x0C1841F8 builds an alpha-blended material");
+    check(d.zTest == 1 && d.zWrite == 1,
+          "translucent Z_CMP|Z_UPD writes depth (GraphicsDrawer.cpp:106-109)");
+
+    k.omL = 0x0C184250u;             /* the logo's second pass: Z_CMP only */
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.zTest == 1 && d.zWrite == 0,
+          "translucent Z_CMP without Z_UPD tests but does not write depth");
+
+    /* The intro lattice: 0x0C184271 = the same blender, Z_CMP|Z_UPD and
+     * G_AC_THRESHOLD, blend colour 0x00000080. GLideN64 alpha-tests it at the
+     * blend alpha (glsl_CombinerProgramUniformFactoryCommon.cpp:446-448). bt
+     * keeps the test but writes no depth for it (material.c, DEC-125 limit). */
+    k.omH = 0x0099AC00u;
+    k.omL = 0x0C184271u;
+    k.blend[3] = 0x80;
+    memset(&d, 0, sizeof(d));
+    material_build(&d, &k, noTex, noTex, 0);
+    check(d.blend == BT_BLEND_ALPHA && d.zWrite == 0 && d.alphaRef == 0x80,
+          "translucent G_AC_THRESHOLD keeps the blend-alpha test (0x80)");
+}
+
 int main(void)
 {
     test_combiner_uses_texel();
@@ -361,6 +402,7 @@ int main(void)
     test_texture_segments();
     test_cvg_alpha_cutout();
     test_z_compare_gate();
+    test_xlu_depth_update();
 
     printf("%s: %d check(s), %d failure(s)\n",
            g_failures == 0 ? "PASS" : "FAIL", g_checks, g_failures);

@@ -1092,6 +1092,12 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
     switch (cls) {
     case RM_XLU:
         d->blend = BT_BLEND_ALPHA;
+        /* DEC-125: G_AC_THRESHOLD still discards below the blend-colour alpha
+         * on a blended draw (glsl_CombinerProgramUniformFactoryCommon.cpp:
+         * 446-448 sets the alpha test for every non-FILL/COPY cycle, whatever
+         * the blend). The intro's lattice (othermodeL 0x0C184271, blend
+         * colour alpha 0x80) drops its clear texels this way on side A. */
+        d->alphaRef = ref;
         break;
     case RM_DECAL:
         d->blend = BT_BLEND_DECAL;
@@ -1123,8 +1129,23 @@ void material_build(BtMaterialDesc *d, const BtMatKey *k, BtTex tex, BtTex pal,
      * so both flags carry the gate. */
     d->zTest = material_z_compare(k);
     d->zWrite = d->zTest && (k->omL & OM_Z_UPD) ? 1 : 0;
-    if (cls == RM_XLU || cls == RM_DECAL) {
-        d->zWrite = 0;      /* translucent/decal never write depth */
+    /* DEC-125: a translucent draw writes depth when its render mode has Z_UPD:
+     * GLideN64 sets the depth mask from depthUpdate alone
+     * (GraphicsDrawer.cpp:106-109), whatever the blend. The N64 logo fade
+     * (othermodeL 0x0C1841F8: Z_CMP|Z_UPD, IN*A + MEM*(1-A)) relies on it:
+     * the nearer faces of the fading N hide the farther ones drawn after
+     * them. With the write dropped every back face blended through. */
+    if (cls == RM_DECAL) {
+        d->zWrite = 0;      /* decal never writes depth */
+    }
+    /* DEC-125 limit: a translucent draw with an alpha compare keeps the old
+     * rule (no depth write). GLideN64 alpha-tests these draws on the cycle-1
+     * alpha, and for the intro's lattice (combiner FC269804/1F14FFFF) that is
+     * TEXEL1 alpha, the next mip tile, which bt does not bind. Writing depth
+     * from TEXEL0 alpha instead hid the bushes side A shows through the
+     * lattice (cap_1500 Bcrop 15.99 -> 16.03). */
+    if (cls == RM_XLU && (k->omL & 3u) != 0u) {
+        d->zWrite = 0;
     }
     if (k->geomode & G_CULL_BACK) {
         d->cull = 2;
