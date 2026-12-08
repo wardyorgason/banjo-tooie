@@ -18,6 +18,7 @@ Module.preRun.push(function () {
   if (typeof process !== "undefined" && process.env.BT_CAPTURE_MEMORY) ENV.BT_CAPTURE_MEMORY = process.env.BT_CAPTURE_MEMORY;
   if (typeof process !== "undefined" && process.env.BT_CAPTURE_SINK) ENV.BT_CAPTURE_SINK = process.env.BT_CAPTURE_SINK;
   if (typeof process !== "undefined" && process.env.BT_PAD_SCRIPT) ENV.BT_PAD_SCRIPT = process.env.BT_PAD_SCRIPT;
+  if (typeof process !== "undefined" && process.env.BT_PAD_FRAMES) ENV.BT_PAD_FRAMES = process.env.BT_PAD_FRAMES;
   if (typeof process !== "undefined" && process.env.BT_RENDER) ENV.BT_RENDER = process.env.BT_RENDER;
   if (typeof process !== "undefined" && process.env.BT_SCALE) ENV.BT_SCALE = process.env.BT_SCALE;
   if (typeof process !== "undefined" && process.env.BT_STALL_MS) ENV.BT_STALL_MS = process.env.BT_STALL_MS;
