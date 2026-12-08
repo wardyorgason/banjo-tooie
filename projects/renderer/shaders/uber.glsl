@@ -114,7 +114,8 @@ float wrap_axis(float t, float lo, float hi, float doClamp, float doMirror, floa
 }
 
 // flags (fs_a.z): 1 = CI palette lookup, 2 = fog, 4 = evaluate cycle 2
-// (BT_CC_CUSTOM only; the named combiners spell their cycle 2 out directly).
+// (BT_CC_CUSTOM only; the named combiners spell their cycle 2 out directly),
+// 8 = point-filtered CI draw (RDP G_TF_POINT), so CI stays nearest.
 // BT_CC_CUSTOM mux fields are packed two per float: value = lo + hi * 64,
 // decoded on the CPU from the raw G_SETCOMBINE words.
 
@@ -122,7 +123,13 @@ layout(binding=0) uniform texture2D tex0;
 layout(binding=1) uniform texture2D tex1;
 layout(binding=2) uniform texture2D pal;
 layout(binding=0) uniform sampler smp_linear;   // material wrap (repeat/mirror/clamp)
-layout(binding=2) uniform sampler smp_point;    // palette lookup
+layout(binding=2) uniform sampler smp_point;    // palette lookup (nearest, clamp)
+/* DEC-124: the CI index stream is point-sampled so filtering cannot blend two
+ * indices, but it must still WRAP the way the tile does. It used to sample
+ * through smp_point, which is CLAMP_TO_EDGE, so a CI triangle whose ST left
+ * the tile showed the edge row over its whole surface (cap_1134 seq 1872,
+ * T = 73.5..88 on a 64-row texture: every texel clamped to row 63). */
+layout(binding=3) uniform sampler smp_index;    // CI index texels (nearest, material wrap)
 
 in vec4 v_rgba;
 in vec2 v_uv;
@@ -205,6 +212,44 @@ float alphaSrc(int id, Ctx x) {
     return 0.0;               // SRC_PRIM_LOD approximated as 0
 }
 
+/* DEC-124 part 2: GLideN64 filters CI textures by decoding the 4 neighbouring
+ * indices and filtering the PALETTE COLOURS (a CI image is expanded to RGBA
+ * before its sampler runs), so rock and terrain show gradients instead of the
+ * flat bands of nearest-index sampling. Same 4-tap here.
+ *
+ * The taps go through the SAME smp_index sampler with textureOffset, so the
+ * wrap of each neighbour (repeat/mirror/clamp, or the clampWrapMirror window
+ * when uv has already been through wrap_axis) is decided by exactly the code
+ * part 1 chose for the index stream - texelFetch could not see any of it.
+ *
+ * Fetching rather than filtering keeps the palette a separate texture, so
+ * bt_tex_update still animates it. uv is a fraction of the image, so texels
+ * are uv * size, the sample sits at p, and the bracketing texels are
+ * floor(p - 0.5) and its neighbour with fraction p - 0.5 (a texel's centre is
+ * at +0.5). Draws with the RDP G_TF_POINT filter (flags bit 8) stay nearest,
+ * like GLideN64's FILTER_NEAREST. */
+vec4 palFetch(float index) {
+    return texture(sampler2D(pal, smp_point), vec2((index + 0.5) / 256.0, 0.5));
+}
+
+/* tex0.r is an 8-bit index; palette lookup of a sampled index texel. */
+vec4 indexColour(vec4 t) {
+    return palFetch(floor(t.r * 255.0 + 0.5));
+}
+
+vec4 ciFiltered(vec2 uv) {
+    ivec2 sz = textureSize(sampler2D(tex0, smp_index), 0);
+    vec2 st = uv * vec2(sz);
+    vec2 base = floor(st - 0.5);
+    vec2 f = st - 0.5 - base;
+    vec2 c = (base + 0.5) / vec2(sz);        /* centre of the base texel */
+    vec4 c00 = indexColour(textureOffset(sampler2D(tex0, smp_index), c, ivec2(0, 0)));
+    vec4 c10 = indexColour(textureOffset(sampler2D(tex0, smp_index), c, ivec2(1, 0)));
+    vec4 c01 = indexColour(textureOffset(sampler2D(tex0, smp_index), c, ivec2(0, 1)));
+    vec4 c11 = indexColour(textureOffset(sampler2D(tex0, smp_index), c, ivec2(1, 1)));
+    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);
+}
+
 void main() {
     int flags = int(fs_a.z + 0.5);
     int mode = int(fs_a.x + 0.5);
@@ -219,15 +264,23 @@ void main() {
     uv.x = wrap_axis(v_uv.x / fs_f.z, fs_d.x, fs_d.z, fs_e.x, fs_e.z, fs_f.x) * fs_f.z;
     uv.y = wrap_axis(v_uv.y / fs_f.w, fs_d.y, fs_d.w, fs_e.y, fs_e.w, fs_f.y) * fs_f.w;
     vec4 t0 = ci != 0
-        ? texture(sampler2D(tex0, smp_point), uv)
+        ? texture(sampler2D(tex0, smp_index), uv)
         : texture(sampler2D(tex0, smp_linear), uv);
     vec4 t1 = texture(sampler2D(tex1, smp_linear), uv);
 
     /* CI palette lookup: tex0 holds 8-bit indices, pal is a 256x1 RGBA8
-     * palette. Applies before the combiner, so any combiner can be a CI one. */
+     * palette. Applies before the combiner, so any combiner can be a CI one.
+     * DEC-124 part 2: the draw's own filter decides the lookup — a
+     * point-filtered draw reads one index, everything else filters the four
+     * surrounding PALETTE COLOURS, as GLideN64 does. ciFiltered takes uv as an
+     * image fraction and converts to texels itself. */
     if (ci != 0) {
-        float idx = floor(t0.r * 255.0 + 0.5);
-        t0 = texture(sampler2D(pal, smp_point), vec2((idx + 0.5) / 256.0, 0.5));
+        if ((flags & 8) != 0) {
+            float idx = floor(t0.r * 255.0 + 0.5);
+            t0 = texture(sampler2D(pal, smp_point), vec2((idx + 0.5) / 256.0, 0.5));
+        } else {
+            t0 = ciFiltered(uv);
+        }
     }
 
     Ctx x;

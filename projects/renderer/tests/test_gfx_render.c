@@ -15,6 +15,26 @@
  *   4  translucent quad                 (8,136)    td_decode(TD_RGBA32), 8x16
  *   5  fogged quad                      (76,136)   td_decode(TD_RGBA16), 8x8, as a mesh
  *   6  mesh skinned with 2 bones        (144,136)  vertex colours, white fallback tex
+ *   7  CI4 wrap quad                    (8,200)    8x1, uv 0..3, so ST leaves the tile
+ *   8  CI4 blend quad                   (144,200)  4x1 black|white, 62 px, sample at texel boundary
+ *
+ * Item 7 is DEC-124 part 1: the CI index stream must WRAP like the tile. The
+ * quad samples uv 0..3 (three tiles of an 8-wide one), so every pixel past
+ * uv = 1 is outside the tile. At (29,216) the uv is 1.075 -> texel 8.6 of the
+ * repeat -> texel 8 mod 8 = 0 -> palette 0, black. Through the old
+ * clamp-to-edge smp_point binding uv clamps to 1.0 -> edge texel 7 -> white,
+ * and the check fails. (This relies on the default buildFsParams: with
+ * BT_UV_CLAMP unset it forces mask -1, so wrap_axis is a no-op and the
+ * sampler owns the wrap - which is exactly what part 1 changed.)
+ * The material carries pointFilter, so part 2 reads one index instead of
+ * filtering: without the flag the neighbouring texel 1 (white) would pull the
+ * pixel to ~26 grey.
+ *
+ * Item 8 is DEC-124 part 2: at (159,216) the sample lands exactly on the
+ * boundary between index texel 0 (palette 0, black) and index texel 1
+ * (palette 1, white), so the CI lookup must filter the four palette colours
+ * and give 127.5 -> 127 or 128 (+/-2). Nearest-index sampling gives texel 1,
+ * white, and fails.
  *
  * The textures are deliberately wider than tall in one case and taller than
  * wide in the others, and each is split into halves of different colour in
@@ -312,14 +332,18 @@ int main(void) {
     uint8_t src16_fog[8 * 8 * 2];
     uint8_t src32_alphaBlend[8 * 16 * 4];
     uint8_t src_ci4[16 * 4 / 2];
+    uint8_t src_ci4_wrap[4];       /* DEC-124 part 1: CI4, 8 texels, one row */
+    uint8_t src_ci4_blend[2];      /* DEC-124 part 2: CI4, black | white | black | black */
     uint8_t tlut[16 * 2];
+    uint8_t tlut2[8 * 2];          /* palette 0..7 for the two DEC-124 quads */
     uint8_t out_rgba[8 * 16 * 4];
     uint8_t out_idx[16 * 4];
     uint8_t out_pal[256 * 4];
 
     BtTex texOpaque, texAlpha, texFog, texBlend, texIdx, texPal;
-    BtMaterialDesc dAlpha, dFog, dSkin;
-    BtMaterial mAlpha, mFog, mSkin;
+    BtTex texCiWrap, texCiBlend, texPal2;
+    BtMaterialDesc dAlpha, dFog, dSkin, dCiWrap, dCiBlend;
+    BtMaterial mAlpha, mFog, mSkin, mCiWrap, mCiBlend;
     BtMesh meshAlpha, meshFog, meshSkin, meshDead;
     uint16_t subFirst[2] = { 0, 6 };
     uint16_t subFirstSkin[2] = { 0, 12 };
@@ -450,6 +474,59 @@ int main(void) {
     texIdx = bt_tex_create(16, 4, BT_FMT_R8_INDEX, out_idx, 1);
     texPal = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, out_pal, 1);
 
+    /* 7: CI4, 8 texels x 1 row, packed high nibble first (td_nibble: even
+     *    texel = high nibble of byte i/2), so texel i = i. Entry 0 is black
+     *    with alpha 1, entries 1..7 white: the WRAPPED texel 0 is black and
+     *    the clamped edge texel 7 is white. */
+    {
+        int i;
+
+        memset(src_ci4_wrap, 0, sizeof(src_ci4_wrap));
+        for (i = 0; i < 8; i++) {
+            src_ci4_wrap[i / 2] = (uint8_t)(src_ci4_wrap[i / 2] |
+                                            ((i & 1) ? (uint8_t)i : (uint8_t)(i << 4)));
+        }
+    }
+    /* 8: CI4, 4 texels x 1 row, black | white | black | black. */
+    src_ci4_blend[0] = 0x01;
+    src_ci4_blend[1] = 0x00;
+
+    memset(tlut2, 0, sizeof(tlut2));
+    /* Entry 0 is black WITH alpha 1: td_rgba16_px derives alpha from bit 0, so
+     * a zeroed entry would be transparent and item 7's black would fade to the
+     * background. 0x0001 = rgb 0,0,0 with a=1 -> (0,0,0,255). */
+    tlut2[0] = 0x00;
+    tlut2[1] = 0x01;
+    {
+        int i;
+
+        for (i = 1; i < 8; i++) {
+            /* RGBA16 0xFFFF -> each 5-bit channel 31 -> (31<<3)|(31>>2) = 255,
+             * alpha 1: (255,255,255,255). 0x7FFF would be 0,15,31 -> (123,...) */
+            tlut2[i * 2 + 0] = 0xFF;
+            tlut2[i * 2 + 1] = 0xFF;
+        }
+    }
+    if (td_decode_index(TD_CI4, 8, 1, src_ci4_wrap, sizeof(src_ci4_wrap),
+                        out_idx) != 0) {
+        fprintf(stderr, "test_gfx_render: td_decode_index(CI4, wrap) failed\n");
+        return 4;
+    }
+    texCiWrap = bt_tex_create(8, 1, BT_FMT_R8_INDEX, out_idx, 1);
+    if (td_decode_index(TD_CI4, 4, 1, src_ci4_blend, sizeof(src_ci4_blend),
+                        out_idx) != 0) {
+        fprintf(stderr, "test_gfx_render: td_decode_index(CI4, blend) failed\n");
+        return 4;
+    }
+    texCiBlend = bt_tex_create(4, 1, BT_FMT_R8_INDEX, out_idx, 1);
+    memset(out_pal, 0, sizeof(out_pal));
+    td_palette_rgba8(tlut2, 8, 0, out_pal);
+    texPal2 = bt_tex_create(256, 1, BT_FMT_PALETTE_RGBA8, out_pal, 1);
+    if (texCiWrap.id == 0 || texCiBlend.id == 0 || texPal2.id == 0) {
+        fprintf(stderr, "test_gfx_render: DEC-124 texture creation failed\n");
+        return 5;
+    }
+
     /* --- materials and meshes ------------------------------------------- */
 
     base_material(&dAlpha);
@@ -466,6 +543,34 @@ int main(void) {
     base_material(&dSkin);
     dSkin.combiner = BT_CC_SHADE_PRIM_ENV;   /* vertex colour, untextured */
     mSkin = bt_material_create(&dSkin);
+
+    /* DEC-124: pointFilter marks G_TF_POINT so item 7 stays nearest (only its
+     * binding differs) while item 8 keeps the default, bilinear draw. The
+     * window in texels makes wrap_axis the identity for both (span >= raw uv). */
+    base_material(&dCiWrap);
+    dCiWrap.tex0 = texCiWrap;
+    dCiWrap.palette = texPal2;
+    dCiWrap.pointFilter = 1;
+    dCiWrap.texSizeN64[0] = 8;
+    dCiWrap.texSizeN64[1] = 1;
+    dCiWrap.texWindow[0] = dCiWrap.texWindow[1] = 0.0f;
+    dCiWrap.texWindow[2] = dCiWrap.texWindow[3] = 7.0f;
+    dCiWrap.uvMask[0] = dCiWrap.uvMask[1] = 3;      /* repeat every 8 texels */
+    dCiWrap.uvClamp[0] = dCiWrap.uvClamp[1] = 0;
+    dCiWrap.uvMirror[0] = dCiWrap.uvMirror[1] = 0;
+    mCiWrap = bt_material_create(&dCiWrap);
+
+    base_material(&dCiBlend);
+    dCiBlend.tex0 = texCiBlend;
+    dCiBlend.palette = texPal2;
+    dCiBlend.texSizeN64[0] = 4;
+    dCiBlend.texSizeN64[1] = 1;
+    dCiBlend.texWindow[0] = dCiBlend.texWindow[1] = 0.0f;
+    dCiBlend.texWindow[2] = dCiBlend.texWindow[3] = 3.0f;
+    dCiBlend.uvMask[0] = dCiBlend.uvMask[1] = 2;     /* repeat every 4 texels */
+    dCiBlend.uvClamp[0] = dCiBlend.uvClamp[1] = 0;
+    dCiBlend.uvMirror[0] = dCiBlend.uvMirror[1] = 0;
+    mCiBlend = bt_material_create(&dCiBlend);
 
     meshAlpha = bt_mesh_create(QUAD_V, 4, QUAD_I, 6, subFirst, &mAlpha, 1);
     meshFog = bt_mesh_create(FOG_V, 4, QUAD_I, 6, subFirst, &mFog, 1);
@@ -525,6 +630,21 @@ int main(void) {
     /* 6: mesh skinned with 2 bones. */
     bt_draw_mesh_checked(meshSkin, 0, NULL, &bones[0][0], 2, WHITE, WHITE);
 
+    /* 7 and 8: the material-quad path treats the uv span as raw N64 S10.5 and
+     * multiplies it by 32 (applyUniforms quad branch: vs_b = uvScale/32, and
+     * bt_draw_material_quad sets uvScale = (s1 - s0) * 32), so the spans here
+     * are the wanted texel spans divided by 32.
+     * 7: uv 0..3 over an 8-tile wrap: pixels past uv = 1 leave the tile and
+     *    must show WRAPPED texels, not the clamped edge texel.
+     * 8: uv 0..1 over 4 texels: at x = 159 uv is exactly 0.25, i.e. texel
+     *    coordinate 1.0, half way between index texel 0 (palette 0, black)
+     *    and index texel 1 (palette 1, white), so only a filtered palette
+     *    lookup gives ~127.5; nearest reads texel 1 (white). */
+    bt_draw_material_quad(mCiWrap, 8, 200, 60, 32, 0.0f, 0.0f,
+                          3.0f / 32.0f, 1.0f / 32.0f, WHITE);
+    bt_draw_material_quad(mCiBlend, 144, 200, 62, 32, 0.0f, 0.0f,
+                          1.0f / 32.0f, 1.0f / 32.0f, WHITE);
+
     /* Edge cases: must return an error, log once per kind, and not crash. */
     rc = bt_draw_mesh_checked(meshSkin, 0, NULL, &bones65[0][0], 65, WHITE, WHITE);
     printf("edge: bt_draw_mesh_checked with 65 bones returned %d (want a negative error)\n", rc);
@@ -560,9 +680,13 @@ int main(void) {
      *    sample rows 0..8 only and never reach the green bottom half. */
     expect("opaque quad, top half", 38, 23, 255, 0, 132, 255);
     expect("opaque quad, bottom half", 38, 53, 0, 255, 0, 255);
-    /* 2: CI4 16x4: left 8 texels palette entry 5 (82,165,49), right 8 entry 9. */
+    /* 2: CI4 16x4: left 8 texels palette entry 5 (82,165,49). The right half
+     *    is a per-texel index 5/9 CHECKERBOARD (the comment in the fixture says
+     *    "index 9", but 0x59 packs nibbles 5 and 9 alternately), so under
+     *    DEC-124 part 2 the sample at (120,38) is 0.633 of entry 9 (blue) +
+     *    0.367 of entry 5 (green) = (30,61,179), not the pure entry-9 colour. */
     expect("CI4 quad + palette, left", 90, 38, 82, 165, 49, 255);
-    expect("CI4 quad + palette, right", 120, 38, 0, 0, 255, 255);
+    expect("CI4 quad + palette, right", 120, 38, 30, 61, 179, 255);
     /* 3: alpha test: the opaque left half keeps its texel (red on top, blue
      *    below - again a v-axis check), ... */
     expect("alpha-test opaque half, top", 151, 23, 255, 0, 0, 255);
@@ -579,6 +703,12 @@ int main(void) {
     expect("skinned mesh, gap = background", 184, 166, BG[0], BG[1], BG[2], BG[3]);
     /* ... and the shifted bone 1 rectangle is green where it moved to. */
     expect("skinned mesh, bone 1 shifted", 214, 166, 0, 255, 0, 255);
+    /* 7: DEC-124 part 1 - the CI index stream wrapped past the tile (wrapped
+     *    index 0 = black) instead of clamping to the edge texel 7 (white). */
+    expect("CI4 wrap past tile edge", 29, 216, 0, 0, 0, 255);
+    /* 8: DEC-124 part 2 - the CI lookup filtered the two palette colours half
+     *    way between index texel 0 (black) and 1 (white): 127.5, +/-2. */
+    expect("CI4 blend at texel boundary", 159, 216, 127, 127, 127, 255);
 
     printf("edge: destroyed mesh handle logged %d time(s) (want 1), "
            "zero handle logged %d time(s) (want 1), other messages %d\n",

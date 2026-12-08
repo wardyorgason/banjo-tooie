@@ -238,7 +238,14 @@ typedef struct {
     int cmdSeq;                 /* DEC-95: submission counter for the cmd trace */
     int traceOn;                /* DEC-95: BT_GFX_TRACE dumps the replay order */
 
+    /* DEC-124: smpPoint is the palette lookup (nearest, clamp). A CI index
+     * texture needs the same nearest filtering but the tile's wrap mode, per
+     * axis, so smpPointWrap[wrapS][wrapT] holds one nearest sampler for each
+     * of the 9 wrap pairs; sampling an index stream with the clamped one
+     * collapsed a triangle whose ST left the tile to its edge row
+     * (cap_1134 seq 1872, T = 73.5..88 on a 64-row texture). */
     sg_sampler smpRepeat, smpMirror, smpClamp, smpPoint;
+    sg_sampler smpPointWrap[3][3];   /* indexed by BtWrap: repeat, mirror, clamp */
 
     sg_pipeline presentPip;      /* T7 web: canvas blit, built on first use */
     sg_buffer presentVb, presentIb;
@@ -409,7 +416,8 @@ static float pack2(int lo, int hi) {
  * Fill the fs_params floats for one draw. Custom fields are packed two per
  * float (lo + hi*64) into fs_a.w, fs_b.x..w, fs_c.x..z, exactly where
  * shaders/uber.glsl reads them. Flags (fs_a.z): 1 = CI palette lookup,
- * 2 = fog, 4 = run cycle 2 (BT_CC_CUSTOM only).
+ * 2 = fog, 4 = run cycle 2 (BT_CC_CUSTOM only), 8 = RDP G_TF_POINT, so a CI
+ * draw reads a single index instead of filtering four palette colours.
  */
 static int texWidthOf(uint32_t id);
 static int texHeightOf(uint32_t id);
@@ -442,6 +450,12 @@ static void buildFsParams(const DrawCmd *c, const BtMaterialDesc *m, float *fs) 
     }
     if (m->fog && G.fogOn) {
         fsa[2] += 2.0f;
+    }
+    /* DEC-124 part 2: flag bit 8 = this draw asked for G_TF_POINT (material.c
+     * records otherModeH bits 12-13), so its CI lookup stays nearest instead
+     * of filtering four palette colours. */
+    if (m->pointFilter) {
+        fsa[2] += 8.0f;
     }
     fsa[3] = 0.0f;
     fsb[0] = fsb[1] = fsb[2] = fsb[3] = 0.0f;
@@ -845,6 +859,7 @@ static void presentView(sg_view tex, int w, int h, int dstW, int dstH) {
         .views[VIEW_pal] = G.whiteView,
         .samplers[SMP_smp_linear] = G.smpClamp,
         .samplers[SMP_smp_point] = G.smpPoint,
+        .samplers[SMP_smp_index] = G.smpPointWrap[2][2],
     }));
     applyUniforms(&c, &m);
     BT_PHASE_CALL(BT_PHASE_SG_DRAW, BT_PHASE_SG_DRAW_OK, sg_draw(0, 6, 1));
@@ -1791,6 +1806,7 @@ void bt_present(int width, int height) {
         .views[VIEW_pal] = G.whiteView,
         .samplers[SMP_smp_linear] = G.smpClamp,
         .samplers[SMP_smp_point] = G.smpPoint,
+        .samplers[SMP_smp_index] = G.smpPointWrap[2][2],
     });
     applyUniforms(&c, &m);
     sg_draw(0, 6, 1);
@@ -1861,6 +1877,17 @@ static sg_view texView(uint32_t id) {
         return G.tex[id - 1].view;
     }
     return G.whiteView;
+}
+
+/* DEC-124: the nearest sampler for a material's per-axis wrap, used for CI
+ * index textures (a filtered index stream corrupts the palette lookup, but
+ * clamping one hides every texel outside the tile). */
+static sg_sampler pointWrapSampler(BtWrap s, BtWrap t) {
+    int si = (int)s, ti = (int)t;
+
+    if (si < 0 || si > 2) si = 0;
+    if (ti < 0 || ti > 2) ti = 0;
+    return G.smpPointWrap[si][ti];
 }
 
 static int texWidthOf(uint32_t id) {
@@ -2072,12 +2099,17 @@ static void replay(void) {
                 .views[VIEW_pal] = texView(m->palette.id),
                 .samplers[SMP_smp_linear] = G.smpRepeat,
                 .samplers[SMP_smp_point] = G.smpPoint,
+                .samplers[SMP_smp_index] = pointWrapSampler(m->wrapS, m->wrapT),
             }));
         } else {
             MeshSlot *s = &G.mesh[c->mesh - 1];
             sg_sampler wrap = (m->wrapS == BT_WRAP_CLAMP) ? G.smpClamp
                             : (m->wrapS == BT_WRAP_MIRROR) ? G.smpMirror
                                                            : G.smpRepeat;
+            /* DEC-124: the CI index stream samples nearest (no filtering) but
+             * with the tile's per-axis wrap, so the clamped point sampler no
+             * longer collapses an out-of-window ST to the edge texel. */
+            sg_sampler indexSmp = pointWrapSampler(m->wrapS, m->wrapT);
             BT_PHASE_CALL(BT_PHASE_SG_APPLY, BT_PHASE_SG_APPLY_OK, sg_apply_bindings(&(sg_bindings){
                 .vertex_buffers[0] = s->vbuf,
                 .index_buffer = s->ibuf,
@@ -2086,6 +2118,7 @@ static void replay(void) {
                 .views[VIEW_pal] = texView(m->palette.id),
                 .samplers[SMP_smp_linear] = wrap,
                 .samplers[SMP_smp_point] = G.smpPoint,
+                .samplers[SMP_smp_index] = indexSmp,
             }));
         }
         applyUniforms(c, m);
@@ -2206,6 +2239,23 @@ int bt_init(const BtInitDesc *d) {
     G.smpPoint = sg_make_sampler(&(sg_sampler_desc){
         .min_filter = SG_FILTER_NEAREST, .mag_filter = SG_FILTER_NEAREST,
         .wrap_u = SG_WRAP_CLAMP_TO_EDGE, .wrap_v = SG_WRAP_CLAMP_TO_EDGE });
+    /* DEC-124: nearest samplers carrying each per-axis wrap, for CI index
+     * textures (they must not filter, but they must wrap like the tile). */
+    {
+        static const sg_wrap wrapOf[3] = {
+            SG_WRAP_REPEAT, SG_WRAP_MIRRORED_REPEAT, SG_WRAP_CLAMP_TO_EDGE
+        };
+        int wi, wj;
+
+        for (wi = 0; wi < 3; wi++) {
+            for (wj = 0; wj < 3; wj++) {
+                G.smpPointWrap[wi][wj] = sg_make_sampler(&(sg_sampler_desc){
+                    .min_filter = SG_FILTER_NEAREST,
+                    .mag_filter = SG_FILTER_NEAREST,
+                    .wrap_u = wrapOf[wi], .wrap_v = wrapOf[wj] });
+            }
+        }
+    }
 
     wimg = sg_make_image(&(sg_image_desc){
         .width = 1, .height = 1, .num_mipmaps = 1,
