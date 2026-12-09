@@ -467,6 +467,13 @@ self.onmessage = function (e) {
   // setting to take effect.
   var settingsCtrl = settingsControls();
   fillSettings(settingsCtrl, settings);
+  // The scale and phase B rows apply only to the bt renderer: show them as
+  // soon as the renderer select changes, not after the restart.
+  settingsCtrl['settings-render'].addEventListener('change', function () {
+    var bt = settingsCtrl['settings-render'].value === 'bt';
+    settingsCtrl['settings-scale-row'].style.display = bt ? '' : 'none';
+    settingsCtrl['settings-phaseb'].style.display = bt ? '' : 'none';
+  });
   document.getElementById('settings-apply').addEventListener('click', function () {
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(buildSettings(settingsCtrl)));
