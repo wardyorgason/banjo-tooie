@@ -54,6 +54,41 @@
     <div class="row" style="margin-top:4px;font-size:13px;color:var(--muted)">
       <span id="modeinfo"></span>
     </div>
+    <details id="settings" style="margin-top:8px">
+      <summary>Settings</summary>
+      <div class="row" style="margin-top:8px">
+        <label>Renderer <select id="settings-render">
+          <option value="main">GLideN64</option>
+          <option value="bt">New renderer</option>
+          <option value="proxy">GLideN64 (proxy)</option>
+        </select></label>
+        <label id="settings-scale-row" style="display:none">Scale <select id="settings-scale">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select></label>
+      </div>
+      <div class="row" id="settings-phaseb" style="margin-top:8px;display:none">
+        <span>Phase B groups:</span>
+        <label><input type="checkbox" id="settings-phaseb-fills">fills</label>
+        <label><input type="checkbox" id="settings-phaseb-text">text</label>
+        <label><input type="checkbox" id="settings-phaseb-sprites">sprites</label>
+        <label><input type="checkbox" id="settings-phaseb-frame">frame</label>
+        <label><input type="checkbox" id="settings-phaseb-radar">radar</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label><input type="checkbox" id="settings-phasec">Converted models (phase C)</label>
+        <label><input type="checkbox" id="settings-sound">Sound at start</label>
+        <label><input type="checkbox" id="settings-log">Log every console line</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>Texture pack <input id="settings-texpack" size="24" placeholder="packs/test"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="settings-apply" type="button" class="plain">Apply and restart</button>
+      </div>
+    </details>
     <div class="row" style="margin-top:2px;font-size:13px;color:var(--muted)">
       <span id="logsession"></span>
       <span id="capturestatus"></span>
@@ -297,40 +332,155 @@ self.onmessage = function (e) {
 (function () {
   'use strict';
 
-  // ---------------------------------------------------------------- flags --
-  //   ?render=proxy  GL calls proxied from the renderer thread (fallback)
-  //   ?log=1         mirror every console message into the page log
-  //   ?sound=0       do not start audio with the ROM button
-  var params = new URLSearchParams(location.search);
-  var mirrorConsole = params.get('log') === '1';
-  var renderMode = params.get('render') === 'proxy' ? 'proxy' : (params.get('render') === 'bt' ? 'bt' : 'main');
-  var autoSound = params.get('sound') !== '0';
-  var usePads = params.get('pads') !== '0';  // ?pads=0 ignores all gamepads
-  //   ?log=0         turn the server log off (DEC-120); the server log is on
-  //   otherwise and is not the console mirror (?log=1)
-  var serverLog = params.get('log') !== '0';
-  //   ?texpack=packs/test   a replacement texture pack (DEC-115) at that
-  //   site-relative path; fetched into MEMFS at /texpack before the game starts
-  var texpackParam = params.get('texpack');
-  //   ?gl-fbemu=0|1 ?gl-copy=0..3 ?gl-swap=0..2 ?gl-depth=0..2   GLideN64 settings
-  //   (frame buffer emulation; copy to RDRAM off/sync/double/triple; buffer swap on
-  //   every VI / VI origin change (default) / color image change; depth to RDRAM off/VRAM/software)
-  //   ?scale=1..4   bt renderer internal resolution scale (DEC-114; default 1)
-  //   ?phaseb=fills,text,...   phase B group list with ?render=bt (DEC-112);
-  //   empty (?phaseb=) means no group, so the phase A code path runs
-  var glArgs = [];
-  var scaleArg = null;
-  params.forEach(function (value, key) {
-    if (/^gl-(fbemu|copy|swap|depth)$/.test(key) && /^[0-9]$/.test(value)) glArgs.push('--' + key + '=' + value);
-    // ?gl-set=generalEmulation.enableLOD=0,frameBufferEmulation.copyToRDRAM=0 (see game/gliden64_glue.cpp)
-    if (key === 'gl-set' && /^[A-Za-z0-9_.=,x]+$/.test(value)) glArgs.push('--gl-set=' + value);
-    // ?scale=N: only the digits reach the wasm as --scale=N (main.cpp clamps
-    // 1..4); anything else stays at the default of 1.
-    if (key === 'scale') { if (/^[0-9]+$/.test(value)) { scaleArg = value; glArgs.push('--scale=' + value); } }
-    // ?phaseb=fills,text,...: letters, digits, commas and underscores only
-    // (anything else is ignored); reaches the wasm as --phaseb=, which
-    // main.cpp stores before the game starts.
-    if (key === 'phaseb' && /^[A-Za-z0-9_,]*$/.test(value)) glArgs.push('--phaseb=' + value);
+  // --------------------------------------------------------- settings ----
+  // The page reads no URL parameters. The renderer options live in one object
+  // in localStorage under the key "bt-settings". The Settings panel (the
+  // <details id="settings"> block) is the only way to change them. The game
+  // must restart for a change to take effect, so applying them reloads the
+  // page. Defaults when nothing is stored: GLideN64, no phase B groups, phase
+  // C off, scale 1, no texture pack, sound on, console mirror off.
+  var SETTINGS_KEY = 'bt-settings';
+  var PHASEB_GROUPS = ['fills', 'text', 'sprites', 'frame', 'radar'];
+  var DEFAULT_SETTINGS = {
+    render: 'main', phaseb: [], phasec: false, scale: 1,
+    texpack: null, sound: true, log: false
+  };
+  // Read and normalise the stored settings. Each field keeps its default when
+  // the stored value is missing or out of form, so a corrupt entry never
+  // stops the page.
+  function loadSettings() {
+    var s = {
+      render: DEFAULT_SETTINGS.render,
+      phaseb: DEFAULT_SETTINGS.phaseb.slice(),
+      phasec: DEFAULT_SETTINGS.phasec,
+      scale: DEFAULT_SETTINGS.scale,
+      texpack: DEFAULT_SETTINGS.texpack,
+      sound: DEFAULT_SETTINGS.sound,
+      log: DEFAULT_SETTINGS.log
+    };
+    var stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+    } catch (e) {
+      stored = null;
+    }
+    if (!stored || typeof stored !== 'object') return s;
+    if (stored.render === 'bt' || stored.render === 'proxy') s.render = stored.render;
+    var list = Array.isArray(stored.phaseb) ? stored.phaseb : [];
+    s.phaseb = [];
+    for (var i = 0; i < PHASEB_GROUPS.length; i++) {
+      if (list.indexOf(PHASEB_GROUPS[i]) !== -1) s.phaseb.push(PHASEB_GROUPS[i]);
+    }
+    var scale = parseInt(stored.scale, 10);
+    if (scale === scale && scale >= 1 && scale <= 4) s.scale = scale;
+    if (typeof stored.texpack === 'string' && stored.texpack !== '') s.texpack = stored.texpack;
+    if (stored.phasec === true) s.phasec = true;
+    if (stored.sound === false) s.sound = false;
+    if (stored.log === true) s.log = true;
+    return s;
+  }
+  // Fill the Settings panel controls from a settings object.
+  function fillSettings(ctrl, settings) {
+    ctrl['settings-render'].value = settings.render;
+    var bt = settings.render === 'bt';
+    ctrl['settings-scale-row'].style.display = bt ? '' : 'none';
+    ctrl['settings-scale'].value = String(settings.scale);
+    ctrl['settings-phaseb'].style.display = bt ? '' : 'none';
+    for (var i = 0; i < PHASEB_GROUPS.length; i++) {
+      ctrl['settings-phaseb-' + PHASEB_GROUPS[i]].checked = settings.phaseb.indexOf(PHASEB_GROUPS[i]) !== -1;
+    }
+    ctrl['settings-phasec'].checked = settings.phasec;
+    ctrl['settings-sound'].checked = settings.sound;
+    ctrl['settings-log'].checked = settings.log;
+    ctrl['settings-texpack'].value = settings.texpack || '';
+  }
+  // Build a settings object from the Settings panel controls.
+  function buildSettings(ctrl) {
+    var render = ctrl['settings-render'].value;
+    var phaseb = [];
+    if (render === 'bt') {
+      for (var i = 0; i < PHASEB_GROUPS.length; i++) {
+        if (ctrl['settings-phaseb-' + PHASEB_GROUPS[i]].checked) phaseb.push(PHASEB_GROUPS[i]);
+      }
+    }
+    var scale = parseInt(ctrl['settings-scale'].value, 10);
+    if (scale !== scale || scale < 1) scale = 1;
+    if (scale > 4) scale = 4;
+    var texpack = ctrl['settings-texpack'].value.replace(/^\s+|\s+$/g, '');
+    return {
+      render: render,
+      phaseb: phaseb,
+      phasec: !!ctrl['settings-phasec'].checked,
+      scale: scale,
+      texpack: texpack === '' ? null : texpack,
+      sound: !!ctrl['settings-sound'].checked,
+      log: !!ctrl['settings-log'].checked
+    };
+  }
+  // The arguments the page passes to the wasm. Only the bt renderer gets a
+  // scale (above its default of 1) and a phase B group list (at least one
+  // group); GLideN64 and the proxy get neither.
+  function buildWasmArgs(settings) {
+    var glArgs = [];
+    var scaleArg = null;
+    if (settings.render === 'bt') {
+      if (settings.scale > 1) {
+        scaleArg = String(settings.scale);
+        glArgs.push('--scale=' + settings.scale);
+      }
+      if (settings.phaseb.length > 0) {
+        glArgs.push('--phaseb=' + settings.phaseb.join(','));
+      }
+    }
+    return { glArgs: glArgs, scaleArg: scaleArg, render: settings.render };
+  }
+
+  // The Settings panel controls, by id. The fill and build functions touch
+  // only value/checked/display, so a test can pass plain objects instead.
+  function settingsControls() {
+    var c = {};
+    function one(id) { c[id] = document.getElementById(id); }
+    one('settings-render');
+    one('settings-scale-row');
+    one('settings-scale');
+    one('settings-phaseb');
+    for (var i = 0; i < PHASEB_GROUPS.length; i++) one('settings-phaseb-' + PHASEB_GROUPS[i]);
+    one('settings-phasec');
+    one('settings-sound');
+    one('settings-log');
+    one('settings-texpack');
+    return c;
+  }
+
+  var settings = loadSettings();
+  var mirrorConsole = settings.log;
+  var autoSound = settings.sound;
+  var texpackParam = settings.texpack;
+  var phasecOn = settings.phasec;
+  var wasmArgs = buildWasmArgs(settings);
+  var glArgs = wasmArgs.glArgs;
+  var scaleArg = wasmArgs.scaleArg;
+  var renderMode = settings.render;
+
+  // Fill the Settings panel from the stored object and wire its button. The
+  // button saves the object and reloads, because the game must restart for a
+  // setting to take effect.
+  var settingsCtrl = settingsControls();
+  fillSettings(settingsCtrl, settings);
+  // The scale and phase B rows apply only to the bt renderer: show them as
+  // soon as the renderer select changes, not after the restart.
+  settingsCtrl['settings-render'].addEventListener('change', function () {
+    var bt = settingsCtrl['settings-render'].value === 'bt';
+    settingsCtrl['settings-scale-row'].style.display = bt ? '' : 'none';
+    settingsCtrl['settings-phaseb'].style.display = bt ? '' : 'none';
+  });
+  document.getElementById('settings-apply').addEventListener('click', function () {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(buildSettings(settingsCtrl)));
+    } catch (e) {
+      setStatus('Could not save the settings: ' + e);
+    }
+    location.reload();
   });
 
   // DEC-117: the bt renderer draws the frame at N times the N64 size and
@@ -351,10 +501,10 @@ self.onmessage = function (e) {
   var errorsEl = document.getElementById('errors');
   var errorListEl = document.getElementById('errorlist');
   document.getElementById('modeinfo').textContent =
-    'Renderer: ' + (renderMode === 'main' ? 'GLideN64 on the main thread (default; ?render=proxy for the proxied-GL fallback)'
-                                          : renderMode === 'proxy' ? 'proxied GL from the renderer thread (?render=proxy)'
-                                          : 'bt renderer (?render=bt)') +
-    '. Console mirror: ' + (mirrorConsole ? 'on' : 'off (?log=1 mirrors the whole console here)') + '.' +
+    'Renderer: ' + (renderMode === 'main' ? 'GLideN64 on the main thread (default; the Settings panel picks the others)'
+                                          : renderMode === 'proxy' ? 'proxied GL from the renderer thread (Settings panel)'
+                                          : 'bt renderer (Settings panel)') +
+    '. Console mirror: ' + (mirrorConsole ? 'on' : 'off (Settings panel: log every console line)') + '.' +
     (scaleArg ? ' bt renderer scale: ' + scaleArg + ' (internal resolution; default 1).' : '') +
     (glArgs.length ? ' GLideN64: ' + glArgs.join(' ') + '.' : '');
 
@@ -476,7 +626,7 @@ self.onmessage = function (e) {
            pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + '-' + r;
   }
   function serverPost(body) {
-    if (!serverLog || !session || !body) return;
+    if (!session || !body) return;
     try {
       fetch('/log?s=' + encodeURIComponent(session), { method: 'POST', body: body }).then(function () {},
         function () { /* dropped */ });
@@ -485,16 +635,11 @@ self.onmessage = function (e) {
     }
   }
   function serverLine(prefix, text) {
-    if (!serverLog) return;
     serverQueue.push((prefix ? prefix + ' ' : '') + text);
     if (serverQueue.length > 2000) serverQueue.splice(0, serverQueue.length - 2000);
   }
   function startServerLog() {
     session = makeSession();
-    if (!serverLog) {
-      document.getElementById('logsession').textContent = 'Capture session: ' + session + '.';
-      return;
-    }
     document.getElementById('logsession').textContent =
       'Log session: ' + session + ' (the server keeps it at /home/ward/source/bt-bench/tmp/weblog/).';
     window.addEventListener('pagehide', function () {
@@ -526,7 +671,7 @@ self.onmessage = function (e) {
   // The worker view of the ring is set up after btAttach; before that the page
   // heartbeats and collects its own lines only.
   function startLogWorker(info) {
-    if (!serverLog || !window.Worker || !window.SharedArrayBuffer) return;
+    if (!window.Worker || !window.SharedArrayBuffer) return;
     if (!info || !info.logRing || !info.logRingSize) {
       serverLine('[page]', 'log worker: the build has no btlog ring (build bt_web again)');
       return;
@@ -564,13 +709,22 @@ self.onmessage = function (e) {
   var errorPattern = /\[error\]|abort|Assertion|FAILED|failed|exception|RuntimeError|\[lookup-fail\]|cannot decode|outside section|no recompiled function|Incorrect|unreachable|out of memory|Cannot enlarge/i;
   function setStatus(text) { statusEl.textContent = text; }
 
-  // -------------------------------------------------------------- texpack --
-  // One warning, mirrored into the log (DEC-115): a rejected path, a missing
-  // pack or a fetch error never stops the game; it runs with the originals.
-  function warnTexpack(text) {
-    var line = '[page] texpack: ' + text;
+  // ------------------------------------------------------------ pack files --
+  // One warning per pack, mirrored into the log (DEC-115): a rejected path,
+  // a missing pack or a fetch error never stops the game; it runs without the
+  // pack.
+  function warnPack(pack, text) {
+    var line = '[page] ' + pack + ': ' + text;
     console.warn(line);
     log(line);
+  }
+  // The texpack warning stays on the texpack label (DEC-115).
+  function warnTexpack(text) {
+    warnPack('texpack', text);
+  }
+  // The meshpack warning stays on the meshpack label (phase C).
+  function warnMeshpack(text) {
+    warnPack('meshpack', text);
   }
 
   // DEC-115: accept only a simple site-relative path, and never "..".
@@ -583,9 +737,11 @@ self.onmessage = function (e) {
   }
 
   // Fetch manifest.json, then every "file" it names, 8 at a time, into a map
-  // of path -> bytes. Progress goes to the status line. Resolves with
-  // {files, count}; rejects on the first error.
-  function fetchTexpack(dir) {
+  // of path -> bytes, from the folder `dir` with the status label `label`
+  // (the texture pack and the mesh pack share this fetch). Progress goes to
+  // the status line. Resolves with {files, count}; rejects on the first
+  // error.
+  function fetchPackFiles(dir, label) {
     var files = {};
     var done = 0, total = 0, failed = null;
 
@@ -597,7 +753,7 @@ self.onmessage = function (e) {
         files[rel] = new Uint8Array(buf);
         done++;
         if (done === total || (done % 25) === 0) {
-          setStatus('Texture pack ' + dir + ': ' + done + '/' + total + ' files');
+          setStatus(label + ' ' + dir + ': ' + done + '/' + total + ' files');
         }
       });
     }
@@ -625,7 +781,7 @@ self.onmessage = function (e) {
       for (var w = 0; w < 8; w++) workers.push(step());
       return Promise.all(workers).then(function () {
         if (failed) throw failed;
-        setStatus('Texture pack ' + dir + ': ' + total + ' files fetched');
+        setStatus(label + ' ' + dir + ': ' + total + ' files fetched');
         return { files: files, count: total };
       });
     });
@@ -681,7 +837,7 @@ self.onmessage = function (e) {
   // DEC-120: the session id shows on the page; the page's lines and heartbeat
   // start before the game does.
   startServerLog();
-  if (serverLog && window.requestAnimationFrame) requestAnimationFrame(heartbeatLoop);
+  if (window.requestAnimationFrame) requestAnimationFrame(heartbeatLoop);
 
   // ---------------------------------------------------------------- state --
   var st = {
@@ -717,31 +873,69 @@ self.onmessage = function (e) {
     var bytes = new Uint8Array(buffer);
     checkRom(bytes);
 
-    // DEC-115: ?texpack= is fetched before the game starts. A rejected path,
-    // a missing pack or a fetch error logs one warning and the game starts
-    // with the original textures.
+    // DEC-115: the texture pack (the Settings panel) is fetched before the
+    // game starts. A rejected path, a missing pack or a fetch error logs one
+    // warning and the game starts with the original textures.
     var dir = texpackParam ? texpackDir(texpackParam) : null;
     if (texpackParam && !dir) {
       warnTexpack('rejected "' + texpackParam + '" (letters, digits, "_", ".", "-", "/", and no ".."; using the original textures)');
     }
-    if (!dir) { launch(buffer, null); return; }
-    setStatus('Fetching texture pack ' + dir + '...');
-    fetchTexpack(dir).then(function (pack) {
-      launch(buffer, { dir: dir, files: pack.files, count: pack.count });
-    }, function (err) {
-      warnTexpack(String(err && err.message ? err.message : err) + ' (using the original textures)');
-      launch(buffer, null);
-    });
+    var texPack = null;
+    if (dir) {
+      setStatus('Fetching texture pack ' + dir + '...');
+      texPack = { dir: dir };
+    }
+    // Phase C: the converted-model pack (the Settings panel) loads from the
+    // site folder meshpack/. A missing pack or a fetch error logs one warning
+    // and the game starts without the pack and without --phasec.
+    var meshPack = phasecOn ? { dir: 'meshpack' } : null;
+    var queue = Promise.resolve();
+    function launchPacks() {
+      // Packs stay null when both flags are missing, so the argument list and
+      // the Module stay as they were before (DEC-115).
+      launch(buffer, { texpack: texPack, meshpack: meshPack });
+    }
+    if (texPack) {
+      queue = queue.then(function () {
+        return fetchPackFiles(texPack.dir, 'Texture pack').then(function (pack) {
+          texPack.files = pack.files;
+          texPack.count = pack.count;
+        }, function (err) {
+          warnTexpack(String(err && err.message ? err.message : err) + ' (using the original textures)');
+          texPack = null;
+        });
+      });
+    }
+    if (meshPack) {
+      queue = queue.then(function () {
+        setStatus('Fetching mesh pack meshpack...');
+        return fetchPackFiles(meshPack.dir, 'Mesh pack').then(function (pack) {
+          meshPack.files = pack.files;
+          meshPack.count = pack.count;
+        }, function (err) {
+          warnMeshpack(String(err && err.message ? err.message : err) + ' (starting without the mesh pack)');
+          meshPack = null;
+        });
+      });
+    }
+    queue.then(launchPacks);
   }
 
-  // Loads the game. `pack` is null without ?texpack=, so nothing about packs
-  // is passed on and the run is as it was before (DEC-115).
-  function launch(buffer, pack) {
+  // Loads the game. Each pack in `packs` is null without its flag, so nothing
+  // about it is passed on and the run is as it was before (DEC-115, phase C).
+  function launch(buffer, packs) {
     setStatus('Starting (' + (buffer.byteLength / 1048576).toFixed(1) + ' MB ROM)...');
     st.startTime = performance.now();
     // A new tag per launch, so a normal reload gets the newest bt_web.js and
     // bt_web.wasm instead of a cached copy from an older build.
     var cacheTag = String(Date.now());
+    var texPack = packs ? packs.texpack : null;
+    var meshPack = packs ? packs.meshpack : null;
+    var packArgs = [];
+    if (texPack) packArgs.push('--texpack=/texpack');
+    // Phase C: the mesh pack path and the phase switch, passed only when the
+    // pack loaded (see start()).
+    if (meshPack) packArgs.push('--phasec', '--meshpack=/meshpack');
 
     function out(t, isErr) {
       // DEC-120: every game line goes to the page log, which also sends it to
@@ -755,11 +949,13 @@ self.onmessage = function (e) {
     window.Module = {
       romData: new Uint8Array(buffer),
       canvas: document.getElementById('canvas'),
-      arguments: ['--render=' + renderMode].concat(glArgs)
-          .concat(pack ? ['--texpack=/texpack'] : []),
+      arguments: ['--render=' + renderMode].concat(glArgs).concat(packArgs),
       // DEC-115: the fetched pack, written into MEMFS at /texpack in
       // web_pre.js's preRun (the same way romData becomes /rom/...).
-      texpackFiles: pack ? pack.files : null,
+      texpackFiles: texPack ? texPack.files : null,
+      // Phase C: the converted-model pack, written into MEMFS at /meshpack in
+      // web_pre.js's preRun the same way.
+      meshpackFiles: meshPack ? meshPack.files : null,
       print: function (t) { out(t, false); },
       printErr: function (t) { out(t, true); },
       setStatus: function (t) { if (t) st.wasm = t; },
@@ -803,7 +999,7 @@ self.onmessage = function (e) {
       st.shared = Module.btMemory();
       st.info = info;
       st.statsView = new Uint32Array(st.shared, info.stats, 29);
-      if (!captureStatusEl.textContent) captureStatusEl.textContent = 'Press F9 to save the next 30 VIs (?render=bt).';
+      if (!captureStatusEl.textContent) captureStatusEl.textContent = 'Press F9 to save the next 30 VIs (the bt renderer).';
       st.ringView = new Int32Array(st.shared, info.audioRing, 8);
       st.inputU32 = new Uint32Array(st.shared, info.input, 17);
       st.inputF32 = new Float32Array(st.shared, info.input, 17);
@@ -976,7 +1172,7 @@ self.onmessage = function (e) {
     x[0] = kx * half; y[0] = ky * half;
 
     // Gamepads: the first one also drives port 1.
-    var pads = (usePads && navigator.getGamepads) ? navigator.getGamepads() : [];
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
     var port = 0;
     padNames = [];
     for (var i = 0; i < pads.length && port < 4; i++) {

@@ -113,11 +113,33 @@ Node check: a pad script presses B at 55 s (`55000:16384,55100:0`, with
 `BT_PAD_FRAMES`). The map then changes from 0xA1 to 0xAF. The matching build
 and the NONMATCHING build give the same result.
 
+## Settings panel
+
+The page reads no URL parameters. The Settings panel in the top panel holds
+the renderer options in one object in `localStorage` under the key
+`bt-settings`. The panel is the only way to change them.
+
+| Control | Field | Default |
+|---|---|---|
+| Renderer | `render` | `main` (GLideN64) |
+| Phase B groups | `phaseb` | no group |
+| Converted models (phase C) | `phasec` | off |
+| Scale | `scale` | 1 |
+| Texture pack | `texpack` | none |
+| Sound at start | `sound` | on |
+| Log every console line | `log` | off |
+
+The Phase B groups and the scale show only when the renderer is the new one.
+"Apply and restart" saves the object and reloads the page, because the game
+must restart for a change to take effect. The server log and the gamepads are
+always on.
+
 ## Renderer choice
 
-The page uses GLideN64 by default. Add `?render=bt` to select the bt renderer.
-The bt renderer needs a WebGL2 browser context. The Node build has no GL and
-uses `BT_RENDER=bt` to decode tasks and report task, triangle and error counts.
+The page uses GLideN64 by default. The Settings panel selects the bt renderer
+or the proxied-GL fallback. The bt renderer needs a WebGL2 browser context.
+The Node build has no GL and uses `BT_RENDER=bt` to decode tasks and report
+task, triangle and error counts.
 
 The bt page can run from a separate site directory. Copy the files from
 `web/`, `bt_web.js`, `bt_web.wasm`, `rom.z64` and `rom.json` into that directory.
@@ -143,12 +165,13 @@ One warning names a pack that will not load, and the run draws the originals:
 [bt-render] warning: texpack /texpack: cannot open /texpack/manifest.json (using the original textures)
 ```
 
-On the page, `?texpack=<site-relative path>` fetches `manifest.json` and the
-PNGs it names, 8 at a time, with progress in the status line. It writes them
-into MEMFS at `/texpack` and passes `--texpack=/texpack`. The path allows only
-letters, digits, `_`, `.`, `-` and `/`, and never `..`. A rejected path, a
-missing pack or a fetch error logs one warning and the game starts with the
-original textures. Only `?render=bt` uses the pack.
+On the page, the Settings panel takes a site-relative path in its texture
+pack field. The page fetches `manifest.json` and the PNGs it names,
+8 at a time, with progress in the status line. It writes them into MEMFS at `/texpack` and passes
+`--texpack=/texpack`. The path allows only letters, digits, `_`, `.`, `-` and
+`/`, and never `..`. A rejected path, a missing pack or a fetch error logs one
+warning and the game starts with the original textures. Only the new renderer
+uses the pack.
 
 With a pack loaded, the frame line carries its counters and the exit prints one
 totals line:
@@ -159,6 +182,16 @@ totals line:
 ```
 
 Without a pack, neither line appears and the run is as it was before.
+
+## Converted-model pack (phase C)
+
+The Settings panel loads the converted-model pack from the site folder
+`meshpack/` after you tick its Converted models box.
+`tools/meshpack_manifest.py <dir>` writes the pack's `manifest.json` from its
+`.btm` files. The page fetches the manifest and its files, writes them into
+MEMFS at `/meshpack`, and passes `--phasec` and `--meshpack=/meshpack`. A
+missing pack or a fetch error logs one `[page] meshpack:` warning, and the
+game starts without the pack and without `--phasec`.
 
 ## Server log (DEC-120)
 
@@ -197,15 +230,14 @@ The phase names the main-thread task that was running: `SEND_DL_BEGIN`,
 `IDLE`. The worker writes the line again every 5 seconds until the heartbeat
 moves.
 
-`?log=0` stops the server log. A failed POST drops its lines and the page
-continues.
+A failed POST drops its lines and the page continues.
 
 **Caution:** the log holds text from the game. Keep it in
 `bt-bench/tmp/weblog/`, and do not send it to an external service.
 
 ## Internal resolution scale
 
-`?scale=N` (1..4) and `BT_SCALE=N` set the internal resolution scale of the bt
-renderer (DEC-100, DEC-114). The bt renderer draws at N times the N64 size, and
-reads back at N64 size. The default is 1. A value outside 1..4 clamps into the
-range, so a bad value never stops the run.
+The Scale select in the Settings panel (1..4) and `BT_SCALE=N` set the internal
+resolution scale of the bt renderer (DEC-100, DEC-114). The bt renderer draws
+at N times the N64 size, and reads back at N64 size. The default is 1. A value
+outside 1..4 clamps into the range, so a bad value never stops the run.
