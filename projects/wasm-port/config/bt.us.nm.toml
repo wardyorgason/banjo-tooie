@@ -8,7 +8,7 @@ relocatable_sections_path = "/home/ward/source/bt-bench/wasm/variants/nm/overlay
 elf_path = "/home/ward/source/bt-bench/workers/webplay/projects/decomp/build/us-nm/banjotooie_decompressed.elf"
 
 [patches]
-stubs = ["func_800136D0","func_800138BC","func_8001395C","func_80013B70","boot___osDispatchThread","boot___osGetCause","boot___osProbeTLB","boot_osInvalICache","boot_osMapTLBRdb","boot_osUnmapTLBAll","boot_osWritebackDCache"]
+stubs = ["boot___osDispatchThread","boot___osGetCause","boot___osProbeTLB","boot_osInvalICache","boot_osMapTLBRdb","boot_osUnmapTLBAll","boot_osWritebackDCache"]
 
 ignored = ["boot___osException","boot_handle_CpU","func_8001DDC0","ovl_entrypoint_alternate"]
 
@@ -25,14 +25,20 @@ before_vram = 0x800BF430
 text = "yield_self_1ms(rdram);"
 
 [[input.function_sizes]]
+name = "func_800136D0"
+size = 0x54
+[[input.function_sizes]]
+name = "func_80013B70"
+size = 0xD8
+[[input.function_sizes]]
 name = "func_800138BC"
-size = 0x14
+size = 0xA0
 [[input.function_sizes]]
 name = "func_800138D0"
 size = 0x8C
 [[input.function_sizes]]
 name = "func_8001395C"
-size = 0x14
+size = 0x9C
 [[input.function_sizes]]
 name = "func_80013970"
 size = 0x88
