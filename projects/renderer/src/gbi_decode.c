@@ -584,3 +584,5 @@ int gbi_tri_first_corner(const GbiVtx v[3])
     }
     return best;
 }
+
+void gbi_skip_next_dl(GbiDecoder *d) { (void)d; /* C3 fills this */ }

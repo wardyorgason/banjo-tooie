@@ -22,6 +22,7 @@
 typedef struct {
     GbiVtx v[3];
     const GbiState *state;
+    int dlIndex;            /* the display-list index the triangle came from; -1 when unknown */
 } BtMeshTri;
 
 /* Build a mesh from `triCount` decoded triangles. The vertex stream is one

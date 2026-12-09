@@ -25,6 +25,7 @@ extern "C" {
 #include "bt_gfx.h"
 #include "bt_record.h"
 #include "texpack.h"
+#include "btmesh_cache.h"   /* phase C (C5): load_meshpack */
 }
 
 // DEC-112/122: capture hooks save display lists and VI updates for replay.
@@ -472,6 +473,28 @@ int btweb::render_scale() {
 
 void btweb::set_render_scale(int scale) {
     g_render_scale = scale < 1 ? 1 : (scale > 4 ? 4 : scale);
+}
+
+// Phase C (C5): the converted mesh pack (C4), for every renderer: main() calls
+// this once before the game starts, so the mesh cache is filled whether or not
+// the bt renderer is selected. Node reads BT_MESHPACK (pre.js mounts the host
+// folder at /meshpack); the page passes --meshpack= after it fetched the pack
+// into MEMFS (set_program_args runs before main reaches this point). The
+// folder that will not load logs meshes=0 and the run decodes as before.
+void btweb::load_meshpack() {
+    const char* dir = nullptr;
+#ifdef BT_WEB
+    for (int i = 0; i < g_argc && dir == nullptr; i++) {
+        const char* arg = g_argv[i];
+        if (std::strncmp(arg, "--meshpack=", 11) == 0 && arg[11] != '\0') dir = arg + 11;
+    }
+#else
+    dir = std::getenv("BT_MESHPACK");
+#endif
+    if (dir == nullptr || dir[0] == '\0') return;
+    const int meshes = btmesh_cache_load_dir(dir);
+    renderer_print("[bt-render] meshpack loaded meshes=%d from %s", meshes, dir);
+    btlog("[bt-render] meshpack loaded meshes=%d from %s\n", meshes, dir);
 }
 
 std::unique_ptr<ultramodern::renderer::RendererContext> create_bt_renderer_context(

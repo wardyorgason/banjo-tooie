@@ -158,6 +158,8 @@ void        gbi_reset(GbiDecoder *d);            /* matrices, vertex cache, stat
 void        gbi_reset_task(GbiDecoder *d);
 /* Run one display list. Returns 0, or a negative error (bad address, stack overflow, step limit). */
 int         gbi_run(GbiDecoder *d, const GbiMemory *mem, uint32_t dlAddr, const GbiCallbacks *cb);
+/* Phase C: skip the next G_DL (0xDE) command once, then clear the flag. */
+void gbi_skip_next_dl(GbiDecoder *d);
 /* The last gbi_run result (0 when the last run succeeded) and the number of
  * runs that returned an error, since reset. */
 int          gbi_last_error(const GbiDecoder *d);

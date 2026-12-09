@@ -7,6 +7,8 @@
 #define HEADER_SIZE 44u
 #define VERTEX_SIZE 24u
 #define MATERIAL_SIZE 100u
+#define DL_ENTRY_SIZE 12u
+#define MAX_DL_ENTRIES 65536u
 #define MAX_FILE_SIZE (512u * 1024u * 1024u)
 
 static void seterr(char *err, size_t n, const char *s)
@@ -42,24 +44,34 @@ static int writen(FILE *f, const uint8_t *p, size_t n) { return n == 0 || fwrite
 void btmesh_free(BtMeshFile *m)
 {
     if (!m) return;
-    free(m->vertices); free(m->indices); free(m->materials); free(m->geoData);
+    free(m->vertices); free(m->indices); free(m->materials); free(m->geoData); free(m->dls);
     memset(m,0,sizeof(*m));
 }
 int btmesh_load(const char *path, BtMeshFile *m, char *err, size_t errlen)
 {
     FILE *f; uint8_t h[HEADER_SIZE], b[VERTEX_SIZE]; uint32_t i; uint64_t total;
-    BtMeshFile out;
+    BtMeshFile out; uint32_t ver;
     if (!path || !m) { seterr(err,errlen,"invalid argument"); return -1; }
     memset(m,0,sizeof(*m));
     memset(&out,0,sizeof(out));
     f=fopen(path,"rb"); if (!f) { seterr(err,errlen,"cannot open mesh file"); return -1; }
     if (!readn(f,h,sizeof(h)) || memcmp(h,BTMESH_MAGIC,8)!=0) { seterr(err,errlen,"bad mesh header or magic"); goto fail; }
-    if (rd32(h+8)!=BTMESH_VERSION) { seterr(err,errlen,"unsupported mesh version"); goto fail; }
-    if (rd32(h+12)!=HEADER_SIZE || rd32(h+40)!=0) { seterr(err,errlen,"invalid mesh header size or reserved field"); goto fail; }
+    ver=rd32(h+8);
+    if (ver!=2u && ver!=BTMESH_VERSION) { seterr(err,errlen,"unsupported mesh version"); goto fail; }
+    if (rd32(h+12)!=HEADER_SIZE) { seterr(err,errlen,"invalid mesh header size"); goto fail; }
+    if (ver==2u) {
+        /* v2 reserved word 40 and had no table. */
+        if (rd32(h+40)!=0) { seterr(err,errlen,"invalid reserved field"); goto fail; }
+        out.dlCount=0;
+    } else {
+        if (rd32(h+40)>MAX_DL_ENTRIES) { seterr(err,errlen,"display-list table too large"); goto fail; }
+        out.dlCount=rd32(h+40);
+    }
     out.assetId=rd32(h+16); out.vertexCount=rd32(h+20); out.indexCount=rd32(h+24);
     out.materialCount=rd32(h+28); out.geoDataSize=rd32(h+32);out.geoOffset=rd32(h+36);
     total=HEADER_SIZE+(uint64_t)out.vertexCount*VERTEX_SIZE+(uint64_t)out.indexCount*4+
-          (uint64_t)out.materialCount*MATERIAL_SIZE+out.geoDataSize;
+          (uint64_t)out.materialCount*MATERIAL_SIZE+out.geoDataSize+
+          (uint64_t)out.dlCount*DL_ENTRY_SIZE;
     if (total>MAX_FILE_SIZE || total<HEADER_SIZE || out.vertexCount>UINT32_MAX/ VERTEX_SIZE ||
         out.indexCount>UINT32_MAX/4 || out.materialCount>UINT32_MAX/MATERIAL_SIZE) {
         seterr(err,errlen,"mesh counts exceed limits"); goto fail;
@@ -68,8 +80,10 @@ int btmesh_load(const char *path, BtMeshFile *m, char *err, size_t errlen)
     out.indices=(uint32_t*)calloc(out.indexCount,sizeof(*out.indices));
     out.materials=(BtMeshFileMaterial*)calloc(out.materialCount,sizeof(*out.materials));
     out.geoData=(uint8_t*)malloc(out.geoDataSize);
+    if(out.dlCount) out.dls=(BtMeshDlEntry*)calloc(out.dlCount,sizeof(*out.dls));
     if ((out.vertexCount&&!out.vertices)||(out.indexCount&&!out.indices)||
-        (out.materialCount&&!out.materials)||(out.geoDataSize&&!out.geoData)) {
+        (out.materialCount&&!out.materials)||(out.geoDataSize&&!out.geoData)||
+        (out.dlCount&&!out.dls)) {
         seterr(err,errlen,"out of memory"); goto fail;
     }
     for(i=0;i<out.vertexCount;i++) {
@@ -97,6 +111,14 @@ int btmesh_load(const char *path, BtMeshFile *m, char *err, size_t errlen)
         if ((uint64_t)a->firstIndex+a->indexCount>out.indexCount || a->indexCount%3) { seterr(err,errlen,"invalid material index range");goto fail; }
     }
     if(!readn(f,out.geoData,out.geoDataSize)) { seterr(err,errlen,"truncated geo data");goto fail; }
+    for(i=0;i<out.dlCount;i++) {
+        uint8_t q[DL_ENTRY_SIZE]; BtMeshDlEntry *e=&out.dls[i];
+        if(!readn(f,q,sizeof(q))) { seterr(err,errlen,"truncated display-list table");goto fail; }
+        e->dlIndex=(int32_t)rd32(q); e->firstSubmesh=rd32(q+4); e->submeshCount=rd32(q+8);
+        if((uint64_t)e->firstSubmesh+e->submeshCount>out.materialCount) {
+            seterr(err,errlen,"display-list entry exceeds material table");goto fail;
+        }
+    }
     if(fgetc(f)!=EOF) { seterr(err,errlen,"trailing bytes after mesh data");goto fail; }
     fclose(f); btmesh_free(m); *m=out; return 0;
 fail:
@@ -106,9 +128,11 @@ int btmesh_write(const char *path, const BtMeshFile *m, char *err, size_t errlen
 {
     FILE *f; uint8_t h[HEADER_SIZE],b[VERTEX_SIZE]; uint32_t i;
     if(!path||!m){seterr(err,errlen,"invalid argument");return -1;}
+    if(m->dlCount>MAX_DL_ENTRIES||(m->dlCount&&!m->dls)){seterr(err,errlen,"display-list table too large");return -1;}
     f=fopen(path,"wb"); if(!f){seterr(err,errlen,"cannot create mesh file");return -1;}
     memset(h,0,sizeof(h)); memcpy(h,BTMESH_MAGIC,8); wr32(h+8,BTMESH_VERSION); wr32(h+12,HEADER_SIZE);
     wr32(h+16,m->assetId);wr32(h+20,m->vertexCount);wr32(h+24,m->indexCount);wr32(h+28,m->materialCount);wr32(h+32,m->geoDataSize);wr32(h+36,m->geoOffset);
+    wr32(h+40,m->dlCount);
     if(!writen(f,h,sizeof(h))) goto ioerr;
     for(i=0;i<m->vertexCount;i++) {
         const BtMeshFileVertex *v=&m->vertices[i]; uint16_t p16;
@@ -133,8 +157,30 @@ int btmesh_write(const char *path, const BtMeshFile *m, char *err, size_t errlen
         memcpy(q+70,a->prim,4);memcpy(q+74,a->env,4);memcpy(q+78,a->blend,4);wr32(q+82,(uint32_t)a->texAddrRaw);wr32(q+86,(uint32_t)a->tlutAddrRaw);wr32(q+90,a->texScaleS32);wr32(q+94,a->texScaleT32);
         if(!writen(f,q,sizeof(q)))goto ioerr;
     }
-    if(!writen(f,m->geoData,m->geoDataSize)||fclose(f)!=0){seterr(err,errlen,"failed writing mesh data");return -1;}
+    if(!writen(f,m->geoData,m->geoDataSize))goto ioerr;
+    for(i=0;i<m->dlCount;i++){uint8_t q[DL_ENTRY_SIZE];wr32(q,(uint32_t)m->dls[i].dlIndex);wr32(q+4,m->dls[i].firstSubmesh);wr32(q+8,m->dls[i].submeshCount);if(!writen(f,q,sizeof(q)))goto ioerr;}
+    if(fclose(f)!=0){seterr(err,errlen,"failed writing mesh data");return -1;}
     return 0;
 ioerr:
     fclose(f);seterr(err,errlen,"failed writing mesh data");return -1;
+}
+
+int btmesh_dl_range(const BtMeshFile *m, int dlIndex, int *firstSubmesh, int *count)
+{
+    uint32_t lo = 0, hi;
+    if (firstSubmesh) *firstSubmesh = 0;
+    if (count) *count = 0;
+    if (m == NULL || m->dls == NULL) return 0;
+    hi = m->dlCount;
+    while (lo < hi) {                     /* binary search of m->dls by dlIndex */
+        uint32_t mid = lo + (hi - lo) / 2;
+        if (m->dls[mid].dlIndex < dlIndex) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo < m->dlCount && m->dls[lo].dlIndex == dlIndex) {
+        if (firstSubmesh) *firstSubmesh = (int)m->dls[lo].firstSubmesh;
+        if (count) *count = (int)m->dls[lo].submeshCount;
+        return 1;
+    }
+    return 0;
 }

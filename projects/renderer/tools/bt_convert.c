@@ -25,13 +25,13 @@
 #define MIP_FLAG100 0x80122F70u
 
 typedef struct { int id[MAX_DLS], mip[MAX_DLS], count, currentMip, overflow; } DlList;
-/* One decoded triangle: its vertices and a copy of the material state. */
-typedef struct { GbiVtx v[3]; GbiState s; } Tri;
-typedef struct { Tri *items; size_t count, cap; int failed; } Collect;
+/* One decoded triangle: its vertices, a copy of the material state and the DL it came from. */
+typedef struct { GbiVtx v[3]; GbiState s; int dl; } Tri;
+typedef struct { Tri *items; size_t count, cap; int failed; int curDl; } Collect;
 static void seterr(char *e,size_t n,const char *s){if(e&&n)snprintf(e,n,"%s",s);}
 static void on_dl(void *u,int i){DlList *d=(DlList*)u;if(d->count>=MAX_DLS){d->overflow=1;return;}d->id[d->count]=i;d->mip[d->count]=d->currentMip;d->count++;}
 static void on_mip(void *u,int mode){((DlList*)u)->currentMip=mode;}
-static void on_tri(void *u,const GbiVtx v[3],const GbiState *s){Collect*c=(Collect*)u;Tri*t;if(c->count>=MAX_TRIS){c->failed=1;return;}if(c->count==c->cap){size_t cap=c->cap?c->cap*2:1024;Tri*p;if(cap>MAX_TRIS)cap=MAX_TRIS;p=(Tri*)realloc(c->items,cap*sizeof(*p));if(!p){c->failed=1;return;}c->items=p;c->cap=cap;}t=&c->items[c->count++];memcpy(t->v,v,sizeof(t->v));t->s=*s;}
+static void on_tri(void *u,const GbiVtx v[3],const GbiState *s){Collect*c=(Collect*)u;Tri*t;if(c->count>=MAX_TRIS){c->failed=1;return;}if(c->count==c->cap){size_t cap=c->cap?c->cap*2:1024;Tri*p;if(cap>MAX_TRIS)cap=MAX_TRIS;p=(Tri*)realloc(c->items,cap*sizeof(*p));if(!p){c->failed=1;return;}c->items=p;c->cap=cap;}t=&c->items[c->count++];memcpy(t->v,v,sizeof(t->v));t->s=*s;t->dl=c->curDl;}
 static void putbe32(uint8_t*p,uint32_t v){p[0]=(uint8_t)(v>>24);p[1]=(uint8_t)(v>>16);p[2]=(uint8_t)(v>>8);p[3]=(uint8_t)v;}
 static int run_mip(uint8_t*ram,size_t at,size_t ramSize,const uint8_t*rom,size_t romSize,uint32_t addr,int mode,GbiDecoder*dec,const GbiMemory*mem){uint32_t off;size_t n=0;if(!rom||addr<MIP_ROM_BASE)return -1;addr+=(mode==1?0x68u:0u);off=addr-MIP_ROM_BASE;while((size_t)off+n+8<=romSize){if(rom[off+n]==0xdf){n+=8;break;}n+=8;}if(!n||n>0x400||at+n+8>ramSize)return -1;memcpy(ram+at,rom+off,n);return gbi_run(dec,mem,(uint32_t)at,NULL);}
 
@@ -58,7 +58,11 @@ static int convert_one(BtAssetRom*rom,int id,const char*outdir,uint64_t*totals,c
     for(i=0;i<(size_t)dls.count;i++){
         uint32_t start=mb_dl_offset(&model,dls.id[i]),mipAddr=0;
         size_t p,seedAt=size+SYNTHETIC_RAM-64,mipAt=seedAt-0x400;
+        size_t prior;
         if(!start){seterr(err,errlen,"display-list index out of range");goto done;}
+        /* Decode each DL index once: a repeat would re-append its triangles. */
+        for(prior=0;prior<i;prior++) if(dls.id[prior]==dls.id[i]) break;
+        if(prior<i) continue;
         for(p=size;p+8<=size+SYNTHETIC_RAM;p+=8)ram[p]=0xdf;
         gbi_reset(dec);
         /* Guess: viewer defaults are used because the runtime caller owns this state. */
@@ -69,11 +73,12 @@ static int convert_one(BtAssetRom*rom,int id,const char*outdir,uint64_t*totals,c
         if(gbi_run(dec,&mem,(uint32_t)seedAt,NULL)<0){seterr(err,errlen,"failed to seed GBI defaults");goto done;}
         if(model.flags&2)mipAddr=MIP_FLAG2;else if(model.flags&0x80)mipAddr=MIP_FLAG80;else if(model.flags&0x100)mipAddr=MIP_FLAG100;
         if(mipAddr&&run_mip(ram,mipAt,size+SYNTHETIC_RAM,romBytes,romSize,mipAddr,dls.mip[i]?dls.mip[i]:2,dec,&mem)!=0){seterr(err,errlen,"mip template decode failed");goto done;}
+        c.curDl=dls.id[i];
         if(gbi_run(dec,&mem,start,&cb)<0||c.failed){seterr(err,errlen,c.failed?"triangle limit or allocation failure":"display-list decode failed");goto done;}
     }
     tris=(BtMeshTri*)calloc(c.count?c.count:1,sizeof(*tris));
     if(!tris){seterr(err,errlen,"out of memory");goto done;}
-    for(i=0;i<c.count;i++){memcpy(tris[i].v,c.items[i].v,sizeof(tris[i].v));tris[i].state=&c.items[i].s;}
+    for(i=0;i<c.count;i++){memcpy(tris[i].v,c.items[i].v,sizeof(tris[i].v));tris[i].state=&c.items[i].s;tris[i].dlIndex=c.items[i].dl;}
     if(btmesh_build(tris,c.count,(uint32_t)id,asset,size,model.geo,&mesh,err,errlen)!=0)goto done;
     snprintf(path,sizeof(path),"%s/%d.btm",outdir,id);
     if(btmesh_write(path,&mesh,err,errlen)!=0)goto done;

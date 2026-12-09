@@ -99,6 +99,7 @@ static void fill_key(BtMatKey *k, uint32_t *texPhys, uint32_t *tlutPhys,
 
 typedef struct {
     BtMatKey key;
+    int dlIndex;
     uint32_t texPhys, tlutPhys;
     uint32_t first, count;
 } BuildGroup;
@@ -133,12 +134,13 @@ int btmesh_build(const BtMeshTri *tris, size_t triCount, uint32_t assetId,
             goto fail;
         }
         for (g = 0; g < ng; g++) {
-            if (key_eq(&groups[g].key, st)) {
+            if (groups[g].dlIndex == tris[i].dlIndex && key_eq(&groups[g].key, st)) {
                 break;
             }
         }
         if (g == ng) {
             fill_key(&groups[g].key, &groups[g].texPhys, &groups[g].tlutPhys, st);
+            groups[g].dlIndex = tris[i].dlIndex;
             groups[g].first = (uint32_t)(i * 3);
             ng++;
         }
@@ -234,6 +236,49 @@ int btmesh_build(const BtMeshTri *tris, size_t triCount, uint32_t assetId,
                 at++;
             }
         }
+    }
+
+    /* Per-DL table: the groups of one display list sit together because its
+     * triangles arrive together, so one run of groups is one entry. Triangles
+     * with dlIndex -1 get no entry. Entries are sorted by dlIndex for the
+     * loader's bounds check and btmesh_dl_range's binary search. */
+    if (ng > 0) {
+        size_t n = 0, e;
+        out->dls = (BtMeshDlEntry *)calloc(ng, sizeof(*out->dls));
+        if (out->dls == NULL) {
+            seterr(err, errlen, "out of memory");
+            goto fail;
+        }
+        for (g = 0; g < ng; g++) {
+            if (groups[g].dlIndex < 0) continue;
+            if (n > 0 && out->dls[n - 1].dlIndex == groups[g].dlIndex) {
+                out->dls[n - 1].submeshCount++;
+                continue;
+            }
+            out->dls[n].dlIndex = groups[g].dlIndex;
+            out->dls[n].firstSubmesh = (uint32_t)g;
+            out->dls[n].submeshCount = 1;
+            n++;
+        }
+        for (e = 1; e < n; e++) {           /* insertion sort by dlIndex */
+            BtMeshDlEntry tmp = out->dls[e];
+            size_t j = e;
+            while (j > 0 && out->dls[j - 1].dlIndex > tmp.dlIndex) {
+                out->dls[j] = out->dls[j - 1];
+                j--;
+            }
+            out->dls[j] = tmp;
+        }
+        for (e = 1; e < n; e++) {           /* merge runs that share a dlIndex */
+            if (out->dls[e].dlIndex == out->dls[e - 1].dlIndex) {
+                out->dls[e - 1].submeshCount += out->dls[e].submeshCount;
+                memmove(&out->dls[e], &out->dls[e + 1], (n - e - 1) * sizeof(*out->dls));
+                n--;
+                e--;
+            }
+        }
+        out->dlCount = (uint32_t)n;
+        if (n == 0) { free(out->dls); out->dls = NULL; }
     }
 
     free(groups);
