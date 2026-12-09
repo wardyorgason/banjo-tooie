@@ -26,6 +26,10 @@ typedef struct {
      * func_800BC474/func_800BC5B0). With phase B fills on, these replace the
      * GBI FILLRECTs counted in fillrects. */
     uint32_t hostFills;
+    /* Phase C (C3b): BT_REC_MESH markers seen (meshMarkers), drawn from the
+     * resident mesh (meshDraws), and left to the G_DL because no mesh or no
+     * entry for the display-list index was cached (meshMisses). */
+    uint32_t meshMarkers, meshDraws, meshMisses;
     uint32_t targetBinds, unknownOps, errors;
     uint32_t lastColorImage; /* last SETCIMG address in this task */
     /* DEC-85: per-vertex load-time matrices. mixedMtxTris = a triangle whose

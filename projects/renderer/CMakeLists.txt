@@ -399,7 +399,7 @@ add_library(btframe STATIC
     "${BT_ROOT}/src/frame_geom.c"
     "${BT_ROOT}/src/frame_rdp.c"
     "${BT_ROOT}/src/frame_material.c")
-target_link_libraries(btframe PUBLIC gbidecode material btgfx texdec)
+target_link_libraries(btframe PUBLIC gbidecode material btgfx texdec btmesh)
 target_include_directories(btframe PUBLIC "${BT_ROOT}/include")
 target_include_directories(btframe PRIVATE "${BT_ROOT}/src")
 
@@ -458,6 +458,25 @@ if(NOT EMSCRIPTEN)
     set_target_properties(test_frame_fill PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
     add_test(NAME frame_fill COMMAND test_frame_fill)
+
+    # Phase C (C3b): a BT_REC_MESH marker draws the cached mesh's submeshes for
+    # the display list that follows it and skips that G_DL; without a mesh (or
+    # without an entry for the DL index) the G_DL decodes as before. Needs EGL
+    # (bt_gfx) like test_frame_fill; btmesh_cache_put is the test hook.
+    add_executable(test_frame_mesh "${BT_ROOT}/tests/test_frame_mesh.c")
+    target_link_libraries(test_frame_mesh PRIVATE btframe gbidecode btmesh)
+    target_include_directories(test_frame_mesh PRIVATE
+        "${BT_ROOT}/include"
+        "${BT_ROOT}/src"
+        "${BT_ROOT}/third_party"
+        "${BT_ROOT}/third_party/GL")
+    target_link_libraries(test_frame_mesh PRIVATE
+        "/usr/lib/x86_64-linux-gnu/libEGL.so.1"
+        "/usr/lib/x86_64-linux-gnu/libGL.so.1"
+        m)
+    set_target_properties(test_frame_mesh PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${BT_OUT_DIR}")
+    add_test(NAME frame_mesh COMMAND test_frame_mesh)
 
     # A5: the GbiState -> BtMaterial cache. Opens its own EGL context (same
     # recipe as test_gfx_render) because bt_material_create needs the backend.

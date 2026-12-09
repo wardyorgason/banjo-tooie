@@ -40,6 +40,9 @@
 #include <string.h>
 #include <math.h>
 
+#include "btmesh_cache.h"
+#include "btmesh_resident.h"
+
 #define G_LIGHTING    0x00020000u
 #define G_FOG         0x00010000u
 #define G_TEXTURE_GEN 0x00040000u           /* GLideN64 GBI.h:83 */
@@ -47,6 +50,11 @@
 
 #define FG_MAX_VERTS  65532    /* 16-bit indices */
 #define FG_MAX_MESHES 256      /* == BT_MAX_MESH in src/gfx_sokol.c */
+/* Phase C (C3b): the resident mesh cache. bt_gfx keeps at most 256 meshes
+ * (BT_MAX_MESH), and the frame path's task meshes use some of them, so the
+ * resident meshes stay small and are evicted (least recently used) only at the
+ * frame boundary, where the task meshes are destroyed too. */
+#define FG_RES_MAX 64
 
 typedef struct {
     BtMaterial mat;
@@ -93,6 +101,17 @@ static struct {
     int viewportSet;
     int scissorX, scissorY, scissorW, scissorH, scissorSet;
     int scissorRefW, scissorRefH;
+
+    /* Phase C (C3b): resident meshes by asset id, one shared texture cache.
+     * frame_geom_mesh fills it; the eviction runs in frame_geom_begin only. */
+    struct {
+        BtMeshResident res;
+        uint32_t assetId;
+        uint32_t used;         /* a serial of the last use, for LRU */
+    } res[FG_RES_MAX];
+    int nRes;
+    uint32_t resSerial;
+    BtTexCache resTex;         /* one texture cache for every resident mesh */
 } G;
 
 /* ------------------------------------------------------------------ helpers --- */
@@ -417,6 +436,161 @@ static int batch_matches(const Batch *b, BtMaterial m, const float model[16],
            b->primDepth == primDepth && b->zsrc == zsrc;
 }
 
+/* --- phase C (C3b): resident meshes at a mesh marker ---------------------- */
+
+/* The resident cache entry for assetId, building it on a miss. NULL when the
+ * cache has no mesh for the id, the cache is full, or the build failed: the
+ * caller counts the miss and leaves the G_DL to decode. Building in the middle
+ * of a frame only fills a free slot; the LRU eviction waits for the frame
+ * boundary (frame_geom_res_evict, called from frame_geom_begin), so a mesh the
+ * frame is still drawing never goes away. */
+static BtMeshResident *res_get(uint32_t assetId)
+{
+    const BtMeshFile *file;
+    BtMeshResident *slot;
+    char err[256];
+    int i;
+
+    for (i = 0; i < G.nRes; i++) {
+        if (G.res[i].assetId == assetId) {
+            G.res[i].used = ++G.resSerial;
+            return &G.res[i].res;
+        }
+    }
+    file = btmesh_cache_get(assetId);
+    if (!file) {
+        return NULL;
+    }
+    if (G.nRes >= FG_RES_MAX) {
+        return NULL;            /* full: no eviction in the middle of a frame */
+    }
+    slot = &G.res[G.nRes].res;
+    memset(slot, 0, sizeof(*slot));
+    err[0] = '\0';
+    if (btmesh_resident_build(file, &G.resTex, slot, NULL, NULL, NULL,
+                              err, sizeof(err)) != 0) {
+        btmesh_resident_free(slot);
+        return NULL;
+    }
+    G.res[G.nRes].assetId = assetId;
+    G.res[G.nRes].used = ++G.resSerial;
+    G.nRes++;
+    return slot;
+}
+
+/* Phase C (C3b): the only eviction point, at the frame boundary where the task
+ * meshes are destroyed too (frame_geom_begin). A full cache drops its least
+ * recently used half, so the next frame has room for the meshes it draws. */
+static void frame_geom_res_evict(void)
+{
+    int target = FG_RES_MAX / 2;
+    int i;
+
+    if (G.nRes < FG_RES_MAX) {
+        return;
+    }
+    while (G.nRes > target) {
+        int lru = 0;
+
+        for (i = 1; i < G.nRes; i++) {
+            if (G.res[i].used < G.res[lru].used) {
+                lru = i;
+            }
+        }
+        btmesh_resident_free(&G.res[lru].res);
+        G.res[lru] = G.res[G.nRes - 1];
+        G.nRes--;
+    }
+}
+
+/* A new backend (bt_frame_init): the resident meshes' GPU handles belong to the
+ * old one, so drop every entry. btmesh_resident_free is safe after bt_shutdown
+ * too: bt_mesh_destroy ignores a handle when the backend is not initialised, so
+ * only the heap arrays are freed. This is not the eviction path; eviction
+ * happens only in frame_geom_begin. */
+void frame_geom_reset(void)
+{
+    int i;
+
+    for (i = 0; i < G.nRes; i++) {
+        btmesh_resident_free(&G.res[i].res);
+        G.res[i].assetId = 0;
+        G.res[i].used = 0;
+    }
+    G.nRes = 0;
+    G.resSerial = 0;
+    memset(&G.resTex, 0, sizeof(G.resTex));
+}
+
+/* Phase C (C3b): draw the submeshes of display list dlIndex of the converted
+ * mesh for assetId, with the matrix a G_VTX at this point would use. Returns 1
+ * when it drew (the caller then skips the next G_DL), 0 when it did nothing.
+ * The per-draw calls mirror flush_task: rebind the colour image, the scissor,
+ * the DEC-125 depth uniform, then bt_draw_mesh_fog. */
+int frame_geom_mesh(FrameCtx *f, uint32_t assetId, int dlIndex, const GbiState *st)
+{
+    static int phaseC = -1;
+    BtMeshResident *res;
+    const BtMeshFile *file;
+    float model[16];
+    int first = 0, count = 0, i;
+    int frameFog;
+    float fogMul, fogOff;
+    uint8_t fogColor[4];
+
+    if (phaseC < 0) {
+        const char *s = getenv("BT_PHASEC");
+
+        phaseC = (s != NULL && strcmp(s, "1") == 0);
+    }
+    if (!phaseC || !f || !st) {
+        return 0;
+    }
+    file = btmesh_cache_get(assetId);
+    if (!file || !btmesh_dl_range(file, dlIndex, &first, &count) || count <= 0) {
+        f->stats.meshMisses++;
+        return 0;
+    }
+    res = res_get(assetId);
+    if (!res || res->mesh.id == 0) {
+        f->stats.meshMisses++;
+        return 0;
+    }
+    if (first < 0 || first + count > res->materialCount) {
+        f->stats.meshMisses++;
+        return 0;
+    }
+    frame_geom_flush();
+    build_model(f, f->decoder ? gbi_current_matrix_index(f->decoder) : 0, model);
+    frameFog = (st->geometryMode & G_FOG) != 0 ||
+               ((st->othermodeL >> 30) & 3u) == 3u;
+    fogMul = (float)st->fogMul / 256.0f;
+    fogOff = (float)st->fogOff / 256.0f;
+    memcpy(fogColor, st->fog, 4);
+    /* The marker draws into the colour image the RDP is on, as the rectangle
+     * that follows a flush does (DEC-123). */
+    frame_rdp_bind_color(f, f->colorImageAddr);
+    bt_scissor_scaled(G.scissorSet ? G.scissorX : 0,
+                      G.scissorSet ? G.scissorY : 0,
+                      G.scissorSet ? G.scissorW : f->width,
+                      G.scissorSet ? G.scissorH : f->height,
+                      f->colorImageWidth > 0 ? f->colorImageWidth : f->width,
+                      f->height);
+    if (G.viewportSet) {
+        bt_depth_uniform(2.0f * (float)G.vscale[2] / 1024.0f,
+                         2.0f * (float)G.vtrans[2] / 1024.0f - 1.0f,
+                         st->primDepth, (st->othermodeL & 4u) != 0);
+    } else {
+        bt_depth_uniform(1.0f, 0.0f, st->primDepth, (st->othermodeL & 4u) != 0);
+    }
+    for (i = first; i < first + count; i++) {
+        bt_draw_mesh_fog(res->mesh, i, model, st->prim, st->env,
+                         frameFog, fogMul, fogOff, fogColor);
+    }
+    f->stats.meshDraws++;
+    return 1;
+}
+
 /* ---------------------------------------------------------------------- API --- */
 
 void frame_geom_begin(FrameCtx *f)
@@ -438,6 +612,9 @@ void frame_geom_begin(FrameCtx *f)
         destroy_meshes();
         G.ended = 0;
     }
+    /* Phase C (C3b): the frame boundary is the only place a resident mesh is
+     * evicted, here where the task meshes are destroyed too. */
+    frame_geom_res_evict();
     /* The previous task's geometry is complete now. Viewport state is per-DL. */
     flush_task();
     G.viewportSet = 0;

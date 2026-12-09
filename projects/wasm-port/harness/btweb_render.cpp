@@ -65,6 +65,9 @@ constexpr uint32_t kRdramSize = 0x00800000u;
 std::atomic<uint64_t> g_tasks{0}, g_tris{0}, g_errors{0};
 /* DEC-112: GBI FILLRECTs and marker-drawn fills, summed over the run. */
 std::atomic<uint64_t> g_fillrects{0}, g_hostFills{0};
+/* Phase C: mesh markers the frame path saw, drew from a converted mesh, and
+ * left to the original G_DL (BtFrameStats meshMarkers/meshDraws/meshMisses). */
+std::atomic<uint64_t> g_meshMarkers{0}, g_meshDraws{0}, g_meshMisses{0};
 std::atomic<bool> g_backend_ready{false};
 /* DEC-117: how long send_dl (the synchronous proxy to the main thread) and
  * update_screen (the present) take. Microseconds are kept in integers so the
@@ -184,6 +187,9 @@ public:
                  * run logs (fillrects off == fillrects + hostFills on). */
                 g_fillrects.fetch_add(stats.fillrects, std::memory_order_relaxed);
                 g_hostFills.fetch_add(stats.hostFills, std::memory_order_relaxed);
+                g_meshMarkers.fetch_add(stats.meshMarkers, std::memory_order_relaxed);
+                g_meshDraws.fetch_add(stats.meshDraws, std::memory_order_relaxed);
+                g_meshMisses.fetch_add(stats.meshMisses, std::memory_order_relaxed);
                 if ((tasks % 300) == 0) {
                     renderer_print("[bt-render] tasks=%llu tris=%llu errors=%llu",
                         (unsigned long long)tasks, (unsigned long long)tris, (unsigned long long)errors);
@@ -313,6 +319,14 @@ public:
                 n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
                     " fillrects=%llu hostFills=%llu",
                     (unsigned long long)fillrects, (unsigned long long)hostFills);
+            }
+            /* Phase C: the mesh counts appear once a run sees mesh markers. */
+            if (g_meshMarkers.load(std::memory_order_relaxed) != 0) {
+                n += snprintf(line + (n > 0 ? n : 0), sizeof(line) - (size_t)(n > 0 ? n : 0),
+                    " meshMarkers=%llu meshDraws=%llu meshMisses=%llu",
+                    (unsigned long long)g_meshMarkers.load(std::memory_order_relaxed),
+                    (unsigned long long)g_meshDraws.load(std::memory_order_relaxed),
+                    (unsigned long long)g_meshMisses.load(std::memory_order_relaxed));
             }
             /* DEC-112: the record ring's health as soon as a run pushes records
              * or fails to serve one (a timed-out run never reaches the exit
@@ -508,6 +522,13 @@ bool bt_renderer_backend_ready() { return g_backend_ready.load(); }
 void set_program_args(int argc, char** argv) {
     g_argc = argc;
     g_argv = argv;
+}
+
+bool has_arg(const char* name) {
+    for (int i = 0; i < g_argc; i++) {
+        if (std::strcmp(g_argv[i], name) == 0) return true;
+    }
+    return false;
 }
 #endif
 

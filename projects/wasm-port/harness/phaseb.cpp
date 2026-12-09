@@ -116,8 +116,8 @@ extern "C" int bt_phaseb_enabled(const char* group)
 // one BT_REC_MESH marker (G_NOOP with 0x42 in w0, then the record ring's w1)
 // in front of the original gSPDisplayList, so the frame path can draw the
 // converted mesh of the asset and skip the G_DL (docs/plans/RENDERER-PHASEC.md,
-// "The marker" and "The frame path"). The marker appears only when BT_PHASEC=1
-// (Node; the page passes ?phasec= as --phasec=, read once at startup), the
+// "The marker" and "The frame path"). The marker appears only when phase C is
+// on (BT_PHASEC=1 in Node, --phasec on the page, read once at startup), the
 // asset id behind D_8012C960 resolves, and the ring takes the record. In every
 // other case the replacement writes the original one command, so those runs
 // follow the code path as before.
@@ -126,13 +126,17 @@ extern "C" int bt_phaseb_enabled(const char* group)
 // opcode, rgba=0.
 static int g_phasecFlag = -1;   /* -1 = BT_PHASEC not read yet */
 
-/* True when phase C is on for this run (BT_PHASEC="1"). Read once: the answer
- * is constant for the whole run. */
+/* True when phase C is on for this run: BT_PHASEC="1" in Node, the argument
+ * --phasec on the page. Read once: the answer is constant for the whole run. */
 extern "C" int bt_phasec_enabled(void)
 {
     if (g_phasecFlag < 0) {
+#ifdef BT_WEB
+        g_phasecFlag = btweb::has_arg("--phasec") ? 1 : 0;
+#else
         const char* s = std::getenv("BT_PHASEC");
         g_phasecFlag = (s != nullptr && std::strcmp(s, "1") == 0) ? 1 : 0;
+#endif
     }
     return g_phasecFlag;
 }

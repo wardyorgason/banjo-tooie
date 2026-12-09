@@ -19,6 +19,8 @@ void bt_renderer_frame_stats(uint64_t& tasks, uint64_t& tris, uint64_t& errors,
 // DEC-115: the page's arguments, kept so the renderer can read --texpack=
 // (set by web_io.cpp's parse_args before the renderer is created).
 void set_program_args(int argc, char** argv);
+// True when the page passed the argument `name` exactly (e.g. "--phasec").
+bool has_arg(const char* name);
 #endif
 
 // DEC-114: internal resolution scale of the bt renderer, 1..4. Default 1.

@@ -35,6 +35,7 @@ struct GbiDecoder {
     uint64_t commandCount;     /* commands executed since reset */
     int lastError;             /* the last negative gbi_run result, 0 if none */
     uint32_t errorCount;       /* gbi_run calls that returned an error */
+    int skipNextDl;            /* phase C: skip the next G_DL (0xDE) */
 };
 static void identity(float *m) { int i; memset(m,0,16*sizeof(float)); for(i=0;i<4;i++)m[i*5]=1.0f; }
 static void mul(float *out,const float *a,const float *b) { int r,c,k; float t[16]; for(c=0;c<4;c++)for(r=0;r<4;r++){ t[c*4+r]=0;for(k=0;k<4;k++)t[c*4+r]+=a[k*4+r]*b[c*4+k]; } memcpy(out,t,sizeof t); }
@@ -75,7 +76,7 @@ uint16_t gbi_read16(const GbiMemory *m,uint32_t a) { uint8_t b[2]; if(gbi_read_b
 uint32_t gbi_read32(const GbiMemory *m,uint32_t a) { uint8_t b[4]; if(gbi_read_bytes(m,a,b,4))return 0; return ((uint32_t)b[0]<<24)|((uint32_t)b[1]<<16)|((uint32_t)b[2]<<8)|b[3]; }
 GbiDecoder *gbi_create(void) { GbiDecoder *d=(GbiDecoder*)calloc(1,sizeof *d); if(d)gbi_reset(d); return d; }
 void gbi_destroy(GbiDecoder *d) { free(d); }
-void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0;
+void gbi_reset(GbiDecoder *d) { int i; if(!d)return; memset(d,0,sizeof *d); /* also clears skipNextDl (phase C) */ identity(d->model[0]); identity(d->projection); d->mdepth=1; for(i=0;i<8;i++)d->st.texImageAddr[i]=0;
     /* DEC-96: GLideN64's default LookAt (RSP_SetDefaultState, RSP.cpp:214-215):
      * xyz[0] = (0,1,0), xyz[1] = (1,0,0), enabled. gSPLookAt normalizes the
      * records; the stored directions are kept un-normalized here because
@@ -281,7 +282,11 @@ static int gbi_run_impl(GbiDecoder *d,const GbiMemory *mem,uint32_t addr,const G
         case 0x05: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f);tri(d,cb,a,b,c,0x05);break; }
         case 0x06: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c,0x06);tri(d,cb,x,y,z,0x06);break; }
         case 0x07: { unsigned a=((w0>>17)&0x7f),b=((w0>>9)&0x7f),c=((w0>>1)&0x7f),x=((w1>>17)&0x7f),y=((w1>>9)&0x7f),z=((w1>>1)&0x7f);tri(d,cb,a,b,c,0x07);tri(d,cb,x,y,z,0x07);break; }
-        case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0; if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
+        case 0xDE: { uint32_t target=w1; int branch=((w0>>16)&0xff)!=0;
+            /* Phase C: a mesh marker drew this display list's mesh, so the
+             * G_DL that follows it must not run (the mesh replaced it). */
+            if(d->skipNextDl){ d->skipNextDl=0; break; }
+            if(!branch){if(sp>=CALL_LIMIT)return -4;stack[sp++].pc=pc;} pc=target;break; }
         case 0xDF: if(sp==0)return 0; else { pc=stack[--sp].pc; } break;
         case 0xDA: { float m[16],*dst; unsigned flags=(w0&0xff)^1u; int proj=(flags&4)!=0,load=(flags&2)!=0,push=(flags&1)!=0;
             if(load_matrix(&work,w1,m))return -1;
@@ -585,4 +590,20 @@ int gbi_tri_first_corner(const GbiVtx v[3])
     return best;
 }
 
-void gbi_skip_next_dl(GbiDecoder *d) { (void)d; /* C3 fills this */ }
+void gbi_skip_next_dl(GbiDecoder *d)
+{
+    if (d) {
+        d->skipNextDl = 1;
+    }
+}
+
+/* Phase C (C3b): the same index G_VTX stores in GbiVtx.mtx
+ * (d->matrixCount ? d->matrixCount - 1 : 0), so a mesh drawn at a marker uses
+ * the matrix the display list's own vertices would have used there. */
+int gbi_current_matrix_index(const GbiDecoder *d)
+{
+    if (!d) {
+        return 0;
+    }
+    return d->matrixCount ? d->matrixCount - 1 : 0;
+}

@@ -197,6 +197,19 @@ static void cb_command(void *user, uint8_t opcode, uint32_t w0, uint32_t w1,
                                rec.rgba);
             return;
         }
+        /* Phase C (C3b): a mesh marker draws the converted mesh's submeshes for
+         * the display list that follows it, then skips that G_DL. When the
+         * frame path has no mesh (or no entry for the DL index), the marker
+         * draws nothing and the G_DL decodes as before, so GLideN64's output
+         * does not change. */
+        if (bt_record_peek(w1, &rec) && (BtRecKind)rec.kind == BT_REC_MESH) {
+            f->stats.meshMarkers++;
+            if (frame_geom_mesh(f, (uint32_t)rec.a[0], rec.a[1], st) == 1) {
+                gbi_skip_next_dl(f->decoder);
+                frame_rdp_mark_draw(f);
+            }
+            return;             /* a mesh record is never drawn by bt_record_draw */
+        }
         /* Any other record (and an invalid marker: bt_record_draw counts its
          * own error) is drawn the way B0 defined it. */
         bt_record_draw(w1);
@@ -317,6 +330,10 @@ int bt_frame_init(const BtFrameDesc *d)
 {
     FrameCtx *f = &g_frame;
 
+    /* Phase C (C3b): a resident mesh's handles belong to the backend that
+     * built them; a new frame context starts after bt_shutdown may have
+     * replaced it, so drop them first. */
+    frame_geom_reset();
     memset(f, 0, sizeof(*f));
     if (!d || !d->rdram || d->rdramSize == 0) {
         return -1;

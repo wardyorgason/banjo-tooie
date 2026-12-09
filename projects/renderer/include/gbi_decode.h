@@ -160,6 +160,10 @@ void        gbi_reset_task(GbiDecoder *d);
 int         gbi_run(GbiDecoder *d, const GbiMemory *mem, uint32_t dlAddr, const GbiCallbacks *cb);
 /* Phase C: skip the next G_DL (0xDE) command once, then clear the flag. */
 void gbi_skip_next_dl(GbiDecoder *d);
+/* Phase C (C3b): the matrix table index a G_VTX executed now would give its
+ * vertices (the same expression G_VTX stores in GbiVtx.mtx), so a mesh drawn at
+ * a marker uses exactly the matrix a vertex loaded at that point would. */
+int  gbi_current_matrix_index(const GbiDecoder *d);
 /* The last gbi_run result (0 when the last run succeeded) and the number of
  * runs that returned an error, since reset. */
 int          gbi_last_error(const GbiDecoder *d);

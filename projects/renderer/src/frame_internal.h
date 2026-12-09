@@ -91,6 +91,15 @@ void frame_geom_end(FrameCtx *f);
  * frame.c's marker branch calls it before a fill record so the draw order in
  * the queue matches the display list. */
 void frame_geom_flush(void);
+/* Phase C (C3b): draw the converted mesh's submeshes for display list dlIndex
+ * with the matrix a G_VTX at this point would use. Returns 1 when it drew (the
+ * caller then calls gbi_skip_next_dl), 0 when it did nothing (BT_PHASEC not
+ * "1", no cached mesh, no entry for dlIndex, or a failed build; a miss is
+ * counted in f->stats.meshMisses). */
+int frame_geom_mesh(FrameCtx *f, uint32_t assetId, int dlIndex, const GbiState *st);
+/* Phase C (C3b): drop every resident mesh (bt_frame_init, after the old
+ * backend may be gone). */
+void frame_geom_reset(void);
 float frame_geom_fog_alpha(float z, float w, int16_t mul, int16_t off);
 void frame_geom_light_rgb(const GbiState *st, const GbiVtx *v, int vertexIndex,
                           const float modelview[16], uint8_t rgb[3]);

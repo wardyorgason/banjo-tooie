@@ -83,3 +83,22 @@ void btmesh_cache_clear(void)
         }
     }
 }
+/* Phase C test hook: puts a mesh in the cache; the cache owns it. The struct's
+ * contents move into the cache and *owned is cleared. Returns 1, or 0 for a
+ * NULL mesh, an id of BTMESH_CACHE_MAX_ID or more, or no memory. */
+int btmesh_cache_put(uint32_t id, BtMeshFile *owned)
+{
+    BtMeshFile *m;
+
+    if (!owned || id >= BTMESH_CACHE_MAX_ID) return 0;
+    m = (BtMeshFile *)calloc(1, sizeof(*m));
+    if (!m) return 0;
+    *m = *owned;
+    memset(owned, 0, sizeof(*owned));
+    if (g_mesh[id]) {
+        btmesh_free(g_mesh[id]);
+        free(g_mesh[id]);
+    }
+    g_mesh[id] = m;
+    return 1;
+}
