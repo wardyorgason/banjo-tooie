@@ -45,6 +45,14 @@ void record_update_ms(double ms);
 // the count. Kept here because the Node target does not compile web_io.cpp.
 void record_present_dropped();
 
+// Phase C (C5): load the converted mesh pack once at startup, for every
+// renderer (main() calls it before the game starts). The folder comes from
+// --meshpack= on the page or BT_MESHPACK under Node (pre.js mounts the host
+// folder at /meshpack), the same way load_texpack finds the texture pack.
+// Logs "[bt-render] meshpack loaded meshes=N from DIR". Without a folder it
+// does nothing and logs nothing.
+void load_meshpack();
+
 } // namespace btweb
 
 // DEC-112: is phase B group `group` on for this run (in the list AND the bt
@@ -54,3 +62,12 @@ extern "C" int bt_phaseb_enabled(const char* group);
 // DEC-112: total records the replacements pushed this run (0 when no group is
 // on). Defined in phaseb.cpp.
 extern "C" uint64_t bt_phaseb_pushes(void);
+// Phase C (C5): is the phase C path on for this run (BT_PHASEC=1, read once)?
+// Defined in phaseb.cpp.
+extern "C" int bt_phasec_enabled(void);
+// Phase C (C5): mesh markers written, geo commands whose asset id did not
+// resolve, and mesh records the ring refused. Defined in phaseb.cpp; all zero
+// while phase C is off.
+extern "C" uint64_t bt_phasec_markers(void);
+extern "C" uint64_t bt_phasec_unresolved(void);
+extern "C" uint64_t bt_phasec_push_fails(void);

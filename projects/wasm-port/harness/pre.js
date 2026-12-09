@@ -27,6 +27,27 @@ Module.preRun.push(function () {
   if (typeof process !== "undefined" && process.env.BT_SLOW_CALL_MS) ENV.BT_SLOW_CALL_MS = process.env.BT_SLOW_CALL_MS;
   // DEC-112: the phase B group list (phaseb.cpp reads it once at startup).
   if (typeof process !== "undefined" && process.env.BT_PHASEB) ENV.BT_PHASEB = process.env.BT_PHASEB;
+  // Phase C (C5): the switch the geo-command replacements read once
+  // (phaseb.cpp's bt_phasec_enabled).
+  if (typeof process !== "undefined" && process.env.BT_PHASEC) ENV.BT_PHASEC = process.env.BT_PHASEC;
+  // Phase C (C5): the converted mesh pack, mounted like /texpack so
+  // btmesh_cache_load_dir (btweb_render.cpp's load_meshpack) can read it by
+  // path. Off by default: no variable, no mount, no meshpack line in the log.
+  var meshpackHost = typeof process !== 'undefined' && process.env.BT_MESHPACK;
+  if (meshpackHost) {
+    try { FS.mkdir('/meshpack'); } catch (e) {
+      // already exists
+    }
+    // A folder that is not there mounts nothing: /meshpack stays empty and the
+    // meshpack line reports meshes=0 (one line, run on).
+    try {
+      FS.mount(NODEFS, { root: meshpackHost }, '/meshpack');
+      console.log('[pre.js] mounted /meshpack -> ' + meshpackHost);
+    } catch (e) {
+      // no [pre.js] line: the meshpack line is the only report.
+    }
+    ENV.BT_MESHPACK = '/meshpack';
+  }
   // DEC-115: a replacement texture pack, mounted like /rom so the renderer can
   // open it by path (btweb_render.cpp reads BT_TEXPACK). Off by default: no
   // variable, no mount, no pack lines in the log.

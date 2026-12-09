@@ -108,6 +108,54 @@ extern "C" int bt_phaseb_enabled(const char* group)
     return 0;
 }
 
+// ------------------------------------------------------------ phase C (C5) --
+//
+// Renderer phase C replaces the two geo commands that load a static model's
+// display list, func_800DD024 (geo command 0x03) and func_800DD1C0 (0x07)
+// (projects/decomp/src/core2/1EB5E70.c:413 and :467). Each replacement writes
+// one BT_REC_MESH marker (G_NOOP with 0x42 in w0, then the record ring's w1)
+// in front of the original gSPDisplayList, so the frame path can draw the
+// converted mesh of the asset and skip the G_DL (docs/plans/RENDERER-PHASEC.md,
+// "The marker" and "The frame path"). The marker appears only when BT_PHASEC=1
+// (Node; the page passes ?phasec= as --phasec=, read once at startup), the
+// asset id behind D_8012C960 resolves, and the ring takes the record. In every
+// other case the replacement writes the original one command, so those runs
+// follow the code path as before.
+//
+// BT_REC_MESH carries a[0]=asset id, a[1]=display-list index n, a[2]=geo
+// opcode, rgba=0.
+static int g_phasecFlag = -1;   /* -1 = BT_PHASEC not read yet */
+
+/* True when phase C is on for this run (BT_PHASEC="1"). Read once: the answer
+ * is constant for the whole run. */
+extern "C" int bt_phasec_enabled(void)
+{
+    if (g_phasecFlag < 0) {
+        const char* s = std::getenv("BT_PHASEC");
+        g_phasecFlag = (s != nullptr && std::strcmp(s, "1") == 0) ? 1 : 0;
+    }
+    return g_phasecFlag;
+}
+
+/* Counters, all zero while phase C is off. Reported next to the pushes count
+ * (main.cpp's [phaseb] line and the exit fills line). */
+static std::atomic<uint64_t> g_phasecMarkers{0};   /* markers written */
+static std::atomic<uint64_t> g_phasecUnresolved{0}; /* no asset id for the block */
+static std::atomic<uint64_t> g_phasecPushFail{0};  /* ring refused the record */
+
+extern "C" uint64_t bt_phasec_markers(void)
+{
+    return g_phasecMarkers.load();
+}
+extern "C" uint64_t bt_phasec_unresolved(void)
+{
+    return g_phasecUnresolved.load();
+}
+extern "C" uint64_t bt_phasec_push_fails(void)
+{
+    return g_phasecPushFail.load();
+}
+
 // ---------------------------------------------------------------- constants --
 
 // D_8011A730, the fill display list both originals call with gSPDisplayList
@@ -129,7 +177,95 @@ static const uint32_t kGFillRectangle = 0xF6000000u; /* gDPScisFillRectangle */
  * the marker from bt_record_push (frame.c:110 picks it out). */
 static const uint32_t kMarkerW0 = 0x00000042u;
 
+/* Phase C's game addresses. BUILD-SPECIFIC: all three are the addresses in the
+ * nm-bss variant build the port recompiles (the ELF named by
+ * variants-nm-bss/bt_config.h:
+ * /home/ward/source/bt-bench/tmp/voices/decomp-root/projects/decomp/build/
+ * us-nm/banjotooie_decompressed.elf; `nm` prints "80128d30 B D_8012B800",
+ * "80129392 B D_8012BE62", "80129ea0 B D_8012C960"). The matching (us) build
+ * links the same symbols at 0x8012B800 / 0x8012BE62 / 0x8012C960
+ * (projects/decomp/config/symbol_addrs.us.txt), so re-check these constants
+ * with nm if the port switches variants. All three are read through MEM_W /
+ * MEM_H (recomp.h), which read the game's own byte order. */
+static const uint32_t kD_8012B800 = 0x80128D30u;  /* asset table, 136 x 12 bytes */
+static const uint32_t kD_8012BE62 = 0x80129392u;  /* s16: entries in use */
+static const uint32_t kD_8012C960 = 0x80129EA0u;  /* Struct_8012C960* (the DL block) */
+
 // ------------------------------------------------------------------ helpers --
+
+/* The asset id behind D_8012C960, or -1 when no table entry agrees
+ * (docs/plans/RENDERER-PHASEC.md, "The asset ID"): D_8012C960 is the ModelBin
+ * address plus the word at ModelBin+0x0C (func_800DE498,
+ * 1EB5E70.c:1197-1198), so the owning entry is the one where
+ * m + MEM_W(m+0x0C) == D_8012C960. The id sits in bits 18..31 of the word at
+ * entry+8 (include/core2/1EAF950.h:39-43). The same block repeats for many
+ * commands in a row, so the last match is cached by block address. */
+static int resolve_asset_id(uint8_t* rdram, uint32_t block)
+{
+    static uint32_t cachedBlock = 0;
+    static int cachedId = -1;
+    const int count = (int)(int16_t)MEM_H(0, kD_8012BE62);
+
+    if (block == 0) return -1;
+    if (block == cachedBlock && cachedId >= 0) return cachedId;
+    for (int i = 0; i < count && i < 136; i++) {
+        const uint32_t entry = kD_8012B800 + 12u * (uint32_t)i;
+        const uint32_t m = (uint32_t)MEM_W(4, entry);
+        if (m == 0) continue;
+        if (m + (uint32_t)MEM_W(0x0C, m) == block) {
+            const int id = (int)(((uint32_t)MEM_W(8, entry)) >> 18);
+            cachedBlock = block;
+            cachedId = id;
+            return id;
+        }
+    }
+    return -1;
+}
+
+/* One "load DL n" geo command at the current Gfx* (the N64 address in at),
+ * original C: gSPDisplayList((*gfx)++, osVirtualToPhysical(&D_8012C960->dl[n]))
+ * (1EB5E70.c:413, :467, :593-613). n is the s16 the command carries, opcode
+ * the geo command (0x03, 0x07 or 0x11). With BT_PHASEC=1 and a resolved asset
+ * id the record ring takes a BT_REC_MESH record (a[0]=id, a[1]=n, a[2]=opcode,
+ * rgba=0) and the marker (8 bytes) is written in front of the original G_DL
+ * (8 bytes): 16 bytes total. Otherwise - phase C off, no asset id, or the
+ * ring refused - only the original G_DL is written (8 bytes), exactly as the
+ * original does. Returns the next Gfx address. */
+static uint32_t emit_mesh(uint8_t* rdram, uint32_t at, int32_t n, uint32_t opcode)
+{
+    const uint32_t block = (uint32_t)MEM_W(0, kD_8012C960);
+    const uint32_t dlPhy = (block + 8u + 8u * (uint32_t)n) & 0x1FFFFFFFu;
+    uint32_t push = 0;
+
+    if (bt_phasec_enabled()) {
+        const int id = resolve_asset_id(rdram, block);
+        if (id < 0) {
+            g_phasecUnresolved.fetch_add(1, std::memory_order_relaxed);
+        } else {
+            BtRecord rec;
+            std::memset(&rec, 0, sizeof(rec));
+            rec.kind = (uint8_t)BT_REC_MESH;
+            rec.a[0] = id;
+            rec.a[1] = n;
+            rec.a[2] = (int32_t)opcode;
+            rec.rgba = 0;
+            push = bt_record_push(&rec);
+            if (push != 0) {
+                g_phasecMarkers.fetch_add(1, std::memory_order_relaxed);
+            } else {
+                g_phasecPushFail.fetch_add(1, std::memory_order_relaxed);
+            }
+        }
+    }
+    if (push != 0) {
+        MEM_W(0, (gpr)(int32_t)at) = (int32_t)kMarkerW0;
+        MEM_W(4, (gpr)(int32_t)at) = (int32_t)push;
+        at += 8u;
+    }
+    MEM_W(0, (gpr)(int32_t)at) = (int32_t)kGDisplayList;
+    MEM_W(4, (gpr)(int32_t)at) = (int32_t)dlPhy;
+    return at + 8u;
+}
 
 // GPACK_RGBA5551(r, g, b, 1) exactly as func_800BC474 computes it
 // (1E95650.c:254; asm: (r<<8)&0xF800 | (g<<3)&0x7C0 | (b>>2)&0x3E | 1).
@@ -253,4 +389,103 @@ extern "C" void func_800BC5B0(uint8_t* rdram, recomp_context* ctx)
     }
     at = emit_fill(rdram, at, push, 0xFFFCFFFCu, w0, w1);
     MEM_W(0, ctx->r4) = (int32_t)at;
+}
+
+// ------------------------------------------------- phase C geo replacements --
+
+// C signatures (projects/decomp/src/core2/1EB5E70.c):
+//   void func_800DD024(Gfx **gfx, Struct_800DD024 *arg1);   (geo command 0x03)
+//   void func_800DD1C0(Gfx **gfx, Struct_800DD024 *arg1);   (geo command 0x07)
+// Struct_800DD024 (1EB5E70.c:76-82) is u8 pad0[8]; s16 unk8; s16 unkA; f32
+// unkC[3]: 0x03 loads dl[unk8], 0x07 loads dl[unkA].
+extern "C" void func_800DD024(uint8_t* rdram, recomp_context* ctx)
+{
+    const uint32_t gfxSlot = (uint32_t)ctx->r4;    /* Gfx** */
+    const int32_t n = (int32_t)MEM_H(8, ctx->r5);  /* arg1->unk8, sign-extended */
+    uint32_t at = (uint32_t)MEM_W(0, gfxSlot);     /* *gfx */
+
+    at = emit_mesh(rdram, at, n, 0x03u);
+    MEM_W(0, gfxSlot) = (int32_t)at;               /* *gfx advanced past what we wrote */
+}
+
+extern "C" void func_800DD1C0(uint8_t* rdram, recomp_context* ctx)
+{
+    const uint32_t gfxSlot = (uint32_t)ctx->r4;
+    const int32_t n = (int32_t)MEM_H(0x0A, ctx->r5);  /* arg1->unkA */
+    uint32_t at = (uint32_t)MEM_W(0, gfxSlot);
+
+    at = emit_mesh(rdram, at, n, 0x07u);
+    MEM_W(0, gfxSlot) = (int32_t)at;
+}
+
+// extern "C" void func_800DD65C(Gfx **gfx, Struct_800DD65C *arg1);  (0x11)
+//
+// The skinning-style command keeps its two vertex callbacks exactly as the
+// original C does (1EB5E70.c:593-613): sp38 = arg1->unkA; mtx =
+// mlMtx_get_stack_pointer(); when arg1->unkE: sp2C = sp38, and when unkE & 1,
+// func_8010F070(mtx, &sp2C, arg1->unkC); then D_8012CEC4(mtx, &sp38,
+// arg1->unkC) when that callback is set; then the original G_DL of
+// dl[arg1->unk8], here through emit_mesh. Struct_800DD65C (1EB5E70.c:103-108)
+// is u8 pad0[8]; s16 unk8; s16 unkA; s16 unkC; s16 unkE.
+//
+// Both callbacks are recompiled game functions reached the way the game's own
+// code reaches them: a direct call (declared here; the weak RecompiledFuncs
+// definition links in) and, for the stored pointer, get_function(vram), which
+// is how every indirect call in the recompiled code dispatches (recomp.h:451).
+// The callbacks take N64 addresses of caller locals, so sp38/sp2C live in my
+// own N64 frame, and their arguments go in ctx->r4..r6 like every recompiled
+// call. The callbacks may clobber the caller-saved registers (they do in the
+// original too); everything I still need lives in C locals first.
+extern "C" void mlMtx_get_stack_pointer(uint8_t* rdram, recomp_context* ctx);
+extern "C" void func_8010F070(uint8_t* rdram, recomp_context* ctx);
+/* D_8012CEC4, void (*D_8012CEC4)(void *, s32 *, s32) (1EB5E70.c:101).
+ * BUILD-SPECIFIC: 0x8012A404 is this address in the nm-bss variant build
+ * (`nm`: "8012a404 B D_8012CEC4"; the same ELF as the constants above; in the
+ * matching build it links at 0x8012CEC4). */
+static const uint32_t kD_8012CEC4 = 0x8012A404u;
+
+extern "C" void func_800DD65C(uint8_t* rdram, recomp_context* ctx)
+{
+    const uint32_t gfxSlot = (uint32_t)ctx->r4;
+    const uint32_t cmd = (uint32_t)ctx->r5;
+    const int32_t unk8 = (int32_t)MEM_H(0x08, cmd);
+    const int32_t unkA = (int32_t)MEM_H(0x0A, cmd);
+    const int32_t unkC = (int32_t)MEM_H(0x0C, cmd);
+    const int32_t unkE = (int32_t)MEM_H(0x0E, cmd);
+    uint32_t sp38, sp2C, mtx;
+    uint32_t at;
+
+    /* My own N64 frame for the callbacks' pointer arguments (sp38, sp2C in
+     * the original; 4-byte aligned is all the callbacks need). */
+    ctx->r29 = ADD32(ctx->r29, -0x30);
+    sp38 = (uint32_t)ctx->r29 + 0x10u;
+    sp2C = (uint32_t)ctx->r29 + 0x14u;
+    MEM_W(0, sp38) = (int32_t)unkA;                /* sp38 = arg1->unkA */
+
+    mlMtx_get_stack_pointer(rdram, ctx);            /* mtx = mlMtx_get_stack_pointer(); */
+    mtx = (uint32_t)ctx->r2;
+
+    if (unkE != 0) {
+        MEM_W(0, sp2C) = (int32_t)unkA;             /* sp2C = sp38 */
+        if ((unkE & 1) != 0) {                      /* func_8010F070(mtx, &sp2C, arg1->unkC) */
+            ctx->r4 = mtx;
+            ctx->r5 = sp2C;
+            ctx->r6 = (gpr)(int32_t)unkC;
+            func_8010F070(rdram, ctx);
+        }
+    }
+    {
+        const uint32_t cb = (uint32_t)MEM_W(0, kD_8012CEC4);
+        if (cb != 0) {                              /* D_8012CEC4(mtx, &sp38, arg1->unkC) */
+            ctx->r4 = mtx;
+            ctx->r5 = sp38;
+            ctx->r6 = (gpr)(int32_t)unkC;
+            get_function((int32_t)cb)(rdram, ctx);
+        }
+    }
+    ctx->r29 = ADD32(ctx->r29, 0x30);
+
+    at = (uint32_t)MEM_W(0, gfxSlot);
+    at = emit_mesh(rdram, at, unk8, 0x11u);
+    MEM_W(0, gfxSlot) = (int32_t)at;
 }

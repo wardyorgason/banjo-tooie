@@ -764,6 +764,14 @@ static void update_gfx(void*) {
                 fflush(stdout);
             }
         }
+        // Phase C (C5): mesh markers, unresolved asset ids and refused mesh
+        // records, on every renderer. Printed unconditionally so a run with
+        // BT_PHASEC unset states its zero as the comparison.
+        printf("[phasec] gfx iteration %" PRIu64 ": markers=%llu unresolved=%llu push-fails=%llu\n",
+            n, (unsigned long long)bt_phasec_markers(),
+            (unsigned long long)bt_phasec_unresolved(),
+            (unsigned long long)bt_phasec_push_fails());
+        fflush(stdout);
     }
 #ifndef BT_WEB
     // Node state probe: BT_PROBE_ADDRS (pre.js passes it from the environment) = comma list of hex addresses.
@@ -889,10 +897,14 @@ int main(int argc, char** argv) {
             fflush(stdout);
         }
     }
+    // Phase C (C5): load the converted mesh pack once, before the game starts,
+    // so it is in the cache for any renderer (not only the bt one).
 #ifdef BT_WEB
     btweb::parse_args(argc, argv);
     btweb::announce_to_page();
 #endif
+    btweb::load_meshpack();
+    fflush(stdout);
 
     // The ROM is made visible at /rom (a NODEFS mount or NODERAWFS).  The runtime
     // looks for <game_id>.z64 inside the config path and hashes it.

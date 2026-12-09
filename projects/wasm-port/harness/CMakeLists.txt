@@ -101,6 +101,8 @@ add_custom_target(bt_renderer_shader DEPENDS "${BT_RENDERER_GEN}/uber_shader.h")
 # compiles stb_image itself, so no separate stb source is needed.  The port
 # loads the pack: BT_TEXPACK on Node, ?texpack= on the page.
 # bt_record.c: the phase B record ring (DEC-110) - frame.c needs its symbols.
+# btmesh.c/btmesh_cache.c: phase C (C5) - load_meshpack reads <assetId>.btm
+# files into the mesh cache the frame path looks at.
 add_library(bt_renderer STATIC
     "${BT_RENDERER_DIR}/src/gbi_decode.c"
     "${BT_RENDERER_DIR}/src/texdec.c"
@@ -108,6 +110,8 @@ add_library(bt_renderer STATIC
     "${BT_RENDERER_DIR}/src/texkey.c"
     "${BT_RENDERER_DIR}/src/texpack.c"
     "${BT_RENDERER_DIR}/src/bt_record.c"
+    "${BT_RENDERER_DIR}/src/btmesh.c"
+    "${BT_RENDERER_DIR}/src/btmesh_cache.c"
     "${BT_RENDERER_DIR}/src/frame.c"
     "${BT_RENDERER_DIR}/src/frame_geom.c"
     "${BT_RENDERER_DIR}/src/frame_rdp.c"
